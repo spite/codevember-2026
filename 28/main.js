@@ -1,6 +1,6 @@
 import { fromDefaults, renderer, camera, controls, render, onResize, onRandomize, applyUrlState, keysHelp, setDay, showHint, loadingStep, addKey } from "common";
 import { GUI } from "guspira";
-import { Scene, Mesh, LatheGeometry, Vector2, Vector3, Color, DoubleSide, Matrix3, Matrix4, Quaternion, Raycaster } from "three";
+import { Scene, Mesh, LatheGeometry, Vector2, Vector3, Color, DoubleSide, Matrix3, Matrix4, Quaternion, Raycaster, Frustum, Sphere } from "three";
 import { Pipeline } from "modules/pipeline/Pipeline.js";
 import { PipelineMaterial } from "modules/pipeline/PipelineMaterial.js";
 import { createStudioEnvironmentAsync } from "modules/pipeline/studio.js";
@@ -188,7 +188,24 @@ const build = { requested: "", id: 0, pending: false, timer: 0, ready: null, onF
 // A change lifts the piece, case and all, up out of frame in its own look, swaps it out of sight and lowers the new
 // one onto the plinth. States: away, wait, arrive, idle. rise is 1 when the piece stands on the plinth.
 const lift = { state: "wait", rise: 0, glass: 0 };
-const HEIGHT = 4.5;
+// What the piece on show looks like: set when it's swapped in, so it leaves in its own look.
+const look = { honeyFill: params.honeyFill(), honey: params.honey() };
+// The room's light follows the fill on its own ease.
+const room = { fill: params.honeyFill(), from: params.honeyFill(), to: params.honeyFill(), t: 1 };
+// How far up the piece goes to leave: until all of it, case included, is out of the camera's view.
+const viewFrustum = new Frustum();
+const viewMatrix = new Matrix4();
+const testSphere = new Sphere();
+function offscreenHeight(center, radius) {
+  camera.updateMatrixWorld();
+  viewFrustum.setFromProjectionMatrix(viewMatrix.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
+  testSphere.radius = radius * 1.05;
+  for (let h = 2; h < 40; h += 0.25) {
+    testSphere.center.set(center.x, center.y + h, center.z);
+    if (!viewFrustum.intersectsSphere(testSphere)) return h + 0.25;
+  }
+  return 40;
+}
 let objectCenterY = 0.85;
 
 const buildArgs = (o = {}) => {
@@ -303,6 +320,12 @@ function swapIn(data) {
   if (inspect.dragging) endDrag();
   fitView(!started);
   lift.glass = params.glassCase() ? 1 : 0;
+  // Its look is set here, out of sight; the room fades to it while the piece comes down.
+  look.honeyFill = params.honeyFill();
+  look.honey = params.honey();
+  room.from = room.fill;
+  room.to = look.honeyFill;
+  room.t = 0;
 }
 
 // The comb's seed is a param, so the url keeps it. R draws it from the seeded random, G from the unseeded one.
@@ -437,8 +460,9 @@ function endDrag() {
 addEventListener("pointerup", endDrag);
 addEventListener("pointercancel", endDrag);
 addEventListener("blur", endDrag);
-function placePiece(arrival, wallDt) {
+function placePiece(away, wallDt) {
   const bs = honeycomb.mesh.geometry.boundingSphere;
+  const caseBs = honeycomb.caseShadow?.geometry.boundingSphere;
   pivot.copy(bs.center);
   restPos.set(0, objectCenterY, 0).addScaledVector(pivot, SCALE);
   liftPos.set(0, Math.max(restPos.y, bs.radius * SCALE + 0.08), 0);
@@ -456,7 +480,7 @@ function placePiece(arrival, wallDt) {
   inspect.lift += ((inspect.active ? 1 : 0) - inspect.lift) * k;
   const l = inspect.lift * inspect.lift * (3 - 2 * inspect.lift);
   objCenter.lerpVectors(restPos, liftPos, l);
-  objCenter.y += arrival;
+  if (away > 0) objCenter.y += away * offscreenHeight(objCenter, Math.max(bs.radius, lift.glass > 0 && caseBs ? caseBs.radius : 0) * SCALE);
   honeycomb.setPose(objCenter, inspect.q, SCALE, pivot);
   // Turning the piece by hand, or its ease back, renders live: frames between pointer moves would read as stills,
   // start the lens average and blur.
@@ -468,10 +492,6 @@ glassCase.syncFrom(honeycomb);
 
 await load.compile.track(pipeline.compileAsync(scene, camera), 3);
 
-// What the comb shows: held while the old one dissolves, so it leaves in its own look.
-const look = { honeyFill: params.honeyFill(), honey: params.honey() };
-// The room follows the fill on its own, slower ease.
-const room = { fill: params.honeyFill() };
 const eased = {
   honeyFill: params.honeyFill(),
   wallThick: params.wallThick(),
@@ -579,8 +599,8 @@ render(({ time, dt }) => {
     const target = params.glassCase() ? 1 : 0;
     lift.glass += Math.sign(target - lift.glass) * Math.min(Math.abs(target - lift.glass), wallDt / GLASS_FADE);
   }
-  // The new look (honey, and the room with it) arrives with the swap, while the piece is out of sight.
-  if (lift.state === "arrive" || settled) {
+  // Only a piece at rest follows the panel; a landing piece keeps the look it was swapped in with.
+  if (settled) {
     look.honeyFill = params.honeyFill();
     look.honey = params.honey();
   }
@@ -595,7 +615,12 @@ render(({ time, dt }) => {
   eased.glassDispersion += (params.glassDispersion() - eased.glassDispersion) * k;
   eased.glassFrost += (params.glassFrost() - eased.glassFrost) * k;
   eased.glassTint += (params.glassTint() - eased.glassTint) * k;
-  room.fill += (look.honeyFill - room.fill) * Math.min(1, wallDt * 2.5);
+  // The room holds while the piece leaves, fades to the new look while the next one comes down, and follows the
+  // slider on a piece that stays.
+  if (lift.state === "arrive") {
+    room.t = Math.min(1, room.t + wallDt / ARRIVE);
+    room.fill = room.from + (room.to - room.from) * smooth(0, 1, room.t);
+  } else if (settled) room.fill += (look.honeyFill - room.fill) * Math.min(1, wallDt * 2.5);
 
   const f = eased.honeyFill;
   const u = honeycomb.uniforms;
@@ -637,7 +662,7 @@ render(({ time, dt }) => {
   // Leaves accelerating upward, arrives slowing to a soft landing.
   const r = lift.rise;
   const e = lift.state === "away" ? 1 - (1 - r) * (1 - r) : 1 - Math.pow(1 - r, 3);
-  placePiece((1 - e) * HEIGHT, wallDt);
+  placePiece(1 - e, wallDt);
   glassCase.syncFrom(honeycomb);
 
   stepView(1 - Math.exp(-wallDt * 2.2));
