@@ -6,7 +6,6 @@ import { growComb, mulberry32 } from "./rd.js";
 import { extractSurfaceNets } from "./surfaceNets.js";
 import { relaxSites } from "./voronoiSites.js";
 
-
 function smax(a, b, k) {
   const h = Math.max(k - Math.abs(a - b), 0) / k;
   return Math.max(a, b) + h * h * k * 0.25;
@@ -47,7 +46,9 @@ function loosePieces(solid, L) {
   const grown = new Float32Array(out);
   for (let i = 0; i < out.length; i++) {
     if (!out[i]) continue;
-    for (const n of [i - 1, i + 1, i - L, i + L, i - L2, i + L2]) if (n >= 0 && n < out.length && label[n] !== best) grown[n] = 1;
+    const x = i % L, y = ((i / L) | 0) % L, z = (i / L2) | 0;
+    for (const [n, ok] of [[i - 1, x > 0], [i + 1, x < L - 1], [i - L, y > 0], [i + L, y < L - 1], [i - L2, z > 0], [i + L2, z < L - 1]])
+      if (ok && label[n] !== best) grown[n] = 1;
   }
   return grown;
 }
@@ -73,11 +74,24 @@ function blur(src, G, r) {
   return out;
 }
 
+// What depends only on the shape: where it rests and its case's mesh.
+const perShape = {};
+function shapeParts(shape, edge) {
+  if (perShape[shape]) return perShape[shape];
+  const caseSdf = (x, y, z) => evaluateShape(shape, x, y, z, edge) - 0.016;
+  const caseGrad = (x, y, z, out) => {
+    const h = 0.01;
+    out[0] = (caseSdf(x + h, y, z) - caseSdf(x - h, y, z)) / (2 * h);
+    out[1] = (caseSdf(x, y + h, z) - caseSdf(x, y - h, z)) / (2 * h);
+    out[2] = (caseSdf(x, y, z + h) - caseSdf(x, y, z - h)) / (2 * h);
+  };
+  return (perShape[shape] = { bottom: computeShapeMinY(shape, edge), caseMesh: extractSurfaceNets(caseSdf, caseGrad, 44, EXTENT) });
+}
+
 function build({ shape, edge = 0.03, preset, seed, cellScale, thickness = 0.12, openings = 0.5, meshRes = 80 }) {
-  const t0 = performance.now();
   const comb = growComb({ shape, edge, preset, seed });
-  const t1 = performance.now();
   const { smooth, G } = comb;
+  const parts = shapeParts(shape, edge);
 
   const inv = G / (2 * EXTENT);
   const sampleV = (x, y, z) => {
@@ -106,7 +120,6 @@ function build({ shape, edge = 0.03, preset, seed, cellScale, thickness = 0.12, 
       for (let x = 1; x < G - 1; x++) {
         const i = x + G * (y + G * z);
         if (Math.abs(smooth[i] - comb.iso) > 0.03) continue;
-
         const gx = smooth[i + 1] - smooth[i - 1];
         const gy = smooth[i + G] - smooth[i - G];
         const gz = smooth[i + G * G] - smooth[i - G * G];
@@ -129,7 +142,7 @@ function build({ shape, edge = 0.03, preset, seed, cellScale, thickness = 0.12, 
   const tp = [rng() * 6.283, rng() * 6.283, rng() * 6.283];
   const tf = 2.6;
   // The bottom face always carries the comb, so the piece stands on it.
-  const bottom = computeShapeMinY(shape, edge);
+  const { bottom } = parts;
   const recess = (x, y, z) => {
     const b = Math.min(1, Math.max(0, (y - bottom - 0.06) / 0.22));
     const ax = x * tf + tp[0], ay = y * tf + tp[1], az = z * tf + tp[2];
@@ -180,9 +193,8 @@ function build({ shape, edge = 0.03, preset, seed, cellScale, thickness = 0.12, 
   };
 
   const mesh = extractSurfaceNets(macroSdf, gradRaw, meshRes, EXTENT);
-  const t2 = performance.now();
-  const sites = relaxSites({ macroSdf, macroGrad: gradUnit, cellScale, seed });
-  const t3 = performance.now();
+  // The mesh's vertices already lie on the surface: they seed the cell sites.
+  const sites = relaxSites({ macroSdf, macroGrad: gradUnit, cellScale, seed, candidates: mesh.position });
 
   // The volume's R and G describe the sheet, not the raw pattern.
   const vol = comb.data;
@@ -197,40 +209,24 @@ function build({ shape, edge = 0.03, preset, seed, cellScale, thickness = 0.12, 
   const blurred = blur(cover, G, 3);
   for (let i = 0; i < cover.length; i++) vol[i * 4 + 1] = Math.min(1, blurred[i] * 1.6) * 255;
 
-  let minY = Infinity;
-  for (let i = 1; i < mesh.position.length; i += 3) minY = Math.min(minY, mesh.position[i]);
-  // Rest on the shape's own bottom, so a case that stays doesn't move.
-  minY = bottom;
-
-  // The case's shape, for its shadow (it is drawn as a screen pass, which casts none).
-  const caseSdf = (x, y, z) => evaluateShape(shape, x, y, z, edge) - 0.016;
-  const caseGrad = (x, y, z, out) => {
-    const h = 0.01;
-    out[0] = (caseSdf(x + h, y, z) - caseSdf(x - h, y, z)) / (2 * h);
-    out[1] = (caseSdf(x, y + h, z) - caseSdf(x, y - h, z)) / (2 * h);
-    out[2] = (caseSdf(x, y, z + h) - caseSdf(x, y, z - h)) / (2 * h);
-  };
-  const caseMesh = extractSurfaceNets(caseSdf, caseGrad, 44, EXTENT);
-
-  return {
-    G,
-    volume: comb.data,
-    mesh,
-    caseMesh,
-    sites,
-    minY,
-    times: { grow: t1 - t0, mesh: t2 - t1, sites: t3 - t2 },
-  };
+  // Copies, since the cached mesh can't be transferred. The piece rests on the shape's own bottom, so a case doesn't move.
+  const { position, normal, index } = parts.caseMesh;
+  return { G, volume: comb.data, mesh, caseMesh: { position: position.slice(), normal: normal.slice(), index: index.slice() }, sites, minY: bottom };
 }
 
+// Requests that a newer one has replaced while this worker was busy are skipped.
+let latest = 0;
 self.onmessage = async ({ data }) => {
+  latest = data.id;
+  await new Promise((resolve) => setTimeout(resolve, 0));
+  if (data.id !== latest) return;
   try {
     await loadGrid(data.shape);
     const r = build(data);
     // A grid shape's field goes back too, for the case: the page never bakes it itself.
     const grid = getGrid(data.shape)?.slice() ?? null;
-    self.postMessage({ id: data.id, ...r, grid }, [r.volume.buffer, r.mesh.position.buffer, r.mesh.normal.buffer, r.mesh.index.buffer, r.sites.data.buffer, r.caseMesh.position.buffer, r.caseMesh.normal.buffer, r.caseMesh.index.buffer, ...(grid ? [grid.buffer] : [])]);
+    self.postMessage({ id: data.id, key: data.key, shape: data.shape, ...r, grid }, [r.volume.buffer, r.mesh.position.buffer, r.mesh.normal.buffer, r.mesh.index.buffer, r.sites.data.buffer, r.caseMesh.position.buffer, r.caseMesh.normal.buffer, r.caseMesh.index.buffer, ...(grid ? [grid.buffer] : [])]);
   } catch (err) {
-    self.postMessage({ id: data.id, error: String(err?.stack ?? err) });
+    self.postMessage({ id: data.id, key: data.key, error: String(err?.stack ?? err) });
   }
 };

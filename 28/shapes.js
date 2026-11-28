@@ -276,7 +276,14 @@ function smoothGrid(grid, passes) {
 
 function loadGrid(name) {
   if (!GRID_LOADERS[name]) return Promise.resolve(null);
-  gridLoads[name] ??= GRID_LOADERS[name]().then((g) => (grids[name] = g));
+  // A failed load isn't cached, so the next build tries again.
+  gridLoads[name] ??= GRID_LOADERS[name]().then(
+    (g) => (grids[name] = g),
+    (e) => {
+      delete gridLoads[name];
+      throw e;
+    },
+  );
   return gridLoads[name];
 }
 

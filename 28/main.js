@@ -6,6 +6,7 @@ import { PipelineMaterial } from "modules/pipeline/PipelineMaterial.js";
 import { createStudioEnvironmentAsync } from "modules/pipeline/studio.js";
 import { globalUniforms } from "modules/pipeline/uniforms.js";
 import { createAutoChange } from "modules/autoChange.js";
+import { nativeRandom } from "modules/random.js";
 import { RoundedBoxGeometry } from "third_party/three-rounded-box.js";
 import { shapeNames, SHAPE_LABELS, sdfGLSL } from "./shapes.js";
 import { RD_PRESETS } from "./rd.js";
@@ -47,6 +48,7 @@ const defaults = {
   glassFrost: 0.18,
   glassTint: 0.25,
   spin: 0.08,
+  comb: 28,
   lightOrbit: 0.14,
   auto: true,
   autoTime: 18,
@@ -180,9 +182,10 @@ scene.add(roomMesh);
 
 // Builds run in a worker; only the latest request is applied.
 const worker = new Worker(new URL("./build.worker.js", import.meta.url), { type: "module" });
-let combSeed = 28;
 const inspect = { active: false, dragging: false, x: 0, y: 0, lift: 0, q: new Quaternion(), pending: new Vector3(), vel: new Vector3() };
 let started = false;
+// Set by a look that wants the next piece turned to face the camera (recordings).
+let faceNext = false;
 const build = { requested: "", id: 0, pending: false, timer: 0, ready: null, onFirst: null };
 // A change lifts the piece, case and all, up out of frame in its own look, swaps it out of sight and lowers the new
 // one onto the plinth. States: away, wait, arrive, idle. rise is 1 when the piece stands on the plinth.
@@ -191,14 +194,18 @@ const HEIGHT = 4.5;
 let objectCenterY = 0.85;
 
 const buildKey = () =>
-  `${params.shape()}|${params.pattern()}|${params.thickness().toFixed(3)}|${params.openings().toFixed(2)}|${params.cellScale().toFixed(1)}|${combSeed}`;
+  `${params.shape()}|${params.pattern()}|${params.thickness().toFixed(3)}|${params.openings().toFixed(2)}|${params.cellScale().toFixed(1)}|${params.comb()}`;
 
 function requestBuild() {
   build.requested = buildKey();
   build.id++;
   build.pending = true;
   build.ready = null;
-  if (lift.state === "idle" || lift.state === "arrive") lift.state = "away";
+  if (lift.state === "arrive") {
+    // Same height under the leaving ease (1-(1-r)²) as under the landing one (1-(1-r)³).
+    lift.rise = 1 - Math.pow(1 - lift.rise, 1.5);
+    lift.state = "away";
+  } else if (lift.state === "idle") lift.state = "away";
   worker.postMessage({
     id: build.id,
     shape: params.shape(),
@@ -206,18 +213,26 @@ function requestBuild() {
     thickness: params.thickness(),
     openings: params.openings(),
     cellScale: params.cellScale(),
-    seed: combSeed,
+    seed: params.comb(),
+    key: build.requested,
   });
 }
 
 worker.onmessage = ({ data }) => {
-  if (data.id !== build.id) return;
+  // A build for settings that have since changed (even before their debounced request) is dropped.
+  if (data.id !== build.id || data.key !== buildKey()) return;
   build.pending = false;
   if (data.error) {
     console.error(`Comb build failed: ${data.error}`);
-    if (lift.state === "wait" && honeycomb.mesh) lift.state = "arrive";
+    build.failed = true;
+    // The first build falls back to a shape that needs no download, so the page still opens.
+    if (build.onFirst && params.shape() !== "dodecahedron") {
+      params.shape.set("dodecahedron");
+      requestBuild();
+    }
     return;
   }
+  build.failed = false;
   build.ready = data;
   build.onFirst?.();
   build.onFirst = null;
@@ -260,22 +275,31 @@ function stepView(k) {
 
 function swapIn(data) {
   honeycomb.setBuild(data);
-  glassCase.setGrid(params.shape(), data.grid);
-  const idx = shapeNames.indexOf(params.shape());
+  glassCase.setGrid(data.shape, data.grid);
+  const idx = shapeNames.indexOf(data.shape);
   glassCase.uniforms.shapeId.value = idx >= 0 ? idx : 0;
   objectCenterY = -data.minY * SCALE;
   build.ready = null;
   inspect.q.identity();
+  if (faceNext) {
+    // Its front (+z) toward where the orbiting camera will be a few seconds into the rest, a little to one side.
+    const at = camera.position.clone().sub(controls.target);
+    const yaw = Math.atan2(at.x, at.z) + params.spin() * 6 + 0.35;
+    inspect.q.setFromAxisAngle(UP, yaw);
+    faceNext = false;
+  }
   inspect.vel.set(0, 0, 0);
   inspect.pending.set(0, 0, 0);
   inspect.active = false;
   inspect.lift = 0;
+  if (inspect.dragging) endDrag();
   fitView(!started);
   lift.glass = params.glassCase() ? 1 : 0;
 }
 
-function newComb() {
-  combSeed = Math.floor(Math.random() * 1e9);
+// The comb's seed is a param, so the url keeps it. R draws it from the seeded random, G from the unseeded one.
+function newComb(random = nativeRandom) {
+  params.comb.set(Math.floor(random() * 1e6));
 }
 
 addKey("KeyG", "grow a new comb", () => newComb());
@@ -288,6 +312,7 @@ gui.addSlider("Comb thickness", params.thickness, 0.07, 0.2, 0.005);
 gui.addSlider("Openings", params.openings, 0, 1, 0.02);
 gui.addSlider("Cell size", params.cellScale, 10, 22, 0.5);
 gui.addSlider("Wall thickness", params.wallThick, 0.04, 0.14, 0.004, { randomizable: false });
+gui.addSlider("Comb seed", params.comb, 0, 999999, 1, { randomizable: false });
 gui.addButton("New comb (G)", () => newComb());
 gui.addSeparator();
 gui.addSlider("Honey fill", params.honeyFill, 0, 1, 0.01);
@@ -327,7 +352,7 @@ renderer.domElement.addEventListener("pointerdown", () => (framing.active = fals
 // The comb seed comes from the seeded random, so links reproduce.
 onRandomize(() => {
   gui.randomizeAll();
-  newComb();
+  newComb(Math.random);
 });
 
 applyUrlState();
@@ -396,11 +421,14 @@ addEventListener("pointermove", (e) => {
   // Gathered as a rotation vector and applied per frame, so it is smooth whatever the pointer's event rate.
   inspect.pending.add(new Vector3(dy, dx, 0).applyQuaternion(camera.quaternion).multiplyScalar(0.008));
 });
-addEventListener("pointerup", () => {
+function endDrag() {
   if (!inspect.dragging) return;
   inspect.dragging = false;
   controls.enabled = true;
-});
+}
+addEventListener("pointerup", endDrag);
+addEventListener("pointercancel", endDrag);
+addEventListener("blur", endDrag);
 function placePiece(arrival, wallDt) {
   const bs = honeycomb.mesh.geometry.boundingSphere;
   pivot.copy(bs.center);
@@ -467,14 +495,15 @@ window.app = {
   // Recording: everything the first look needs is up once the page renders.
   preload: () => Promise.resolve(),
   // A look's params on a new comb: the piece on show lifts away and the new one arrives.
-  nextLook(look = {}) {
+  nextLook({ face = false, ...look } = {}) {
+    faceNext = face;
     for (const [k, v] of Object.entries(look)) params[k]?.set(v);
     newComb();
   },
   // The piece on show leaves the frame at once and lands again, for a take that opens on its arrival.
   restart() {
     lift.rise = 0;
-    lift.state = "arrive";
+    lift.state = build.pending || build.ready ? "wait" : "arrive";
   },
 };
 
@@ -500,6 +529,11 @@ render(({ time, dt }) => {
   if (lift.state === "away") {
     lift.rise = Math.max(0, lift.rise - wallDt / AWAY);
     if (lift.rise === 0) lift.state = "wait";
+  }
+  // A failed build brings the piece that left back, rather than leaving the plinth empty.
+  if (lift.state === "wait" && build.failed && !build.pending && honeycomb.mesh && buildKey() === build.requested) {
+    build.failed = false;
+    lift.state = "arrive";
   }
   if (lift.state === "wait" && build.ready) {
     swapIn(build.ready);
