@@ -183,60 +183,36 @@ struct VorSample {
 };
 
 // Nearest three sites in a 3×3×3 lookup: distance to the nearest wall, its normal, corner closeness, cell hash.
-VorSample hcVoronoi(vec3 q) {
-  vec3 gPos = (q + HC_EXTENT) / uSiteCellW;
-  ivec3 base = ivec3(floor(gPos));
-  int iM = int(uSiteGrid + 0.5);
-
-  vec3 r1 = vec3(0.0), r2 = vec3(0.0), r3 = vec3(0.0);
-  float d1 = 1e4, d2 = 1e4, d3 = 1e4;
-  float h1 = 0.5;
-
-  for (int dz = -1; dz <= 1; dz++) {
-    int cz = base.z + dz;
-    if (cz < 0 || cz >= iM) continue;
-    for (int dy = -1; dy <= 1; dy++) {
-      int cy = base.y + dy;
-      if (cy < 0 || cy >= iM) continue;
-      for (int dx = -1; dx <= 1; dx++) {
-        int cx = base.x + dx;
-        if (cx < 0 || cx >= iM) continue;
-        vec4 s = texelFetch(tSites, ivec3(cx, cy, cz), 0);
-        if (s.a < 0.002) continue;
-        vec3 sp = (vec3(float(cx), float(cy), float(cz)) + s.rgb) * uSiteCellW - HC_EXTENT;
-        vec3 r = sp - q;
-        float d = dot(r, r);
-        if (d < d1) {
-          d3 = d2; r3 = r2;
-          d2 = d1; r2 = r1;
-          d1 = d;  r1 = r;  h1 = s.a;
-        } else if (d < d2) {
-          d3 = d2; r3 = r2;
-          d2 = d;  r2 = r;
-        } else if (d < d3) {
-          d3 = d;  r3 = r;
-        }
-      }
-    }
+// Folds one site (offset r from the point, squared distance d) into the three nearest.
+void hcFold(vec3 r, float d, float h, inout vec3 r1, inout vec3 r2, inout vec3 r3, inout float d1, inout float d2, inout float d3, inout float h1) {
+  if (d < d1) {
+    d3 = d2; r3 = r2;
+    d2 = d1; r2 = r1;
+    d1 = d;  r1 = r;  h1 = h;
+  } else if (d < d2) {
+    d3 = d2; r3 = r2;
+    d2 = d;  r2 = r;
+  } else if (d < d3) {
+    d3 = d;  r3 = r;
   }
+}
 
+// From the three nearest sites: distance to the nearest wall (filleted at corners), its normal, corner closeness.
+VorSample hcFinish(vec3 r1, vec3 r2, vec3 r3, float d2, float d3, float h1) {
   VorSample outV;
   outV.cellHash = h1;
   outV.corner = 0.0;
   outV.wallNormal = vec3(0.0, 1.0, 0.0);
-
   if (d2 > 1e3) {
     outV.wallDist = 0.0;
     return outV;
   }
-
   vec3 diff12 = r2 - r1;
   float len12 = max(length(diff12), 1e-5);
   vec3 n12 = -diff12 / len12;
   float e12 = dot(0.5 * (r2 + r1), diff12) / len12;
   float wallDist = e12;
   vec3 wNorm = n12;
-
   if (d3 < 1e3) {
     vec3 diff13 = r3 - r1;
     float len13 = max(length(diff13), 1e-5);
@@ -248,10 +224,63 @@ VorSample hcVoronoi(vec3 q) {
     wNorm = normalize(mix(n12, n13, blend));
     outV.corner = smoothstep(0.20 * uSiteSpacing, 0.0, abs(e12 - e13));
   }
-
   outV.wallDist = wallDist / uSiteSpacing;
   outV.wallNormal = wNorm;
   return outV;
+}
+
+// Full lookup: the sites in the 3×3×3 cells around the point.
+VorSample hcVoronoi(vec3 q) {
+  ivec3 base = ivec3(floor((q + HC_EXTENT) / uSiteCellW));
+  int iM = int(uSiteGrid + 0.5);
+  vec3 r1 = vec3(0.0), r2 = vec3(0.0), r3 = vec3(0.0);
+  float d1 = 1e4, d2 = 1e4, d3 = 1e4, h1 = 0.5;
+  for (int dz = -1; dz <= 1; dz++)
+    for (int dy = -1; dy <= 1; dy++)
+      for (int dx = -1; dx <= 1; dx++) {
+        ivec3 c = base + ivec3(dx, dy, dz);
+        if (any(lessThan(c, ivec3(0))) || any(greaterThanEqual(c, ivec3(iM)))) continue;
+        vec4 s = texelFetch(tSites, c, 0);
+        if (s.a < 0.002) continue;
+        vec3 r = (vec3(c) + s.rgb) * uSiteCellW - HC_EXTENT - q;
+        hcFold(r, dot(r, r), s.a, r1, r2, r3, d1, d2, d3, h1);
+      }
+  return hcFinish(r1, r2, r3, d2, d3, h1);
+}
+
+// A march gathers the sites around it once (5×5×5 cells); points within a cell of the centre then search that list.
+const int HC_LIST = 24;
+vec4 hcList[HC_LIST];
+int hcCount = 0;
+ivec3 hcCenter = ivec3(-1000);
+
+void hcGather(vec3 q) {
+  hcCenter = ivec3(floor((q + HC_EXTENT) / uSiteCellW));
+  int iM = int(uSiteGrid + 0.5);
+  hcCount = 0;
+  for (int dz = -2; dz <= 2; dz++)
+    for (int dy = -2; dy <= 2; dy++)
+      for (int dx = -2; dx <= 2; dx++) {
+        ivec3 c = hcCenter + ivec3(dx, dy, dz);
+        if (hcCount >= HC_LIST || any(lessThan(c, ivec3(0))) || any(greaterThanEqual(c, ivec3(iM)))) continue;
+        vec4 s = texelFetch(tSites, c, 0);
+        if (s.a < 0.002) continue;
+        hcList[hcCount] = vec4((vec3(c) + s.rgb) * uSiteCellW - HC_EXTENT, s.a);
+        hcCount++;
+      }
+}
+
+VorSample hcVor(vec3 q) {
+  ivec3 d = abs(ivec3(floor((q + HC_EXTENT) / uSiteCellW)) - hcCenter);
+  if (max(d.x, max(d.y, d.z)) > 1 || hcCount >= HC_LIST) return hcVoronoi(q);
+  vec3 r1 = vec3(0.0), r2 = vec3(0.0), r3 = vec3(0.0);
+  float d1 = 1e4, d2 = 1e4, d3 = 1e4, h1 = 0.5;
+  for (int i = 0; i < HC_LIST; i++) {
+    if (i >= hcCount) break;
+    vec3 r = hcList[i].xyz - q;
+    hcFold(r, dot(r, r), hcList[i].w, r1, r2, r3, d1, d2, d3, h1);
+  }
+  return hcFinish(r1, r2, r3, d2, d3, h1);
 }
 
 // Optical depth along a ray through the comb volume, at quadratically spaced taps.
@@ -310,7 +339,11 @@ void surface(inout Surface s) {
     vec3 p = p0 + rd * t;
     float depth = max(-dot(p - p0, nM), 0.0);
     vec3 qSurf = p + nM * depth;
-    VorSample vCur = hcVoronoi(qSurf);
+    // The surface itself costs one plain lookup; a march past it gathers the sites once.
+    if (i == 1) hcGather(p0);
+    VorSample vCur;
+    if (i == 0) vCur = hcVoronoi(qSurf);
+    else vCur = hcVor(qSurf);
 
     // Rim noise only near the top.
     float rimU = depth < 0.16 * sp ? hcNoiseVal(qSurf * (1.35 * invSp)) * 0.14 * sp : 0.0;
@@ -336,7 +369,7 @@ void surface(inout Surface s) {
           vec3 pm = p0 + rd * mid;
           float dm = max(-dot(pm - p0, nM), 0.0);
           vec3 qm = pm + nM * dm;
-          VorSample vm = hcVoronoi(qm);
+          VorSample vm = hcVor(qm);
           float ruM = dm < 0.16 * sp ? hcNoiseVal(qm * (1.35 * invSp)) * 0.14 * sp : 0.0;
           float rcM = smoothstep(ruM, ruM + 0.12 * sp, dm);
           float wTm = (uWallThick + vm.corner * 0.024) * mix(0.72, 1.04, rcM);
@@ -395,7 +428,7 @@ void surface(inout Surface s) {
     hitDepth = cellDepth;
     hitType = 3.0;
     vec3 pEnd = p0 + rd * hitT;
-    vor = hcVoronoi(pEnd + nM * hitDepth);
+    vor = hcVor(pEnd + nM * hitDepth);
     localWall = uWallThick + vor.corner * 0.024;
     hcCellDepth(vor.cellHash, vor.wallDist, baseFill, cellDepth, fill);
   }
@@ -484,7 +517,7 @@ void surface(inout Surface s) {
     for (int j = 0; j < HC_HONEY_STEPS; j++) {
       vec3 pSub = pHit + rHoney * hT;
       float sDepth = hitDepth + max(-dot(pSub - pHit, nM), 0.0);
-      vSub = hcVoronoi(pSub + nM * sDepth);
+      vSub = hcVor(pSub + nM * sDepth);
       float wThSub = uWallThick + vSub.corner * 0.024;
       float dW = (vSub.wallDist - wThSub) * sp;
       if (dW <= 0.002 * sp) {
