@@ -57,7 +57,7 @@ function smin(a, b, k) {
 }
 
 const SHAPES = {
-  dodecahedron: (x, y, z, e) => planes(DODECA, 0.76)(x, y, z, e),
+  dodecahedron: planes(DODECA, 0.76),
   sphere: (x, y, z) => Math.hypot(x, y, z) - 0.88,
   cube: (x, y, z, e) => roundBox(x, y, z, 0.66, 0.66, 0.66, Math.max(e, 0.015)),
   torus: (x, y, z) => Math.hypot(Math.hypot(x, y) - 0.58, z) - 0.34,
@@ -68,8 +68,8 @@ const SHAPES = {
       roundCylinder(x, y - 0.60, z, 0.24, 0.30, 0.04),
       0.26,
     ),
-  octahedron: (x, y, z, e) => planes(OCTA, 0.64)(x, y, z, e),
-  icosahedron: (x, y, z, e) => planes(ICOSA, 0.78)(x, y, z, e),
+  octahedron: planes(OCTA, 0.64),
+  icosahedron: planes(ICOSA, 0.78),
   suzanne: null,
   skull: null,
 };

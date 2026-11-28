@@ -1,6 +1,6 @@
 import { fromDefaults, renderer, camera, controls, render, onResize, onRandomize, applyUrlState, keysHelp, setDay, showHint, loadingStep, addKey } from "common";
 import { GUI } from "guspira";
-import { Scene, Mesh, LatheGeometry, Vector2, Vector3, Color, DoubleSide, Matrix3, Matrix4, Quaternion, Raycaster, Vector2 as Vec2 } from "three";
+import { Scene, Mesh, LatheGeometry, Vector2, Vector3, Color, DoubleSide, Matrix3, Matrix4, Quaternion, Raycaster } from "three";
 import { Pipeline } from "modules/pipeline/Pipeline.js";
 import { PipelineMaterial } from "modules/pipeline/PipelineMaterial.js";
 import { createStudioEnvironmentAsync } from "modules/pipeline/studio.js";
@@ -47,7 +47,7 @@ const defaults = {
   glassDispersion: 0.65,
   glassFrost: 0.18,
   glassTint: 0.25,
-  spin: 0.08,
+  spin: 0.16,
   comb: 28,
   lightOrbit: 0.14,
   auto: true,
@@ -101,7 +101,6 @@ scene.add(honeycomb.group);
 const roomUniforms = {
   uSurround: { value: DRY.surround },
   uGlassInv: glassCase.uniforms.objectInverse,
-  uGlassCenter: glassCase.uniforms.objectCenter,
   uGlassOn: honeycomb.uniforms.uGlassCase,
   tShapeSdf: glassCase.uniforms.tShapeSdf,
   shapeId: glassCase.uniforms.shapeId,
@@ -112,7 +111,6 @@ const contactGLSL = /* glsl */ `
 precision highp sampler3D;
 uniform float uSurround;
 uniform mat4 uGlassInv;
-uniform vec3 uGlassCenter;
 uniform float uGlassOn;
 ${sdfGLSL}
 // Contact darkening where the case stands (its shadow comes from the shadow map). y scales the ambient occlusion.
@@ -250,12 +248,14 @@ worker.onmessage = ({ data }) => {
 // visitor's orbit angle and changing only distance and target height.
 const framing = { target: new Vector3(0, 0.8, 0), dist: 4, active: false };
 function fitView(snap = false) {
-  const bs = honeycomb.mesh.geometry.boundingSphere;
+  // With the case on, its outline (wider than the comb, e.g. Suzanne's ears) is what must fit.
+  const caseGeo = honeycomb.caseShadow?.geometry;
+  const bs = params.glassCase() && caseGeo?.boundingSphere?.radius > honeycomb.mesh.geometry.boundingSphere.radius ? caseGeo.boundingSphere : honeycomb.mesh.geometry.boundingSphere;
   const r = (bs.radius + Math.hypot(bs.center.x, bs.center.z)) * SCALE + 0.03;
   framing.target.set(0, objectCenterY + bs.center.y * SCALE, 0);
   const v = (camera.fov * Math.PI) / 180;
   const h = 2 * Math.atan(Math.tan(v / 2) * camera.aspect);
-  framing.dist = (r * 1.15) / Math.sin(Math.min(v, h) / 2);
+  framing.dist = (r * 0.98) / Math.sin(Math.min(v, h) / 2);
   framing.active = true;
   if (snap) stepView(1);
 }
@@ -396,7 +396,7 @@ const spinStep = new Vector3();
 const spinRate = new Vector3();
 const spinQ = new Quaternion();
 const raycaster = new Raycaster();
-const ndc = new Vec2();
+const ndc = new Vector2();
 function overPiece(e) {
   const target = honeycomb.caseShadow ?? honeycomb.mesh;
   if (!target) return false;

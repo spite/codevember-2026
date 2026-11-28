@@ -1,5 +1,5 @@
-// Fast Surface-Nets macro mesh + Adaptive Sphere-Traced Voronoi POM + Analytic Normals +
-// Shared 32^3 tileable noise+gradient texture + Multi-Directional Spectral SSS & Volumetric Honey.
+// The comb: a light surface-nets mesh whose cells are drawn in the fragment shader (parallax march into a 3D Voronoi
+// of sites on the surface), with wax and honey shaded from light through the comb.
 import {
   Mesh,
   Group,
@@ -32,8 +32,7 @@ function volumeTexture(data, size, filter) {
   return tex;
 }
 
-// Build a 32^3 tileable RGBA8 3D texture storing smooth value noise in R and its
-// analytic central-difference gradient in GBA (eliminates ~100 GPU hashes/pixel).
+// 32³ tileable value noise (R) with its gradient (GBA), so the shader reads noise and bumps with one tap each.
 function createTileableNoiseTexture() {
   const S = 32;
   const S2 = S * S;
@@ -46,7 +45,7 @@ function createTileableNoiseTexture() {
     t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
     raw[i] = ((t ^ (t >>> 14)) >>> 0) / 4294967296;
   }
-  // 1-pass periodic 3D smooth so gradients are silky and tile seamlessly.
+  // One periodic smoothing pass.
   const sm = new Float32Array(S3);
   const idx = (x, y, z) => ((x & 31) + ((y & 31) << 5) + ((z & 31) << 10));
   for (let z = 0; z < S; z++) {
@@ -107,7 +106,6 @@ uniform float uWallThick;
 uniform float uHoneyFill;
 uniform float uDry;
 uniform float uSssStrength;
-uniform float uRdScale;
 
 uniform vec3 uWaxColor;
 uniform vec3 uWaxRimColor;
@@ -119,21 +117,17 @@ uniform vec3 uKey;
 const float HC_EXTENT = ${EXTENT.toFixed(4)};
 const float HC_INV = ${(0.5 / EXTENT).toFixed(6)};
 
-vec3 hcEnv(vec3 d, float rough) {
-  return textureLod(envMap, envRotation * d, envMapMaxLod * rough).rgb * envIntensity;
-}
-
 float hcSmin(float a, float b, float k) {
   float h = max(k - abs(a - b), 0.0) / k;
   return min(a, b) - h * h * k * 0.25;
 }
 
-// Hardware-accelerated 3D noise value (1 trilinear tap).
+// Noise value, one tap.
 float hcNoiseVal(vec3 p) {
   return textureLod(tNoise, p * 0.03125, 0.0).r;
 }
 
-// 3-octave organic hand-built beeswax micro-bump using pre-baked gradients (3 taps total!).
+// Wax micro-bump from three octaves of the baked gradient.
 vec3 hcWaxBump(vec3 p, vec3 n) {
   float s = 0.03125 / uSiteSpacing;
   vec3 g1 = textureLod(tNoise, p * (4.0 * s), 0.0).gba - 0.5;
@@ -147,7 +141,7 @@ vec4 hcSampleVol(vec3 p) {
   return textureLod(tVolume, clamp(p * HC_INV + 0.5, 0.004, 0.996), 0.0);
 }
 
-// Energy-normalized dual-lobe Henyey-Greenstein phase function.
+// Dual-lobe Henyey-Greenstein phase function.
 float hcPhase(float cosTheta) {
   const float g1 = 0.62;
   const float g2 = -0.22;
@@ -188,7 +182,7 @@ struct VorSample {
   vec3 wallNormal;
 };
 
-// Single-pass 3x3x3 Voronoi evaluator returning exact Euclidean wall distance + analytic normal.
+// Nearest three sites in a 3×3×3 lookup: distance to the nearest wall, its normal, corner closeness, cell hash.
 VorSample hcVoronoi(vec3 q) {
   vec3 gPos = (q + HC_EXTENT) / uSiteCellW;
   ivec3 base = ivec3(floor(gPos));
@@ -260,7 +254,7 @@ VorSample hcVoronoi(vec3 q) {
   return outV;
 }
 
-// Lean quadratic-spaced optical depth through the pre-blurred 3D reaction-diffusion volume.
+// Optical depth along a ray through the comb volume, at quadratically spaced taps.
 float hcOpticalDepth(vec3 p, vec3 dir, int taps, float maxDist) {
   float tau = 0.0;
   float prevD = 0.0;
@@ -300,7 +294,7 @@ void surface(inout Surface s) {
   float patchN = hcNoiseVal(p0 * 3.1 + vec3(2.4, 1.1, 5.7));
   float baseFill = clamp((patchN - 0.5) * 2.6 + 0.5 + (vol0.b - 0.5) * 0.5, 0.0, 1.0);
 
-  // === STAGE 1: ADAPTIVE SPHERE-TRACED VORONOI POM ===
+  // Parallax march into the cells.
   VorSample vor;
   float localWall = uWallThick;
   float hitT = 0.0;
@@ -318,7 +312,7 @@ void surface(inout Surface s) {
     vec3 qSurf = p + nM * depth;
     VorSample vCur = hcVoronoi(qSurf);
 
-    // Skip rim noise once strictly below the undulating rim band!
+    // Rim noise only near the top.
     float rimU = depth < 0.16 * sp ? hcNoiseVal(qSurf * (1.35 * invSp)) * 0.14 * sp : 0.0;
     float rimChamfer = smoothstep(rimU, rimU + 0.12 * sp, depth);
     float wTh = (uWallThick + vCur.corner * 0.024) * mix(0.72, 1.04, rimChamfer);
@@ -333,7 +327,7 @@ void surface(inout Surface s) {
 
     if (dWaxSurf <= 0.002 * sp || dVert <= 0.002 * sp) {
       if (i > 0) {
-        // 2-step bisection gives sub-pixel wall & meniscus precision at half the cost of 4 steps.
+        // Two bisection steps refine the hit.
         float lo = tPrev;
         float hi = t;
         for (int b = 0; b < 2; b++) {
@@ -371,7 +365,7 @@ void surface(inout Surface s) {
           hitType = 1.0;
         }
       } else {
-        // Immediate Step-0 outer rim hit: reuse vCur directly (ONLY 1 Voronoi call total!).
+        // Hit at the surface itself: the first lookup is reused.
         hitT = 0.0;
         hitDepth = 0.0;
         vor = vCur;
@@ -407,7 +401,7 @@ void surface(inout Surface s) {
   vec3 pHit = p0 + rd * hitT;
   float depthNorm = clamp(hitDepth / cellDepth, 0.0, 1.0);
 
-  // === STAGE 2: EXACT ANALYTIC NORMALS ===
+  // Normals.
   vec3 wNorm = vor.wallNormal - nM * dot(vor.wallNormal, nM);
   float wLen = length(wNorm);
   wNorm = wLen > 1e-4 ? wNorm / wLen : nM;
@@ -433,9 +427,9 @@ void surface(inout Surface s) {
   vec3 nShaded = honeyBlend < 0.85 ? normalize(mix(hcWaxBump(pHit, nObj), nObj, honeyBlend)) : nObj;
   vec3 nWorld = normalize(uObjectRotation * nShaded);
 
-  // === STAGE 3: PIPELINE PBR CHANNELS (REAL SHADOWS, AO, GI) + VOLUMETRIC SSS ===
+  // Shading.
   vec4 vol = hcSampleVol(pHit);
-  // Deep analytic cell-shaft occlusion (multiplies with Pipeline's screen-space GTAO & GI!).
+  // Analytic occlusion down the cell shaft (on top of the pipeline's AO).
   float shaftOcc = exp(-depthNorm * mix(2.85, 1.5, uDry));
   float cornerOcc = mix(1.0, 0.65, vor.corner * smoothstep(0.05, 0.5, depthNorm));
   float cellOcc = clamp(shaftOcc * cornerOcc, 0.06, 1.0);
@@ -454,7 +448,7 @@ void surface(inout Surface s) {
   float phaseKey = hcPhase(dot(-rd, toLight));
   float rimTop = (1.0 - smoothstep(0.0, 0.24, depthNorm)) * smoothstep(localWall * 1.6, 0.0, abs(vor.wallDist));
 
-  // --- Beeswax PBR albedo & subsurface glow ---
+  // Wax.
   float grain = hcNoiseVal(pHit * (2.5 * invSp)) * 0.14 - 0.07;
   float thickness = clamp(vol.g * 1.4, 0.0, 1.0);
   vec3 waxAlbedo = mix(uWaxRimColor, uWaxColor, smoothstep(0.08, 0.68, thickness));
@@ -469,18 +463,14 @@ void surface(inout Surface s) {
   vec3 sssTint = mix(uHoneyColor, uGlowColor, 0.30 + 0.42 * rimTop);
   vec3 waxEmissive = sssTint * sssWax * (0.32 + 0.65 * rimTop) * (0.25 + 0.75 * cellOcc);
 
-  // --- Translucent Liquid Honey: crystal-clear dielectric meniscus + refracted interior raymarch ---
-  // Clear liquid honey has near-zero diffuse surface albedo (so Pipeline's GGX + Fresnel give
-  // a pure wet liquid surface), while all color comes from looking THROUGH the refracted honey
-  // down to the submerged hexagonal wax walls and sunlit cell floor!
+  // Honey: a clear, near-black glossy surface; its colour comes from looking through it at the wax below.
   vec3 honeyAlbedo = uDeepColor * 0.14;
   vec3 honeyEmissive = vec3(0.0);
   if (honeyBlend > 0.01) {
     vec3 rHoney = refract(rd, nShaded, 1.0 / 1.49);
     if (dot(rHoney, rHoney) < 0.01) rHoney = rd;
 
-    // March 5 adaptive steps down the refracted ray inside the liquid honey cup to hit either
-    // the submerged hexagonal wax wall or the bottom septum floor!
+    // Down the refracted ray to the submerged wall or the cell floor.
     float cosH = max(-dot(rHoney, nM), 0.16);
     float sinH = sqrt(max(1.0 - cosH * cosH, 0.01));
     float remDepth = max(cellDepth - hitDepth, 0.04 * sp);
@@ -513,41 +503,39 @@ void surface(inout Surface s) {
     float subDepthNorm = subDepth / cellDepth;
     float pathNorm = hT * invSp;
 
-    // Shade the submerged wax wall or 3-faceted septum floor visible THROUGH the transparent honey.
+    // The submerged wall or floor.
     vec3 subNorm = hitSubWall
       ? normalize(vSub.wallNormal - nM * dot(vSub.wallNormal, nM) + vec3(1e-5))
       : normalize(nM + vSub.wallNormal * 0.35);
     float subNdl = clamp((dot(subNorm, toLight) + 0.45) / 1.45, 0.0, 1.0);
     float subGrain = hcNoiseVal(pSubEnd * (2.8 * invSp)) * 0.16 - 0.08;
-    // Deep syrupy depth darkening down the submerged cell shaft & corners.
+    // Darker deeper down and in corners.
     float subOcc = exp(-subDepthNorm * 2.45) * mix(1.0, 0.62, vSub.corner);
     // Neutral cream: the honey in front gives the colour.
     vec3 subLight = ambient * 0.5 + uKey * transKey * subNdl * 0.7;
     vec3 subWaxCol = mix(vec3(0.04, 0.035, 0.03), vec3(0.85, 0.78, 0.62), subOcc) * subLight;
     subWaxCol *= (1.0 + subGrain);
     if (!hitSubWall) {
-      // Glowing backlit golden-amber caustic pool on the submerged cell bottom.
+      // Light through the honey pooling on the floor.
       float centerGlow = smoothstep(0.06, 0.36, vSub.wallDist);
       subWaxCol += vec3(1.0, 0.9, 0.7) * uKey * (0.28 + 0.72 * centerGlow) * transKey * (0.45 + 0.85 * phaseKey) * uSssStrength;
     } else {
-      // Warm amber transmission through the submerged thin wax wall.
+      // Light through the thin wall.
       subWaxCol += vec3(1.0, 0.9, 0.7) * uKey * 0.36 * transKey * (0.35 + 0.65 * phaseKey) * uSssStrength;
     }
 
-    // Rich syrupy Beer-Lambert spectral absorption through clear amber honey (shallow = bright gold, deep = rich amber).
+
     // About the honey's own colour at a short path, deepening with depth; blue floored, since AgX turns pure orange salmon.
     vec3 sigmaLiquid = -log(max(uHoneyColor, vec3(0.02))) * 1.0;
     vec3 liquidTrans = exp(-sigmaLiquid * (0.5 + pathNorm));
 
-    // Subtle glowing amber in-scattering trapped inside the liquid honey volume.
     vec3 sssH = (transKey * phaseKey * 1.05 * uKey + transView * ambient * 0.25) * uSssStrength;
     vec3 inScatter = uHoneyColor * (1.0 - dot(liquidTrans, vec3(0.3333))) * (0.1 + sssH * 0.5);
 
     honeyEmissive = subWaxCol * liquidTrans * (0.12 + 0.24 * uSssStrength) + inScatter * 0.3;
   }
 
-  // Feed true PBR surface properties into PipelineMaterial so PCSS shadows, GTAO/SSAO,
-  // screen-space GI bounce, studio IBL, and GGX specular all light the honeycomb natively!
+
   // Dry comb: matte, with pale dust settled on the rims and floors. Full comb: rims glazed with honey.
   float waxRough = mix(0.48, 0.84, uDry);
   float dust = smoothstep(0.55, 0.75, hcNoiseVal(pHit * (6.0 * invSp))) * uDry * (0.5 + 0.5 * rimTop + 0.5 * depthNorm);
@@ -606,7 +594,6 @@ class HoneycombMeshRenderer {
       uDry: { value: 0 },
       uSssStrength: { value: 1.18 },
       uGlassCase: { value: 0.0 },
-      uRdScale: { value: 0.24 },
       uWaxColor: { value: new Color("#d8a43b") },
       uWaxRimColor: { value: new Color("#f8e4a0") },
       uHoneyColor: { value: new Color("#f59e08") },
@@ -631,7 +618,6 @@ class HoneycombMeshRenderer {
         uHoneyFill: this.uniforms.uHoneyFill,
         uDry: this.uniforms.uDry,
         uSssStrength: this.uniforms.uSssStrength,
-        uRdScale: this.uniforms.uRdScale,
         uWaxColor: this.uniforms.uWaxColor,
         uWaxRimColor: this.uniforms.uWaxRimColor,
         uHoneyColor: this.uniforms.uHoneyColor,
@@ -723,6 +709,7 @@ void surface(inout Surface s) {
     this.group.updateMatrixWorld(true);
     this.uniforms.objectCenter.value.setFromMatrixPosition(this._objMat);
     this.uniforms.objectScale.value = scale;
+    if (this.caseShadow) this.caseShadow.visible = this.uniforms.uGlassCase.value > 0.001;
     this.uniforms.uObjectInverse.value.copy(this._objMat).invert();
     this.uniforms.uObjectRotation.value.setFromMatrix4(this._rotMat);
   }

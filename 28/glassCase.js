@@ -1,10 +1,4 @@
-// Physically grounded analytic glass/acrylic vitrine pass (Pipeline.composite, 0ms when off).
-// Traces the exact analytic shapeSdf for front + back faces with:
-//   - Foreground-safe dual-surface refraction (background/plinth refracts cleanly without ever
-//     smearing the foreground honeycomb into empty windows)
-//   - Clean, visible RGB chromatic dispersion on refracted edges & specular bevels
-//   - 2nd-bounce Total Internal Reflection on grazing back faces
-//   - True surface frost (blurring reflections + sampling wax-contact INSIDE the comb boundary)
+// The glass case: a composite pass tracing the shape's distance field, with refraction, dispersion, frost and reflection.
 import {
   WebGLRenderTarget,
   RawShaderMaterial,
@@ -19,7 +13,6 @@ import {
   NoColorSpace,
   Matrix4,
   Matrix3,
-  Vector2,
   Vector3,
   Color,
   Data3DTexture,
@@ -42,7 +35,6 @@ uniform mat4 inverseViewProjection;
 uniform mat4 viewProjection;
 uniform mat4 inverseProjection;
 uniform vec3 cameraPos;
-uniform vec2 sceneSize;
 
 uniform mat4 objectInverse;
 uniform mat3 objectRotation;
@@ -81,7 +73,7 @@ float linearSceneDist(vec2 uv) {
   return length(v.xyz / v.w);
 }
 
-// Trace outward from inside the glass shell to find the exact back face exit point.
+// From inside the shell, the distance to its far side.
 float traceExit(vec3 ro, vec3 rd, float maxT) {
   float t = 0.03;
   for (int i = 0; i < 28; i++) {
@@ -96,8 +88,7 @@ float traceExit(vec3 ro, vec3 rd, float maxT) {
   return t;
 }
 
-// Sample the background/plinth behind the glass along a refracted ray.
-// Strictly rejects any pixel belonging to the closer foreground honeycomb mesh (zero smearing!).
+// The scene behind the glass along a refracted ray; pixels of the comb in front are rejected, not smeared.
 vec3 sampleBehindGlass(vec3 worldExit, vec3 worldDir, float minBgDist, float rough) {
   vec4 clip = viewProjection * vec4(worldExit + worldDir * 1.4, 1.0);
   vec2 uv = clip.xy / clip.w * 0.5 + 0.5;
@@ -106,14 +97,13 @@ vec3 sampleBehindGlass(vec3 worldExit, vec3 worldDir, float minBgDist, float rou
   vec3 envCol = env(worldDir, rough);
   if (on < 0.01) return envCol;
   float dSample = linearSceneDist(uv);
-  // Only accept pixels that are genuinely behind the glass back face (plinth/floor/backdrop),
-  // never foreground honeycomb!
+  // Only what lies behind the back face.
   float isBg = smoothstep(minBgDist - 0.12, minBgDist + 0.18, dSample);
   vec3 sceneCol = textureLod(tScene, clamp(uv, 0.002, 0.998), 0.0).rgb;
   return mix(envCol, sceneCol, on * isBg);
 }
 
-// Sample the honeycomb inside the glass with depth-guarded refractive UV offset (zero silhouette halos).
+// The comb inside, at a refracted offset, trusted only where its depth matches.
 vec3 sampleInteriorComb(vec2 uv, float refDist, vec3 fallbackCol) {
   vec2 c = clamp(uv, 0.002, 0.998);
   float dS = linearSceneDist(c);
@@ -149,8 +139,7 @@ void main() {
 
   float sceneDist = linearSceneDist(vUv);
 
-  // Sphere-trace ONLY the exact analytic outer glass shell (offset slightly outside the comb).
-  // Rays grazing a face creep along it: a larger minimum step and a bisection once inside, so silhouettes never miss.
+  // The shell, just outside the comb's bounds.
   float t = tNear;
   float tPrev = tNear;
   bool hit = false;
@@ -183,7 +172,7 @@ void main() {
   vec3 nEntry = shapeNormal(pEntry);
   float ndv = clamp(-dot(rd, nEntry), 0.0, 1.0);
 
-  // Physical IOR & spectral RGB chromatic dispersion.
+  // IOR per channel for dispersion.
   float iorG = uGlassIor;
   float disp = uDispersion * uGlassCase;
   float iorR = max(1.02, iorG - disp * 0.032);
@@ -200,16 +189,16 @@ void main() {
   if (dot(dirR, dirR) < 0.01) dirR = dirG;
   if (dot(dirB, dirB) < 0.01) dirB = dirG;
 
-  // Trace to the back face of the glass shell along dirG to measure glass path & exit normal.
+  // The far side along the green ray: path length and exit normal.
   float tExit = traceExit(pEntry - nEntry * 0.005, dirG, 2.6);
   vec3 pExit = pEntry + dirG * tExit;
   vec3 nExit = shapeNormal(pExit);
   float backWorldDist = (t + tExit) * objectScale;
 
-  // Smoothly distinguish interior honeycomb pixels vs empty glass windows looking straight through.
+  // Comb seen through the glass, or empty glass looking through to the room.
   float isEmptyWindow = smoothstep(backWorldDist - 0.14, backWorldDist + 0.06, sceneDist);
 
-  // 1) Interior honeycomb refraction: subtle magnification + clean RGB dispersion along curved faces.
+  // The comb: slight magnification, dispersion along curved faces.
   vec3 worldHit = cameraPos + rayWorld * sceneDist;
   float insideDist = clamp(sceneDist - t * objectScale, 0.02, 0.35);
   float mag = insideDist * 0.32;
@@ -221,7 +210,7 @@ void main() {
   combRefr.g = sampleInteriorComb(cG.xy / cG.w * 0.5 + 0.5, sceneDist, baseCol).g;
   combRefr.b = sampleInteriorComb(cB.xy / cB.w * 0.5 + 0.5, sceneDist, baseCol).b;
 
-  // 2) Empty glass window refraction: true dual-surface prism refraction + TIR on the back face!
+  // Empty glass: refraction through both faces, total internal reflection at grazing exits.
   vec3 emptyRefr = baseCol;
   if (isEmptyWindow > 0.01) {
     // TIR is decided once, from green: per-channel decisions send each channel to a different part of the scene.
@@ -248,7 +237,7 @@ void main() {
     emptyRefr.g = sampleBehindGlass(worldExit, objectRotation * outG, backWorldDist, bgRough).g;
     emptyRefr.b = sampleBehindGlass(worldExit, objectRotation * outB, backWorldDist, bgRough).b;
 
-    // Physical back-face Fresnel & Total Internal Reflection sheen.
+    // Back-face Fresnel and total internal reflection.
     float cosExit = clamp(-dot(dirG, nExit), 0.0, 1.0);
     float backF = f0 + (1.0 - f0) * pow(1.0 - cosExit, 4.5);
     vec3 tirRefl = env(objectRotation * reflect(dirG, -nExit), 0.04 + uGlassFrost * 0.32);
@@ -257,16 +246,16 @@ void main() {
 
   vec3 refracted = mix(combRefr, emptyRefr, isEmptyWindow);
 
-  // Subtle Beer-Lambert optical tint controlled by Glass tint slider (clear crystal -> warm smoked glass).
+  // Absorption, from clear to smoked by Glass tint.
   vec3 absorb = mix(vec3(0.02, 0.025, 0.035), vec3(0.18, 0.28, 0.55), uGlassTint);
   refracted *= exp(-absorb * (0.35 + tExit * 0.65));
 
-  // Front-face studio reflection (roughness driven directly by Glass frost slider!).
+  // Front reflection, blurred by Glass frost.
   float reflRough = 0.025 + uGlassFrost * 0.42;
   vec3 rWorld = objectRotation * reflect(rd, nEntry);
   vec3 refl = env(rWorld, reflRough);
 
-  // Crisp beveled polyhedron edge highlight with visible RGB prism dispersion!
+  // Edge highlight with a dispersion fringe.
   float edgeCurv = smoothstep(0.05, 0.30, length(fwidth(nEntry)));
   vec3 prismEdge = vec3(
     env(objectRotation * reflect(rd, normalize(nEntry + vec3(0.025, 0.0, 0.0))), reflRough + 0.03).r,
@@ -275,13 +264,11 @@ void main() {
   );
   refl = mix(refl, prismEdge * 1.25, edgeCurv * clamp(disp, 0.0, 1.5) * 0.65);
 
-  // Sample tVolume slightly INSIDE the comb boundary (pEntry - nEntry * 0.045) so wax-contact frost
-  // actually detects where honeycomb lobes press up against the glass wall (Images 1 & 3)!
+  // Frost is stronger where the comb presses against the glass (sampled just inside the shell).
   vec3 pInner = pEntry - nEntry * 0.045;
   vec4 gVol = textureLod(tVolume, clamp(pInner * INV + 0.5, 0.004, 0.996), 0.0);
   float waxTouch = smoothstep(0.36, 0.56, gVol.r);
 
-  // Apply frost haze (stronger on frosted glass and where beeswax presses against the glass).
   vec3 frostCol = env(objectRotation * nEntry, 0.78) * 0.55 + uWaxRimColor * (0.35 + 0.45 * waxTouch);
   float frostAmt = clamp(uGlassFrost * (0.14 + 0.46 * waxTouch) + waxTouch * 0.16 * uGlassFrost, 0.0, 0.68);
   vec3 glassCol = mix(refracted, frostCol, frostAmt);
@@ -325,7 +312,6 @@ class GlassCasePass {
       viewProjection: { value: new Matrix4() },
       inverseProjection: { value: new Matrix4() },
       cameraPos: { value: new Vector3() },
-      sceneSize: { value: new Vector2(1, 1) },
       objectInverse: { value: new Matrix4() },
       objectRotation: { value: new Matrix3() },
       objectCenter: { value: new Vector3(0, 0.85, 0) },
@@ -378,7 +364,6 @@ class GlassCasePass {
     this.uniforms.tShapeSdf.value = this._grids[name];
   }
 
-
   syncFrom(honeycomb) {
     this.uniforms.tVolume.value = honeycomb.uniforms.tVolume.value;
     this.uniforms.objectInverse.value.copy(honeycomb.uniforms.uObjectInverse.value);
@@ -396,7 +381,6 @@ class GlassCasePass {
     }
     this.uniforms.tScene.value = hdr;
     this.uniforms.tDepth.value = depthTexture;
-    this.uniforms.sceneSize.value.set(width, height);
     this.uniforms.cameraPos.value.copy(camera.position);
 
     this._vp.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse);

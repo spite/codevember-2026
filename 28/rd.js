@@ -53,70 +53,8 @@ function blur3D(src, dst, tmpA, tmpB, G, r) {
 }
 
 // Zeroes every solid piece but the largest, so nothing floats.
-function keepLargest(smooth, iso, G) {
-  const G2 = G * G;
-  const label = new Int32Array(smooth.length);
-  const stack = new Int32Array(smooth.length);
-  let best = 0;
-  let bestSize = 0;
-  let next = 1;
-  for (let i = 0; i < smooth.length; i++) {
-    if (label[i] || smooth[i] <= iso) continue;
-    let top = 0;
-    let size = 0;
-    stack[top++] = i;
-    label[i] = next;
-    while (top) {
-      const c = stack[--top];
-      size++;
-      const x = c % G;
-      const y = ((c / G) | 0) % G;
-      const z = (c / G2) | 0;
-      const nb = [x > 0 ? c - 1 : -1, x < G - 1 ? c + 1 : -1, y > 0 ? c - G : -1, y < G - 1 ? c + G : -1, z > 0 ? c - G2 : -1, z < G - 1 ? c + G2 : -1];
-      for (const n of nb) {
-        if (n < 0 || label[n] || smooth[n] <= iso) continue;
-        label[n] = next;
-        stack[top++] = n;
-      }
-    }
-    if (size > bestSize) {
-      bestSize = size;
-      best = next;
-    }
-    next++;
-  }
-  for (let i = 0; i < smooth.length; i++) if (label[i] && label[i] !== best) smooth[i] = Math.min(smooth[i], iso * 0.5);
-}
-
-function maxFilter3D(src, dst, tmpA, tmpB, G, r) {
-  const G2 = G * G;
-  const lo = (i) => Math.max(0, i - r);
-  const hi = (i) => Math.min(G - 1, i + r);
-  for (let z = 0; z < G; z++)
-    for (let y = 0; y < G; y++)
-      for (let x = 0; x < G; x++) {
-        let m = 0;
-        for (let d = lo(x); d <= hi(x); d++) m = Math.max(m, src[z * G2 + y * G + d]);
-        tmpA[z * G2 + y * G + x] = m;
-      }
-  for (let z = 0; z < G; z++)
-    for (let y = 0; y < G; y++)
-      for (let x = 0; x < G; x++) {
-        let m = 0;
-        for (let d = lo(y); d <= hi(y); d++) m = Math.max(m, tmpA[z * G2 + d * G + x]);
-        tmpB[z * G2 + y * G + x] = m;
-      }
-  for (let z = 0; z < G; z++)
-    for (let y = 0; y < G; y++)
-      for (let x = 0; x < G; x++) {
-        let m = 0;
-        for (let d = lo(z); d <= hi(z); d++) m = Math.max(m, tmpB[d * G2 + y * G + x]);
-        dst[z * G2 + y * G + x] = m;
-      }
-}
-
 // Grows the pattern and returns { G, smooth (Float32 V, blurred), data (RGBA8 volume), iso }.
-function growComb({ shape, edge = 0.03, preset = "labyrinth", seed = 28, F, k, steps, iso, seedFreq, G, core = 0, keep = 0 }) {
+function growComb({ shape, edge = 0.03, preset = "labyrinth", seed = 28, F, k, steps, iso, seedFreq, G }) {
   const base = RD_PRESETS[preset] ?? RD_PRESETS.labyrinth;
   F ??= base.F;
   k ??= base.k;
@@ -193,14 +131,6 @@ function growComb({ shape, edge = 0.03, preset = "labyrinth", seed = 28, F, k, s
   for (let i = 0; i < G3; i++) raw[i] = mask[i] ? v[i] : 0;
   const smooth = new Float32Array(G3);
   blur3D(raw, smooth, tmpA, tmpB, G, 1);
-  // V relative to its local peak: the comb is the core of each ridge, so thinning it keeps it connected.
-  if (core) {
-    const peak = new Float32Array(G3);
-    maxFilter3D(smooth, raw, tmpA, tmpB, G, 3);
-    blur3D(raw, peak, tmpA, tmpB, G, 2);
-    for (let i = 0; i < G3; i++) smooth[i] = peak[i] > 0.05 ? (smooth[i] / peak[i]) * 0.5 : 0;
-  }
-  if (keep) keepLargest(smooth, iso, G);
   const macro = new Float32Array(G3);
   blur3D(smooth, macro, tmpA, tmpB, G, 2);
   const thick = new Float32Array(G3);
