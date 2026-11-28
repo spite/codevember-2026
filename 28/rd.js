@@ -52,7 +52,6 @@ function blur3D(src, dst, tmpA, tmpB, G, r) {
       }
 }
 
-// Zeroes every solid piece but the largest, so nothing floats.
 // Grows the pattern and returns { G, smooth (Float32 V, blurred), data (RGBA8 volume), iso }.
 function growComb({ shape, edge = 0.03, preset = "labyrinth", seed = 28, F, k, steps, iso, seedFreq, G }) {
   const base = RD_PRESETS[preset] ?? RD_PRESETS.labyrinth;

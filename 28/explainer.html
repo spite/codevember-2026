@@ -1,0 +1,1461 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<script src="../modules/theme.js"></script><script src="../modules/page.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>How Hive Grows</title>
+<meta name="description" content="How Codevember 2026 day 28, Hive, grows honeycomb inside a geometric form: a 3D Gray-Scott reaction-diffusion splits the shape into two channels, the sheet between them becomes the comb, cell sites are relaxed over it into a hexagonal packing, and the fragment shader marches into a 3D Voronoi of those sites to draw walls, honey and caps, lit through the wax, in a gallery whose light follows the honey, with an optional traced glass case.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Beeswax cream, honey amber, a white gallery that dims to a warm pool. */
+:root {
+  --bg: #efeae2;
+  --panel: #f7f4ee;
+  --ink: #1c1813;
+  --muted: #6a6155;
+  --line: #ddd5c8;
+  --accent: #b2660a;
+  --accent2: #8c5a1e;
+  --stage: #1a1511;
+  --stage-ink: #c4b7a4;
+  --stage-line: #3b3128;
+  --wax: #e8cf9a;
+  --rim: #f6e6c0;
+  --honey: #f0960c;
+  --deep: #5a2604;
+  --glow: #ffcb36;
+  --cool: #86a8cc;
+  --gallery: #ece9e4;
+  --display: "Bricolage Grotesque", "Avenir Next", "Segoe UI", system-ui, sans-serif;
+  --text: "Literata", Georgia, "Times New Roman", serif;
+  --mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #12100d; --panel: #1b1814; --ink: #ede6db; --muted: #a29684; --line: #2f2922;
+    --accent: #f0a640; --accent2: #d8aa6c; --stage: #0c0a08; --stage-ink: #b8ab97; --stage-line: #2e2720;
+    --cool: #93b3d6;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #12100d; --panel: #1b1814; --ink: #ede6db; --muted: #a29684; --line: #2f2922;
+  --accent: #f0a640; --accent2: #d8aa6c; --stage: #0c0a08; --stage-ink: #b8ab97; --stage-line: #2e2720;
+  --cool: #93b3d6;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--ink); font: 400 17px/1.62 var(--text); margin: 0;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 0 64px;
+}
+main { max-width: 1060px; margin: 0 auto; display: flex; flex-direction: column; gap: 72px; }
+.col { max-width: 680px; }
+h1, h2, h3 { font-family: var(--display); text-wrap: balance; margin: 0; line-height: 1.05; }
+h1 { font-weight: 800; font-size: clamp(44px, 9vw, 104px); letter-spacing: -0.035em; }
+h2 { font-weight: 700; font-size: clamp(28px, 4.4vw, 42px); letter-spacing: -0.02em; }
+h3 { font-weight: 700; font-size: 19px; letter-spacing: -0.005em; }
+p { margin: 0; }
+.prose { display: flex; flex-direction: column; gap: 16px; }
+.eyebrow { font: 600 12px/1 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.eyebrow b { color: var(--accent); font-weight: 600; }
+code, .mono { font-family: var(--mono); font-size: 0.84em; }
+code { background: color-mix(in srgb, var(--ink) 7%, transparent); padding: 0.08em 0.35em; border-radius: 3px; }
+a { color: var(--accent); }
+a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 2px; }
+section { display: flex; flex-direction: column; gap: 24px; }
+.hero { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: 40px; align-items: end; padding-top: 48px; }
+.hero .lede { font-size: 20px; line-height: 1.5; max-width: 34ch; }
+.hero-text { display: flex; flex-direction: column; gap: 24px; min-width: 0; }
+.hero h1 .glow { color: var(--accent); }
+@supports ((background-clip: text) or (-webkit-background-clip: text)) {
+  .hero h1 .glow { background: linear-gradient(100deg, var(--accent) 10%, var(--glow) 95%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+}
+.hero figure { margin: 0; position: relative; }
+.hero img { display: block; width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; border-radius: 2px; background: var(--stage); }
+.hero figcaption { font: 400 12px/1.4 var(--mono); color: var(--muted); margin-top: 8px; }
+.live { font: 600 14px/1 var(--mono); display: inline-flex; gap: 8px; align-items: center; text-decoration: none; }
+.meta { display: flex; flex-wrap: wrap; gap: 8px 20px; font: 400 13px/1.3 var(--mono); color: var(--muted); }
+.meta span b { color: var(--ink); font-weight: 600; }
+.fig { background: var(--panel); border-radius: 4px; padding: 24px; display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.fig-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 24px; align-items: baseline; }
+.fig-cap { font-size: 14.5px; line-height: 1.5; color: var(--muted); max-width: 70ch; }
+.fig canvas { display: block; width: 100%; max-width: 100%; touch-action: pan-y; border-radius: 3px; background: var(--stage); }
+.controls { display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: center; font: 400 13px/1.2 var(--mono); color: var(--muted); }
+.controls label { display: flex; gap: 10px; align-items: center; }
+.controls output { color: var(--ink); min-width: 3ch; font-variant-numeric: tabular-nums; }
+.controls select { font: 400 13px/1 var(--mono); color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 3px; padding: 5px 6px; }
+input[type="range"] { accent-color: var(--accent); width: 130px; }
+input[type="checkbox"] { accent-color: var(--accent); }
+button { font: 600 13px/1 var(--mono); color: var(--bg); background: var(--ink); border: 0; border-radius: 3px; padding: 9px 14px; cursor: pointer; }
+button.ghost { background: transparent; color: var(--ink); box-shadow: inset 0 0 0 1px var(--line); }
+button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.readout { display: flex; flex-wrap: wrap; gap: 6px 22px; font: 400 13px/1.3 var(--mono); color: var(--muted); font-variant-numeric: tabular-nums; }
+.readout b { color: var(--ink); font-weight: 600; }
+.facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
+.fact { background: var(--panel); border-radius: 4px; padding: 14px 16px; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.fact b { font: 700 15px/1.2 var(--display); }
+.fact span { font-size: 14px; line-height: 1.45; color: var(--muted); }
+.fact code { font-size: 12.5px; }
+.formula { font: 400 14px/1.6 var(--mono); background: var(--panel); border-radius: 4px; padding: 14px 16px; overflow-x: auto; white-space: pre; }
+.formula .c { color: var(--muted); }
+.table-wrap { overflow-x: auto; background: var(--panel); border-radius: 4px; }
+table { border-collapse: collapse; width: 100%; font: 400 14px/1.4 var(--mono); font-variant-numeric: tabular-nums; }
+th, td { text-align: left; padding: 9px 14px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+th { font-weight: 600; color: var(--muted); font-size: 12px; letter-spacing: 0.04em; text-transform: uppercase; }
+td.num, th.num { text-align: right; }
+td.wrap { white-space: normal; min-width: 260px; }
+tr:last-child td { border-bottom: 0; }
+.swatch { display: inline-block; width: 12px; height: 12px; border-radius: 2px; vertical-align: -1px; margin-right: 6px; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink) 20%, transparent); }
+footer { font: 400 13px/1.6 var(--mono); color: var(--muted); border-top: 1px solid var(--line); padding-top: 20px; }
+footer ul { margin: 8px 0 12px; padding-left: 18px; }
+@media (max-width: 760px) {
+  .hero { grid-template-columns: minmax(0, 1fr); padding-top: 28px; gap: 28px; }
+  .fig { padding: 16px; }
+  main { gap: 56px; }
+}
+.keys { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 6px 24px; font-size: 15px; line-height: 1.45; margin: 0; padding: 0; list-style: none; }
+.keys li { padding: 6px 0; border-bottom: 1px solid var(--line); }
+.keys b { font: 600 13px/1 var(--mono); }
+</style>
+</head>
+<body>
+<main>
+  <header class="hero">
+    <div class="hero-text">
+      <div class="eyebrow"><a href="../">Codevember 2026</a> · <b>Day 28</b> · Hive</div>
+      <h1>How Hive <span class="glow">grows</span></h1>
+      <p class="lede">Bees will build comb inside whatever you give them, and artists have given them acrylic cases, glass jars and sculpted forms. The day grows the comb itself: a reaction-diffusion fills a geometric shape, the sheet between its two channels becomes wax, cell sites are spread over that sheet into a hexagonal packing, and every cell, wall and drop of honey is drawn in the fragment shader by marching into a 3D Voronoi of those sites. Each piece is somewhere between dry, dusty wax in a white gallery and full, capped comb glowing under a warm key in a dark room.</p>
+      <a class="live" href="./">See it live <svg viewBox="0 0 12 12" width="11" height="11" aria-hidden="true"><path d="M3 1.8v8.4c0 .5.5.8.9.5l6.6-4.2a.6.6 0 0 0 0-1L3.9 1.3c-.4-.3-.9 0-.9.5z" fill="currentColor"/></svg></a>
+    </div>
+    <figure>
+      <img src="../screenshots/28.jpg" width="1080" height="1080" alt="Curved sheets of honeycomb, cells full of amber honey, grown inside a geometric form on a white plinth in a warm, dim room." fetchpriority="high" decoding="async">
+      <figcaption>Wildflower honey in a comb grown inside a dodecahedron, at rest on the plinth.</figcaption>
+    </figure>
+  </header>
+
+  <!-- 1. The idea -->
+  <section>
+    <div class="col prose">
+      <div class="eyebrow">The idea</div>
+      <h2>Comb in a shape</h2>
+      <p>Wild comb hangs in curved, parallel sheets, each one a wall of cells on both sides of a thin wax septum, with bee-sized gaps between the sheets and passages through them. Given a container, bees fill it that way, and where a sheet meets the container's wall they attach it flat against it. That is the look here: a recognisable form (a dodecahedron, a torus, Suzanne, a skull) filled with curved sheets of comb, cut flat at the faces so the shape still reads, on a plinth.</p>
+      <p>The work splits in two. A worker builds the piece's geometry once per change: a reaction-diffusion inside the shape, a sheet extracted from it, a light mesh, and a few thousand cell sites relaxed over its surface. The page then draws it with a single material whose fragment shader does what a mesh of cells would: it marches into the cells, finds the wall, the floor, the honey or the cap, and lights the wax by how much comb the light has to cross.</p>
+    </div>
+    <div class="facts">
+      <div class="fact"><b>10 × 3 × 4</b><span>Ten shapes, three reaction-diffusion patterns and four honeys, at any fill from bone dry to capped.</span></div>
+      <div class="fact"><b>36³ to 80³</b><span>A 36³ or 40³ reaction-diffusion grows the pattern; surface nets on an 80³ grid mesh the sheet.</span></div>
+      <div class="fact"><b>22 steps a pixel</b><span>The cell march on high quality, two bisections, five more through the honey (14, 1 and 3 below high).</span></div>
+    </div>
+  </section>
+
+  <!-- 2. Shapes -->
+  <section>
+    <div class="col prose">
+      <div class="eyebrow">The forms · <b>shapes.js</b></div>
+      <h2>Ten distance fields</h2>
+      <p>Every shape is a signed distance function, written twice: once in JavaScript for the worker that grows the comb, once in GLSL for the glass case and the room's contact shading. All live in a box of ±1.12 (<code>EXTENT</code>), which is also the extent of every grid that follows. The piece is drawn at 1.12× that size, so a shape is about two units across on a plinth two units wide.</p>
+      <p>The three polyhedra are intersections of slabs, <code>|p · n| − r</code> for each face normal <code>n</code>, and the intersection is a <b>log-sum-exp</b> smooth maximum rather than a plain one: <code>top + k · log Σ e<sup>(dᵢ − top)/k</sup></code>, with <code>k</code> half the edge rounding (0.015 for the default edge of 0.03). Subtracting the largest term first keeps the exponentials in range. It rounds every edge and vertex by the same small radius, so the comb's flat cut against a face ends in a soft bevel instead of a knife edge.</p>
+    </div>
+    <div class="table-wrap"><table>
+      <thead><tr><th>shape</th><th>distance function</th><th class="num">size</th></tr></thead>
+      <tbody>
+        <tr><td>dodecahedron</td><td class="wrap">6 slab normals of the form (0, ±1, φ) and permutations, smooth max</td><td class="num">inradius 0.76</td></tr>
+        <tr><td>icosahedron</td><td class="wrap">10 slab normals, the (±1, ±1, ±1) diagonals and (0, 1/φ, φ) permutations</td><td class="num">inradius 0.78</td></tr>
+        <tr><td>octahedron</td><td class="wrap">4 slab normals, the cube's diagonals</td><td class="num">inradius 0.64</td></tr>
+        <tr><td>cube</td><td class="wrap">rounded box, corner radius max(edge, 0.015)</td><td class="num">half-size 0.66</td></tr>
+        <tr><td>sphere</td><td class="wrap"><code>|p| − r</code></td><td class="num">r 0.88</td></tr>
+        <tr><td>torus</td><td class="wrap">ring in the xy plane, facing the camera</td><td class="num">0.58 / 0.34</td></tr>
+        <tr><td>cylinder</td><td class="wrap">rounded cylinder, rim radius max(edge, 0.03)</td><td class="num">r 0.58, half 0.78</td></tr>
+        <tr><td>amphora</td><td class="wrap">a body (r 0.56, half 0.62, rim 0.14) and a neck (r 0.24, half 0.30, rim 0.04) joined by a smooth minimum of 0.26</td><td class="num">1.84 tall</td></tr>
+        <tr><td>Suzanne</td><td class="wrap">the shared 96³ half-float distance field, tilted −0.37 rad about x so she faces forward</td><td class="num">grid</td></tr>
+        <tr><td>skull</td><td class="wrap">day 25's two fields (cranium and jaw), made solid and smoothed, below</td><td class="num">grid</td></tr>
+      </tbody>
+    </table></div>
+    <div class="col prose">
+      <p>The two grid shapes are baked onto a 96³ grid over the same box (a cell of 0.0233), loaded the first time they are asked for, and read with trilinear filtering; past the grid's edge the field is its edge value plus the distance to the edge, so it stays continuous. A failed download is not cached, so the next build tries again.</p>
+      <p>The <b>skull</b> starts from day 25's distance fields: one for the cranium and upper teeth and one for the jaw, 8-bit quantized on 3 mm grids, in metres. The worker decodes both, finds the bounds of the bone itself (the voxels with negative distance, not the padded grids), centres it and scales it so its largest half-extent is 0.86, and takes the minimum of the two fields. A skull is a shell, though, full of cavities that would fill with comb, so it is made <b>solid</b>: a flood fill from the grid's border spreads through every voxel a ball of 2 cm (in the skull's own size) could reach without touching bone, and everything it can't reach becomes inside. A second, smaller flood, with a ball of 8 mm, reaches a further 4 cm in from there, so the eye sockets and the nose stay open while the cranium, deep behind them, stays filled. A few layers then grow back over the band the ball was too large to enter, so the solid meets the real surface. Finally three passes of a separable 3-tap box blur round off the scan's pits and the grid's steps, which would otherwise read as noise in the comb's cut and through the glass.</p>
+      <p>Where a shape rests is found once, by scanning it on a 0.035 grid for its lowest inside point. The plinth's top is at <code>y = 0</code>, and the piece is placed so that point touches it.</p>
+    </div>
+  </section>
+
+  <!-- 3. Reaction-diffusion -->
+  <section>
+    <div class="col prose">
+      <div class="eyebrow">The pattern · <b>rd.js</b></div>
+      <h2>Gray-Scott, inside the shape</h2>
+      <p>The comb's layout comes from a <b>Gray-Scott reaction-diffusion</b>: two chemicals, <code>u</code> and <code>v</code>, on a grid, where <code>v</code> eats <code>u</code> to make more of itself, <code>u</code> is fed back in at rate <code>F</code> and <code>v</code> is removed at rate <code>F + k</code>. Depending on those two rates the pattern settles into spots, worms or labyrinths. In three dimensions, with the right rates, it settles into <b>sheets</b>: interleaved layers of high and low <code>v</code>, like the gaps and walls of wild comb.</p>
+    </div>
+    <div class="formula"><span class="c">// one explicit step per voxel, ∇² = mean of the 6 face neighbours − centre</span>
+u' = clamp(u + 0.84 ∇²u − u v² + F (1 − u))
+v' = clamp(v + 0.42 ∇²v + u v² − (F + k) v)</div>
+    <div class="col prose">
+      <p>The grid spans the shape's ±1.12 box at 36³ (a voxel of 0.062) or 40³ (0.056). Only voxels inside the shape, plus a voxel and a half of margin past its faces, take part; a neighbour outside counts as the centre itself, a <b>zero-flux</b> boundary, so the pattern meets the faces instead of being drained by them. The margin lets the pattern run into the faces, to be cut flat there later. Active voxels are listed once, so each step only visits the inside.</p>
+      <p>Everything starts at <code>u = 1, v = 0</code>. The reaction is <b>seeded</b> where a gyroid, <code>sin x cos y + sin y cos z + sin z cos x</code>, at a frequency of 6 or 7 per unit with random phases, mixed 0.65 : 0.35 with a second product of sines at 1.5 to 1.7 times the frequency, rises past a threshold: there <code>u</code> is set to 0.5 ± 0.04 and <code>v</code> to 0.25 ± 0.03. The gyroid is itself a surface of interleaved channels, so seeding from it gives the reaction a sheet-like start, and 200 or 220 steps grow that into its own pattern.</p>
+    </div>
+    <div class="table-wrap"><table>
+      <thead><tr><th>pattern</th><th class="num">F</th><th class="num">k</th><th class="num">steps</th><th class="num">grid</th><th class="num">iso</th><th class="num">seed freq · threshold</th></tr></thead>
+      <tbody>
+        <tr><td>Wild sheets</td><td class="num">0.0545</td><td class="num">0.0620</td><td class="num">200</td><td class="num">36³</td><td class="num">0.22</td><td class="num">6.0 · 0.26</td></tr>
+        <tr><td>Coral comb</td><td class="num">0.0505</td><td class="num">0.0616</td><td class="num">200</td><td class="num">36³</td><td class="num">0.22</td><td class="num">6.0 · 0.26</td></tr>
+        <tr><td>Labyrinth</td><td class="num">0.0390</td><td class="num">0.0592</td><td class="num">220</td><td class="num">40³</td><td class="num">0.15</td><td class="num">7.0 · 0.30</td></tr>
+      </tbody>
+    </table></div>
+    <div class="col prose">
+      <p>The result is blurred three times with separable box blurs: radius 1 for <code>smooth</code> (the field the sheet is taken from), then radius 2 twice for a wide average that says how much comb surrounds a point. The <code>iso</code> level splits <code>smooth</code> into its two channels: above it is one, below it the other. The comb is the surface between them.</p>
+    </div>
+    <div class="fig">
+      <div class="fig-head"><h3>A slice of the reaction</h3>
+        <div class="controls">
+          <label>shape <select id="rdS"><option value="dodecahedron" selected>dodecahedron</option><option value="torus">torus</option><option value="sphere">sphere</option><option value="cube">cube</option><option value="octahedron">octahedron</option><option value="icosahedron">icosahedron</option><option value="cylinder">cylinder</option><option value="bottle">amphora</option></select></label>
+          <label>pattern <select id="rdP"><option value="ribbons" selected>Wild sheets</option><option value="coral">Coral comb</option><option value="labyrinth">Labyrinth</option></select></label>
+          <label>grid <select id="rdG"><option value="1" selected>the day's</option><option value="3">3× finer</option></select></label>
+          <button id="rdR" class="ghost">run</button>
+          <button id="rdN" class="ghost">new seed</button>
+        </div>
+      </div>
+      <canvas id="rdFig" aria-label="Two square panels of a slice through the shape. Left: the concentration of v as the reaction runs, from the seeded start to its final step. Right: the same slice split at the iso level into the two channels, with the thin comb sheet between them."></canvas>
+      <div class="readout" id="rdR2"></div>
+      <p class="fig-cap">The reaction in two dimensions, on the slice z = 0 of the shape, with the day's rates, diffusion and seeding (the 2D Laplacian averages 4 neighbours instead of 6). Left: <code>v</code>, dark to pale, with the shape's outline. Right: <code>smooth</code> split at the iso level, one channel amber and the other blue-grey, and the sheet between them, thickened to the default 0.1, in wax. "3× finer" runs the same reaction at three times the resolution, with nine times the steps at a ninth of the time step, to show what the coarse grid resolves.</p>
+    </div>
+    <div class="col prose">
+      <p>The worker packs the result into an RGBA8 volume at the reaction's own resolution, which the shaders sample with trilinear filtering. Its <b>B</b> channel is where honey pools: the wide average × 1.38 plus <code>smooth</code> × 0.64, weighted down by up to 30% toward the top of the grid, so cells deep in thick, low comb fill first. <b>A</b> holds how close a voxel is to the shape's faces (1 at the face, 0 by 0.24 inside). <b>R</b> and <b>G</b> are rewritten once the sheet exists, below.</p>
+    </div>
+  </section>
+
+  <!-- 4. The sheet -->
+  <section>
+    <div class="col prose">
+      <div class="eyebrow">The sheet · <b>build.worker.js</b></div>
+      <h2>Between the channels</h2>
+      <p>The boundary between the channels is <code>smooth = iso</code>, and <code>|iso − smooth|</code> grows away from it on both sides. That is not a distance yet: its slope depends on how sharply the reaction changes. The worker measures the slope where it matters, averaging <code>|∇smooth|</code> over every voxel within 0.03 of the iso level, and divides by it: <code>S = 1 / mean slope</code>, so <code>|iso − smooth| · S</code> is roughly the distance to the boundary in world units. The comb sheet is then a slab of the chosen thickness around it:</p>
+    </div>
+    <div class="formula">sheet   = |iso − smooth(p)| · S − thickness / 2                        <span class="c">// thickness 0.07–0.2, default 0.1</span>
+holes   = (gyroid(4.2 p + φ) − (1.45 − openings)) / (4.2 × 1.2)
+sheet   = smax(sheet, holes, 0.04)                                     <span class="c">// round openings through it</span>
+recess  = 0.16 · smoothstep(gyroid(2.6 p + φ′), −0.1, 0.5) · smoothstep(y − bottom, 0.06, 0.28)
+comb    = smax(shape, smax(sheet, shape + recess, 0.07), 0.012)        <span class="c">// stopped short in places, cut flat at the faces</span></div>
+    <div class="col prose">
+      <p><b>Holes.</b> Real comb has passages through it, where the bees leave a gap to move between sheets. A second gyroid, slower (4.2 per unit) and on its own random phases, cuts round openings wherever it rises past <code>1.45 − openings</code>: none at 0, since a gyroid barely reaches 1.5, and many at 1. Dividing by 4.2 × 1.2 turns the gyroid into a rough distance, so the smooth maximum of 0.04 rounds the holes' rims.</p>
+      <p><b>The faces.</b> The sheet is intersected with the shape, so it is cut flat wherever it reaches a face, as comb built against glass is. Cut everywhere, though, the shape would read as a solid block of wax. So a third gyroid at 2.6 per unit pushes the face inward by up to 0.16 in about half the places, with a smooth step: there the sheets stop short of the face and curl into it, and the flat cuts become islands. The recess fades out over the lowest 0.28 of the shape, so the bottom face always carries comb and the piece stands on it. The inner intersection's 0.07 blend rounds the sheets where they stop; the outer one, 0.012, keeps the cut at the true face crisp.</p>
+      <p><b>One piece.</b> Cut by holes and faces, a few fragments come loose and would float. The worker samples the comb on a 56³ grid, labels its 6-connected solid pieces with a flood fill, and keeps only the largest. Every other piece is marked, the mark grown by a voxel so it covers the gap between them, and the marks, trilinearly sampled, add 0.3 to the distance: the fragments vanish without a seam on what stays.</p>
+    </div>
+    <div class="fig">
+      <div class="fig-head"><h3>From pattern to comb</h3>
+        <div class="controls">
+          <label>shape <select id="shS"><option value="dodecahedron" selected>dodecahedron</option><option value="torus">torus</option><option value="sphere">sphere</option><option value="cube">cube</option><option value="octahedron">octahedron</option><option value="icosahedron">icosahedron</option><option value="cylinder">cylinder</option><option value="bottle">amphora</option></select></label>
+          <label>step <select id="shL"><option value="0">sheet</option><option value="1">+ holes</option><option value="2" selected>+ recess, cut</option><option value="3">+ one piece</option></select></label>
+          <label>thickness <input id="shT" type="range" min="0.07" max="0.2" step="0.005" value="0.1"><output id="shTo"></output></label>
+          <label>openings <input id="shO" type="range" min="0" max="1" step="0.02" value="0.7"><output id="shOo"></output></label>
+          <label><input id="shC" type="checkbox" checked> channels</label>
+          <button id="shN" class="ghost">new comb</button>
+        </div>
+      </div>
+      <canvas id="sheetFig" aria-label="Two square panels of a slice through the shape. Left: the scaled distance to the boundary between the channels, as contour bands. Right: the comb at the chosen step of its construction, in wax, with removed fragments faint and the shape's outline."></canvas>
+      <div class="readout" id="shR"></div>
+      <p class="fig-cap">The worker's construction on the slice z = 0, from the 2D reaction above (Wild sheets). Left: <code>|iso − smooth| · S</code> in contour bands 0.05 apart, with S measured as the worker does. Right: each step of the sheet's distance function. The slice labels its own pieces, so a sheet that joins the rest out of the plane can show as removed here.</p>
+    </div>
+    <div class="col prose">
+      <p>The volume's <b>R</b> channel is then rewritten from this final distance as <code>0.5 − 4d</code>: 0.5 at the comb's surface, rising inside it. <b>G</b> becomes the comb's <b>optical thickness</b>: a coverage of 1 inside the comb, falling to 0 a voxel outside, blurred by a separable radius-3 box and scaled by 1.6. Those two are what the shaders read to know how much wax light has to cross.</p>
+    </div>
+  </section>
+
+  <!-- 5. Meshing -->
+  <section>
+    <div class="col prose">
+      <div class="eyebrow">The mesh · <b>surfaceNets.js</b></div>
+      <h2>Surface nets at 80³</h2>
+      <p>The comb's distance function is meshed by <b>surface nets</b>: it is evaluated at the nodes of an 80³ grid over the box (a spacing of 0.028); every grid cell whose eight corners don't all share a sign gets one vertex at the average of the points where its crossed edges meet zero, and every grid edge with a sign change emits a quad joining the four cells around it, wound by the sign so it faces out. One <b>Newton step</b> then moves each vertex onto the surface, <code>p −= ∇d · d / |∇d|²</code>, held to half a grid step so it never leaves its cell, and the normal is the gradient there, by central differences 0.012 apart. Indices are 16-bit when the vertex count allows.</p>
+      <p>Surface nets make fewer, better-shaped triangles than marching cubes, and that matters here because the mesh is only a carrier: it marks where the comb's surface is, and the cells are drawn inside it by the shader. The same routine meshes the <b>case</b>, the shape grown by 0.016, on a coarser 44³ grid; that mesh depends only on the shape, so the worker caches it per shape, along with the resting height.</p>
+    </div>
+  </section>
+
+  <!-- 6. Sites -->
+  <section>
+    <div class="col prose">
+      <div class="eyebrow">The cells · <b>voronoiSites.js</b></div>
+      <h2>Packing sites on the sheet</h2>
+      <p>A cell is the region around a <b>site</b>: a point on the comb's surface. Spread sites evenly over the surface and the cells around them, the Voronoi diagram of the sites, come out as near-regular hexagons, which is what bees build too: their cells start round and the wax flows to hexagons as neighbours press together. Cell spacing is <code>0.94 / cell size</code>: 0.059 at the default size of 16, from 0.094 at 10 to 0.043 at 22.</p>
+      <p>The mesh's vertices already lie on the surface, so they are the candidates. They are shuffled with the comb's seed and taken in turn, each accepted only if no site yet is within <b>0.8 × spacing</b> (a Poisson-disc sampling, looked up in a spatial grid), which over-packs the surface a little. Then 40 iterations of <b>relaxation</b> push the sites apart: every pair closer than 1.85 × spacing repels with a steep short-range force,</p>
+    </div>
+    <div class="formula">f(d) = (1 − d / 1.85s)² / max(d / s, 0.35)⁵            <span class="c">// s = spacing, along the line between the pair</span></div>
+    <div class="col prose">
+      <p>Each site's force is projected onto the surface's tangent plane (normals from the gradient, refreshed every 6 iterations) and added to a velocity with momentum, so a site can slide past a defect rather than settle into it. The gain falls from 0.28 to 0.11 spacing over the run and the largest move from 0.22 to 0.05 spacing; the drag is 0.68 for 26 iterations and 0.42 for the last 14, large damped moves early and settling late. After each move a site steps back onto the surface by the distance there along its normal.</p>
+      <p>For the shader, the sites are stored one per cell of an <b>M³ grid</b> whose cells are 0.62 × spacing wide (M is 61 at the default size, from 38 to 85, held within 24 to 96): narrow enough that sites rarely share a cell (the second to land is dropped), wide enough that the 3 × 3 × 3 cells around any point always hold its three nearest sites. Each texel's RGB is the site's offset within its cell, and A a random value from 1 to 254, the cell's hash; 0 means empty.</p>
+    </div>
+    <div class="fig">
+      <div class="fig-head"><h3>Relaxing into hexagons</h3>
+        <div class="controls">
+          <label>iteration <input id="vrI" type="range" min="0" max="40" step="1" value="40"><output id="vrIo"></output></label>
+          <button id="vrP" class="ghost">play</button>
+          <button id="vrN" class="ghost">new seed</button>
+        </div>
+      </div>
+      <canvas id="voroFig" aria-label="A flat patch of comb surface with its cell sites and their Voronoi cells, coloured by how many neighbours each cell has: six in wax, five in amber, seven in blue. An inset plots the repulsion force against distance."></canvas>
+      <div class="readout" id="vrR"></div>
+      <p class="fig-cap">The day's seeding and relaxation on a flat patch 16 × 10 spacings, with candidates on a jittered lattice 0.48 spacing apart as the 80³ mesh's vertices are at the default cell size. Cells are coloured by neighbour count (6 in wax, 5 in amber, 7 in blue; cells touching the border are left out of the count). At the right, on wide screens: the repulsion against distance, from 0.35 to 1.85 spacings.</p>
+    </div>
+  </section>
+
+  <!-- 7. Worker -->
+  <section>
+    <div class="col prose">
+      <div class="eyebrow">Building · <b>build.worker.js, main.js</b></div>
+      <h2>Off the main thread</h2>
+      <p>The whole build, reaction, sheet, pieces, mesh and sites, runs in a module worker, so the page keeps animating while a piece is grown. A request carries the shape, pattern, thickness, openings, cell size and the comb's seed; its key is those six values, and the reply comes back with the volume, mesh, case mesh and site grid as <b>transferred</b> buffers, without a copy (the case mesh is cached in the worker, so it goes back as a copy of the cache). For a grid shape the 96³ field goes back too, and the page turns it into a half-float 3D texture for the glass case, once per shape.</p>
+      <p>Only the latest request matters. Slider drags are <b>debounced</b>: a build is requested once the settings have stood still for 0.15 s. In the worker, each request yields once to its message queue and is skipped if a newer one has arrived meanwhile; on the page, a reply is dropped if its id or key no longer matches what is wanted. A failed build logs its error; on the very first build it falls back to the dodecahedron, which needs no download, so the page still opens, and later it brings back the piece that had left rather than leave the plinth empty.</p>
+      <p>The comb's seed is a panel parameter, so the url keeps it. R draws it from the page's seeded random along with the other randomized settings, so a link reproduces the same comb; G draws it from the unseeded one, a new comb with everything else the same.</p>
+    </div>
+  </section>
+
+  <!-- 8. The march -->
+  <section>
+    <div class="col prose">
+      <div class="eyebrow">Drawing the cells · <b>honeycombMesh.js</b></div>
+      <h2>A parallax march into Voronoi cells</h2>
+      <p>The comb mesh carries one <code>PipelineMaterial</code>, and its <code>surface()</code> hook draws the cells. Each fragment knows its point <code>p₀</code> on the surface and the surface normal <code>n</code>, both in the piece's object space, and the view ray. The cells are treated as prisms extruded straight down the local normal: a point at depth <code>h</code> below the surface belongs to the cell of the point <code>h</code> above it, back on the surface's tangent plane. So the march walks the view ray into the surface, and at each step projects back up along <code>n</code> and asks the Voronoi there two questions: how far is the nearest wall, and how deep does this cell go.</p>
+      <p>The <b>Voronoi lookup</b> reads the 27 site-grid cells around the point with <code>texelFetch</code> and keeps the three nearest sites. The wall's distance is the distance to the bisecting plane between the nearest and second-nearest site, <code>dot(½(r₁ + r₂), r₂ − r₁) / |r₂ − r₁|</code>, blended with the third's by a smooth minimum of 0.075 spacing so the corners where three cells meet are filleted; the wall's normal comes from the same pair. A <b>corner</b> term, 1 where the two distances agree to within 0.2 spacing, thickens the walls there by 0.024 and darkens them. Distances are in spacings, so everything below scales with the cell size.</p>
+      <p>A cell is 1.32 spacings deep, and a wall's half-thickness is the panel's Wall thickness (0.074 spacing). Near the top, a value noise at 1.35 per spacing lowers the rim of each wall by up to 0.14 spacing, and the wall thins to 72% there, chamfering in over 0.12 spacing: wall tops look worked by hand, not cut. The step is the largest that can't skip a surface:</p>
+    </div>
+    <div class="formula"><span class="c">// all in spacings; cosV = max(n · −view, 0.14)</span>
+dWall  = wallDist − wallThickness                 <span class="c">// > 0 inside the cell</span>
+dRim   = rimDrop − depth                          <span class="c">// > 0 above the wall's top</span>
+dFloor = cellDepth(cell) − depth                  <span class="c">// the floor, the honey or the cap</span>
+hit    if max(dWall, dRim) ≤ 0.002 or dFloor ≤ 0.002
+step   = clamp(0.8 · min(dFloor / cosV, dWall > 0 ? dWall / max(sinV, 0.2) : dRim / cosV), 0.004, 0.26)</div>
+    <div class="col prose">
+      <p>The march runs up to 22 steps on high quality, stopping past <code>min(1.32 / cosV, 3.2)</code> spacings, and a hit is refined by 2 bisections between the last point outside and the first inside. The lookup at the inside end of each bisection is kept, so the hit is never looked up again. A ray that runs out of steps is taken to have reached the floor.</p>
+      <p>Most of the cost is the Voronoi. The march's first step, at the surface itself, does one plain 27-cell lookup, which is all a hit on a wall top needs. If it goes deeper, it <b>gathers</b> once: the sites in the 5 × 5 × 5 site cells around <code>p₀</code>, up to 24 of them, go into a list in registers, and every later lookup within one site cell of the centre searches that list instead of fetching from the texture, which holds while the march has moved less than about one site cell (0.62 spacing) sideways from where it entered. Lookups farther out, or after the list has overflowed, fall back to the full one.</p>
+    </div>
+    <div class="fig">
+      <div class="fig-head"><h3>The march, in section</h3>
+        <div class="controls">
+          <label>view angle <input id="mcA" type="range" min="0" max="80" step="0.5" value="42"><output id="mcAo"></output></label>
+          <label>enters at <input id="mcX" type="range" min="-1.5" max="1.5" step="0.01" value="-0.35"><output id="mcXo"></output></label>
+          <label>honey fill <input id="mcF" type="range" min="0" max="1" step="0.01" value="0.8"><output id="mcFo"></output></label>
+          <label>patch <input id="mcB" type="range" min="0" max="1" step="0.01" value="0.5"><output id="mcBo"></output></label>
+          <label>wall <input id="mcW" type="range" min="0.04" max="0.14" step="0.004" value="0.074"><output id="mcWo"></output></label>
+          <label>quality <select id="mcQ"><option value="high" selected>high</option><option value="medium">below high</option></select></label>
+        </div>
+      </div>
+      <canvas id="marchFig" aria-label="A cross-section through a row of cells: wax walls rising from the septum at the bottom, some cells empty, some holding honey with a concave surface, some capped. A view ray enters from above, with a dot at each march step, smaller dots for the bisection, and the hit labelled by type; on honey, the refracted ray continues down to a wall or the floor."></canvas>
+      <div class="readout" id="mcR"></div>
+      <p class="fig-cap">A section through the middle of a row of cells, in spacings, with the day's march, bisection, cell filling and honey refraction. Walls are drawn where the shader finds them (wall distance under the thickness, below the rim drop); the corner term is left out, since a section through a row meets no corners. Dots: march steps (amber), bisection (blue). The patch slider is the cell's local honey patch value, explained under the fill.</p>
+    </div>
+  </section>
+
+  <!-- 9. What it hits -->
+  <section>
+    <div class="col prose">
+      <div class="eyebrow">Hits and normals · <b>honeycombMesh.js</b></div>
+      <h2>Rim, wall, floor, honey, cap</h2>
+      <p>How deep a cell goes depends on what is in it. Each cell's hash and the local honey <b>patch</b> value decide; the fill (0 to 1) moves the thresholds:</p>
+    </div>
+    <div class="formula">t      = fill × 1.25 − 0.12 + (patch − 0.5) × 0.7      <span class="c">// the cell holds honey if hash &lt; t</span>
+capT   = (fill − 0.74) × 2.6 + (patch − 0.5) × 0.5      <span class="c">// and is capped if hash &lt; capT</span>
+cap    : depth = (0.36 − 0.3 · wallDist) spacing           <span class="c">// near the top, domed</span>
+honey  : level = clamp((t − hash) × 2.4 + 0.3, 0.3, 0.94)
+         depth = min((1 − level) × 1.32 + 0.28 · wallDist, 1.32)   <span class="c">// concave, climbing the walls</span>
+empty  : depth = 1.32                                          <span class="c">// the floor</span></div>
+    <div class="col prose">
+      <p>Cells that fill first fill highest: the further a cell's hash is under the threshold, the higher its level, from 30% to 94% of the cell. The <code>wallDist</code> terms shape the surfaces: honey sits 0.28 spacing lower at the centre per spacing of distance from the wall, a concave meniscus, and a cap rises toward the centre, a dome.</p>
+      <p>The hit is then classified: <b>honey</b> or <b>cap</b> when it is at that cell's level and clear of the wall (more than 85% of its thickness away); the <b>floor</b> (the septum) within 4% of the full depth; the <b>rim</b> when it is at the top of a wall; otherwise the <b>wall</b>. Each gets its normal. The wall's runs flat across the cell (the Voronoi wall normal with the surface normal taken out), blended back to the surface normal over the top 14% and bottom 16% of the depth, so walls fillet into the rim and the floor. The rim takes 38% of the wall's tilt toward its edges. Honey turns from the wall's normal to the surface's as it leaves the wall, tilted by up to 0.42 within 0.32 spacing of it, the meniscus. A cap falls by 0.4 toward its walls.</p>
+      <p>Wax normals then get a <b>micro-bump</b>: three octaves of a 32³ tileable noise texture, at 4, 10.5 and 26 noise cells per spacing, weighted 1, 0.5 and 0.25 and subtracted from the normal at 0.55. The texture is built on the page from a hash, smoothed once (0.4 of the centre, 0.1 of each face neighbour, periodically) and stores its own gradient in GBA, so a bump costs one fetch per octave. Honey stays perfectly smooth.</p>
+      <p>Occlusion down the shaft is analytic, on top of the pipeline's screen-space AO: <code>e<sup>−depth × mix(2.85, 1.5, dry)</sup></code>, times 0.65 deep in the corners, never under 0.06. Deep in an empty cell the wax darkens toward the honey's deep colour (or, when dry, to a mid wax), so full and dry comb have different shadows.</p>
+    </div>
+  </section>
+
+  <!-- 10. Light through wax -->
+  <section>
+    <div class="col prose">
+      <div class="eyebrow">Light through wax · <b>honeycombMesh.js</b></div>
+      <h2>How much comb the light crosses</h2>
+      <p>Beeswax is translucent: backlit comb glows, thin rims brightest and thick comb deep orange. The shader estimates how much comb lies between the hit and the key light, and between the hit and the eye, by sampling the volume along each direction at quadratically spaced points (dense near the start). The density at each sample is <code>smoothstep(0.20, 0.74, mix(G, R, 0.42))</code>, the optical thickness and the sheet's distance mixed, and the optical depth is its sum × the segment × 2.55. Toward the key it takes 4 samples over 0.92 units (2 below high); along the view, 2 samples over 0.65.</p>
+    </div>
+    <div class="formula">T_key  = e^(−τ_key · σ · 1.38)          σ_wax   = (0.24, 1.05, 5.10)
+T_view = e^(−τ_view · σ · 0.90)         σ_honey = (0.15, 0.82, 5.30)
+glow   = (T_key · phase(view, key) · 1.1 · key + T_view · ambient · 0.22) · light-through-wax</div>
+    <div class="col prose">
+      <p>Blue is absorbed twenty times faster than red, so light gets warmer the more wax it crosses: through a thin rim it comes out pale gold, through a whole sheet deep amber. The forward scattering is a <b>dual-lobe Henyey-Greenstein</b> phase, 62% a forward lobe with <code>g = 0.62</code> and 38% a back lobe with <code>g = −0.22</code>, so the comb glows most when the key is behind it but keeps some glow from the front. The light that drives it is the real key's colour and the room's ambient (the environment's spherical harmonics, turned with it), so it dims and warms with the room.</p>
+      <p>The glow is tinted from honey toward the glow colour by 30% (72% on the rims), scaled up on the rims (0.32 to 0.97) and down in occluded cells, and becomes the wax's emissive term. It falls by 60% on dry comb, which is paler and more opaque. Light through wax is a panel setting, default 1, and the fill scales it by 0.6 to 1.2, so full comb glows more.</p>
+    </div>
+    <div class="fig">
+      <div class="fig-head"><h3>Wax, honey and the phase</h3>
+        <div class="controls">
+          <label>angle to the key <input id="phA" type="range" min="0" max="180" step="1" value="35"><output id="phAo"></output></label>
+          <label>optical depth <input id="phT" type="range" min="0" max="3" step="0.01" value="0.6"><output id="phTo"></output></label>
+        </div>
+      </div>
+      <canvas id="phaseFig" aria-label="Left: colour strips of the light left after crossing wax and honey, by optical depth, and of each of the four honeys by path length through it. Right: a polar plot of the dual-lobe phase function with its two lobes, and the chosen angle."></canvas>
+      <div class="readout" id="phR"></div>
+      <p class="fig-cap">Left, top: what's left of white key light after crossing wax and honey comb, <code>e<sup>−τ σ 1.38</sup></code>, over optical depths 0 to 3, tone-mapped for display. Below it: each honey's colour through its liquid by path length, 0 to 1.65 spacings, as described under honey. Right: the phase (thick), its forward and back lobes (thin) and the angle between the view and the key; the key is behind the comb at 0°.</p>
+    </div>
+  </section>
+
+  <!-- 11. Honey -->
+  <section>
+    <div class="col prose">
+      <div class="eyebrow">Honey · <b>honeycombMesh.js, main.js</b></div>
+      <h2>Clear, dark and glossy</h2>
+      <p>Honey is not orange paint. It is a clear, nearly black, glass-smooth liquid whose colour comes from looking through it at the wax below. So the honey's surface has an albedo of only 14% of the honey's deep colour, a roughness of 0.04 and 1.1× the usual dielectric reflectance, and all its colour is in its emissive term: a second march, down the view ray refracted into it with an index of 1.49.</p>
+      <p>The refracted ray walks up to 5 steps (3 below high), each the safe distance to the submerged wall or the floor, between 0.03 and 0.42 spacing, up to 1.65 spacings in all. Where it ends it shades the wax it found: a neutral cream, darker deeper down (<code>e<sup>−2.45 depth</sup></code>) and in corners, lit by the ambient and the key through the comb with a wrapped diffuse. On the floor it adds the key's light through the honey pooled there, brightest in the cell's centre; on a wall, the light through the thin wall. That light then crosses the honey back to the eye, absorbed by the honey's own colour:</p>
+    </div>
+    <div class="formula">σ_liquid = −log(max(honey colour, 0.02))      <span class="c">// the honey colour is what a unit path leaves</span>
+T_liquid = e^(−σ_liquid · (0.5 + path / spacing))
+honey    = wax below · T_liquid · (0.12 + 0.24 · light-through-wax) + in-scatter × 0.3</div>
+    <div class="col prose">
+      <p>So a shallow path is near the honey's colour and a long one deepens toward red-brown, with blue floored at 0.02, since AgX turns a pure orange salmon. The in-scatter is the honey's colour × what the liquid absorbed × the light through the comb, a soft fill. Honey blends in over the meniscus, from 85% to 125% of the wall's thickness away from it, so the wax at its edge stays wax.</p>
+    </div>
+    <div class="table-wrap"><table>
+      <thead><tr><th>honey</th><th>colour</th><th>deep</th><th>glow</th></tr></thead>
+      <tbody>
+        <tr><td>Acacia</td><td><span class="swatch" style="background:#f2c14a"></span>#f2c14a</td><td><span class="swatch" style="background:#6b3d08"></span>#6b3d08</td><td><span class="swatch" style="background:#ffe28a"></span>#ffe28a</td></tr>
+        <tr><td>Wildflower</td><td><span class="swatch" style="background:#f0960c"></span>#f0960c</td><td><span class="swatch" style="background:#3d1803"></span>#3d1803</td><td><span class="swatch" style="background:#ffc83d"></span>#ffc83d</td></tr>
+        <tr><td>Manuka</td><td><span class="swatch" style="background:#d8650a"></span>#d8650a</td><td><span class="swatch" style="background:#2a0b01"></span>#2a0b01</td><td><span class="swatch" style="background:#ff9a3a"></span>#ff9a3a</td></tr>
+        <tr><td>Buckwheat</td><td><span class="swatch" style="background:#9a3a06"></span>#9a3a06</td><td><span class="swatch" style="background:#1a0501"></span>#1a0501</td><td><span class="swatch" style="background:#d8641c"></span>#d8641c</td></tr>
+      </tbody>
+    </table></div>
+    <div class="col prose">
+      <p><b>Caps</b> are wax again: 30% of the way from the wax colour to the honey's, grainier, roughness 0.6, with a stronger glow of 0.55 × the light through the comb, as a capped cell lit from behind shows the honey sealed under it.</p>
+    </div>
+  </section>
+
+  <!-- 12. Fill -->
+  <section>
+    <div class="col prose">
+      <div class="eyebrow">The fill · <b>honeycombMesh.js, main.js</b></div>
+      <h2>From dust to capped honey</h2>
+      <p>One number, Honey fill, runs a piece from a dry, abandoned comb to a full, capped one. Which cells fill is not random per cell, since real comb fills in patches, around the brood and down from the top of the frame. The <b>patch</b> value is a slow noise (3.1 per unit, the noise texture's smoothed value) stretched by 2.6 around its mean, plus half the volume's honey-pooling channel, so honey gathers in clusters, and more where comb is thick and low.</p>
+      <p>The fill also changes the wax itself. <b>Dryness</b> is 1 below a fill of 0.04 and 0 above 0.35: dry wax is rougher (0.84 against 0.48), less glossy, glows 60% less, and takes <b>dust</b>, a pale (0.9, 0.86, 0.78) at roughness 0.95 where a noise at 6 per spacing rises past 0.55, more on the rims and down in the cells. The wax colour moves from a pale <span class="swatch" style="background:#e2cfa6"></span>#e2cfa6 (rims #f2e6cb) to a golden <span class="swatch" style="background:#e3bc6c"></span>#e3bc6c (#f6e2aa) between fills of 0.1 and 0.8, and from 0.8 up the rims are <b>glazed</b> with honey, their roughness down to 0.14. Wax keeps a soft sheen, 22% of the rim colour.</p>
+    </div>
+    <div class="fig">
+      <div class="fig-head"><h3>Filling the comb</h3>
+        <div class="controls">
+          <label>honey fill <input id="flF" type="range" min="0" max="1" step="0.01" value="0.6"><output id="flFo"></output></label>
+          <label>honey <select id="flH"><option value="acacia">Acacia</option><option value="wildflower" selected>Wildflower</option><option value="manuka">Manuka</option><option value="buckwheat">Buckwheat</option></select></label>
+          <button id="flP" class="ghost">sweep</button>
+        </div>
+      </div>
+      <canvas id="fillFig" aria-label="Top: a patch of comb seen from above, its hexagonal cells empty, holding honey or capped, on a background lit like the gallery at this fill. Bottom: against the fill, the share of cells holding honey and capped, the dryness, the wax colour blend and the room's light blend, with a cursor at the chosen fill."></canvas>
+      <div class="readout" id="flR"></div>
+      <p class="fig-cap">Top: 15 × 8 cells with their own hashes and a patch noise like the shader's, filled by the formulas above (lighter honey is a higher level), on the room's light at that fill. Bottom: the share of cells with honey and capped over the whole fill range, measured over 4,000 sampled cells, with the curves that drive the wax and the room.</p>
+    </div>
+  </section>
+
+  <!-- 13. The room -->
+  <section>
+    <div class="col prose">
+      <div class="eyebrow">The gallery · <b>main.js</b></div>
+      <h2>The light follows the honey</h2>
+      <p>A dry comb belongs in a white gallery, evenly lit, a found object. A full one wants a dark room and a warm light through it. The room keeps its paint; only its light changes, by a blend <code>w = smoothstep(0.2, 0.95, room fill)</code>:</p>
+    </div>
+    <div class="table-wrap"><table>
+      <thead><tr><th></th><th>dry (w = 0)</th><th>full (w = 1)</th></tr></thead>
+      <tbody>
+        <tr><td>environment intensity</td><td>1.0 ×</td><td>0.28 ×</td></tr>
+        <tr><td>room away from the pool</td><td>0.8 of its albedo</td><td>0.1</td></tr>
+        <tr><td>key colour</td><td><span class="swatch" style="background:#ffffff"></span>white</td><td><span class="swatch" style="background:#ffc27a"></span>(1, 0.76, 0.48) × 1.3</td></tr>
+        <tr><td>exposure</td><td>1.15</td><td>1.0</td></tr>
+      </tbody>
+    </table></div>
+    <div class="col prose">
+      <p>The <b>pool</b> is in the floor's shader: its albedo is scaled from the surround level up to 1 by <code>e<sup>−0.07 r²</sup></code>, where <code>r</code> is the distance from the plinth's axis plus 0.35 of the height up the wall. When the surround is 0.8 the pool barely shows; at 0.1 the plinth stands in a warm circle with the walls falling away into dark.</p>
+      <p>The set is the shared photographic pipeline. The <b>plinth</b> is a rounded box 2 wide and 1.1 tall (bevel 0.018), off-white <code>#ece9e4</code> at roughness 0.85. The floor, <code>#cfc9bf</code> at 0.95, is a <b>cyclorama</b>, a lathe of 64 segments: flat out to 9 units from the centre, a cove of radius 4 in 16 steps, then a wall 14 high, so there is no horizon. It only receives shadows; as a caster it would stretch the shadow map over the whole set. Where the plinth meets the floor an exact contact term darkens both, <code>1 − 0.75 e<sup>−out/0.12</sup> e<sup>−h/0.14</sup></code>, beyond the reach of the screen-space AO, which is kept short (radius 0.45, thickness 0.35, minimum 0.15) so it doesn't ring the comb's base with a dark halo.</p>
+      <p>The studio key comes from <code>(−0.8, 0.6, −0.1)</code>, about 37° up and to the side, at intensity 9 with a softbox of 0.45, plus a fill of 0.4, floor and wall bounce of 0.45 and 0.4, and 0.35 from the ceiling, light that brightens the floor's shadows. The key <b>orbits</b> the piece at 0.14 rad/s (Light orbit), and the environment map, with its reflected softbox and its spherical-harmonic ambient, is turned by the same rotation, so reflections and shading agree. It turns against the camera, which circles the other way at 0.16 rad/s, so against the view the key goes round at 0.30 rad/s and passes behind the piece, lighting the comb from within, about every 20 s; with Camera orbit at 0, every 45 s. The pipeline adds contrast 1.08, bloom 0.16 (radius 0.6), vignette 0.34 and grain 0.02, and on high quality a shallow <b>depth of field</b> focused on the piece's centre (aperture 0.006, up to 64 lens samples once still, holding the live frame while they build); phones skip it.</p>
+      <p>The fill changes the comb on its own ease, <code>1 − e<sup>−10 dt</sup></code>, but the room follows the <b>room fill</b>, a separate value with its own pace: it fades over the whole landing of a new piece and follows the slider at <code>2.5 dt</code> a frame on a piece that stays, so the light never snaps.</p>
+    </div>
+  </section>
+
+  <!-- 14. Glass -->
+  <section>
+    <div class="col prose">
+      <div class="eyebrow">The glass case · <b>glassCase.js</b></div>
+      <h2>A case traced, not meshed</h2>
+      <p>C puts the piece in a glass case: the shape itself, grown by 0.016, as a thick glass shell around the comb. It is a full-screen pass that runs as the pipeline's <b>composite</b>, over the lit HDR frame and before bloom, reading the frame's colour and depth. Each pixel builds its camera ray, moves it into the piece's object space (the same matrix the comb uses), clips it to the grid's box, and sphere-traces the shape's distance function (the same GLSL as the room's, analytic or the grid texture): up to 64 steps of at least 0.01 to within 0.0012, refined by 5 bisections. A hit behind the frame's depth, or none, keeps the frame as it is.</p>
+      <p>At the hit, the normal comes from central differences (0.002 apart for analytic shapes, two grid cells for grid shapes, since within one cell the trilinear field is nearly flat and would show facets). Reflection is Schlick's Fresnel from the index, with an exponent of 4.5. The ray refracts with a separate index per channel for <b>dispersion</b>: red <code>IOR − 0.032 · d</code>, blue <code>IOR + 0.038 · d</code>, with <code>d</code> the Dispersion setting (0.65). The green ray is traced on to the shell's far side, at most 28 steps in from the inside, for its path length and exit normal.</p>
+      <p>What the ray sees depends on what is behind the front face. Where the frame's depth is <b>inside</b> the case, the comb is there: it is resampled at an offset of each channel's bend (refracted minus straight direction) × 0.32 × the depth behind the face (clamped to 0.02–0.35), so the comb seen through curved faces is slightly magnified and fringed, and a resample is trusted only where its depth matches, so the comb in front isn't smeared into a gap. Where the depth is <b>beyond</b> the back face, the ray crosses empty glass: it refracts out through the far side, or reflects there by <b>total internal reflection</b> (decided once, from green, since per-channel decisions would send each channel somewhere else), and samples the frame 1.4 units on, or the environment where that is off screen or in front of the back face. Red and blue fan around green by up to half their own exit angle, fading near the critical angle where the exits swing wide. The back face's own Fresnel mirrors the environment by up to 55%, total internal reflection by 72%.</p>
+    </div>
+    <div class="fig">
+      <div class="fig-head"><h3>A ray through the case</h3>
+        <div class="controls">
+          <label>shape <select id="glS"><option value="dodecahedron" selected>dodecahedron</option><option value="cube">cube</option><option value="sphere">sphere</option><option value="octahedron">octahedron</option><option value="icosahedron">icosahedron</option><option value="cylinder">cylinder</option></select></label>
+          <label>turn <input id="glR" type="range" min="0" max="90" step="0.5" value="14"><output id="glRo"></output></label>
+          <label>height <input id="glY" type="range" min="-0.8" max="0.8" step="0.01" value="0.3"><output id="glYo"></output></label>
+          <label>angle <input id="glA" type="range" min="-40" max="40" step="0.5" value="-8"><output id="glAo"></output></label>
+          <label>IOR <input id="glI" type="range" min="1.05" max="2" step="0.01" value="1.5"><output id="glIo"></output></label>
+          <label>dispersion <input id="glD" type="range" min="0" max="2" step="0.05" value="0.65"><output id="glDo"></output></label>
+          <label><input id="glX" type="checkbox"> exaggerate ×6</label>
+        </div>
+      </div>
+      <canvas id="glassFig" aria-label="A section through the glass case. A camera ray from the left enters the shell, splits into red, green and blue refracted rays, crosses the empty glass and leaves the far side, or reflects there by total internal reflection. A thin line shows the front reflection, its width by the Fresnel weight."></canvas>
+      <div class="readout" id="glR2"></div>
+      <p class="fig-cap">The slice z = 0 of the case (shape + 0.016) with the empty-glass path: entry refraction per channel, the far side found along green, and the exit with total internal reflection decided from green and red and blue fanned around it as the shader does. The fringe is small at real settings; "exaggerate" scales the dispersion six times to show its shape.</p>
+    </div>
+    <div class="col prose">
+      <p>The glass absorbs by <code>e<sup>−absorb · (0.35 + 0.65 · path)</sup></code>, with <code>absorb</code> from a clear (0.02, 0.025, 0.035) to a smoky (0.18, 0.28, 0.55) by Glass tint. The front reflection is the environment at a roughness of 0.025 + 0.42 × frost, and on edges, where the normal changes fastest across the screen (its <code>fwidth</code>), it takes a dispersion fringe of its own, red and blue reflected about normals tilted by ±0.025, and a 30% boost. <b>Frost</b> mixes in a milky colour, the environment at roughness 0.78 plus the rim wax colour, more where the comb presses against the glass: the volume's R channel just inside the face (0.045 in) says where wax touches. Fresnel caps the reflection at 92% of the pixel.</p>
+      <p>A traced case casts no shadow by itself. So the case's 44³ mesh from the worker sits in the scene as an <b>invisible</b> mesh that exists only in the shadow pass, with the pipeline's stochastic shadows: there it blocks 25% of the key (times the case's fade), redrawn every frame and denoised, so its shadow on the plinth is partial and exactly as soft as the comb's. In every other pass its alpha is 0. The floor and plinth add a contact darkening where the case stands, <code>1 − 0.5 e<sup>−max(d, 0)/0.05</sup></code> of the case's distance, into their ambient occlusion. C fades the case in or out over 0.45 s on a piece at rest; the IOR, dispersion, frost and tint ease like the other settings.</p>
+    </div>
+  </section>
+
+  <!-- 15. Lift and arrive -->
+  <section>
+    <div class="col prose">
+      <div class="eyebrow">Changing pieces · <b>main.js</b></div>
+      <h2>Lift away, swap unseen, come down</h2>
+      <p>A change never shows on the piece on screen. When a build is requested, the piece at rest (case and all) <b>lifts away</b>, accelerating upward over 1.2 s on <code>1 − (1 − r)²</code>, and keeps the look it had: its fill and honey are frozen in <code>look</code> and only follow the panel again once a new piece is at rest. How far it must rise is measured, not guessed: from 2 units up, in steps of 0.25, until a sphere 5% larger than its bounds (the case's, when the case is on) no longer meets the camera's frustum. Once it is gone, the plinth is empty; the page <b>waits</b> there for the worker if it is still building.</p>
+      <p>Then, out of sight, the swap: the new mesh, volume and sites go in, its look is set, its turn is reset, the camera starts reframing, and the new piece <b>arrives</b>, coming down over 1.9 s on <code>1 − (1 − r)³</code> to a soft landing. The room's light fades from the old piece's fill to the new one's over the same 1.9 s, on a smoothstep. A request during a landing turns it around in place: the rise is remapped to <code>1 − (1 − r)<sup>1.5</sup></code>, which gives the same height under the leaving ease as it had under the landing one, so the piece reverses without a jump. While anything moves the pipeline's still accumulation restarts without fading, since the lift is motion the pipeline can't see.</p>
+      <p><b>Auto change</b> waits 18 s by default (5 to 60), counting only while the piece is at rest and no build is pending, and starts over when a piece lands.</p>
+    </div>
+    <div class="fig">
+      <div class="fig-head"><h3>A minute of changes</h3>
+        <div class="controls">
+          <label>time <input id="ltT" type="range" min="0" max="60" step="0.05" value="23"><output id="ltTo"></output></label>
+          <button id="ltP" class="ghost">play</button>
+          <label>change every <input id="ltA" type="range" min="5" max="30" step="1" value="18"><output id="ltAo"></output></label>
+          <label>build <input id="ltB" type="range" min="0.2" max="4" step="0.1" value="0.8"><output id="ltBo"></output></label>
+          <label>press R at <input id="ltR" type="range" min="0" max="60" step="0.5" value="43"><output id="ltRo"></output></label>
+        </div>
+      </div>
+      <canvas id="liftFig" aria-label="A sixty-second timeline simulated at 60 frames a second: the state (arrive, idle, away, wait), the piece's height above its rest, the room's light blend, and the auto change's count, with a cursor at the chosen time."></canvas>
+      <div class="readout" id="ltR2"></div>
+      <p class="fig-cap">The day's state machine and eases at 60 fps, from the first piece landing, with a sequence of fills (0.85, 0.12, 0.6, 0.95, 0.3) for the room. Height is drawn to a nominal 6 units; the real height is what clears the frustum. A press of R during a landing shows the turnaround; set it to 0 for none.</p>
+    </div>
+  </section>
+
+  <!-- 16. Camera and hands -->
+  <section>
+    <div class="col prose">
+      <div class="eyebrow">Camera and hands · <b>main.js</b></div>
+      <h2>Framing, orbit and a trackball</h2>
+      <p>Each new piece is <b>framed</b>: its bounding sphere, widened by its offset from the axis (the piece turns about the axis, so that is the sphere it sweeps), scaled to world size and padded by 0.03, must fit the narrower of the two fields of view, <code>dist = 0.98 r / sin(fov / 2)</code>. Only the distance and the target height change; the visitor's orbit angle is kept. The camera eases there at <code>1 − e<sup>−2.2 dt</sup></code> on the wall clock, and grabbing the view hands it to the visitor until the next piece. With the case on and wider than the comb (Suzanne's ears), the case's bounds are the ones that must fit. The camera circles the piece at 0.16 rad/s (Camera orbit); the piece itself stays still. It is held inside the set, within 8.2 of the axis and 0.4 above the floor, between 1.6 and 8 from the target and never below the horizontal.</p>
+      <p><b>Dragging on the piece</b> turns it instead. A pointer down is tested in the capture phase, before OrbitControls sees it, by a raycast against the case mesh, the shape's outline (so the gaps between sheets count too), and only on a piece at rest. Pointer moves become a rotation vector, <code>(dy, dx, 0)</code> in the camera's frame at 0.008 rad per pixel, gathered and applied a fraction <code>18 dt</code> a frame, so the turn is smooth whatever the pointer's event rate; the turn is a quaternion premultiplied each frame, a trackball with no gimbal lock. On release the last rate carries on as momentum, decaying by <code>e<sup>−1.6 dt</sup></code>. While held, the piece lifts clear of the plinth on a smoothstep to its bounding radius + 0.08, so it can turn without hitting it, pivoting about its bounding sphere's centre, and stays turned until the next piece. Turning by hand marks the frame as moving, so the still and lens averages don't start between pointer events.</p>
+    </div>
+  </section>
+
+  <!-- 17. Quality and recording -->
+  <section>
+    <div class="col prose">
+      <div class="eyebrow">Quality and recording · <b>honeycombMesh.js, main.js</b></div>
+      <h2>Tiers and hooks</h2>
+      <p>The pipeline's tier (medium on phones, high on desktops) is passed to the comb's material, which compiles one of two sets of constants:</p>
+    </div>
+    <div class="table-wrap"><table>
+      <thead><tr><th>setting</th><th class="num">high, capture</th><th class="num">medium, low</th></tr></thead>
+      <tbody>
+        <tr><td>cell march steps</td><td class="num">22</td><td class="num">14</td></tr>
+        <tr><td>bisections</td><td class="num">2</td><td class="num">1</td></tr>
+        <tr><td>steps through honey</td><td class="num">5</td><td class="num">3</td></tr>
+        <tr><td>samples toward the key</td><td class="num">4</td><td class="num">2</td></tr>
+        <tr><td>depth of field</td><td class="num">aperture 0.006</td><td class="num">off</td></tr>
+      </tbody>
+    </table></div>
+    <div class="col prose">
+      <p>For recordings, <code>window.app</code> adds three hooks. <code>preload(looks)</code> builds every look of a take ahead, one at a time so none supersedes another, under negative ids that bypass the latest-only rule; each prebuilt piece is used once, when its key is requested, since a capture's clock can outrun the worker. <code>nextLook(look)</code> sets a look's parameters on a new comb, and with <code>face</code> turns the next piece's front toward where the orbiting camera will be six seconds into its rest, plus 0.35 rad to one side. <code>restart()</code> takes the piece off the plinth at once to land again, for a take that opens on an arrival.</p>
+    </div>
+  </section>
+
+  <!-- Controls -->
+  <section>
+    <div class="col prose">
+      <div class="eyebrow">Using it</div>
+      <h2>Controls</h2>
+    </div>
+    <ul class="keys col">
+      <li>Drag on the piece to turn it, with momentum; it lifts off the plinth to turn. Drag elsewhere to orbit, scroll or pinch to zoom.</li>
+      <li><b>R</b> (or the dice): a new comb with a new shape, pattern, thickness, openings, cell size, honey, fill and case. <b>G</b>: a new comb with the same settings.</li>
+      <li><b>C</b>: the glass case. <b>Glass IOR</b>, <b>Dispersion</b>, <b>Glass frost</b>, <b>Glass tint</b> tune it.</li>
+      <li><b>Shape</b>, <b>Pattern</b>, <b>Comb thickness</b>, <b>Openings</b>, <b>Cell size</b>, <b>Comb seed</b>: what is grown; a change builds a new piece.</li>
+      <li><b>Wall thickness</b>, <b>Honey fill</b>, <b>Honey</b>, <b>Light through wax</b>: how it looks, on the piece at rest.</li>
+      <li><b>Camera orbit</b>, <b>Light orbit</b>; the Rendering section has quality and debug views.</li>
+      <li><b>Space</b> pauses, <b>F</b> goes fullscreen, <b>Tab</b> hides the panel, <b>P</b> saves a screenshot.</li>
+      <li>A new piece every 18 s at rest (<b>Auto change</b>).</li>
+    </ul>
+  </section>
+
+  <footer class="col">
+    <div class="meta">
+      <span><b>three.js</b> r187</span><span>WebGL2</span><span>photographic pipeline</span><span>worker-built comb</span><span>3D Gray-Scott</span><span>surface nets</span><span>parallax Voronoi cells</span><span>traced glass case</span><span>started in <b>Antigravity</b> with Gemini 4 Neon, finished in <b>Claude Code</b> with Opus 5.5</span>
+    </div>
+    Day 28 of <a href="../">Codevember 2026</a> by Jaume Sanchez Elias. See it live at <a href="https://spite.github.io/codevember-2026/28/">spite.github.io/codevember-2026/28</a>; the source is in <a href="https://github.com/spite/codevember-2026/tree/main/28">28/ of the codevember-2026 repository</a>.
+    <br><br>Shapes:
+    <ul>
+      <li>The skull is day 25's distance field, baked from <a href="https://sketchfab.com/models/1a9db900738d44298b0bc59f68123393">"Skull downloadable"</a> by martinjario, <a href="http://creativecommons.org/licenses/by/4.0/">CC-BY-4.0</a></li>
+      <li>Suzanne is the Blender Foundation's monkey</li>
+    </ul>
+  </footer>
+</main>
+<script>
+(() => {
+  const css = (n) => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+  const $ = (id) => document.getElementById(id);
+  const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+  const clamp01 = (x) => clamp(x, 0, 1);
+  const smoothstep = (a, b, x) => { const t = clamp01((x - a) / (b - a)); return t * t * (3 - 2 * t); };
+  const mix = (a, b, t) => a + (b - a) * t;
+  const font = (px, w = 400) => `${w} ${px}px ${css("--mono") || "monospace"}`;
+  const rgb = (hex) => { const c = document.createElement("canvas").getContext("2d"); c.fillStyle = hex; const s = c.fillStyle; if (s[0] === "#") return [1, 3, 5].map((i) => parseInt(s.slice(i, i + 2), 16)); return s.match(/\d+/g).slice(0, 3).map(Number); };
+  const rgba = (hex, a) => `rgba(${rgb(hex).join(",")},${a})`;
+  const lin = (hex) => rgb(hex).map((v) => Math.pow(v / 255, 2.2));
+  const toneByte = (x) => Math.round(255 * Math.pow(clamp01(x / (1 + x)), 1 / 2.2));
+  const DEG = Math.PI / 180;
+
+  function setup(canvas, aspect, draw) {
+    const ctx = canvas.getContext("2d");
+    let lastW = -1, W = 0, H = 0;
+    const fit = (force) => {
+      if (force !== true && canvas.clientWidth === lastW) return;
+      lastW = canvas.clientWidth;
+      W = canvas.clientWidth || 600; H = Math.round(W * (typeof aspect === "function" ? aspect(W) : aspect));
+      const dpr = Math.min(2, devicePixelRatio || 1);
+      canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr); canvas.style.height = H + "px";
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      draw(ctx, W, H);
+    };
+    new ResizeObserver(() => requestAnimationFrame(fit)).observe(canvas);
+    matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => fit(true));
+    new MutationObserver(() => fit(true)).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+    return { redraw: () => fit(true) };
+  }
+  const bind = (id, out, fmt, fn) => { const el = $(id); const o = $(out); const show = () => { if (o) o.textContent = fmt(+el.value); }; el.addEventListener("input", () => { show(); fn(); }); show(); return el; };
+  const stage = (ctx, W, H) => { ctx.fillStyle = css("--stage"); ctx.fillRect(0, 0, W, H); };
+  const label = (ctx, text, x, y, color = css("--stage-ink"), size = 11, align = "left") => { ctx.fillStyle = color; ctx.font = font(size); ctx.textAlign = align; ctx.fillText(text, x, y); ctx.textAlign = "left"; };
+  const mulberry32 = (a) => () => { a |= 0; a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  const smin = (a, b, k) => { const h = Math.max(k - Math.abs(a - b), 0) / k; return Math.min(a, b) - h * h * k * 0.25; };
+  const smax = (a, b, k) => { const h = Math.max(k - Math.abs(a - b), 0) / k; return Math.max(a, b) + h * h * k * 0.25; };
+  const hash1 = (i) => { let h = Math.imul(i ^ 0x2c1b3c6d, 0x297a2d39); h ^= h >>> 15; h = Math.imul(h, 0x85ebca6b); h ^= h >>> 13; return (h >>> 0) / 4294967296; };
+  // Two square panels side by side, stacked on narrow screens.
+  const twoAspect = (W) => (W < 560 ? 2.04 : 0.5);
+  const panels = (W, H) => {
+    if (W < 560) { const s = Math.min(W, (H - 12) / 2); return [[0, 0, s], [0, s + 12, s]]; }
+    const s = Math.min((W - 12) / 2, H); return [[0, 0, s], [s + 12, 0, s]];
+  };
+  // Draws fn(u, v) -> [r, g, b] over a square, at a capped resolution.
+  function paint(ctx, x, y, s, res, fn) {
+    const off = document.createElement("canvas"); off.width = off.height = res;
+    const oc = off.getContext("2d"); const img = oc.createImageData(res, res);
+    for (let j = 0, o = 0; j < res; j++) for (let i = 0; i < res; i++, o += 4) {
+      const c = fn((i + 0.5) / res, (j + 0.5) / res);
+      img.data[o] = c[0]; img.data[o + 1] = c[1]; img.data[o + 2] = c[2]; img.data[o + 3] = 255;
+    }
+    oc.putImageData(img, 0, 0);
+    ctx.imageSmoothingEnabled = true; ctx.drawImage(off, x, y, s, s);
+  }
+
+  // ---- Shapes, as shapes.js, sliced at z = 0 ----
+  const PHI = (1 + Math.sqrt(5)) / 2;
+  const nrm = (l) => l.map(([x, y, z]) => { const n = Math.hypot(x, y, z); return [x / n, y / n, z / n]; });
+  const DODECA = nrm([[0, 1, PHI], [0, -1, PHI], [1, PHI, 0], [-1, PHI, 0], [PHI, 0, 1], [PHI, 0, -1]]);
+  const ICOSA = nrm([[1, 1, 1], [1, 1, -1], [1, -1, 1], [-1, 1, 1], [0, 1 / PHI, PHI], [0, -1 / PHI, PHI], [1 / PHI, PHI, 0], [-1 / PHI, PHI, 0], [PHI, 0, 1 / PHI], [PHI, 0, -1 / PHI]]);
+  const OCTA = nrm([[1, 1, 1], [1, 1, -1], [1, -1, 1], [-1, 1, 1]]);
+  const planes = (faces, r) => (x, y, z) => {
+    const k = 0.015; let top = -Infinity;
+    for (const n of faces) top = Math.max(top, Math.abs(x * n[0] + y * n[1] + z * n[2]) - r);
+    let s = 0; for (const n of faces) s += Math.exp((Math.abs(x * n[0] + y * n[1] + z * n[2]) - r - top) / k);
+    return top + k * Math.log(s);
+  };
+  const roundBox = (x, y, z, b, r) => { const qx = Math.abs(x) - b + r, qy = Math.abs(y) - b + r, qz = Math.abs(z) - b + r; return Math.hypot(Math.max(qx, 0), Math.max(qy, 0), Math.max(qz, 0)) + Math.min(Math.max(qx, qy, qz), 0) - r; };
+  const roundCyl = (x, y, z, rad, half, r) => { const dx = Math.hypot(x, z) - rad + r, dy = Math.abs(y) - half + r; return Math.min(Math.max(dx, dy), 0) + Math.hypot(Math.max(dx, 0), Math.max(dy, 0)) - r; };
+  const SHAPES = {
+    dodecahedron: planes(DODECA, 0.76),
+    sphere: (x, y, z) => Math.hypot(x, y, z) - 0.88,
+    cube: (x, y, z) => roundBox(x, y, z, 0.66, 0.03),
+    torus: (x, y, z) => Math.hypot(Math.hypot(x, y) - 0.58, z) - 0.34,
+    cylinder: (x, y, z) => roundCyl(x, y, z, 0.58, 0.78, 0.03),
+    bottle: (x, y, z) => smin(roundCyl(x, y + 0.18, z, 0.56, 0.62, 0.14), roundCyl(x, y - 0.6, z, 0.24, 0.3, 0.04), 0.26),
+    octahedron: planes(OCTA, 0.64),
+    icosahedron: planes(ICOSA, 0.78),
+  };
+  const EXT = 1.12;
+  const PRESETS = {
+    ribbons: { label: "Wild sheets", F: 0.0545, k: 0.062, steps: 200, iso: 0.22, seedFreq: 6.0, seedThresh: 0.26, G: 36 },
+    coral: { label: "Coral comb", F: 0.0505, k: 0.0616, steps: 200, iso: 0.22, seedFreq: 6.0, seedThresh: 0.26, G: 36 },
+    labyrinth: { label: "Labyrinth", F: 0.039, k: 0.0592, steps: 220, iso: 0.15, seedFreq: 7.0, seedThresh: 0.3, G: 40 },
+  };
+  const gyroid = (x, y, z) => Math.sin(x) * Math.cos(y) + Math.sin(y) * Math.cos(z) + Math.sin(z) * Math.cos(x);
+  const shapeBottom = {};
+  function bottomOf(name) {
+    if (shapeBottom[name] !== undefined) return shapeBottom[name];
+    const f = SHAPES[name], step = 0.035;
+    let minY = EXT;
+    for (let z = -EXT; z <= EXT; z += step) for (let y = -EXT; y <= EXT; y += step) {
+      if (y >= minY) continue;
+      for (let x = -EXT; x <= EXT; x += step) if (f(x, y, z) < 0) { minY = y; break; }
+    }
+    return (shapeBottom[name] = minY - step * 0.5);
+  }
+
+  // A 2D Gray-Scott on the slice z = 0, as rd.js. `fine` multiplies the resolution and divides the time step by fine².
+  function makeRD(shapeName, preset, seed, fine = 1) {
+    const P = PRESETS[preset], G = P.G * fine, N = G * G, vox = (2 * EXT) / G;
+    const DU = 0.84, DV = 0.42, rs = 1 / (fine * fine);
+    let u = new Float32Array(N).fill(1), v = new Float32Array(N), un = new Float32Array(N), vn = new Float32Array(N);
+    const mask = new Uint8Array(N), sdf = new Float32Array(N), active = [];
+    const rng = mulberry32(seed * 9781 + 1337);
+    const ph = Array.from({ length: 6 }, () => rng() * 6.283);
+    const f = P.seedFreq, shape = SHAPES[shapeName];
+    for (let y = 0, i = 0; y < G; y++) {
+      const wy = EXT - (y + 0.5) * vox;
+      for (let x = 0; x < G; x++, i++) {
+        const wx = -EXT + (x + 0.5) * vox;
+        const d = shape(wx, wy, 0); sdf[i] = d;
+        const inside = d <= (2 * EXT / P.G) * 1.5 && x > 0 && x < G - 1 && y > 0 && y < G - 1;
+        mask[i] = inside ? 1 : 0;
+        if (!inside) continue;
+        active.push(i);
+        const g = gyroid(wx * f + ph[0], wy * f + ph[1], ph[2]);
+        const h2 = Math.sin(wx * f * 1.7 + ph[3]) * Math.sin(wy * f * 1.5 + ph[4]) + Math.cos(ph[5]) * 0.5;
+        if (g * 0.65 + h2 * 0.35 > P.seedThresh) { u[i] = 0.5 + (rng() - 0.5) * 0.08; v[i] = 0.25 + (rng() - 0.5) * 0.06; }
+      }
+    }
+    const S = { G, vox, P, mask, sdf, done: 0, total: P.steps * fine * fine, v: () => v };
+    const Fk = P.F + P.k;
+    S.step = (n) => {
+      for (let s = 0; s < n && S.done < S.total; s++, S.done++) {
+        for (const i of active) {
+          const uc = u[i], vc = v[i];
+          const a = i - 1, b = i + 1, c = i - G, d = i + G;
+          const lu = ((mask[a] ? u[a] : uc) + (mask[b] ? u[b] : uc) + (mask[c] ? u[c] : uc) + (mask[d] ? u[d] : uc)) / 4 - uc;
+          const lv = ((mask[a] ? v[a] : vc) + (mask[b] ? v[b] : vc) + (mask[c] ? v[c] : vc) + (mask[d] ? v[d] : vc)) / 4 - vc;
+          const uvv = uc * vc * vc;
+          un[i] = clamp01(uc + DU * lu + rs * (P.F * (1 - uc) - uvv));
+          vn[i] = clamp01(vc + DV * lv + rs * (uvv - Fk * vc));
+        }
+        [u, un] = [un, u]; [v, vn] = [vn, v];
+      }
+    };
+    // Box blur radius `fine` (radius 1 at the day's resolution) of the masked field, then the slope scale S.
+    S.smooth = () => {
+      const raw = new Float32Array(N), tmp = new Float32Array(N), out = new Float32Array(N), r = fine;
+      for (let i = 0; i < N; i++) raw[i] = mask[i] ? v[i] : 0;
+      const ci = (k) => clamp(k, 0, G - 1);
+      for (let y = 0; y < G; y++) for (let x = 0; x < G; x++) { let s = 0; for (let d = -r; d <= r; d++) s += raw[y * G + ci(x + d)]; tmp[y * G + x] = s / (2 * r + 1); }
+      for (let y = 0; y < G; y++) for (let x = 0; x < G; x++) { let s = 0; for (let d = -r; d <= r; d++) s += tmp[ci(y + d) * G + x]; out[y * G + x] = s / (2 * r + 1); }
+      let slope = 0, n = 0;
+      for (let y = 1; y < G - 1; y++) for (let x = 1; x < G - 1; x++) {
+        const i = y * G + x;
+        if (Math.abs(out[i] - P.iso) > 0.03) continue;
+        slope += Math.hypot(out[i + 1] - out[i - 1], out[i + G] - out[i - G]) / (2 * vox); n++;
+      }
+      return { field: out, S: n ? n / slope : 0.3 };
+    };
+    // Bilinear read of a cell-centred field at a world point.
+    S.sample = (field, x, y) => {
+      const fx = clamp((x + EXT) / vox - 0.5, 0, G - 1.001), fy = clamp((EXT - y) / vox - 0.5, 0, G - 1.001);
+      const ix = fx | 0, iy = fy | 0, tx = fx - ix, ty = fy - iy, o = iy * G + ix;
+      const a = field[o] + (field[o + 1] - field[o]) * tx, b = field[o + G] + (field[o + G + 1] - field[o + G]) * tx;
+      return a + (b - a) * ty;
+    };
+    return S;
+  }
+  const outline = (d, px) => Math.abs(d) < px;
+
+  // ---- 1. Reaction-diffusion ----
+  {
+    const cv = $("rdFig"), Ss = $("rdS"), Sp = $("rdP"), Sg = $("rdG");
+    let seed = 28, rd = null, smoothCache = null, running = false;
+    const reset = () => { rd = makeRD(Ss.value, Sp.value, seed, +Sg.value); smoothCache = null; };
+    const wax = rgb("#e8cf9a"), chA = rgb("#b8670e"), chB = rgb("#5b6f86");
+    const fig = setup(cv, twoAspect, (ctx, W, H) => {
+      stage(ctx, W, H);
+      if (!rd) { reset(); rd.step(rd.total); }
+      const [[ax, ay, as], [bx, by, bs]] = panels(W, H);
+      const v = rd.v();
+      const ink = rgb(css("--stage-ink")), bg = rgb(css("--stage"));
+      const res = Math.min(300, Math.round(as));
+      const px = (2 * EXT) / res * 1.1;
+      const shape = SHAPES[Ss.value];
+      paint(ctx, ax, ay, as, res, (s, t) => {
+        const x = -EXT + s * 2 * EXT, y = EXT - t * 2 * EXT, d = shape(x, y, 0);
+        if (outline(d, px)) return ink;
+        if (d > 0) return bg;
+        const val = clamp01(rd.sample(v, x, y) / 0.42);
+        return [mix(40, 246, val), mix(24, 214, Math.pow(val, 1.1)), mix(14, 150, val * val)];
+      });
+      if (!smoothCache) smoothCache = rd.smooth();
+      const { field, S } = smoothCache, iso = rd.P.iso;
+      paint(ctx, bx, by, bs, res, (s, t) => {
+        const x = -EXT + s * 2 * EXT, y = EXT - t * 2 * EXT, d = shape(x, y, 0);
+        if (outline(d, px)) return ink;
+        if (d > 0) return bg;
+        const sv = rd.sample(field, x, y);
+        if (Math.abs(iso - sv) * S - 0.05 < 0) return wax;
+        const c = sv > iso ? chA : chB;
+        return [mix(bg[0], c[0], 0.75), mix(bg[1], c[1], 0.75), mix(bg[2], c[2], 0.75)];
+      });
+      label(ctx, `v · step ${rd.done / (+Sg.value) ** 2 | 0} of ${rd.P.steps}`, ax + 8, ay + 16);
+      label(ctx, "channels and sheet", bx + 8, by + 16);
+      $("rdR2").innerHTML = `<span>grid <b>${rd.G}²</b></span><span>voxel <b>${(rd.vox).toFixed(3)}</b></span><span>F <b>${rd.P.F}</b> · k <b>${rd.P.k}</b></span><span>iso <b>${iso}</b></span><span>S <b>${S.toFixed(3)}</b></span>`;
+    });
+    const tick = () => {
+      if (!running) return;
+      rd.step(Math.max(1, Math.round(rd.total / 120))); smoothCache = null; fig.redraw();
+      if (rd.done < rd.total) requestAnimationFrame(tick); else running = false;
+    };
+    const run = () => { reset(); running = true; requestAnimationFrame(tick); };
+    $("rdR").addEventListener("click", run);
+    $("rdN").addEventListener("click", () => { seed = (Math.random() * 1e6) | 0; run(); });
+    for (const el of [Ss, Sp, Sg]) el.addEventListener("change", () => { running = false; reset(); rd.step(rd.total); fig.redraw(); });
+  }
+
+  // ---- 2. From pattern to comb ----
+  {
+    const cv = $("sheetFig"), Ss = $("shS"), Sl = $("shL"), Sc = $("shC");
+    let seed = 28, built = null;
+    const build = () => {
+      const rd = makeRD(Ss.value, "ribbons", seed);
+      rd.step(rd.total);
+      const { field, S } = rd.smooth();
+      built = { rd, field, S, removedFor: null };
+    };
+    const comb = (x, y, layer, thick, openings) => {
+      const { rd, field, S } = built, iso = rd.P.iso, shape = SHAPES[Ss.value];
+      const ds = shape(x, y, 0);
+      let sheet = Math.abs(iso - rd.sample(field, x, y)) * S - thick * 0.5;
+      if (layer === 0) return Math.max(sheet, ds);
+      const hf = 4.2, hp = built.hp, holeT = 1.45 - openings;
+      sheet = smax(sheet, (gyroid(x * hf + hp[0], y * hf + hp[1], hp[2]) - holeT) / (hf * 1.2), 0.04);
+      if (layer === 1) return Math.max(sheet, ds);
+      const tf = 2.6, tp = built.tp, bottom = bottomOf(Ss.value);
+      const b = clamp01((y - bottom - 0.06) / 0.22);
+      const t = clamp01((gyroid(x * tf + tp[0], y * tf + tp[1], tp[2]) + 0.1) / 0.6);
+      const recess = 0.16 * t * t * (3 - 2 * t) * b * b * (3 - 2 * b);
+      return smax(ds, smax(sheet, ds + recess, 0.07), 0.012);
+    };
+    // The largest 4-connected piece of the slice on a 56² grid, as the worker's loosePieces in 3D.
+    const removedField = (thick, openings) => {
+      const key = `${thick}|${openings}`;
+      if (built.removedFor === key) return built.removed;
+      const L = 56, step = (2 * EXT) / (L - 1), solid = new Uint8Array(L * L);
+      for (let j = 0; j < L; j++) for (let i = 0; i < L; i++) solid[j * L + i] = comb(-EXT + i * step, EXT - j * step, 2, thick, openings) < 0 ? 1 : 0;
+      const lab = new Int32Array(L * L), sizes = [0], stack = [];
+      for (let i = 0; i < L * L; i++) {
+        if (!solid[i] || lab[i]) continue;
+        const id = sizes.length; let size = 0; stack.push(i); lab[i] = id;
+        while (stack.length) {
+          const c = stack.pop(); size++;
+          const x = c % L, y = (c / L) | 0;
+          for (const [n, ok] of [[c - 1, x > 0], [c + 1, x < L - 1], [c - L, y > 0], [c + L, y < L - 1]]) if (ok && solid[n] && !lab[n]) { lab[n] = id; stack.push(n); }
+        }
+        sizes.push(size);
+      }
+      let best = 0; for (let i = 1; i < sizes.length; i++) if (sizes[i] > sizes[best]) best = i;
+      const out = new Float32Array(L * L);
+      for (let i = 0; i < L * L; i++) if (lab[i] && lab[i] !== best) out[i] = 1;
+      const grown = new Float32Array(out);
+      for (let i = 0; i < L * L; i++) {
+        if (!out[i]) continue;
+        const x = i % L, y = (i / L) | 0;
+        for (const [n, ok] of [[i - 1, x > 0], [i + 1, x < L - 1], [i - L, y > 0], [i + L, y < L - 1]]) if (ok && lab[n] !== best) grown[n] = 1;
+      }
+      built.removed = { L, step, grown, pieces: sizes.length - 1 };
+      built.removedFor = key;
+      return built.removed;
+    };
+    const sampleRemoved = (R, x, y) => {
+      const fx = clamp((x + EXT) / R.step, 0, R.L - 1.001), fy = clamp((EXT - y) / R.step, 0, R.L - 1.001);
+      const ix = fx | 0, iy = fy | 0, tx = fx - ix, ty = fy - iy, o = iy * R.L + ix, g = R.grown;
+      const a = g[o] + (g[o + 1] - g[o]) * tx, b = g[o + R.L] + (g[o + R.L + 1] - g[o + R.L]) * tx;
+      return a + (b - a) * ty;
+    };
+    const T = $("shT"), O = $("shO");
+    const wax = rgb("#e8cf9a"), waxDark = rgb("#b99a5c"), chA = rgb("#b8670e"), chB = rgb("#5b6f86");
+    const fig = setup(cv, twoAspect, (ctx, W, H) => {
+      stage(ctx, W, H);
+      if (!built) build();
+      const rng = mulberry32(seed * 7717 + 31);
+      built.hp = [rng() * 6.283, rng() * 6.283, rng() * 6.283];
+      built.tp = [rng() * 6.283, rng() * 6.283, rng() * 6.283];
+      const [[ax, ay, as], [bx, by, bs]] = panels(W, H);
+      const ink = rgb(css("--stage-ink")), bg = rgb(css("--stage")), line = rgb(css("--stage-line"));
+      const res = Math.min(300, Math.round(as)), px = (2 * EXT) / res * 1.1;
+      const shape = SHAPES[Ss.value], thick = +T.value, openings = +O.value, layer = +Sl.value;
+      const { rd, field, S } = built, iso = rd.P.iso;
+      paint(ctx, ax, ay, as, res, (s, t) => {
+        const x = -EXT + s * 2 * EXT, y = EXT - t * 2 * EXT, d = shape(x, y, 0);
+        if (outline(d, px)) return ink;
+        if (d > 0) return bg;
+        const q = Math.abs(iso - rd.sample(field, x, y)) * S;
+        const band = (q / 0.05) % 1, k = Math.exp(-q * 5);
+        const c = band < 0.12 ? 0.55 : 0.18;
+        return [mix(bg[0], 236, c * k + 0.06), mix(bg[1], 190, c * k + 0.04), mix(bg[2], 110, c * k)];
+      });
+      const R = layer === 3 ? removedField(thick, openings) : null;
+      paint(ctx, bx, by, bs, res, (s, t) => {
+        const x = -EXT + s * 2 * EXT, y = EXT - t * 2 * EXT, ds = shape(x, y, 0);
+        let d = comb(x, y, Math.min(layer, 2), thick, openings);
+        let gone = false;
+        if (R) { const r = sampleRemoved(R, x, y); if (d < 0 && d + r * 0.3 >= 0) gone = true; d += r * 0.3; }
+        if (outline(ds, px)) return ink;
+        if (d < 0) { const e = smoothstep(0, 0.02, -d); return [mix(waxDark[0], wax[0], e), mix(waxDark[1], wax[1], e), mix(waxDark[2], wax[2], e)]; }
+        if (gone) return [mix(bg[0], wax[0], 0.22), mix(bg[1], wax[1], 0.22), mix(bg[2], wax[2], 0.22)];
+        if (ds > 0) return bg;
+        if (Sc.checked) { const c = rd.sample(field, x, y) > iso ? chA : chB; return [mix(bg[0], c[0], 0.28), mix(bg[1], c[1], 0.28), mix(bg[2], c[2], 0.28)]; }
+        return [mix(bg[0], line[0], 0.6), mix(bg[1], line[1], 0.6), mix(bg[2], line[2], 0.6)];
+      });
+      label(ctx, "|iso − smooth| · S", ax + 8, ay + 16);
+      label(ctx, ["the sheet", "+ holes", "+ recess, flat cut", "+ only the largest piece"][layer], bx + 8, by + 16);
+      $("shR").innerHTML = `<span>S <b>${S.toFixed(3)}</b></span><span>hole threshold <b>${(1.45 - openings).toFixed(2)}</b></span><span>bottom <b>${bottomOf(Ss.value).toFixed(3)}</b></span>${R ? `<span>pieces in the slice <b>${R.pieces}</b></span>` : ""}`;
+    });
+    bind("shT", "shTo", (v) => v.toFixed(3), () => fig.redraw());
+    bind("shO", "shOo", (v) => v.toFixed(2), () => fig.redraw());
+    Sl.addEventListener("change", () => fig.redraw());
+    Sc.addEventListener("change", () => fig.redraw());
+    Ss.addEventListener("change", () => { build(); fig.redraw(); });
+    $("shN").addEventListener("click", () => { seed = (Math.random() * 1e6) | 0; build(); fig.redraw(); });
+  }
+
+  // ---- 3. Site relaxation ----
+  {
+    const cv = $("voroFig"), I = $("vrI");
+    const DW = 16, DH = 10, sp = 1;
+    let seed = 28, snaps = null;
+    function relax() {
+      const rng = mulberry32(seed * 48611 + 7919), jr = mulberry32(seed + 5);
+      const cand = [];
+      const a = 0.483;
+      for (let y = 0.2; y < DH; y += a) for (let x = 0.2; x < DW; x += a) cand.push([x + (jr() - 0.5) * 0.2, y + (jr() - 0.5) * 0.2]);
+      for (let i = cand.length - 1; i > 0; i--) { const j = (rng() * (i + 1)) | 0; [cand[i], cand[j]] = [cand[j], cand[i]]; }
+      const sx = [], sy = [], min2 = (0.8 * sp) ** 2;
+      for (const [x, y] of cand) {
+        let ok = true;
+        for (let k = 0; k < sx.length && ok; k++) if ((x - sx[k]) ** 2 + (y - sy[k]) ** 2 < min2) ok = false;
+        if (ok) { sx.push(x); sy.push(y); }
+      }
+      const n = sx.length, vx = new Float32Array(n), vy = new Float32Array(n), fx = new Float32Array(n), fy = new Float32Array(n);
+      const rCut = 1.85 * sp, lim = 0.31 * sp;
+      const out = [[Float32Array.from(sx), Float32Array.from(sy)]];
+      for (let it = 0; it < 40; it++) {
+        fx.fill(0); fy.fill(0);
+        for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) {
+          const rx = sx[i] - sx[j], ry = sy[i] - sy[j], d2 = rx * rx + ry * ry;
+          if (d2 < 1e-8 || d2 >= rCut * rCut) continue;
+          const dist = Math.sqrt(d2), dn = Math.max(dist / sp, 0.35), u = 1 - dist / rCut;
+          const mag = (u * u) / (dn ** 4 * dn * dist + 1e-5);
+          fx[i] += rx * mag; fy[i] += ry * mag; fx[j] -= rx * mag; fy[j] -= ry * mag;
+        }
+        const t = it / 39, maxMove = sp * 0.22 * (1 - 0.78 * t), gain = sp * 0.28 * (1 - 0.62 * t), drag = it < 26 ? 0.68 : 0.42;
+        for (let i = 0; i < n; i++) {
+          let nx = vx[i] * drag + fx[i] * gain, ny = vy[i] * drag + fy[i] * gain;
+          const l = Math.hypot(nx, ny); if (l > maxMove) { nx *= maxMove / l; ny *= maxMove / l; }
+          vx[i] = nx; vy[i] = ny;
+          sx[i] = clamp(sx[i] + nx, lim, DW - lim); sy[i] = clamp(sy[i] + ny, lim, DH - lim);
+        }
+        out.push([Float32Array.from(sx), Float32Array.from(sy)]);
+      }
+      return out;
+    }
+    const wax = rgb("#e8cf9a"), five = rgb("#d08a2a"), seven = rgb(css("--cool") || "#86a8cc"), other = [120, 110, 100];
+    const fig = setup(cv, (W) => (W < 560 ? 0.78 : 0.56), (ctx, W, H) => {
+      stage(ctx, W, H);
+      if (!snaps) snaps = relax();
+      const [X, Y] = snaps[+I.value], n = X.length;
+      const wide = W >= 560, iw = wide ? Math.min(170, W * 0.2) : 0, pad = 10;
+      const sc = Math.min((W - 2 * pad - (wide ? iw + 24 : 0)) / DW, (H - 2 * pad) / DH), ox = pad + (W - 2 * pad - (wide ? iw + 24 : 0) - DW * sc) / 2, oy = (H - DH * sc) / 2;
+      const rw = Math.min(360, Math.round(DW * sc)), rh = Math.round(rw * DH / DW), id = new Int32Array(rw * rh);
+      for (let j = 0; j < rh; j++) for (let i = 0; i < rw; i++) {
+        const x = (i + 0.5) / rw * DW, y = (j + 0.5) / rh * DH;
+        let b = 0, bd = 1e9;
+        for (let k = 0; k < n; k++) { const d = (x - X[k]) ** 2 + (y - Y[k]) ** 2; if (d < bd) { bd = d; b = k; } }
+        id[j * rw + i] = b;
+      }
+      const nb = Array.from({ length: n }, () => new Set()), edge = new Uint8Array(n), wall = new Uint8Array(rw * rh);
+      for (let j = 0; j < rh; j++) for (let i = 0; i < rw; i++) {
+        const a = id[j * rw + i];
+        if (i === 0 || j === 0 || i === rw - 1 || j === rh - 1) edge[a] = 1;
+        if (i < rw - 1) { const b = id[j * rw + i + 1]; if (b !== a) { nb[a].add(b); nb[b].add(a); wall[j * rw + i] = 1; } }
+        if (j < rh - 1) { const b = id[(j + 1) * rw + i]; if (b !== a) { nb[a].add(b); nb[b].add(a); wall[j * rw + i] = 1; } }
+      }
+      const off = document.createElement("canvas"); off.width = rw; off.height = rh;
+      const oc = off.getContext("2d"), img = oc.createImageData(rw, rh), bg = rgb(css("--stage"));
+      const col = nb.map((s, k) => (s.size === 6 ? wax : s.size === 5 ? five : s.size === 7 ? seven : other));
+      for (let p = 0; p < rw * rh; p++) {
+        const k = id[p], c = wall[p] ? bg : col[k], f = edge[k] && !wall[p] ? 0.45 : 1;
+        img.data[p * 4] = mix(bg[0], c[0], f); img.data[p * 4 + 1] = mix(bg[1], c[1], f); img.data[p * 4 + 2] = mix(bg[2], c[2], f); img.data[p * 4 + 3] = 255;
+      }
+      oc.putImageData(img, 0, 0);
+      ctx.imageSmoothingEnabled = false; ctx.drawImage(off, ox, oy, DW * sc, DH * sc); ctx.imageSmoothingEnabled = true;
+      ctx.fillStyle = "rgba(40,24,8,0.8)";
+      for (let k = 0; k < n; k++) { ctx.beginPath(); ctx.arc(ox + X[k] * sc, oy + Y[k] * sc, 1.8, 0, 7); ctx.fill(); }
+      // Inset: the repulsion force against distance.
+      if (wide) {
+      const ih = iw * 0.7, ix = W - iw - 14, iy = oy + 16;
+      const force = (d) => { const u = 1 - d / 1.85; return (u * u) / Math.max(d, 0.35) ** 5; };
+      const fmax = force(0.6);
+      ctx.strokeStyle = css("--stage-line"); ctx.beginPath(); ctx.moveTo(ix, iy + ih); ctx.lineTo(ix + iw, iy + ih); ctx.stroke();
+      ctx.strokeStyle = "#f0a640"; ctx.lineWidth = 1.6; ctx.beginPath();
+      for (let i = 0; i <= 60; i++) { const d = 0.35 + (i / 60) * 1.5, y = iy + ih - Math.min(1, force(d) / fmax) * ih; if (i) ctx.lineTo(ix + (i / 60) * iw, y); else ctx.moveTo(ix, y); }
+      ctx.stroke(); ctx.lineWidth = 1;
+      const x1 = ix + ((1 - 0.35) / 1.5) * iw; ctx.strokeStyle = rgba(css("--stage-ink"), 0.5); ctx.setLineDash([2, 3]); ctx.beginPath(); ctx.moveTo(x1, iy); ctx.lineTo(x1, iy + ih); ctx.stroke(); ctx.setLineDash([]);
+      label(ctx, "0.35", ix, iy + ih + 12, css("--stage-ink"), 9); label(ctx, "1 s", x1, iy + ih + 12, css("--stage-ink"), 9, "center"); label(ctx, "1.85 s", ix + iw, iy + ih + 12, css("--stage-ink"), 9, "right");
+      label(ctx, "force (clipped)", ix, iy - 6, css("--stage-ink"), 9);
+      }
+      let inner = 0, hex = 0, nn = 0;
+      for (let k = 0; k < n; k++) {
+        if (edge[k]) continue; inner++; if (nb[k].size === 6) hex++;
+        let b = 1e9; for (let j = 0; j < n; j++) if (j !== k) b = Math.min(b, Math.hypot(X[k] - X[j], Y[k] - Y[j])); nn += b;
+      }
+      $("vrR").innerHTML = `<span>sites <b>${n}</b></span><span>hexagonal <b>${inner ? Math.round((100 * hex) / inner) : 0}%</b> of ${inner} inner cells</span><span>mean nearest neighbour <b>${(nn / Math.max(inner, 1)).toFixed(2)}</b> spacings</span>`;
+    });
+    bind("vrI", "vrIo", (v) => `${v}`, () => fig.redraw());
+    $("vrN").addEventListener("click", () => { seed = (Math.random() * 1e6) | 0; snaps = null; fig.redraw(); });
+    let on = false, acc = 0, last = 0;
+    const btn = $("vrP");
+    const step = (now) => {
+      if (!on) return;
+      acc += last ? (now - last) / 1000 : 0; last = now;
+      if (acc > 0.08) { acc = 0; I.value = (+I.value + 1) % 41; $("vrIo").textContent = I.value; fig.redraw(); if (+I.value === 40) { on = false; btn.textContent = "play"; return; } }
+      requestAnimationFrame(step);
+    };
+    btn.addEventListener("click", () => { on = !on; btn.textContent = on ? "pause" : "play"; last = 0; if (on) { if (+I.value === 40) I.value = 0; requestAnimationFrame(step); } });
+  }
+
+  // ---- Cell filling, as hcCellDepth (spacings) ----
+  function cellDepth(hash, wallDist, base, fill, depth = 1.32) {
+    const t = fill * 1.25 - 0.12 + (base - 0.5) * 0.7;
+    if (hash >= t) return { d: depth, kind: 0 };
+    const capT = (fill - 0.74) * 2.6 + (base - 0.5) * 0.5;
+    if (hash < capT) return { d: 0.36 - Math.max(wallDist, 0) * 0.3, kind: 2 };
+    const level = clamp((t - hash) * 2.4 + 0.3, 0.3, 0.94);
+    return { d: Math.min((1 - level) * depth + Math.max(wallDist, 0) * 0.28, depth), kind: 1, level };
+  }
+
+  // ---- 4. The march in section ----
+  {
+    const cv = $("marchFig");
+    const A = $("mcA"), Xi = $("mcX"), Fi = $("mcF"), Bi = $("mcB"), Wi = $("mcW"), Q = $("mcQ");
+    const CD = 1.32;
+    const rand = mulberry32(2811);
+    const sites = [];
+    for (let i = -4; i <= 4; i++) sites.push({ x: i + (rand() - 0.5) * 0.18, h: (1 + ((rand() * 254) | 0)) / 255 });
+    [0.1, 0.95, 0.8, 0.55, 0.7].forEach((h, i) => (sites[i + 2].h = h));
+    const vnoise = (x) => { const i = Math.floor(x), f = x - i, s = f * f * (3 - 2 * f); return 0.36 + 0.28 * mix(hash1(i), hash1(i + 1), s); };
+    const cellAt = (x) => {
+      let i1 = 0, d1 = 1e9;
+      for (let i = 0; i < sites.length; i++) { const d = Math.abs(x - sites[i].x); if (d < d1) { d1 = d; i1 = i; } }
+      const s = sites[i1];
+      const L = i1 > 0 ? (sites[i1 - 1].x + s.x) / 2 : -1e9, R = i1 < sites.length - 1 ? (sites[i1 + 1].x + s.x) / 2 : 1e9;
+      const wl = x - L, wr = R - x;
+      return { i: i1, h: s.h, wd: Math.min(wl, wr), dir: wl < wr ? 1 : -1 };
+    };
+    const rimAt = (x, depth) => (depth < 0.16 ? vnoise(x * 1.35) * 0.14 : 0);
+    const wallTh = (wall, rimU, depth) => wall * mix(0.72, 1.04, smoothstep(rimU, rimU + 0.12, depth));
+    const refract = (I, N, eta) => { const c = -(I[0] * N[0] + I[1] * N[1]), k = 1 - eta * eta * (1 - c * c); if (k < 0) return null; const a = eta * c - Math.sqrt(k); return [eta * I[0] + a * N[0], eta * I[1] + a * N[1]]; };
+    function march() {
+      const a = +A.value * DEG, x0 = +Xi.value, fill = +Fi.value, base = +Bi.value, wall = +Wi.value;
+      const high = Q.value === "high", STEPS = high ? 22 : 14, BIS = high ? 2 : 1, HSTEPS = high ? 5 : 3;
+      const rd = [Math.sin(a), Math.cos(a)];
+      const cosV = Math.max(Math.cos(a), 0.14), sinV = Math.sqrt(Math.max(1 - cosV * cosV, 0.0025));
+      const tMax = Math.min(CD / cosV, 3.2);
+      const ev = (t) => {
+        const x = x0 + rd[0] * t, depth = Math.max(t * rd[1], 0), c = cellAt(x), rimU = rimAt(x, depth), wTh = wallTh(wall, rimU, depth);
+        const tv = cellDepth(c.h, c.wd, base, fill);
+        return { x, depth, c, rimU, wTh, tv, dWall: c.wd - wTh, dRim: rimU - depth, dVert: tv.d - depth };
+      };
+      const steps = [], bis = [];
+      let t = 0, tPrev = 0, hit = null, type = 3;
+      for (let i = 0; i < STEPS; i++) {
+        const e = ev(t); steps.push(t);
+        if (Math.max(e.dWall, e.dRim) <= 0.002 || e.dVert <= 0.002) {
+          if (i > 0) {
+            let lo = tPrev, hi = t;
+            for (let b = 0; b < BIS; b++) {
+              const mid = 0.5 * (lo + hi), m = ev(mid); bis.push(mid);
+              if (Math.max(m.dWall, m.dRim) <= 0 || m.depth >= m.tv.d) hi = mid; else lo = mid;
+            }
+            const h = ev(hi);
+            const hR = h.tv.d, kind = h.tv.kind;
+            if (kind > 0 && h.depth >= hR - 0.02 && h.c.wd > h.wTh * 0.85) type = kind === 2 ? 4 : 2;
+            else if (h.depth >= CD * 0.96 && h.c.wd > h.wTh) type = 3;
+            else if (h.depth <= h.rimU + 0.04 && h.c.wd <= h.wTh * 1.05) type = 0;
+            else type = 1;
+            hit = { t: hi, e: h };
+          } else { hit = { t: 0, e }; type = 0; }
+          break;
+        }
+        const tWall = e.dWall > 0 ? e.dWall / Math.max(sinV, 0.2) : 1e3, tRim = e.dRim > 0 ? e.dRim / cosV : 1e3, tVert = Math.max(e.dVert, 0) / cosV;
+        const safe = Math.min(tVert, e.dWall <= 0 ? tRim : tWall);
+        tPrev = t; t += clamp(safe * 0.8, 0.004, 0.26);
+        if (t > tMax) break;
+      }
+      if (!hit) hit = { t: tMax, e: ev(tMax), ran: true };
+      let sub = null;
+      if (type === 2) {
+        const e = hit.e, wd = e.c.wd, blend = smoothstep(e.wTh * 0.85, e.wTh * 1.25, wd), tilt = smoothstep(0.32, 0.04, wd) * 0.42;
+        const wN = [e.c.dir, 0], nM = [0, -1];
+        let m = [nM[0] + wN[0] * tilt, nM[1] + wN[1] * tilt]; let l = Math.hypot(m[0], m[1]); m = [m[0] / l, m[1] / l];
+        let n = [mix(wN[0], m[0], blend), mix(wN[1], m[1], blend)]; l = Math.hypot(n[0], n[1]); n = [n[0] / l, n[1] / l];
+        const rH = refract(rd, n, 1 / 1.49) || rd;
+        const cosH = Math.max(rH[1], 0.16), sinH = Math.sqrt(Math.max(1 - cosH * cosH, 0.01));
+        const maxH = Math.min(Math.max(CD - e.depth, 0.04) / cosH, 1.65);
+        let hT = 0.02, wallHit = false; const pts = [];
+        for (let j = 0; j < HSTEPS; j++) {
+          const px = e.x + rH[0] * hT, sD = e.depth + Math.max(rH[1] * hT, 0);
+          pts.push(hT);
+          const dW = cellAt(px).wd - wall;
+          if (dW <= 0.002) { wallHit = true; break; }
+          if (sD >= CD) break;
+          hT += clamp(Math.min(dW / Math.max(sinH, 0.25), (CD - sD) / cosH) * 0.88, 0.03, 0.42);
+          if (hT >= maxH) { hT = maxH; break; }
+        }
+        sub = { rH, hT, wallHit, pts, n };
+      }
+      return { a, x0, rd, steps, bis, hit, type, sub, fill, base, wall, tMax, STEPS };
+    }
+    const TYPES = ["rim", "wall", "honey", "floor", "cap"];
+    const fig = setup(cv, (W) => (W < 560 ? 0.78 : 0.44), (ctx, W, H) => {
+      stage(ctx, W, H);
+      const m = march();
+      const x0w = -2.4, x1w = 2.4, d0 = -0.5, d1 = 1.62;
+      const sc = Math.min(W / (x1w - x0w), H / (d1 - d0));
+      const ox = W / 2, oy = (H - (d1 - d0) * sc) / 2 - d0 * sc;
+      const X = (x) => ox + x * sc, Y = (d) => oy + d * sc;
+      const rw = Math.min(520, Math.round(W)), rh = Math.round(rw * H / W);
+      const off = document.createElement("canvas"); off.width = rw; off.height = rh;
+      const oc = off.getContext("2d"), img = oc.createImageData(rw, rh);
+      const bg = rgb(css("--stage")), wax = rgb("#e8cf9a"), waxD = rgb("#a9874b"), honey = rgb("#f0960c"), deep = rgb("#5a2604"), cap = rgb("#f0dcaa"), sept = rgb("#c9a866");
+      for (let j = 0, o = 0; j < rh; j++) for (let i = 0; i < rw; i++, o += 4) {
+        const x = ((i + 0.5) / rw * W - ox) / sc, d = ((j + 0.5) / rh * H - oy) / sc;
+        let c = bg;
+        if (d >= CD) c = d < CD + 0.12 ? sept : [mix(sept[0], bg[0], 0.55), mix(sept[1], bg[1], 0.55), mix(sept[2], bg[2], 0.55)];
+        else if (d >= 0) {
+          const ce = cellAt(x), rimU = rimAt(x, d), wTh = wallTh(m.wall, rimU, d);
+          if (ce.wd <= wTh && d >= rimU) { const s = smoothstep(0, wTh, wTh - ce.wd); c = [mix(waxD[0], wax[0], 0.5 + 0.5 * s), mix(waxD[1], wax[1], 0.5 + 0.5 * s), mix(waxD[2], wax[2], 0.5 + 0.5 * s)]; }
+          else {
+            const tv = cellDepth(ce.h, ce.wd, m.base, m.fill);
+            if (tv.kind === 2 && d >= tv.d) c = d < tv.d + 0.06 ? cap : [mix(deep[0], honey[0], 0.55), mix(deep[1], honey[1], 0.55), mix(deep[2], honey[2], 0.55)];
+            else if (tv.kind === 1 && d >= tv.d) { const k = (d - tv.d) / (CD - tv.d + 1e-3); c = [mix(honey[0], deep[0], k * 0.7), mix(honey[1], deep[1], k * 0.7), mix(honey[2], deep[2], k * 0.7)]; }
+            else { const k = 0.06 + 0.1 * Math.exp(-d * 1.6); c = [mix(bg[0], wax[0], k), mix(bg[1], wax[1], k), mix(bg[2], wax[2], k)]; }
+          }
+        }
+        img.data[o] = c[0]; img.data[o + 1] = c[1]; img.data[o + 2] = c[2]; img.data[o + 3] = 255;
+      }
+      oc.putImageData(img, 0, 0); ctx.drawImage(off, 0, 0, W, H);
+      ctx.strokeStyle = rgba(css("--stage-ink"), 0.45); ctx.setLineDash([3, 4]);
+      ctx.beginPath(); ctx.moveTo(0, Y(0)); ctx.lineTo(W, Y(0)); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(0, Y(CD)); ctx.lineTo(W, Y(CD)); ctx.stroke(); ctx.setLineDash([]);
+      label(ctx, "surface", 8, Y(0) - 5, css("--stage-ink"), 10);
+      label(ctx, "floor, 1.32", 8, Y(CD) - 5, css("--stage-ink"), 10);
+      ctx.fillStyle = css("--stage-ink");
+      for (const s of sites) { if (X(s.x) < 0 || X(s.x) > W) continue; ctx.beginPath(); ctx.moveTo(X(s.x), Y(0) - 2); ctx.lineTo(X(s.x) - 4, Y(0) - 9); ctx.lineTo(X(s.x) + 4, Y(0) - 9); ctx.fill(); }
+      const P = (t) => [X(m.x0 + m.rd[0] * t), Y(m.rd[1] * t)];
+      const tStart = -0.5 / Math.max(m.rd[1], 0.2);
+      ctx.strokeStyle = "#ffe8b8"; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.moveTo(...P(tStart)); ctx.lineTo(...P(m.hit.t)); ctx.stroke(); ctx.lineWidth = 1;
+      ctx.fillStyle = "#f0a640"; for (const t of m.steps) { const [px, py] = P(t); ctx.beginPath(); ctx.arc(px, py, 3, 0, 7); ctx.fill(); }
+      ctx.fillStyle = css("--cool") || "#86a8cc"; for (const t of m.bis) { const [px, py] = P(t); ctx.beginPath(); ctx.arc(px, py, 2.2, 0, 7); ctx.fill(); }
+      const [hx, hy] = P(m.hit.t);
+      if (m.sub) {
+        ctx.strokeStyle = "#ffd27a"; ctx.lineWidth = 1.3; ctx.setLineDash([4, 3]); ctx.beginPath(); ctx.moveTo(hx, hy);
+        ctx.lineTo(hx + m.sub.rH[0] * m.sub.hT * sc, hy + m.sub.rH[1] * m.sub.hT * sc); ctx.stroke(); ctx.setLineDash([]); ctx.lineWidth = 1;
+        ctx.fillStyle = "#ffd27a"; for (const t of m.sub.pts) { ctx.beginPath(); ctx.arc(hx + m.sub.rH[0] * t * sc, hy + m.sub.rH[1] * t * sc, 2, 0, 7); ctx.fill(); }
+        ctx.strokeStyle = rgba("#ffffff", 0.7); ctx.beginPath(); ctx.moveTo(hx, hy); ctx.lineTo(hx + m.sub.n[0] * 22, hy + m.sub.n[1] * 22); ctx.stroke();
+      }
+      ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.arc(hx, hy, 6, 0, 7); ctx.stroke(); ctx.lineWidth = 1;
+      label(ctx, TYPES[m.type] + (m.hit.ran ? " (ran out)" : ""), hx + 10, hy + 4, "#ffffff", 11);
+      $("mcR").innerHTML = `<span>hit <b>${TYPES[m.type]}</b></span><span>steps <b>${m.steps.length}</b> of ${m.STEPS}</span><span>bisections <b>${m.bis.length}</b></span><span>depth <b>${m.hit.e.depth.toFixed(3)}</b> spacing</span><span>march limit <b>${m.tMax.toFixed(2)}</b></span>${m.sub ? `<span>through honey <b>${m.sub.hT.toFixed(2)}</b>, to the ${m.sub.wallHit ? "wall" : "floor"}</span>` : ""}`;
+    });
+    bind("mcA", "mcAo", (v) => `${v.toFixed(1)}°`, () => fig.redraw());
+    bind("mcX", "mcXo", (v) => v.toFixed(2), () => fig.redraw());
+    bind("mcF", "mcFo", (v) => v.toFixed(2), () => fig.redraw());
+    bind("mcB", "mcBo", (v) => v.toFixed(2), () => fig.redraw());
+    bind("mcW", "mcWo", (v) => v.toFixed(3), () => fig.redraw());
+    Q.addEventListener("change", () => fig.redraw());
+  }
+
+  // ---- 5. Light through wax and the phase ----
+  {
+    const cv = $("phaseFig");
+    const HG = (g, c) => (1 - g * g) / Math.pow(Math.max(1 + g * g - 2 * g * c, 0.08), 1.5);
+    const phase = (c) => (0.62 * HG(0.62, c) + 0.38 * HG(-0.22, c)) * 0.24;
+    const HONEY = { Acacia: "#f2c14a", Wildflower: "#f0960c", Manuka: "#d8650a", Buckwheat: "#9a3a06" };
+    const strip = (ctx, x, y, w, h, fn) => { for (let i = 0; i < w; i++) { const c = fn(i / (w - 1)); ctx.fillStyle = `rgb(${c.map(toneByte).join(",")})`; ctx.fillRect(x + i, y, 1.2, h); } };
+    const fig = setup(cv, (W) => (W < 560 ? 1.25 : 0.42), (ctx, W, H) => {
+      stage(ctx, W, H);
+      const narrow = W < 560, lw = narrow ? W - 32 : W * 0.56 - 24, lx = 16;
+      const tau = +$("phT").value, ang = +$("phA").value;
+      let y = 24;
+      const sw = [0.24, 1.05, 5.1], sh = [0.15, 0.82, 5.3];
+      label(ctx, "through wax comb, τ 0 → 3", lx, y); y += 6;
+      strip(ctx, lx, y, lw, 22, (s) => sw.map((k) => 2.2 * Math.exp(-s * 3 * k * 1.38))); y += 22;
+      ctx.strokeStyle = "#ffffff"; ctx.beginPath(); ctx.moveTo(lx + (tau / 3) * lw, y - 26); ctx.lineTo(lx + (tau / 3) * lw, y + 2); ctx.stroke();
+      y += 22; label(ctx, "through honey comb", lx, y); y += 6;
+      strip(ctx, lx, y, lw, 22, (s) => sh.map((k) => 2.2 * Math.exp(-s * 3 * k * 1.38))); y += 22;
+      ctx.beginPath(); ctx.moveTo(lx + (tau / 3) * lw, y - 26); ctx.lineTo(lx + (tau / 3) * lw, y + 2); ctx.stroke();
+      y += 22; label(ctx, "through the liquid, path 0 → 1.65 spacings", lx, y); y += 6;
+      for (const [name, hex] of Object.entries(HONEY)) {
+        const c = lin(hex), sig = c.map((v) => -Math.log(Math.max(v, 0.02)));
+        strip(ctx, lx + 82, y, lw - 82, 14, (s) => sig.map((k) => 2.2 * Math.exp(-k * (0.5 + s * 1.65))));
+        label(ctx, name, lx, y + 11, css("--stage-ink"), 10); y += 18;
+      }
+      const cx = narrow ? W / 2 : W * 0.56 + (W * 0.44) / 2, cy = narrow ? y + (H - y) / 2 + 4 : H / 2 + 6;
+      const R = narrow ? Math.min(W * 0.36, (H - y) * 0.42) : Math.min(W * 0.18, H * 0.4);
+      const pmax = phase(1);
+      const polar = (fn, col, w) => {
+        ctx.strokeStyle = col; ctx.lineWidth = w; ctx.beginPath();
+        for (let i = 0; i <= 180; i++) { const th = (i / 180) * Math.PI * 2, r = Math.pow(fn(Math.cos(th)) / pmax, 0.5) * R; const px = cx - Math.cos(th) * r, py = cy - Math.sin(th) * r; if (i) ctx.lineTo(px, py); else ctx.moveTo(px, py); }
+        ctx.closePath(); ctx.stroke(); ctx.lineWidth = 1;
+      };
+      ctx.strokeStyle = css("--stage-line"); ctx.beginPath(); ctx.moveTo(cx - R * 1.1, cy); ctx.lineTo(cx + R * 1.1, cy); ctx.stroke();
+      polar((c) => 0.62 * HG(0.62, c) * 0.24, rgba("#f0a640", 0.55), 1);
+      polar((c) => 0.38 * HG(-0.22, c) * 0.24, rgba(css("--cool") || "#86a8cc", 0.7), 1);
+      polar(phase, "#ffcb36", 2);
+      const th = ang * DEG, rr = Math.pow(phase(Math.cos(th)) / pmax, 0.5) * R;
+      ctx.strokeStyle = "#ffffff"; ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx - Math.cos(th) * rr, cy - Math.sin(th) * rr); ctx.stroke();
+      ctx.fillStyle = "#ffffff"; ctx.beginPath(); ctx.arc(cx - Math.cos(th) * rr, cy - Math.sin(th) * rr, 3, 0, 7); ctx.fill();
+      label(ctx, "phase, radius ∝ √value; 0° at left, key behind", cx - R, (narrow ? cy - R - 10 : 18), css("--stage-ink"), 10);
+      const T = sw.map((k) => Math.exp(-tau * k * 1.38));
+      $("phR").innerHTML = `<span>phase <b>${phase(Math.cos(th)).toFixed(3)}</b> (${(phase(Math.cos(th)) / phase(0)).toFixed(2)}× side-on)</span><span>wax transmits <b>${T.map((v) => v.toFixed(2)).join(" · ")}</b> (r · g · b)</span>`;
+    });
+    bind("phA", "phAo", (v) => `${v}°`, () => fig.redraw());
+    bind("phT", "phTo", (v) => v.toFixed(2), () => fig.redraw());
+  }
+
+  // ---- 6. Fill ----
+  {
+    const cv = $("fillFig"), Fi = $("flF"), Hi = $("flH");
+    const HONEYS = { acacia: ["#f2c14a", "#6b3d08"], wildflower: ["#f0960c", "#3d1803"], manuka: ["#d8650a", "#2a0b01"], buckwheat: ["#9a3a06", "#1a0501"] };
+    // Smoothed lattice noise (0.4 centre + 0.15 per neighbour), bilinear, like the shader's patch noise in 2D.
+    const NL = 64, lat = new Float32Array(NL * NL), rnd = mulberry32(9);
+    const raw = Array.from({ length: NL * NL }, () => rnd());
+    const li = (x, y) => ((y + NL) % NL) * NL + ((x + NL) % NL);
+    for (let y = 0; y < NL; y++) for (let x = 0; x < NL; x++) lat[li(x, y)] = raw[li(x, y)] * 0.4 + (raw[li(x - 1, y)] + raw[li(x + 1, y)] + raw[li(x, y - 1)] + raw[li(x, y + 1)]) * 0.15;
+    const noise = (x, y) => { const ix = Math.floor(x), iy = Math.floor(y), fx = x - ix, fy = y - iy; const a = mix(lat[li(ix, iy)], lat[li(ix + 1, iy)], fx), b = mix(lat[li(ix, iy + 1)], lat[li(ix + 1, iy + 1)], fx); return mix(a, b, fy); };
+    const patch = (x, y) => clamp01((noise(x, y) - 0.5) * 2.6 + 0.5);
+    const cr = mulberry32(28), cells = [];
+    for (let r = 0; r < 8; r++) for (let c = 0; c < 15; c++) cells.push({ c, r, h: (1 + ((cr() * 254) | 0)) / 255, b: patch(c * 0.34 + 3.1, r * 0.34 + 1.7) });
+    const sample = [];
+    const sr = mulberry32(77);
+    for (let i = 0; i < 4000; i++) sample.push([(1 + ((sr() * 254) | 0)) / 255, patch(sr() * NL, sr() * NL)]);
+    const share = (f) => { let h = 0, c = 0; for (const [hh, b] of sample) { const k = cellDepth(hh, 0.5, b, f).kind; if (k) h++; if (k === 2) c++; } return [h / sample.length, c / sample.length]; };
+    const curve = []; for (let i = 0; i <= 100; i++) curve.push(share(i / 100));
+    const fig = setup(cv, (W) => (W < 560 ? 1.15 : 0.62), (ctx, W, H) => {
+      stage(ctx, W, H);
+      const f = +Fi.value, [hc, hd] = HONEYS[Hi.value];
+      const w = smoothstep(0.2, 0.95, f), dry = 1 - smoothstep(0.04, 0.35, f), waxT = smoothstep(0.1, 0.8, f);
+      const topH = Math.round(H * 0.56);
+      const cA = rgb("#f1eee9"), cB = rgb("#6e5f4c"), eA = rgb("#d9d5ce"), eB = rgb("#110d0a");
+      const g = ctx.createRadialGradient(W / 2, topH / 2, 10, W / 2, topH / 2, W * 0.6);
+      const ce = cA.map((v, i) => Math.round(mix(v, cB[i], w))), ed = eA.map((v, i) => Math.round(mix(v, eB[i], w)));
+      g.addColorStop(0, `rgb(${ce})`); g.addColorStop(1, `rgb(${ed})`);
+      ctx.fillStyle = g; ctx.fillRect(0, 0, W, topH);
+      const wax = rgb("#e2cfa6").map((v, i) => mix(v, rgb("#e3bc6c")[i], waxT)), rim = rgb("#f2e6cb").map((v, i) => mix(v, rgb("#f6e2aa")[i], waxT));
+      const light = mix(1.0, 0.85, w), warm = [1, mix(1, 0.86, w), mix(1, 0.7, w)];
+      const lit = (c, k = 1) => `rgb(${c.map((v, i) => Math.round(clamp(v * light * k * warm[i], 0, 255))).join(",")})`;
+      const R = Math.min((W - 30) / (15 * 1.732 + 1), (topH - 24) / (8 * 1.5 + 0.5)) ;
+      const ox = (W - (15 * 1.732 + 0.866) * R) / 2 + 0.866 * R, oy = (topH - (8 * 1.5 + 0.5) * R) / 2 + R;
+      const hex = (x, y, r) => { ctx.beginPath(); for (let k = 0; k < 6; k++) { const a = Math.PI / 6 + (k * Math.PI) / 3; ctx.lineTo(x + Math.cos(a) * r, y + Math.sin(a) * r); } ctx.closePath(); };
+      const honey = rgb(hc), deep = rgb(hd);
+      let nh = 0, nc = 0;
+      for (const cl of cells) {
+        const x = ox + cl.c * 1.732 * R + (cl.r % 2) * 0.866 * R, y = oy + cl.r * 1.5 * R;
+        const k = cellDepth(cl.h, 0.5, cl.b, f);
+        hex(x, y, R * 1.0); ctx.fillStyle = lit(rim); ctx.fill();
+        const inner = R * 0.8;
+        if (k.kind === 0) {
+          const gr = ctx.createRadialGradient(x, y, 0, x, y, inner);
+          const deepWax = wax.map((v, i) => mix(mix(deep[i] * 0.95, v * 0.55, dry), v, 0.25));
+          gr.addColorStop(0, lit(deepWax, 0.55)); gr.addColorStop(1, lit(wax, 0.85));
+          hex(x, y, inner); ctx.fillStyle = gr; ctx.fill();
+          if (dry > 0.05) { const dr = mulberry32((cl.h * 1e6) | 0); ctx.fillStyle = `rgba(240,232,215,${0.6 * dry})`; for (let s = 0; s < 6; s++) { const a = dr() * 6.28, rr = dr() * inner * 0.8; ctx.fillRect(x + Math.cos(a) * rr, y + Math.sin(a) * rr, 1.4, 1.4); } }
+        } else if (k.kind === 1) {
+          nh++;
+          const lvl = k.level, c = honey.map((v, i) => mix(deep[i], v, 0.35 + 0.65 * lvl));
+          const gr = ctx.createRadialGradient(x - inner * 0.3, y - inner * 0.3, 0, x, y, inner);
+          gr.addColorStop(0, lit(c, 1.25)); gr.addColorStop(1, lit(c, 0.7));
+          hex(x, y, inner); ctx.fillStyle = gr; ctx.fill();
+          ctx.fillStyle = "rgba(255,250,235,0.75)"; ctx.beginPath(); ctx.ellipse(x - inner * 0.3, y - inner * 0.35, inner * 0.18, inner * 0.08, -0.5, 0, 7); ctx.fill();
+        } else {
+          nh++; nc++;
+          const c = wax.map((v, i) => mix(v, honey[i], 0.3));
+          hex(x, y, inner * 1.02); ctx.fillStyle = lit(c, 1.05); ctx.fill();
+          ctx.fillStyle = "rgba(255,255,255,0.22)"; ctx.beginPath(); ctx.arc(x - inner * 0.15, y - inner * 0.15, inner * 0.45, 0, 7); ctx.fill();
+        }
+      }
+      // Curves against the fill.
+      const pad = 44, x0 = pad, x1 = W - 16, y0 = topH + 26, y1 = H - 24, X = (v) => x0 + v * (x1 - x0), Y = (v) => y1 - v * (y1 - y0);
+      ctx.strokeStyle = css("--stage-line"); ctx.beginPath(); ctx.moveTo(x0, y1); ctx.lineTo(x1, y1); ctx.moveTo(x0, y0); ctx.lineTo(x0, y1); ctx.stroke();
+      const line = (fn, col, wd, dash) => { ctx.strokeStyle = col; ctx.lineWidth = wd; ctx.setLineDash(dash || []); ctx.beginPath(); for (let i = 0; i <= 100; i++) { const v = i / 100, yy = Y(fn(v, i)); if (i) ctx.lineTo(X(v), yy); else ctx.moveTo(X(v), yy); } ctx.stroke(); ctx.setLineDash([]); ctx.lineWidth = 1; };
+      line((v, i) => curve[i][0], hc, 2.2);
+      line((v, i) => curve[i][1], "#f0dcaa", 2);
+      line((v) => 1 - smoothstep(0.04, 0.35, v), css("--stage-ink"), 1.4, [4, 3]);
+      line((v) => smoothstep(0.1, 0.8, v), "#d8b878", 1.2, [2, 3]);
+      line((v) => smoothstep(0.2, 0.95, v), css("--cool") || "#86a8cc", 1.6);
+      ctx.strokeStyle = "#ffffff"; ctx.beginPath(); ctx.moveTo(X(f), y0); ctx.lineTo(X(f), y1); ctx.stroke();
+      let lx = x0 + 6;
+      for (const [t, c] of [["with honey", hc], ["capped", "#f0dcaa"], ["dryness", css("--stage-ink")], ["wax colour", "#d8b878"], ["room light w", css("--cool") || "#86a8cc"]]) { label(ctx, t, lx, y0 - 8, c, 10); lx += t.length * 6.3 + 14; }
+      for (const v of [0, 0.5, 1]) label(ctx, v.toFixed(1), X(v), H - 8, css("--stage-ink"), 10, "center");
+      label(ctx, "fill", x0 - 34, H - 8, css("--stage-ink"), 10);
+      const [sh, sc] = share(f);
+      const key = [1, 1, 1].map((v, i) => mix(v, [1.3, 0.988, 0.624][i], w));
+      $("flR").innerHTML = `<span>with honey <b>${Math.round(sh * 100)}%</b></span><span>capped <b>${Math.round(sc * 100)}%</b></span><span>dryness <b>${dry.toFixed(2)}</b></span><span>room <b>${w.toFixed(2)}</b>: ambient ${mix(1, 0.28, w).toFixed(2)}, surround ${mix(0.8, 0.1, w).toFixed(2)}, exposure ${mix(1.15, 1, w).toFixed(2)}</span><span>key <b>${key.map((v) => v.toFixed(2)).join(", ")}</b></span>`;
+    });
+    bind("flF", "flFo", (v) => v.toFixed(2), () => fig.redraw());
+    Hi.addEventListener("change", () => fig.redraw());
+    let on = false, last = 0;
+    const btn = $("flP");
+    const step = (now) => { if (!on) return; const dt = last ? (now - last) / 1000 : 0; last = now; Fi.value = (+Fi.value + dt * 0.12) % 1; $("flFo").textContent = (+Fi.value).toFixed(2); fig.redraw(); requestAnimationFrame(step); };
+    btn.addEventListener("click", () => { on = !on; btn.textContent = on ? "pause" : "sweep"; last = 0; if (on) requestAnimationFrame(step); });
+  }
+
+  // ---- 7. Glass case ray ----
+  {
+    const cv = $("glassFig");
+    const Sel = $("glS"), Rt = $("glR"), Yi = $("glY"), Ai = $("glA"), Ii = $("glI"), Di = $("glD"), Xx = $("glX");
+    const caseSdf = (x, y) => { const a = -(+Rt.value) * DEG, c = Math.cos(a), s = Math.sin(a); return SHAPES[Sel.value](x * c - y * s, x * s + y * c, 0) - 0.016; };
+    const grad = (x, y) => { const e = 0.002, gx = caseSdf(x + e, y) - caseSdf(x - e, y), gy = caseSdf(x, y + e) - caseSdf(x, y - e), l = Math.hypot(gx, gy) || 1; return [gx / l, gy / l]; };
+    const refract = (I, N, eta) => { const c = -(I[0] * N[0] + I[1] * N[1]), k = 1 - eta * eta * (1 - c * c); if (k < 0) return null; const a = eta * c - Math.sqrt(k); return [eta * I[0] + a * N[0], eta * I[1] + a * N[1]]; };
+    const reflect = (I, N) => { const d = I[0] * N[0] + I[1] * N[1]; return [I[0] - 2 * d * N[0], I[1] - 2 * d * N[1]]; };
+    const norm2 = (v) => { const l = Math.hypot(v[0], v[1]) || 1; return [v[0] / l, v[1] / l]; };
+    const fig = setup(cv, (W) => (W < 560 ? 0.9 : 0.5), (ctx, W, H) => {
+      stage(ctx, W, H);
+      const xw0 = -1.9, xw1 = 2.0, sc = Math.min(W / (xw1 - xw0), H / 2.3), ox = W / 2 - ((xw0 + xw1) / 2) * sc, oy = H / 2;
+      const X = (x) => ox + x * sc, Y = (y) => oy - y * sc;
+      const res = Math.min(480, Math.round(W)), off = document.createElement("canvas"); off.width = res; off.height = Math.round(res * H / W);
+      const oc = off.getContext("2d"), img = oc.createImageData(off.width, off.height), bg = rgb(css("--stage")), glass = rgb("#9cc0d8");
+      for (let j = 0, o = 0; j < off.height; j++) for (let i = 0; i < res; i++, o += 4) {
+        const x = ((i + 0.5) / res * W - ox) / sc, y = (oy - (j + 0.5) / off.height * H) / sc, d = caseSdf(x, y);
+        const k = d < 0 ? 0.16 : 0;
+        const edge = Math.abs(d) * sc * res / W < 0.8 ? 0.7 : 0;
+        const m = Math.max(k, edge);
+        img.data[o] = mix(bg[0], glass[0], m); img.data[o + 1] = mix(bg[1], glass[1], m); img.data[o + 2] = mix(bg[2], glass[2], m); img.data[o + 3] = 255;
+      }
+      oc.putImageData(img, 0, 0); ctx.drawImage(off, 0, 0, W, H);
+      const ior = +Ii.value, disp = +Di.value * (Xx.checked ? 6 : 1);
+      const iorR = Math.max(1.02, ior - disp * 0.032), iorB = ior + disp * 0.038;
+      const a = +Ai.value * DEG, rd = [Math.cos(a), Math.sin(a)], ro = [-1.75, +Yi.value];
+      let t = 0, hit = false;
+      for (let i = 0; i < 64; i++) { const d = caseSdf(ro[0] + rd[0] * t, ro[1] + rd[1] * t); if (d < 0.0012) { hit = true; break; } t += Math.max(d, 0.01); if (t > 4) break; }
+      const P = (p) => [X(p[0]), Y(p[1])];
+      ctx.lineWidth = 1.6; ctx.strokeStyle = "#f4efe6"; ctx.beginPath(); ctx.moveTo(...P(ro));
+      if (!hit) { ctx.lineTo(...P([ro[0] + rd[0] * 4, ro[1] + rd[1] * 4])); ctx.stroke(); $("glR2").innerHTML = "<span>the ray misses the case</span>"; return; }
+      const pE = [ro[0] + rd[0] * t, ro[1] + rd[1] * t]; ctx.lineTo(...P(pE)); ctx.stroke();
+      const n = grad(...pE), ndv = clamp01(-(rd[0] * n[0] + rd[1] * n[1]));
+      const f0 = ((ior - 1) / (ior + 1)) ** 2, fres = f0 + (1 - f0) * Math.pow(1 - ndv, 4.5);
+      const rf = reflect(rd, n);
+      ctx.strokeStyle = rgba("#f4efe6", 0.25 + 0.75 * fres); ctx.lineWidth = 0.6 + 4 * fres; ctx.beginPath(); ctx.moveTo(...P(pE)); ctx.lineTo(...P([pE[0] + rf[0] * 0.7, pE[1] + rf[1] * 0.7])); ctx.stroke();
+      const dG = refract(rd, n, 1 / ior) || rd, dR = refract(rd, n, 1 / iorR) || dG, dB = refract(rd, n, 1 / iorB) || dG;
+      // traceExit along green, from just inside.
+      const ps = [pE[0] - n[0] * 0.005, pE[1] - n[1] * 0.005];
+      let te = 0.03;
+      for (let i = 0; i < 28; i++) { const d = caseSdf(ps[0] + dG[0] * te, ps[1] + dG[1] * te); if (d > 0) { te -= d * 0.85; break; } te += Math.max(-d * 0.9, 0.016); if (te > 2.6) break; }
+      const pX = [ps[0] + dG[0] * te, ps[1] + dG[1] * te], nX = grad(...pX);
+      const cols = { r: "#ff5a4a", g: "#6ee27a", b: "#5a8cff" };
+      ctx.lineWidth = 1.4;
+      for (const [d, c] of [[dR, cols.r], [dB, cols.b], [dG, cols.g]]) { ctx.strokeStyle = c; ctx.beginPath(); ctx.moveTo(...P(pE)); ctx.lineTo(...P([pE[0] + d[0] * te, pE[1] + d[1] * te])); ctx.stroke(); }
+      const nIn = [-nX[0], -nX[1]];
+      let oG = refract(dG, nIn, ior), tir = !oG, oR, oB;
+      if (tir) { oG = reflect(dG, nIn); oR = oB = oG; }
+      else {
+        const r = refract(dR, nIn, iorR), b = refract(dB, nIn, iorB), spread = 0.5 * smoothstep(0.15, 0.6, Math.abs(oG[0] * nX[0] + oG[1] * nX[1]));
+        oR = r ? norm2([mix(oG[0], r[0], spread), mix(oG[1], r[1], spread)]) : oG;
+        oB = b ? norm2([mix(oG[0], b[0], spread), mix(oG[1], b[1], spread)]) : oG;
+      }
+      const L = tir ? 0.6 : 1.4;
+      for (const [d, c] of [[oR, cols.r], [oB, cols.b], [oG, cols.g]]) { ctx.strokeStyle = c; ctx.beginPath(); ctx.moveTo(...P(pX)); ctx.lineTo(...P([pX[0] + d[0] * L, pX[1] + d[1] * L])); ctx.stroke(); }
+      ctx.lineWidth = 1;
+      ctx.fillStyle = "#ffffff"; for (const p of [pE, pX]) { ctx.beginPath(); ctx.arc(...P(p), 3, 0, 7); ctx.fill(); }
+      ctx.strokeStyle = rgba("#ffffff", 0.5); ctx.setLineDash([2, 3]);
+      for (const [p, nn] of [[pE, n], [pX, nX]]) { ctx.beginPath(); ctx.moveTo(...P([p[0] - nn[0] * 0.18, p[1] - nn[1] * 0.18])); ctx.lineTo(...P([p[0] + nn[0] * 0.18, p[1] + nn[1] * 0.18])); ctx.stroke(); }
+      ctx.setLineDash([]);
+      if (tir) label(ctx, "total internal reflection", X(pX[0]) + 8, Y(pX[1]) - 8, "#ffffff", 11);
+      label(ctx, "camera ray", X(ro[0]), Y(ro[1]) - 8, css("--stage-ink"), 10);
+      const fanR = Math.acos(clamp(oR[0] * oG[0] + oR[1] * oG[1], -1, 1)) / DEG, fanB = Math.acos(clamp(oB[0] * oG[0] + oB[1] * oG[1], -1, 1)) / DEG;
+      const absorb = [0.02, 0.025, 0.035].map((v, i) => mix(v, [0.18, 0.28, 0.55][i], 0.25)).map((v) => Math.exp(-v * (0.35 + te * 0.65)));
+      $("glR2").innerHTML = `<span>Fresnel <b>${fres.toFixed(3)}</b></span><span>IOR r · g · b <b>${iorR.toFixed(3)} · ${ior.toFixed(3)} · ${iorB.toFixed(3)}</b></span><span>path <b>${te.toFixed(3)}</b></span><span>${tir ? "<b>TIR</b> at the far side" : `fringe <b>${fanR.toFixed(2)}° · ${fanB.toFixed(2)}°</b>`}</span><span>transmits <b>${absorb.map((v) => v.toFixed(3)).join(" · ")}</b> at tint 0.25</span>`;
+    });
+    const r = () => fig.redraw();
+    bind("glR", "glRo", (v) => `${v}°`, r); bind("glY", "glYo", (v) => v.toFixed(2), r); bind("glA", "glAo", (v) => `${v}°`, r);
+    bind("glI", "glIo", (v) => v.toFixed(2), r); bind("glD", "glDo", (v) => v.toFixed(2), r);
+    Sel.addEventListener("change", r); Xx.addEventListener("change", r);
+  }
+
+  // ---- 8. Lift and arrive timeline ----
+  {
+    const cv = $("liftFig");
+    const Ti = $("ltT"), Ai = $("ltA"), Bi = $("ltB"), Ri = $("ltR");
+    const AWAY = 1.2, ARRIVE = 1.9, HMAX = 6, T = 60;
+    const FILLS = [0.85, 0.12, 0.6, 0.95, 0.3, 0.7, 0.2];
+    let sim = null;
+    function simulate(every, buildT, rAt) {
+      const dt = 1 / 60, out = [], events = [];
+      const lift = { state: "arrive", rise: 0 };
+      const room = { fill: FILLS[0], from: FILLS[0], to: FILLS[0], t: 1 };
+      let piece = 0, pending = false, readyAt = 0, count = 0, pressed = false;
+      const request = (time, why) => {
+        if (lift.state === "arrive") { lift.rise = 1 - Math.pow(1 - lift.rise, 1.5); lift.state = "away"; }
+        else if (lift.state === "idle") lift.state = "away";
+        pending = true; readyAt = time + buildT; count = 0; events.push([time, why]);
+      };
+      for (let i = 0; i <= T * 60; i++) {
+        const time = i * dt;
+        if (!pressed && rAt > 0 && time >= rAt) { pressed = true; request(time, "R"); }
+        if (lift.state === "idle" && !pending) { count += dt; if (count >= every) request(time, "auto"); }
+        if (lift.state === "away") { lift.rise = Math.max(0, lift.rise - dt / AWAY); if (lift.rise === 0) lift.state = "wait"; }
+        if (lift.state === "wait" && pending && time >= readyAt) {
+          pending = false; piece++; lift.state = "arrive";
+          room.from = room.fill; room.to = FILLS[piece % FILLS.length]; room.t = 0; events.push([time, "swap"]);
+        }
+        if (lift.state === "arrive") {
+          lift.rise = Math.min(1, lift.rise + dt / ARRIVE);
+          room.t = Math.min(1, room.t + dt / ARRIVE); room.fill = room.from + (room.to - room.from) * smoothstep(0, 1, room.t);
+          if (lift.rise === 1) { lift.state = "idle"; count = 0; }
+        }
+        const r = lift.rise, e = lift.state === "away" ? 1 - (1 - r) * (1 - r) : 1 - Math.pow(1 - r, 3);
+        out.push({ time, state: lift.state, h: (1 - e) * HMAX, w: smoothstep(0.2, 0.95, room.fill), count: lift.state === "idle" && !pending ? count : 0 });
+      }
+      return { out, events };
+    }
+    const COL = { arrive: "#f0a640", idle: "#e8cf9a", away: "#86a8cc", wait: "#5e5448" };
+    const fig = setup(cv, (W) => (W < 560 ? 0.95 : 0.44), (ctx, W, H) => {
+      stage(ctx, W, H);
+      if (!sim) sim = simulate(+Ai.value, +Bi.value, +Ri.value);
+      const pad = 86, r = 14, X = (t) => pad + (t / T) * (W - pad - r);
+      const lanes = ["state", "height", "room light", "auto change"];
+      const fixed = 18, each = (H - 30 - fixed - 3 * 12 - 20) / 3;
+      const lane = []; let y = 12;
+      for (let i = 0; i < 4; i++) { const h = i === 0 ? fixed : each; lane.push([y, h]); y += h + 12; }
+      lanes.forEach((n, i) => label(ctx, n, 8, lane[i][0] + 12, css("--stage-ink"), 10));
+      let start = 0;
+      for (let i = 1; i <= sim.out.length; i++) {
+        const p = sim.out[i - 1].state;
+        if (i === sim.out.length || sim.out[i].state !== p) {
+          const x0 = X(sim.out[start].time), x1 = X(sim.out[i - 1].time);
+          ctx.fillStyle = COL[p]; ctx.fillRect(x0, lane[0][0], Math.max(1, x1 - x0), fixed);
+          if (x1 - x0 > 34) label(ctx, p, (x0 + x1) / 2, lane[0][0] + 13, "#1a1511", 10, "center");
+          start = i;
+        }
+      }
+      const curve = (li, key, col, max) => {
+        const [y0, h] = lane[li];
+        ctx.strokeStyle = css("--stage-line"); ctx.beginPath(); ctx.moveTo(pad, y0 + h); ctx.lineTo(W - r, y0 + h); ctx.stroke();
+        ctx.strokeStyle = col; ctx.lineWidth = 1.8; ctx.beginPath();
+        sim.out.forEach((s, i) => { const yy = y0 + h - (s[key] / max) * h; if (i) ctx.lineTo(X(s.time), yy); else ctx.moveTo(X(s.time), yy); });
+        ctx.stroke(); ctx.lineWidth = 1;
+      };
+      curve(1, "h", "#86a8cc", HMAX); curve(2, "w", "#f0a640", 1); curve(3, "count", "#e8cf9a", +Ai.value);
+      for (const [t, txt] of sim.events) {
+        const x = X(t); ctx.strokeStyle = rgba(css("--stage-ink"), 0.4); ctx.setLineDash([2, 3]); ctx.beginPath(); ctx.moveTo(x, lane[1][0]); ctx.lineTo(x, lane[3][0] + lane[3][1]); ctx.stroke(); ctx.setLineDash([]);
+        label(ctx, txt, x + 3, lane[1][0] + (txt === "swap" ? 22 : 10), css("--stage-ink"), 9);
+      }
+      for (let s = 0; s <= T; s += 10) label(ctx, `${s} s`, X(s), H - 8, css("--stage-ink"), 10, "center");
+      const t = +Ti.value, s = sim.out[Math.min(sim.out.length - 1, Math.round(t * 60))];
+      ctx.strokeStyle = "#ffffff"; ctx.beginPath(); ctx.moveTo(X(t), lane[0][0]); ctx.lineTo(X(t), lane[3][0] + lane[3][1]); ctx.stroke();
+      $("ltR2").innerHTML = `<span>state <b>${s.state}</b></span><span>height <b>${s.h.toFixed(2)}</b> of ${HMAX}</span><span>room light <b>${s.w.toFixed(2)}</b></span><span>auto change in <b>${s.state === "idle" ? Math.max(0, +Ai.value - s.count).toFixed(1) + " s" : "waiting"}</b></span>`;
+    });
+    const redraw = () => fig.redraw();
+    bind("ltT", "ltTo", (v) => `${v.toFixed(1)} s`, redraw);
+    bind("ltA", "ltAo", (v) => `${v} s`, () => { sim = null; redraw(); });
+    bind("ltB", "ltBo", (v) => `${v.toFixed(1)} s`, () => { sim = null; redraw(); });
+    bind("ltR", "ltRo", (v) => (v > 0 ? `${v.toFixed(1)} s` : "never"), () => { sim = null; redraw(); });
+    let on = false, last = 0;
+    const btn = $("ltP");
+    const step = (now) => { if (!on) return; const dt = last ? Math.min(0.05, (now - last) / 1000) : 0; last = now; Ti.value = (+Ti.value + dt) % T; $("ltTo").textContent = `${(+Ti.value).toFixed(1)} s`; redraw(); requestAnimationFrame(step); };
+    btn.addEventListener("click", () => { on = !on; btn.textContent = on ? "pause" : "play"; last = 0; if (on) requestAnimationFrame(step); });
+  }
+})();
+</script>
+</body>
+</html>

@@ -113,12 +113,12 @@ uniform float uSurround;
 uniform mat4 uGlassInv;
 uniform float uGlassOn;
 ${sdfGLSL}
-// Contact darkening where the case stands (its shadow comes from the shadow map). y scales the ambient occlusion.
-vec2 glassShade(vec3 p) {
-  if (uGlassOn < 0.01) return vec2(1.0);
+// Contact darkening where the case stands (its shadow comes from the shadow map): scales the ambient occlusion.
+float glassShade(vec3 p) {
+  if (uGlassOn < 0.01) return 1.0;
   vec3 po = (uGlassInv * vec4(p, 1.0)).xyz;
   float occl = 1.0 - 0.5 * exp(-max(shapeSdf(po) - 0.016, 0.0) / 0.05);
-  return mix(vec2(1.0), vec2(1.0, occl), uGlassOn);
+  return mix(1.0, occl, uGlassOn);
 }
 float plinthContact(vec3 p) {
   vec2 q = abs(p.xz) - vec2(${(PLINTH_W / 2).toFixed(3)});
@@ -128,9 +128,9 @@ float plinthContact(vec3 p) {
 }
 void shadeRoom(inout Surface s) {
   float c = plinthContact(vWorldPosition);
-  vec2 g = glassShade(vWorldPosition);
-  s.occlusion *= c * g.y;
-  s.albedo *= c * g.x;
+  float g = glassShade(vWorldPosition);
+  s.occlusion *= c * g;
+  s.albedo *= c;
 }
 `;
 const roomSurface = /* glsl */ `
@@ -578,15 +578,6 @@ render(({ time, dt }) => {
     swapIn(build.ready);
     lift.state = "arrive";
   }
-  const cached = prebuilt.get(build.requested);
-  if (cached) {
-    prebuilt.delete(build.requested);
-    if (lift.state === "arrive") lift.rise = 1 - Math.pow(1 - lift.rise, 1.5);
-    if (lift.state === "idle" || lift.state === "arrive") lift.state = "away";
-    build.pending = false;
-    build.ready = cached;
-    return;
-  }
   if (lift.state === "arrive") {
     lift.rise = Math.min(1, lift.rise + wallDt / ARRIVE);
     if (lift.rise === 1) {
@@ -654,7 +645,8 @@ render(({ time, dt }) => {
     // The camera circles the piece; the piece stays still.
     const a = dt * params.spin();
     camera.position.sub(controls.target).applyAxisAngle(UP, a).add(controls.target);
-    lightAngle += dt * params.lightOrbit();
+    // Against the camera's orbit, so the key passes behind the piece every ~20 s.
+    lightAngle -= dt * params.lightOrbit();
   }
   orbitM3.setFromMatrix4(orbitM4.makeRotationY(lightAngle));
   globalUniforms.lightDirection.value.copy(keyDirection).applyMatrix3(orbitM3);
