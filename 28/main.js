@@ -193,32 +193,40 @@ const lift = { state: "wait", rise: 0, glass: 0 };
 const HEIGHT = 4.5;
 let objectCenterY = 0.85;
 
-const buildKey = () =>
-  `${params.shape()}|${params.pattern()}|${params.thickness().toFixed(3)}|${params.openings().toFixed(2)}|${params.cellScale().toFixed(1)}|${params.comb()}`;
+const buildArgs = (o = {}) => {
+  const get = (k) => o[k] ?? params[k]();
+  return { shape: get("shape"), preset: get("pattern"), thickness: get("thickness"), openings: get("openings"), cellScale: get("cellScale"), seed: get("comb") };
+};
+const keyOf = (a) => `${a.shape}|${a.preset}|${a.thickness.toFixed(3)}|${a.openings.toFixed(2)}|${a.cellScale.toFixed(1)}|${a.seed}`;
+const buildKey = () => keyOf(buildArgs());
+// Builds made ahead of time (recordings, whose clock outruns the worker), by key; each is used once.
+const prebuilt = new Map();
+const preloads = new Map();
 
 function requestBuild() {
   build.requested = buildKey();
   build.id++;
   build.pending = true;
   build.ready = null;
+  const cached = prebuilt.get(build.requested);
+  if (cached) {
+    prebuilt.delete(build.requested);
+    if (lift.state === "arrive") lift.rise = 1 - Math.pow(1 - lift.rise, 1.5);
+    if (lift.state === "idle" || lift.state === "arrive") lift.state = "away";
+    build.pending = false;
+    build.ready = cached;
+    return;
+  }
   if (lift.state === "arrive") {
     // Same height under the leaving ease (1-(1-r)²) as under the landing one (1-(1-r)³).
     lift.rise = 1 - Math.pow(1 - lift.rise, 1.5);
     lift.state = "away";
   } else if (lift.state === "idle") lift.state = "away";
-  worker.postMessage({
-    id: build.id,
-    shape: params.shape(),
-    preset: params.pattern(),
-    thickness: params.thickness(),
-    openings: params.openings(),
-    cellScale: params.cellScale(),
-    seed: params.comb(),
-    key: build.requested,
-  });
+  worker.postMessage({ id: build.id, key: build.requested, ...buildArgs() });
 }
 
 worker.onmessage = ({ data }) => {
+  if (data.id < 0) return preloads.get(data.id)?.(data);
   // A build for settings that have since changed (even before their debounced request) is dropped.
   if (data.id !== build.id || data.key !== buildKey()) return;
   build.pending = false;
@@ -492,13 +500,24 @@ window.app = {
   controls,
   honeycomb,
   requestBuild,
-  // Recording: everything the first look needs is up once the page renders.
-  preload: () => Promise.resolve(),
+  // Recording: builds every look ahead (each needs its own `comb`), one at a time so none supersedes another.
+  async preload(looks = []) {
+    for (let i = 0; i < looks.length; i++) {
+      const args = buildArgs(looks[i]);
+      const id = -1 - i;
+      const data = await new Promise((resolve) => {
+        preloads.set(id, resolve);
+        worker.postMessage({ id, key: keyOf(args), ...args });
+      });
+      preloads.delete(id);
+      if (!data.error) prebuilt.set(data.key, data);
+    }
+  },
   // A look's params on a new comb: the piece on show lifts away and the new one arrives.
   nextLook({ face = false, ...look } = {}) {
     faceNext = face;
     for (const [k, v] of Object.entries(look)) params[k]?.set(v);
-    newComb();
+    if (look.comb === undefined) newComb();
   },
   // The piece on show leaves the frame at once and lands again, for a take that opens on its arrival.
   restart() {
@@ -538,6 +557,15 @@ render(({ time, dt }) => {
   if (lift.state === "wait" && build.ready) {
     swapIn(build.ready);
     lift.state = "arrive";
+  }
+  const cached = prebuilt.get(build.requested);
+  if (cached) {
+    prebuilt.delete(build.requested);
+    if (lift.state === "arrive") lift.rise = 1 - Math.pow(1 - lift.rise, 1.5);
+    if (lift.state === "idle" || lift.state === "arrive") lift.state = "away";
+    build.pending = false;
+    build.ready = cached;
+    return;
   }
   if (lift.state === "arrive") {
     lift.rise = Math.min(1, lift.rise + wallDt / ARRIVE);
