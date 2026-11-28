@@ -61,7 +61,6 @@ const load = {
   compile: loadingStep(3, "Compiling shaders…"),
 };
 
-const honeycomb = new HoneycombMeshRenderer();
 const glassCase = new GlassCasePass();
 
 const pipeline = new Pipeline(renderer, {
@@ -78,6 +77,7 @@ const pipeline = new Pipeline(renderer, {
   // A short AO reach: a long one rings the comb's base on the plinth with a dark halo.
   giOptions: { radius: 0.45, thickness: 0.35 },
 });
+const honeycomb = new HoneycombMeshRenderer({ quality: pipeline.quality });
 
 // A side key about 37° up: its shadow of the comb lands on the plinth, and as it orbits it passes behind the piece to
 // shine through.

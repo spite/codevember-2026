@@ -306,7 +306,7 @@ void surface(inout Surface s) {
   float tPrev = 0.0;
   bool found = false;
 
-  for (int i = 0; i < 22; i++) {
+  for (int i = 0; i < HC_STEPS; i++) {
     vec3 p = p0 + rd * t;
     float depth = max(-dot(p - p0, nM), 0.0);
     vec3 qSurf = p + nM * depth;
@@ -327,10 +327,11 @@ void surface(inout Surface s) {
 
     if (dWaxSurf <= 0.002 * sp || dVert <= 0.002 * sp) {
       if (i > 0) {
-        // Two bisection steps refine the hit.
+        // Bisection steps refine the hit; the inside end and its lookup are kept, so the hit isn't looked up again.
         float lo = tPrev;
         float hi = t;
-        for (int b = 0; b < 2; b++) {
+        VorSample vHi = vCur;
+        for (int b = 0; b < HC_BISECT; b++) {
           float mid = 0.5 * (lo + hi);
           vec3 pm = p0 + rd * mid;
           float dm = max(-dot(pm - p0, nM), 0.0);
@@ -343,15 +344,16 @@ void surface(inout Surface s) {
           float tvM = hcCellDepth(vm.cellHash, vm.wallDist, baseFill, cellDepth, kM);
           if (max((vm.wallDist - wTm) * sp, ruM - dm) <= 0.0 || dm >= tvM) {
             hi = mid;
+            vHi = vm;
           } else {
             lo = mid;
           }
         }
-        hitT = 0.5 * (lo + hi);
+        hitT = hi;
         vec3 pHit0 = p0 + rd * hitT;
         hitDepth = max(-dot(pHit0 - p0, nM), 0.0);
         vec3 qHit = pHit0 + nM * hitDepth;
-        vor = hcVoronoi(qHit);
+        vor = vHi;
         float ruH = hitDepth < 0.16 * sp ? hcNoiseVal(qHit * (1.35 * invSp)) * 0.14 * sp : 0.0;
         localWall = (uWallThick + vor.corner * 0.024) * mix(0.72, 1.04, smoothstep(ruH, ruH + 0.12 * sp, hitDepth));
         float hR = hcCellDepth(vor.cellHash, vor.wallDist, baseFill, cellDepth, fill);
@@ -435,7 +437,7 @@ void surface(inout Surface s) {
   float cellOcc = clamp(shaftOcc * cornerOcc, 0.06, 1.0);
 
   // Optical depth through the comb toward the key and along the view.
-  float tauKey  = hcOpticalDepth(pHit - nM * 0.01, toLight, 4, 0.92);
+  float tauKey  = hcOpticalDepth(pHit - nM * 0.01, toLight, HC_TAU_TAPS, 0.92);
   float tauView = hcOpticalDepth(pHit + rd * 0.02, rd, 2, 0.65);
 
   vec3 sigmaWax = vec3(0.24, 1.05, 5.10);
@@ -479,7 +481,7 @@ void surface(inout Surface s) {
     bool hitSubWall = false;
     VorSample vSub = vor;
 
-    for (int j = 0; j < 5; j++) {
+    for (int j = 0; j < HC_HONEY_STEPS; j++) {
       vec3 pSub = pHit + rHoney * hT;
       float sDepth = hitDepth + max(-dot(pSub - pHit, nM), 0.0);
       vSub = hcVoronoi(pSub + nM * sDepth);
@@ -563,7 +565,9 @@ void surface(inout Surface s) {
 `;
 
 class HoneycombMeshRenderer {
-  constructor() {
+  // quality: the pipeline's tier; below high the cell march takes fewer steps.
+  constructor({ quality = "high" } = {}) {
+    const full = quality === "high" || quality === "capture";
     this.group = new Group();
 
     const dummyVol = new Data3DTexture(new Uint8Array([0, 0, 0, 0]), 1, 1, 1);
@@ -625,6 +629,9 @@ class HoneycombMeshRenderer {
         uGlowColor: this.uniforms.uGlowColor,
         uKey: this.uniforms.uKey,
       },
+      defines: full
+        ? { HC_STEPS: 22, HC_BISECT: 2, HC_HONEY_STEPS: 5, HC_TAU_TAPS: 4 }
+        : { HC_STEPS: 14, HC_BISECT: 1, HC_HONEY_STEPS: 3, HC_TAU_TAPS: 2 },
       fragmentPars,
       surface: surfaceGLSL,
     });
