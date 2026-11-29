@@ -4412,9 +4412,8 @@ function createWaterWorld() {
       spray.material.uniforms.uPortalOpen.value = ctx.portalOpen;
 
       // Render quarter-res planar reflection of 3D structures & portal above seaLevel (skips sky & ocean!)
-      // Always skip during portal preview (ctx.isPreview) so dual-scene frames never render nested reflection passes
       const hasStructures = oceanRuins.mesh.visible || icebergs.mesh.visible || waterspout.mesh.visible || ctx.portalOpen > 0.005;
-      if (hasStructures && !ctx.isPreview && ctx.renderer && ctx.camera) {
+      if (hasStructures && ctx.renderer && ctx.camera) {
         const renderer = ctx.renderer;
         const cam = ctx.camera;
         const seaY = oceanMat.uniforms.uSeaLevel.value;
@@ -4454,7 +4453,7 @@ function createWaterWorld() {
         let reflNextTex = null;
         if (ctx.nextScene && ctx.portalOpen > 0.01 && ctx.portalSystem && -ctx.portalPos.z < 120.0 && -ctx.portalPos.z > 24.0) {
           const p = ctx.portalPos;
-          const rad = 24.5;
+          const rad = (ctx.portalScale ?? 20) * 1.25;
           let minX = 1, maxX = -1, minY = 1, maxY = -1;
           const useScissor = (-p.z > 20.0);
           if (useScissor) {
@@ -6542,7 +6541,7 @@ function createBlocksWorld() {
     update(ctx) {
       sky.position.copy(ctx.camPos);
       shaftMesh.position.copy(ctx.camPos);
-      shaftMat.uniforms.uStrength.value = ctx.isPreview ? 0.0 : shaftStrength;
+      shaftMat.uniforms.uStrength.value = shaftStrength;
       skyMat.uniforms.uTime.value = ctx.time;
       skyMat.uniforms.uPortalPos.value.copy(ctx.portalPos);
       skyMat.uniforms.uPortalOpen.value = ctx.portalOpen;

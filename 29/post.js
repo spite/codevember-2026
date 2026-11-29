@@ -55,8 +55,8 @@ export function createPostPipeline(renderer) {
   let height = 720;
   let dpr = 1;
 
-  // Dual HDR world targets (current at 1.0x + next world at 0.65x for smooth zero-drop portal projection)
-  const NEXT_SCALE = 0.65;
+  // Full resolution, so the next world looks the same through the portal as after crossing
+  const NEXT_SCALE = 1.0;
   const rtNext = makeTarget(Math.round(width * NEXT_SCALE), Math.round(height * NEXT_SCALE), true, true, 4);
   const rtMain = makeTarget(width, height, true, true, 4);
   // Late layers (volumes that stop at the opaque depth) render here, then blend back premultiplied

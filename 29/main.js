@@ -16,7 +16,7 @@ import { GUI, effect } from "guspira";
 import { PerspectiveCamera, Vector2, Vector3 } from "three";
 import { precalculateNebulas } from "./nebula.js";
 import { createWorlds, WORLD_ORDER } from "./worlds.js";
-import { createPortalSystem, PORTAL_SHAPES } from "./portal.js";
+import { createPortalSystem, PORTAL_SHAPES, portalLightLevel, portalRevealsNext } from "./portal.js";
 import { createPostPipeline } from "./post.js";
 import { createAudioEngine } from "./audio.js";
 import { PALETTES, WORLD_DISTRIBUTIONS, WORLD_GRADES, paletteToColors, pickVariation } from "./themes.js";
@@ -33,8 +33,8 @@ const defaults = {
   sound: false,
 };
 
-// All 10 polished worlds enabled in auto-cycle
-const ACTIVE_WORLDS = WORLD_ORDER;
+// Worlds in the auto-cycle (crystal cavern disabled)
+const ACTIVE_WORLDS = WORLD_ORDER.filter((n) => n !== "crystal");
 
 const params = fromDefaults(defaults);
 const load = {
@@ -58,6 +58,11 @@ const worlds = createWorlds(nebula);
 load.worlds.done();
 
 const portalSystem = createPortalSystem();
+const PORTAL_SCALE = 40;
+// Flight speed in world units per second at speed 1
+const FLIGHT_SPEED = 60;
+// The next portal appears right after a crossing, fixed in the world a full leg ahead
+const OPEN_START = 0.03;
 const post = createPostPipeline(renderer);
 const audio = createAudioEngine();
 
@@ -83,41 +88,76 @@ window.addEventListener("pointercancel", () => {
 });
 
 // Sequence & continuous flight state (2-deep lookahead: current -> next -> afterNext so crossings do ZERO generation work!)
-let currentWorldIdx = 0;
-let nextWorldIdx = 1;
-let afterNextWorldIdx = 2 % ACTIVE_WORLDS.length;
 let currentShapeIdx = 0;
 let cycleT = 0.0; // 0..1 within current world leg
 let travelZ = 0.0;
 
 const readyWorlds = new Set();
 
-function pickDistinctWorldIdx(excludeA, excludeB) {
-  const n = ACTIVE_WORLDS.length;
-  if (n <= 2) return (excludeA + 1) % n;
-  let idx = Math.floor(Math.random() * n);
-  // Prefer a world whose shaders have finished compiling, so a crossing never compiles on the spot
-  for (let k = 0; k < n; k++) {
-    const i = (idx + k) % n;
-    if (i !== excludeA && i !== excludeB && readyWorlds.has(ACTIVE_WORLDS[i])) return i;
+// The sequence alternates realistic and abstract worlds; each kind is drawn from a shuffled bag, so every world of
+// a kind shows up once before any of them repeats
+const ABSTRACT_WORLDS = new Set(["spires", "blocks", "grid"]);
+const isAbstract = (i) => ABSTRACT_WORLDS.has(ACTIVE_WORLDS[i]);
+const worldBags = { abstract: [], real: [] };
+const lastDrawn = { abstract: -1, real: -1 };
+
+const worldPool = (abstract) => ACTIVE_WORLDS.map((_, i) => i).filter((i) => isAbstract(i) === abstract);
+
+// Appends a shuffled round of the kind's worlds, not starting with the one drawn last
+function refillBag(kind, pool) {
+  const fresh = [...pool];
+  for (let tries = 0; tries < 8; tries++) {
+    for (let i = fresh.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [fresh[i], fresh[j]] = [fresh[j], fresh[i]];
+    }
+    if (fresh.length < 2 || fresh[0] !== lastDrawn[kind]) break;
   }
-  for (let tries = 0; tries < 12 && (idx === excludeA || idx === excludeB); tries++) {
-    idx = (idx + 1) % n;
-  }
-  return idx;
+  worldBags[kind].push(...fresh);
 }
+
+function drawWorldIdx(abstract, exclude) {
+  const kind = abstract ? "abstract" : "real";
+  const pool = worldPool(abstract);
+  if (pool.length === 0) return drawWorldIdx(!abstract, exclude);
+  const bag = worldBags[kind];
+  if (!bag.some((i) => !exclude.includes(i))) refillBag(kind, pool);
+  const allowed = bag.filter((i) => !exclude.includes(i));
+  // Prefer a world whose shaders have finished compiling, so a crossing never compiles on the spot
+  const pick = allowed.find((i) => readyWorlds.has(ACTIVE_WORLDS[i])) ?? allowed[0] ?? pool[0];
+  const at = bag.indexOf(pick);
+  if (at >= 0) bag.splice(at, 1);
+  lastDrawn[kind] = pick;
+  return pick;
+}
+
+// The world after prevIdx: the other kind, never one of the worlds in exclude
+function nextWorldAfter(prevIdx, exclude = []) {
+  return drawWorldIdx(!isAbstract(prevIdx), [prevIdx, ...exclude]);
+}
+
+// Sequence & continuous flight state (2-deep lookahead: current -> next -> afterNext so crossings do ZERO generation work!)
+let currentWorldIdx = Math.max(0, ACTIVE_WORLDS.indexOf("space"));
+{
+  // The opening world counts as drawn from its bag
+  const kind = isAbstract(currentWorldIdx) ? "abstract" : "real";
+  refillBag(kind, worldPool(isAbstract(currentWorldIdx)).filter((i) => i !== currentWorldIdx));
+  lastDrawn[kind] = currentWorldIdx;
+}
+let nextWorldIdx = nextWorldAfter(currentWorldIdx);
+let afterNextWorldIdx = nextWorldAfter(nextWorldIdx, [currentWorldIdx]);
 
 // Track per-world last distribution & active/upcoming/after-next variations so every visit feels brand new
 const lastDistByWorld = {};
-let currentVariation = pickVariation(ACTIVE_WORLDS[0], -1, -1);
-let nextVariation = pickVariation(ACTIVE_WORLDS[1], currentVariation.paletteIdx, -1);
+let currentVariation = pickVariation(ACTIVE_WORLDS[currentWorldIdx], -1, -1);
+let nextVariation = pickVariation(ACTIVE_WORLDS[nextWorldIdx], currentVariation.paletteIdx, -1);
 let afterNextVariation = pickVariation(ACTIVE_WORLDS[afterNextWorldIdx], nextVariation.paletteIdx, -1);
-lastDistByWorld[ACTIVE_WORLDS[0]] = currentVariation.distIdx;
-lastDistByWorld[ACTIVE_WORLDS[1]] = nextVariation.distIdx;
+lastDistByWorld[ACTIVE_WORLDS[currentWorldIdx]] = currentVariation.distIdx;
+lastDistByWorld[ACTIVE_WORLDS[nextWorldIdx]] = nextVariation.distIdx;
 lastDistByWorld[ACTIVE_WORLDS[afterNextWorldIdx]] = afterNextVariation.distIdx;
 effect(() => worlds.byName.blocks?.setGlowLines(params.glowLines()));
-worlds.byName[ACTIVE_WORLDS[0]].applyVariation(currentVariation);
-worlds.byName[ACTIVE_WORLDS[1]].applyVariation(nextVariation);
+worlds.byName[ACTIVE_WORLDS[currentWorldIdx]].applyVariation(currentVariation);
+worlds.byName[ACTIVE_WORLDS[nextWorldIdx]].applyVariation(nextVariation);
 worlds.byName[ACTIVE_WORLDS[afterNextWorldIdx]].applyVariation(afterNextVariation);
 let pendingPrepareAfterNext = false;
 let pendingWarmupWorld = null;
@@ -240,7 +280,6 @@ gui.addSelect("World", params.scene, [
   ["peaks", "Mountain Peaks"],
   ["blocks", "Abstract Blocks"],
   ["dunes", "Desert Dunes"],
-  ["crystal", "Crystal Cavern"],
   ["volcanic", "Volcanic Rift"],
   ["grid", "Mirror Light Grid"],
 ], { randomizable: false });
@@ -276,12 +315,13 @@ onResize((w, h, dpr) => {
 
 onRandomize(() => {
   const curIdxBefore = ACTIVE_WORLDS.indexOf(resolveCurrentWorldName());
-  currentWorldIdx = pickDistinctWorldIdx(curIdxBefore >= 0 ? curIdxBefore : currentWorldIdx, -1);
+  const prevIdx = curIdxBefore >= 0 ? curIdxBefore : currentWorldIdx;
+  currentWorldIdx = drawWorldIdx(Math.random() < 0.5, [prevIdx]);
   if (params.scene() !== "auto") {
     params.scene.set(ACTIVE_WORLDS[currentWorldIdx]);
   }
-  nextWorldIdx = pickDistinctWorldIdx(currentWorldIdx, -1);
-  afterNextWorldIdx = pickDistinctWorldIdx(currentWorldIdx, nextWorldIdx);
+  nextWorldIdx = nextWorldAfter(currentWorldIdx);
+  afterNextWorldIdx = nextWorldAfter(nextWorldIdx, [currentWorldIdx]);
   currentShapeIdx = Math.floor(Math.random() * PORTAL_SHAPES.length);
 
   const curName = resolveCurrentWorldName();
@@ -361,7 +401,7 @@ function compileWorld(w) {
 {
   // The first two worlds hold the loader; the rest compile in the background, the one after next first
   const firstNames = [resolveCurrentWorldName(), resolveNextWorldName()];
-  const restNames = [ACTIVE_WORLDS[afterNextWorldIdx], ...WORLD_ORDER].filter((n, i, a) => a.indexOf(n) === i && !firstNames.includes(n));
+  const restNames = [ACTIVE_WORLDS[afterNextWorldIdx], ...ACTIVE_WORLDS].filter((n, i, a) => a.indexOf(n) === i && !firstNames.includes(n));
   portalSystem.attachTo(worlds.byName[firstNames[0]].scene);
   let done = 0;
   await Promise.all(firstNames.map((n) => compileWorld(worlds.byName[n]).then(() => load.compile.set(++done / firstNames.length))));
@@ -383,10 +423,10 @@ function stepFrame(time, dt) {
   const effectiveSpeed = speedParam * (1.0 + boostSmooth * 1.35);
 
   const portalsEnabled = !!params.portals();
-  const legDist = cadenceParam * 36.0;
+  const legDist = cadenceParam * FLIGHT_SPEED;
 
   if (dt > 0 && !freezeCycle) {
-    const stepZ = dt * 36.0 * effectiveSpeed;
+    const stepZ = dt * FLIGHT_SPEED * effectiveSpeed;
     travelZ += stepZ;
     if (portalsEnabled) {
       cycleT += stepZ / legDist;
@@ -400,7 +440,7 @@ function stepFrame(time, dt) {
     advanceWorld();
   }
 
-  const openStart = 0.16;
+  const openStart = OPEN_START;
   const openProgress = portalsEnabled && cycleT >= openStart ? Maf.clamp((cycleT - openStart) / (1.0 - openStart), 0, 1) : 0;
 
   // Quiet-frame lookahead pre-generation: while flying in the current world before the portal opens,
@@ -408,7 +448,7 @@ function stepFrame(time, dt) {
   if (openProgress < 0.18) {
     if (pendingPrepareAfterNext && cycleT > 0.04) {
       pendingPrepareAfterNext = false;
-      afterNextWorldIdx = pickDistinctWorldIdx(currentWorldIdx, nextWorldIdx);
+      afterNextWorldIdx = nextWorldAfter(nextWorldIdx, [currentWorldIdx]);
       const afterName = ACTIVE_WORLDS[afterNextWorldIdx];
       afterNextVariation = pickVariation(afterName, nextVariation.paletteIdx, lastDistByWorld[afterName] ?? -1);
       lastDistByWorld[afterName] = afterNextVariation.distIdx;
@@ -440,12 +480,12 @@ function stepFrame(time, dt) {
   }
 
   // Keep generating fresh 3D fluid nebulas gently in the background ONLY when not dual-rendering a portal
-  if (openProgress < 0.22 && !pendingPrepareAfterNext && !pendingWarmupWorld) {
+  if (!portalRevealsNext(openProgress) && !pendingPrepareAfterNext && !pendingWarmupWorld) {
     nebula.stepBackground(renderer, worlds.byName.space.getActiveNebulaTexture());
   }
 
-  // Portal stays 100% stationary at a fixed 3D point in world space (d(portalZ)/dt == d(travelZ)/dt) until we fly through it!
-  const portalZ = openProgress > 0 ? (-0.65 - (1.0 - cycleT) * legDist) : (-0.65 - legDist);
+  // Portal is fixed in the world: its distance shrinks exactly as the camera travels
+  const portalZ = -0.65 - (1.0 - cycleT) * legDist;
 
   const curName = resolveCurrentWorldName();
   const nxtName = resolveNextWorldName();
@@ -465,8 +505,8 @@ function stepFrame(time, dt) {
 
   camera.position.set(baseX + swayX, baseY + swayY, 0);
   portalWorldPos.set(portalOffsetX, portalOffsetY, portalZ);
-  // Match exact z = -290.0 that the next world will receive at cycleT = 0 after crossing
-  futurePortalPos.set(futureOffsetX, futureOffsetY, -290.0);
+  // Where the next world's own portal will be once we cross, so it looks the same before and after
+  futurePortalPos.set(futureOffsetX, futureOffsetY, -0.65 - (2.0 - cycleT) * legDist);
 
   // Look ahead smoothly along the S-curve; dead-straight through portal at cycleT=0 and cycleT=1
   const lookAheadX = baseX + (portalOffsetX - prevOffsetX) * 0.18 * swayEnv + Math.sin(time * 0.4) * 1.4 * swayEnv;
@@ -478,21 +518,22 @@ function stepFrame(time, dt) {
   camera.rotation.z += bankAngle;
 
   // Continuous FOV across crossings (only widens smoothly on warp boost)
-  const targetFov = 62 + boostSmooth * 18;
+  const targetFov = 68 + boostSmooth * 18;
   if (Math.abs(camera.fov - targetFov) > 0.05) {
     camera.fov = targetFov;
     camera.updateProjectionMatrix();
   }
 
-  // Project portal position to normalized screen space for radial motion blur center
+  // Radial blur centres on the portal, easing to the screen centre around crossings so it never jumps
   projScratch.copy(portalWorldPos).project(camera);
+  const centreW = Math.max(1 - Maf.smoothStep(0.0, 0.15, cycleT), Maf.smoothStep(0.7, 0.97, cycleT));
   portalScreenPos.set(
-    Maf.clamp(projScratch.x * 0.5 + 0.5, 0.15, 0.85),
-    Maf.clamp(projScratch.y * 0.5 + 0.5, 0.15, 0.85),
+    Maf.lerp(Maf.clamp(projScratch.x * 0.5 + 0.5, 0.15, 0.85), 0.5, centreW),
+    Maf.lerp(Maf.clamp(projScratch.y * 0.5 + 0.5, 0.15, 0.85), 0.5, centreW),
   );
 
   // Attach & update portal geometry BEFORE curWorld.update so planar reflection FBOs (Grid & Water) reflect all portal elements!
-  const renderNext = openProgress >= 0.22 && nxtWorld !== curWorld;
+  const renderNext = portalRevealsNext(openProgress) && nxtWorld !== curWorld;
   portalSystem.attachTo(curWorld.scene);
   portalSystem.update({
     time,
@@ -502,16 +543,14 @@ function stepFrame(time, dt) {
     rotationY: 0,
     rotationZ: 0,
     nextTexture: renderNext ? post.rtNext.texture : post.rtMain.texture,
-    baseScale: 16.0,
+    baseScale: PORTAL_SCALE,
     palette: nextVariation.palette,
     targetWidth: post.rtMain.width,
     targetHeight: post.rtMain.height,
     camPos: camera.position,
   });
 
-  // Responsive portal illumination intensity: surges on ignition flare and stays luminous while open
-  const portalIgnite = Math.sin(Maf.clamp((openProgress - 0.12) / 0.28, 0, 1) * Math.PI);
-  const portalLight = openProgress > 0.002 ? Maf.smoothStep(0.0, 0.20, openProgress) * (1.0 + 1.15 * portalIgnite) : 0.0;
+  const portalLight = portalLightLevel(openProgress);
 
   const baseCtx = {
     time,
@@ -526,13 +565,14 @@ function stepFrame(time, dt) {
     camera,
     renderer,
     portalSystem,
+    portalScale: PORTAL_SCALE,
     nextScene: renderNext ? nxtWorld.scene : null,
     isPreview: false,
     previewOpen: 0,
     target: { width: post.rtMain.width, height: post.rtMain.height, scissor: null },
   };
 
-  // Update next world FIRST (only once the closed energy veil starts revealing it, uOpen >= 0.22)
+  // Update next world FIRST (only once the portal membrane starts showing it)
   // so reflective current worlds (Grid / Water) can render nxtWorld from reflCamera for optically exact through-portal reflections!
   let nextScissor = null;
   if (renderNext) {
@@ -542,8 +582,8 @@ function stepFrame(time, dt) {
       const halfH = Math.tan((camera.fov * Math.PI) / 360.0) * pZ;
       const halfW = halfH * camera.aspect;
       // Tight per-shape bounding half-extents in local coords + small refraction margin
-      const radX = shapeName === "monolith" ? 16.0 * 0.44 : (shapeName === "square" ? 16.0 * 0.96 : 16.0 * 1.08);
-      const radY = shapeName === "monolith" ? 16.0 * 1.44 : (shapeName === "square" ? 16.0 * 0.96 : 16.0 * 1.08);
+      const radX = PORTAL_SCALE * (shapeName === "monolith" ? 0.34 : shapeName === "square" ? 0.96 : 1.08);
+      const radY = PORTAL_SCALE * (shapeName === "monolith" ? 1.09 : shapeName === "square" ? 0.96 : 1.08);
       const dx = portalWorldPos.x - camera.position.x;
       const dy = portalWorldPos.y - camera.position.y;
       const ndcMinX = (dx - radX) / halfW;
@@ -571,6 +611,7 @@ function stepFrame(time, dt) {
       portalPos: futurePortalPos,
       portalOpen: 0.0,
       nextScene: null,
+      portalSystem: null,
       isPreview: true,
       target: { width: post.rtNext.width, height: post.rtNext.height, scissor: nextScissor },
       previewOpen: openProgress,
@@ -589,7 +630,7 @@ function stepFrame(time, dt) {
 
   // Continuous post-processing (zero artificial flash hiding the transition!)
   // Radial motion blur only while warping
-  const radialBlur = params.radialBlur() * boostSmooth * 2.45;
+  const radialBlur = params.radialBlur() * (0.4 + boostSmooth * 2.45);
   const chroma = 0.0006 + boostSmooth * 0.0055;
 
   post.render({

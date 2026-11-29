@@ -1,48 +1,134 @@
 import {
   Group,
   Mesh,
-  InstancedMesh,
   PlaneGeometry,
+  InstancedBufferGeometry,
+  InstancedBufferAttribute,
   ShaderMaterial,
   Vector2,
-  Vector3,
-  Matrix4,
   Color,
-  Object3D,
   DoubleSide,
-  AdditiveBlending,
-  InstancedBufferAttribute,
+  CustomBlending,
+  OneFactor,
+  ZeroFactor,
 } from "three";
+import { nativeRandom } from "modules/random.js";
 
 export const PORTAL_SHAPES = ["circle", "square", "triangle", "monolith"];
-const SHAPE_INDEX = { circle: 0, square: 1, triangle: 2, monolith: 3 };
 
-const SHAPE_SDF_GLSL = /* glsl */ `
-float sdBox2D(vec2 p, vec2 b) {
-  vec2 d = abs(p) - b;
-  return length(max(d, 0.0)) + min(max(d.x, d.y), 0.0);
-}
+// Outlines in portal-local units, traced clockwise from the first vertex; circle is the unit circle traced from the top
+const SHAPES = {
+  circle: { verts: null, center: [0, 0], inR: 1.0 },
+  square: { verts: [[-0.88, 0.88], [0.88, 0.88], [0.88, -0.88], [-0.88, -0.88]], center: [0, 0], inR: 0.88 },
+  triangle: { verts: [[0, 0.88], [0.866, -0.62], [-0.866, -0.62]], center: [0, -0.12], inR: 0.5 },
+  monolith: { verts: [[0, -1.05], [-0.3, -1.05], [-0.3, 1.05], [0.3, 1.05], [0.3, -1.05]], center: [0, 0], inR: 0.3 },
+};
 
-float sdEqTriangle(vec2 p) {
-  const float k = 1.7320508;
-  p.x = abs(p.x) - 1.0;
-  p.y = p.y + 1.0 / k;
-  if (p.x + k * p.y > 0.0) p = vec2(p.x - k * p.y, -k * p.x - p.y) * 0.5;
-  p.x -= clamp(p.x, -2.0, 0.0);
-  return -length(p) * sign(p.y);
-}
-
-float sdPortalShape(vec2 p, int shape) {
-  if (shape == 0) {
-    return length(p) - 1.0;
-  } else if (shape == 1) {
-    return sdBox2D(p, vec2(0.84, 0.84)) - 0.05;
-  } else if (shape == 2) {
-    return sdEqTriangle(p * 1.18 + vec2(0.0, 0.16)) * 0.85;
-  } else {
-    // Tall monolith doorway slit (ref 6)
-    return sdBox2D(p, vec2(0.36, 1.38)) - 0.02;
+for (const shape of Object.values(SHAPES)) {
+  if (!shape.verts) {
+    shape.length = Math.PI * 2;
+    continue;
   }
+  const v = shape.verts;
+  const segs = v.map((a, i) => Math.hypot(v[(i + 1) % v.length][0] - a[0], v[(i + 1) % v.length][1] - a[1]));
+  shape.length = segs.reduce((a, b) => a + b, 0);
+  shape.cum = [0];
+  for (const l of segs) shape.cum.push(shape.cum[shape.cum.length - 1] + l / shape.length);
+}
+
+// Point and travel direction at arc parameter s (0..1) along a shape's outline
+function pointAt(shape, s, out) {
+  s = s - Math.floor(s);
+  if (!shape.verts) {
+    const a = s * Math.PI * 2;
+    out.x = Math.sin(a);
+    out.y = Math.cos(a);
+    out.tx = Math.cos(a);
+    out.ty = -Math.sin(a);
+    return out;
+  }
+  const v = shape.verts;
+  let i = 0;
+  while (i < v.length - 1 && s > shape.cum[i + 1]) i++;
+  const a = v[i];
+  const b = v[(i + 1) % v.length];
+  const f = (s - shape.cum[i]) / Math.max(1e-6, shape.cum[i + 1] - shape.cum[i]);
+  out.x = a[0] + (b[0] - a[0]) * f;
+  out.y = a[1] + (b[1] - a[1]) * f;
+  const len = Math.hypot(b[0] - a[0], b[1] - a[1]);
+  out.tx = (b[0] - a[0]) / len;
+  out.ty = (b[1] - a[1]) / len;
+  return out;
+}
+
+const clamp01 = (x) => Math.min(1, Math.max(0, x));
+const smooth = (a, b, x) => {
+  const t = clamp01((x - a) / (b - a));
+  return t * t * (3 - 2 * t);
+};
+
+// Timeline over openProgress t: ignite, trace the outline, close, flood the membrane, burn it open
+const T = {
+  ignite: [0.0, 0.03],
+  trace: [0.02, 0.36],
+  close: [0.36, 0.44],
+  flood: [0.365, 0.43],
+  open: [0.43, 0.6],
+};
+
+function traceProgress(t) {
+  const x = clamp01((t - T.trace[0]) / (T.trace[1] - T.trace[0]));
+  // Eases out of the ignition and into the closing point, with a brisk run between
+  return 0.5 * x + 0.5 * x * x * (3 - 2 * x);
+}
+
+// Light the portal throws on the current world: spark while tracing, a flash on closing, steady once open
+export function portalLightLevel(t) {
+  if (t <= 0.002) return 0;
+  const spark = smooth(0, T.ignite[1], t) * 0.35;
+  const flash = Math.exp(-Math.pow((t - T.close[0] - 0.01) / 0.03, 2)) * 1.9;
+  const steady = smooth(T.flood[0], T.open[1], t) * 0.85;
+  return Math.max(spark, steady) + flash;
+}
+
+export function portalRevealsNext(t) {
+  return t >= T.flood[0] - 0.005;
+}
+
+const OUTLINE_GLSL = /* glsl */ `
+uniform vec2 uVerts[5];
+uniform float uCum[6];
+uniform int uN;
+uniform float uLen;
+
+// (signed distance to the outline, arc parameter 0..1 clockwise from the start point)
+vec2 outline(vec2 p) {
+  if (uN == 0) {
+    float a = atan(p.x, p.y);
+    return vec2(length(p) - 1.0, fract(a / 6.2831853 + 1.0));
+  }
+  float best = 1e9;
+  float s = 0.0;
+  bool inside = true;
+  for (int i = 0; i < 5; i++) {
+    if (i >= uN) break;
+    vec2 a = uVerts[i];
+    vec2 b = uVerts[i + 1 == uN ? 0 : i + 1];
+    vec2 e = b - a;
+    vec2 w = p - a;
+    float h = clamp(dot(w, e) / dot(e, e), 0.0, 1.0);
+    float d = length(w - e * h);
+    if (d < best) {
+      best = d;
+      s = mix(uCum[i], uCum[i + 1], h);
+    }
+    if (e.x * w.y - e.y * w.x > 0.0) inside = false;
+  }
+  return vec2(inside ? -best : best, s);
+}
+
+vec2 ringOf(float s) {
+  return vec2(cos(s * 6.2831853), sin(s * 6.2831853));
 }
 
 float hash12(vec2 p) {
@@ -75,9 +161,25 @@ float fbm2(vec2 p) {
 }
 `;
 
+// Adds light without writing alpha: reflection targets read alpha as coverage
+const GLOW_BLEND = { blending: CustomBlending, blendSrc: OneFactor, blendDst: OneFactor, blendSrcAlpha: ZeroFactor, blendDstAlpha: OneFactor };
+
+const HOT = new Color(3.0, 2.35, 1.6);
 const GOLD = new Color(1.7, 0.78, 0.2);
-const GOLD_HOT = new Color(2.3, 1.6, 0.8);
-const EMBER = new Color(1.1, 0.32, 0.05);
+const EMBER = new Color(1.1, 0.3, 0.05);
+
+const PLANE_VERT = /* glsl */ `
+  varying vec2 vLocal;
+  varying float vWorldY;
+  varying float vCamDist;
+  void main() {
+    vLocal = position.xy;
+    vec4 wp = modelMatrix * vec4(position, 1.0);
+    vWorldY = wp.y;
+    vCamDist = length(wp.xyz - cameraPosition);
+    gl_Position = projectionMatrix * viewMatrix * wp;
+  }
+`;
 
 export function createPortalSystem() {
   const root = new Group();
@@ -85,7 +187,23 @@ export function createPortalSystem() {
 
   const resolution = new Vector2(1280, 720);
 
-  // 1. Depth-tested portal aperture: materializes bright with swirling energy as the shape closes, then fades smoothly into the live next landscape
+  const shapeUniforms = {
+    uVerts: { value: Array.from({ length: 5 }, () => new Vector2()) },
+    uCum: { value: new Array(6).fill(1) },
+    uN: { value: 0 },
+    uLen: { value: Math.PI * 2 },
+    uInR: { value: 1 },
+    uCenter: { value: new Vector2() },
+    uStart: { value: new Vector2() },
+  };
+  const colorUniforms = {
+    uHot: { value: HOT },
+    uGold: { value: GOLD },
+    uEmber: { value: EMBER },
+  };
+  const timeUniform = { value: 0 };
+
+  // 1. Aperture: transparent while the outline is traced, floods with a molten membrane once closed, then burns open from the centre onto the next world
   const apertureGeo = new PlaneGeometry(3.2, 3.6);
   const apertureMat = new ShaderMaterial({
     side: DoubleSide,
@@ -93,102 +211,100 @@ export function createPortalSystem() {
     depthWrite: true,
     transparent: true,
     uniforms: {
+      ...shapeUniforms,
+      ...colorUniforms,
+      uTime: timeUniform,
       uNextTex: { value: null },
       uResolution: { value: resolution },
-      uTime: { value: 0 },
-      uShape: { value: 0 },
-      uOpen: { value: 0 },
-      uAccent: { value: new Color(1.45, 0.72, 0.16) },
-      uAccentHot: { value: new Color(1.95, 1.55, 1.0) },
-      uSecondary: { value: new Color(0.22, 0.72, 0.98) },
+      uFlood: { value: 0 },
+      uOpenP: { value: 0 },
+      uRefract: { value: 0 },
+      uRimGlow: { value: 0 },
       uClipY: { value: -9999.0 },
     },
-    vertexShader: /* glsl */ `
-      varying vec2 vLocal;
-      varying float vWorldY;
-      void main() {
-        // Plane is 3.2 x 3.6 -> local coordinates roughly [-1.6, 1.6] x [-1.8, 1.8]
-        vLocal = position.xy;
-        vec4 wp = modelMatrix * vec4(position, 1.0);
-        vWorldY = wp.y;
-        gl_Position = projectionMatrix * viewMatrix * wp;
-      }
-    `,
+    vertexShader: PLANE_VERT,
     fragmentShader: /* glsl */ `
       uniform sampler2D uNextTex;
       uniform vec2 uResolution;
       uniform float uTime;
-      uniform int uShape;
-      uniform float uOpen;
-      uniform vec3 uAccent;
-      uniform vec3 uAccentHot;
-      uniform vec3 uSecondary;
+      uniform float uFlood;
+      uniform float uOpenP;
+      uniform float uRefract;
+      uniform float uRimGlow;
+      uniform float uInR;
+      uniform vec2 uCenter;
+      uniform vec3 uHot;
+      uniform vec3 uGold;
+      uniform vec3 uEmber;
       uniform float uClipY;
       varying vec2 vLocal;
       varying float vWorldY;
-      ${SHAPE_SDF_GLSL}
+      ${OUTLINE_GLSL}
 
       void main() {
-        if (vWorldY < uClipY) discard;
-        float d = sdPortalShape(vLocal, uShape);
-        float angle = atan(vLocal.y, vLocal.x);
-        float turbAmp = uShape == 3 ? 0.008 : 0.022;
-        // Noise sampled around a circle so it wraps where atan jumps from pi to -pi
-        float turb = (fbm2(vec2(cos(angle), sin(angle)) * 0.8 + vec2(0.0, uTime * 0.9)) - 0.5) * turbAmp;
-        float sd = d + turb;
-
+        if (vWorldY < uClipY || uFlood <= 0.0) discard;
+        float sd = outline(vLocal).x;
         if (sd > 0.0) discard;
+        float depthIn = clamp(-sd / uInR, 0.0, 1.0);
+        vec2 rc = vLocal - uCenter;
+        float r = length(rc);
+        float ang = atan(rc.y, rc.x);
+        vec2 ring = vec2(cos(ang), sin(ang));
 
-        // Phase 1 -> 2: interior energy membrane ignites as the sparkle-traced perimeter closes (uOpen 0.12 -> 0.26)
-        float sealAlpha = smoothstep(0.12, 0.26, uOpen);
-        if (sealAlpha < 0.005) discard;
+        // Membrane floods inward from the closed outline
+        float fn = fbm2(ring * 1.4 + vec2(uTime * 0.5, 0.0));
+        float floodFront = uFlood * 1.3;
+        float membrane = smoothstep(floodFront, floodFront - 0.18, depthIn + (fn - 0.5) * 0.25);
+        if (membrane < 0.004) discard;
 
         vec2 screenUv = gl_FragCoord.xy / uResolution;
-        // Gentle rim refraction while distant; decays to exact 0.0 before crossing so pixels align 1:1
-        float closeFade = 1.0 - smoothstep(0.62, 0.86, uOpen);
-        float rimBand = smoothstep(-0.16, 0.0, sd) * closeFade;
-        vec2 dir = normalize(vLocal + vec2(0.0001));
-        float ripple = sin(sd * 28.0 - uTime * 5.0) * 0.5 + 0.5;
-        vec2 refractOffset = dir * rimBand * rimBand * (0.010 + 0.005 * ripple);
 
-        vec2 uvR = clamp(screenUv + refractOffset * 1.15, 0.001, 0.999);
-        vec2 uvG = clamp(screenUv + refractOffset * 1.0, 0.001, 0.999);
-        vec2 uvB = clamp(screenUv + refractOffset * 0.85, 0.001, 0.999);
+        // Hole burns open from the centre; noise ragged edge settles to the clean outline
+        float hn = fbm2(rc * 3.2 + vec2(uTime * 0.25, -uTime * 0.2));
+        float holeFront = 1.0 - uOpenP * 1.25;
+        float hd = depthIn - holeFront + (hn - 0.5) * 0.3 * (1.0 - uOpenP);
+        float hole = uOpenP > 0.0 ? smoothstep(-0.008, 0.012, hd) : 0.0;
+        float burnLive = step(0.0001, uOpenP) * (1.0 - smoothstep(0.8, 1.0, uOpenP));
+        float burn = exp(-abs(hd) * 55.0) * burnLive;
+        float char = exp(-max(-hd, 0.0) * 14.0) * (1.0 - hole) * burnLive;
 
-        vec3 nextCol = vec3(
-          texture2D(uNextTex, uvR).r,
-          texture2D(uNextTex, uvG).g,
-          texture2D(uNextTex, uvB).b
-        );
-
-        // Phase 2 & 3: swirling plasma veil only needed while clearing (uOpen < 0.65); skip all fbm2 work once fully open!
-        float innerGlow = exp(sd * 28.0) * (1.0 - smoothstep(0.82, 0.96, uOpen));
-        vec3 rimCol = mix(uAccent, uAccentHot, innerGlow);
-        vec3 col = nextCol + rimCol * innerGlow * 0.62;
-
-        if (uOpen < 0.65) {
-          float r = length(vLocal);
-          float swirlAng = angle + uTime * 1.65 - r * 3.4;
+        vec3 col = vec3(0.0);
+        float rimBand = exp(sd * 9.0);
+        if (hole < 0.999) {
+          // Molten membrane: swirling filaments over a dim, warped glimpse of the next world
+          float swirlAng = ang + uTime * 1.3 - r * 3.0;
           vec2 vortexUV = vec2(cos(swirlAng), sin(swirlAng)) * r * 2.2;
-          float swirl1 = fbm2(vortexUV + vec2(uTime * 0.55, -uTime * 0.42));
-          float swirl2 = fbm2(vortexUV * 2.4 - vec2(swirl1 * 1.7, uTime * 0.8));
-          float filaments = pow(1.0 - abs(swirl2 * 2.0 - 1.0), 3.4);
-          float coreBright = exp(-r * 1.7) * 0.65 + 0.35;
-          float edgeHot = exp(sd * 14.0);
-
-          float spiral = pow(0.5 + 0.5 * sin(swirlAng * 3.0 + swirl1 * 4.0), 6.0) * smoothstep(0.05, 0.75, r);
-          vec3 veilCol = uSecondary * 0.05 * (1.0 - coreBright)
-                       + mix(uAccent, uAccentHot, filaments) * (filaments * 0.9 + spiral * 0.7) * smoothstep(0.1, 0.9, r)
-                       + uAccentHot * edgeHot * 0.9;
-
-          float revealT = smoothstep(0.28, 0.52, uOpen - r * 0.07 + (swirl1 - 0.5) * 0.06);
-          float veilAmt = (1.0 - revealT);
-          col = mix(col, veilCol, veilAmt);
-          float clearRing = revealT * (1.0 - revealT) * 4.0;
-          col += uAccentHot * clearRing * (0.22 + 0.30 * filaments) * (1.0 - smoothstep(0.55, 0.72, uOpen));
+          float s1 = fbm2(vortexUV + vec2(uTime * 0.45, -uTime * 0.35));
+          float s2 = fbm2(vortexUV * 2.3 - vec2(s1 * 1.8, uTime * 0.7));
+          float fil = pow(1.0 - abs(s2 * 2.0 - 1.0), 4.0);
+          vec2 warp = (vec2(s1, s2) - 0.5) * 0.06;
+          vec3 behind = texture2D(uNextTex, clamp(screenUv + warp, 0.001, 0.999)).rgb;
+          vec3 mem = behind * 0.35
+                   + uEmber * (0.25 + 0.5 * s1)
+                   + uGold * fil * 1.4
+                   + uHot * pow(fil, 3.0) * 0.8
+                   + uHot * rimBand * 1.2;
+          // Fresh membrane front glows hot as it rolls inward
+          float front = exp(-abs(depthIn - floodFront + 0.09) * 18.0) * (1.0 - smoothstep(0.9, 1.0, uFlood));
+          mem += uHot * front * 1.4;
+          mem = mix(mem, uEmber * 0.15, char * 0.6);
+          col = mem;
         }
-
-        gl_FragColor = vec4(col, sealAlpha);
+        if (hole > 0.001) {
+          float refr = uRefract * rimBand;
+          vec2 dir = normalize(rc + vec2(1e-4));
+          float ripple = sin(sd * 30.0 - uTime * 5.0) * 0.5 + 0.5;
+          vec2 off = dir * refr * (0.012 + 0.006 * ripple);
+          vec3 nextCol = vec3(
+            texture2D(uNextTex, clamp(screenUv + off * 1.15, 0.001, 0.999)).r,
+            texture2D(uNextTex, clamp(screenUv + off, 0.001, 0.999)).g,
+            texture2D(uNextTex, clamp(screenUv + off * 0.85, 0.001, 0.999)).b
+          );
+          nextCol += mix(uGold, uHot, rimBand) * exp(sd * 30.0) * uRimGlow;
+          col = hole >= 0.999 ? nextCol : mix(col, nextCol, hole);
+        }
+        col += mix(uGold, uHot, burn) * burn * 2.6;
+        gl_FragColor = vec4(col, membrane);
       }
     `,
   });
@@ -196,37 +312,19 @@ export function createPortalSystem() {
   apertureMesh.renderOrder = 10;
   root.add(apertureMesh);
 
-  // 1b. Early-Z depth-only interior occluder (renders BEFORE curWorld opaque geometry so pixels behind the open portal skip curWorld shading!)
+  // 1b. Depth-only interior drawn before the current world, so pixels behind the open portal skip its shading
   const occluderMat = new ShaderMaterial({
     side: DoubleSide,
-    transparent: false,
     colorWrite: false,
     depthTest: true,
     depthWrite: true,
-    uniforms: {
-      uShape: { value: 0 },
-      uClipY: { value: -9999.0 },
-    },
-    vertexShader: /* glsl */ `
-      varying vec2 vLocal;
-      varying float vWorldY;
-      void main() {
-        vLocal = position.xy;
-        vec4 wp = modelMatrix * vec4(position, 1.0);
-        vWorldY = wp.y;
-        gl_Position = projectionMatrix * viewMatrix * wp;
-      }
-    `,
+    uniforms: { ...shapeUniforms },
+    vertexShader: PLANE_VERT,
     fragmentShader: /* glsl */ `
-      uniform int uShape;
-      uniform float uClipY;
       varying vec2 vLocal;
-      varying float vWorldY;
-      ${SHAPE_SDF_GLSL}
+      ${OUTLINE_GLSL}
       void main() {
-        if (vWorldY < uClipY) discard;
-        // Conservative inner boundary inside the turbulent rim so feathered/refracting edges remain intact
-        if (sdPortalShape(vLocal, uShape) > -0.045) discard;
+        if (outline(vLocal).x > -0.045) discard;
         gl_FragColor = vec4(0.0);
       }
     `,
@@ -237,308 +335,321 @@ export function createPortalSystem() {
   occluderMesh.visible = false;
   root.add(occluderMesh);
 
-  // 2. Nested concentric / stepped glowing energy frames (6 layers staggered in Z) that trace their shape during opening!
-  const frameCount = 9;
-  const frameLayers = [];
+  // 2. Rim (layer 0) traced by the spark head, plus echo frames that cascade out toward the camera once it closes
+  const echoCount = 6;
   const frameGeo = new PlaneGeometry(4.4, 4.8);
-
-  for (let i = 0; i < frameCount; i++) {
+  const frameLayers = [];
+  for (let i = 0; i <= echoCount; i++) {
     const mat = new ShaderMaterial({
       transparent: true,
       depthWrite: false,
-      blending: AdditiveBlending,
+      ...GLOW_BLEND,
       side: DoubleSide,
       uniforms: {
-        uTime: { value: 0 },
-        uShape: { value: 0 },
-        uOpen: { value: 0 },
-        uDrawProg: { value: 0 },
-        uLayerIdx: { value: i },
-        uOpacity: { value: 1 },
-        uAccent: { value: new Color(1.45, 0.72, 0.16) },
-        uAccentHot: { value: new Color(1.95, 1.55, 1.0) },
-        uSecondary: { value: new Color(0.22, 0.72, 0.98) },
+        ...shapeUniforms,
+        ...colorUniforms,
+        uTime: timeUniform,
+        uDraw: { value: 0 },
+        uClose: { value: 0 },
+        uFlash: { value: 0 },
+        uSteady: { value: 0 },
+        uOpacity: { value: 0 },
+        uEcho: { value: i },
+        uHeadP: { value: new Vector2() },
         uClipY: { value: -9999.0 },
       },
-      vertexShader: /* glsl */ `
-        varying vec2 vLocal;
-        varying float vWorldY;
-        varying float vCamDist;
-        void main() {
-          vLocal = position.xy;
-          vec4 wp = modelMatrix * vec4(position, 1.0);
-          vWorldY = wp.y;
-          vCamDist = length(wp.xyz - cameraPosition);
-          gl_Position = projectionMatrix * viewMatrix * wp;
-        }
-      `,
+      vertexShader: PLANE_VERT,
       fragmentShader: /* glsl */ `
         uniform float uTime;
-        uniform int uShape;
-        uniform float uOpen;
-        uniform float uDrawProg;
-        uniform float uLayerIdx;
+        uniform float uDraw;
+        uniform float uClose;
+        uniform float uFlash;
+        uniform float uSteady;
         uniform float uOpacity;
-        uniform vec3 uAccent;
-        uniform vec3 uAccentHot;
-        uniform vec3 uSecondary;
+        uniform float uEcho;
         uniform float uClipY;
+        uniform vec2 uStart;
+        uniform vec2 uHeadP;
+        uniform vec3 uHot;
+        uniform vec3 uGold;
+        uniform vec3 uEmber;
         varying vec2 vLocal;
         varying float vWorldY;
         varying float vCamDist;
-        ${SHAPE_SDF_GLSL}
+        ${OUTLINE_GLSL}
 
         void main() {
-          if (vWorldY < uClipY || uOpacity < 0.005) discard;
-          float d = sdPortalShape(vLocal, uShape);
-          // Early-out outside the narrow glowing rim band before running 2x 4-octave fbm2!
-          if (d < -0.26 || d > (uShape == 3 ? 0.36 : 0.34)) discard;
-          float angle = atan(vLocal.y, vLocal.x);
-          // Angular noise sampled around a circle so it wraps where atan jumps from pi to -pi
-          vec2 ring = vec2(cos(angle), sin(angle));
-          float n = fbm2(ring * 1.0 + vec2(uLayerIdx * 1.7, uTime * 1.15 - uLayerIdx * 0.4));
-          float n2 = fbm2(vLocal * 2.4 + vec2(uTime * 0.5, -uTime * 0.7));
+          if (vWorldY < uClipY || uOpacity < 0.003) discard;
+          vec2 o = outline(vLocal);
+          float sd = o.x;
+          float s = o.y;
+          float ad = abs(sd);
+          if (ad > (uEcho > 0.5 ? 0.16 : 0.42)) discard;
+          float px = max(length(fwidth(vLocal)), 1e-4);
 
-          // Symmetric perimeter trace starting from top (+Y, angle = PI/2) racing both ways to bottom (-PI/2)
-          float topAng = abs(atan(vLocal.x, vLocal.y)) / 3.14159265; // 0 at top -> 1 at bottom
-          float traceMask = smoothstep(uDrawProg + 0.04, uDrawProg - 0.08, topAng);
-          // Bright sizzling spark-head flare right at the two moving drawing tips while tracing!
-          float tipHot = exp(-abs(topAng - uDrawProg) * 28.0) * (1.0 - smoothstep(0.92, 1.0, uDrawProg)) * smoothstep(0.0, 0.08, uDrawProg);
+          // Length of outline behind the drawing head; negative is not drawn yet
+          float behind = (uDraw - s) * uLen;
+          float cooled = max(behind, 0.0);
+          if (uDraw >= 1.0) {
+            // Closed: heat is measured from the closing point both ways so the outline has no seam there
+            cooled = min(s, 1.0 - s) * uLen;
+          } else if (behind < 0.0) {
+            // Round caps at the start point and the head instead of a cut across the glow
+            float dS = length(vLocal - uStart);
+            float dH = length(vLocal - uHeadP);
+            ad = min(dS, dH);
+            cooled = dH < dS ? 0.0 : uDraw * uLen;
+          }
+          if (ad > (uEcho > 0.5 ? 0.16 : 0.42)) discard;
+          float drawn = 1.0;
+          float heat = exp(-cooled * 1.3) * (1.0 - uSteady);
 
-          float turb = (n - 0.5) * (uShape == 3 ? 0.025 : 0.06);
-          float sd = d + turb;
+          float w = max(0.006 + 0.006 * heat, px * 0.75);
+          float core = exp(-ad * ad / (w * w));
+          float halo = exp(-ad / (0.035 + 0.03 * heat));
+          vec3 col;
 
-          // Flame flowing around the rim, broken into swirling arcs on the outer layers
-          float flowAng = angle - uTime * (2.2 + uLayerIdx * 0.35) * 0.2;
-          float flow = fbm2(vec2(cos(flowAng), sin(flowAng)) * 1.6 + vec2(sd * 6.0, uLayerIdx * 3.1));
-          float arcAng = angle + uTime * (0.9 + uLayerIdx * 0.2) * (mod(uLayerIdx, 2.0) * 2.0 - 1.0) * 0.6;
-          float arcs = uLayerIdx < 0.5 ? 1.0 : smoothstep(0.42, 0.62, fbm2(vec2(cos(arcAng), sin(arcAng)) * 0.55 + vec2(uLayerIdx * 7.3, 0.0)));
-          float thickness = uLayerIdx < 0.5 ? 0.05 : 0.018;
-          float ringCore = exp(-abs(sd) / thickness) * (0.55 + 0.9 * flow);
-          float ringHalo = exp(-abs(sd) / (thickness * 3.2)) * (0.35 + 0.65 * n2);
-          float flames = uLayerIdx < 0.5 ? pow(smoothstep(0.35, 0.85, flow), 2.0) * exp(-max(sd, 0.0) * 9.0) * step(0.0, sd + 0.02) : 0.0;
-          float crackle = pow(smoothstep(0.55, 0.92, n), 2.2) * exp(-abs(sd) * 20.0);
-
-          float layerMix = clamp(uLayerIdx / 7.0, 0.0, 1.0);
-          vec3 fire = mix(uSecondary, uAccent, smoothstep(0.2, 0.8, flow));
-          vec3 col = (fire * ringHalo * 0.38
-                   + mix(uAccent, uAccentHot, flow) * ringCore * (1.25 - layerMix * 0.6)
-                   + uAccentHot * crackle * 0.7
-                   + uAccentHot * tipHot * exp(-abs(sd) * 14.0) * 2.6) * arcs
-                   + fire * flames * 1.4;
-
+          if (uEcho > 0.5) {
+            // Runway pulses travel down the echo corridor into the portal
+            float run = 0.45 + 0.55 * pow(0.5 + 0.5 * sin(uTime * 4.0 + uEcho * 1.1), 3.0);
+            col = (uHot * core * 0.9 + uGold * halo * 0.4) * run;
+          } else {
+            float arcFromStart = min(s, 1.0 - s) * uLen;
+            float pulse = uClose > 0.0 ? exp(-abs(arcFromStart - uClose * uLen * 0.5) * 6.0) * (1.0 - uClose) : 0.0;
+            float wide = exp(-ad / 0.16);
+            vec2 ring = ringOf(s);
+            float flick = fbm2(ring * 2.5 + vec2(uTime * 0.9, uTime * 0.3));
+            float flow = pow(0.5 + 0.5 * sin(6.2831853 * (s * 6.0 - uTime * 0.35) + flick * 3.0), 8.0);
+            float fn = fbm2(ring * 3.2 + vec2(sd * 7.0 - uTime * 1.6, uTime * 0.4));
+            float flames = smoothstep(0.5, 0.85, fn) * exp(-max(sd, 0.0) * 11.0) * smoothstep(-0.01, 0.02, sd);
+            col = uHot * core * (0.7 + 1.8 * heat + 3.0 * pulse + uFlash * 1.6 + uSteady * (0.25 + 0.9 * flow))
+                + uGold * halo * (0.35 + 0.9 * heat + 1.2 * pulse + uFlash + uSteady * (0.35 + 0.5 * flick))
+                + uEmber * wide * (0.12 + 0.5 * uFlash + 0.25 * uSteady)
+                + mix(uGold, uHot, fn) * flames * uSteady * 1.1;
+          }
           // Fade near the camera so a layer crossing the near plane never shows its clip line
-          float alpha = uOpacity * traceMask * (0.85 - layerMix * 0.55) * smoothstep(4.0, 22.0, vCamDist);
-          if (dot(col, vec3(1.0)) * alpha < 0.005) discard;
+          float alpha = uOpacity * drawn * smoothstep(4.0, 22.0, vCamDist);
+          if (dot(col, vec3(1.0)) * alpha < 0.004) discard;
           gl_FragColor = vec4(col * alpha, 1.0);
         }
       `,
     });
-
     const mesh = new Mesh(frameGeo, mat);
     mesh.renderOrder = 11 + i;
     root.add(mesh);
     frameLayers.push({ mesh, mat, index: i });
   }
 
-  // 3. Opening Ignition Flare & Expanding Geometric Shockwave
-  const flareGeo = new PlaneGeometry(5.5, 5.5);
-  const flareMat = new ShaderMaterial({
+  // 3. Shockwave that rolls outward in the portal's shape when the outline closes
+  const shockMat = new ShaderMaterial({
     transparent: true,
     depthWrite: false,
-    blending: AdditiveBlending,
+    ...GLOW_BLEND,
     side: DoubleSide,
-    uniforms: {
-      uTime: { value: 0 },
-      uShape: { value: 0 },
-      uOpen: { value: 0 },
-      uAccent: { value: new Color(1.45, 0.72, 0.16) },
-      uAccentHot: { value: new Color(1.95, 1.55, 1.0) },
-    },
-    vertexShader: /* glsl */ `
-      varying vec2 vLocal;
-      void main() {
-        vLocal = position.xy;
-        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
-      }
-    `,
+    uniforms: { ...shapeUniforms, ...colorUniforms, uWave: { value: 0 } },
+    vertexShader: PLANE_VERT,
     fragmentShader: /* glsl */ `
-      uniform float uTime;
-      uniform int uShape;
-      uniform float uOpen;
-      uniform vec3 uAccent;
-      uniform vec3 uAccentHot;
+      uniform float uWave;
+      uniform vec3 uHot;
+      uniform vec3 uGold;
+      uniform vec2 uCenter;
       varying vec2 vLocal;
-      ${SHAPE_SDF_GLSL}
-
+      ${OUTLINE_GLSL}
       void main() {
-        float r = length(vLocal);
-        // Blinding ignition star flare right as the sparkle-traced perimeter seals closed (uOpen 0.16 -> 0.42)
-        float flareEnv = sin(clamp((uOpen - 0.16) / 0.26, 0.0, 1.0) * 3.14159);
-        float core = exp(-r * 5.2);
-        float anamorphic = exp(-abs(vLocal.y) * 16.0) * exp(-abs(vLocal.x) * 1.1);
-        float crossRay = exp(-abs(vLocal.x) * 15.0) * exp(-abs(vLocal.y) * 1.7) * 0.5;
-        vec3 flareCol = mix(uAccent, uAccentHot, 0.55) * (core * 1.65 + (anamorphic + crossRay) * 1.05) * flareEnv;
-
-        // Expanding geometric shockwave ring erupting when the closed membrane begins revealing the next world
-        float waveT = clamp((uOpen - 0.22) / 0.36, 0.0, 1.0);
-        float waveRadius = mix(0.85, 2.25, 1.0 - pow(1.0 - waveT, 3.0));
-        float waveD = sdPortalShape(vLocal / max(waveRadius, 0.01), uShape) * waveRadius;
-        float waveRing = exp(-abs(waveD) * 16.0) * sin(waveT * 3.14159);
-        vec3 waveCol = mix(uAccent, uAccentHot, 0.35) * waveRing * 1.15;
-
-        vec3 col = flareCol + waveCol;
-        if (dot(col, vec3(1.0)) < 0.005) discard;
+        float sc = mix(1.0, 2.1, 1.0 - pow(1.0 - uWave, 3.0));
+        vec2 p = (vLocal - uCenter) / sc + uCenter;
+        float d = outline(p).x * sc;
+        float env = sin(uWave * 3.14159) * (1.0 - uWave);
+        float ring = exp(-abs(d) * 22.0) + exp(-max(-d, 0.0) * 5.0) * step(d, 0.0) * 0.15;
+        vec3 col = mix(uGold, uHot, 0.4) * ring * env * 1.6;
+        if (dot(col, vec3(1.0)) < 0.004) discard;
         gl_FragColor = vec4(col, 1.0);
       }
     `,
   });
-  const flareMesh = new Mesh(flareGeo, flareMat);
-  flareMesh.position.z = 0.25;
-  flareMesh.renderOrder = 18;
-  root.add(flareMesh);
+  const shockMesh = new Mesh(new PlaneGeometry(9, 9.5), shockMat);
+  shockMesh.position.z = 0.05;
+  shockMesh.renderOrder = 18;
+  root.add(shockMesh);
 
-  // 4. Perimeter-Tracing Sparkle Showers & Rim Sparks (420 instanced particles that actively draw the shape!)
-  const sparkCount = 220;
-  const sparkGeo = new PlaneGeometry(1, 1);
-  const sparkMesh = new InstancedMesh(sparkGeo, null, sparkCount);
-  sparkMesh.frustumCulled = false;
-  sparkMesh.renderOrder = 17;
-
-  const sparkSeed = new Float32Array(sparkCount * 4); // perimeter parameter, radialSpeed, zSpeed, size/phase
-  const dummy = new Object3D();
-  for (let i = 0; i < sparkCount; i++) {
-    sparkSeed[i * 4] = Math.random();
-    sparkSeed[i * 4 + 1] = 0.28 + Math.random() * 1.45;
-    sparkSeed[i * 4 + 2] = 0.45 + Math.random() * 1.65;
-    sparkSeed[i * 4 + 3] = 0.4 + Math.random() * 1.4;
-    dummy.position.set(0, 0, 0);
-    dummy.updateMatrix();
-    sparkMesh.setMatrixAt(i, dummy.matrix);
-  }
-  sparkGeo.setAttribute("aSpark", new InstancedBufferAttribute(sparkSeed, 4));
-
-  const sparkMat = new ShaderMaterial({
+  // 4. Screen-sized flare that rides the drawing head (and blooms on ignition and closing)
+  const flareMat = new ShaderMaterial({
     transparent: true,
     depthWrite: false,
-    blending: AdditiveBlending,
-    side: DoubleSide,
+    ...GLOW_BLEND,
     uniforms: {
-      uTime: { value: 0 },
-      uShape: { value: 0 },
-      uOpen: { value: 0 },
-      uDrawProg: { value: 0 },
-      uAccent: { value: new Color(1.45, 0.72, 0.16) },
-      uAccentHot: { value: new Color(1.95, 1.55, 1.0) },
-      uSecondary: { value: new Color(0.22, 0.72, 0.98) },
+      ...colorUniforms,
+      uTime: timeUniform,
+      uHead: { value: new Vector2() },
+      uFlare: { value: 0 },
+      uResolution: { value: resolution },
     },
     vertexShader: /* glsl */ `
-      attribute vec4 aSpark;
-      uniform float uTime;
-      uniform int uShape;
-      uniform float uOpen;
-      uniform float uDrawProg;
-      varying vec2 vUv;
-      varying float vLife;
-      varying float vWarm;
-      varying float vDrawBoost;
-
-      // Perimeter parameter t in [0, 1] starting at top (+Y) going clockwise
-      vec2 samplePerimeter(float t, int shape) {
-        t = fract(t);
-        if (shape == 0) {
-          float a = 1.5707963 - t * 6.2831853;
-          return vec2(cos(a), sin(a));
-        } else if (shape == 1) {
-          float s = t * 4.0;
-          float f = fract(s) * 2.0 - 1.0;
-          if (s < 0.5) return vec2(f + 1.0, 1.0) * 0.88;
-          if (s < 1.5) return vec2(1.0, 1.0 - (s - 0.5) * 2.0) * 0.88;
-          if (s < 2.5) return vec2(1.0 - (s - 1.5) * 2.0, -1.0) * 0.88;
-          if (s < 3.5) return vec2(-1.0, -1.0 + (s - 2.5) * 2.0) * 0.88;
-          return vec2(-1.0 + (s - 3.5) * 2.0, 1.0) * 0.88;
-        } else if (shape == 2) {
-          vec2 v0 = vec2(0.0, 0.98);
-          vec2 v1 = vec2(0.98, -0.72);
-          vec2 v2 = vec2(-0.98, -0.72);
-          float s = t * 3.0;
-          float f = fract(s);
-          if (s < 1.0) return mix(v0, v1, f);
-          if (s < 2.0) return mix(v1, v2, f);
-          return mix(v2, v0, f);
-        } else {
-          float s = t * 4.0;
-          if (s < 0.5) return vec2((s * 2.0) * 0.38, 1.38);
-          if (s < 1.5) return vec2(0.38, (1.0 - (s - 0.5) * 2.0) * 1.38);
-          if (s < 2.5) return vec2((1.0 - (s - 1.5) * 2.0) * 0.38, -1.38);
-          if (s < 3.5) return vec2(-0.38, (-1.0 + (s - 2.5) * 2.0) * 1.38);
-          return vec2((-1.0 + (s - 3.5) * 2.0) * 0.38, 1.38);
-        }
-      }
-
+      uniform vec2 uHead;
+      uniform float uFlare;
+      uniform vec2 uResolution;
+      varying vec2 vQ;
       void main() {
-        vUv = uv;
-        float life = fract(uTime * 0.85 * aSpark.z + aSpark.w);
-        vLife = life;
-        vWarm = step(0.20, fract(aSpark.x * 17.3));
-
-        // During Phase 1 (tracing), concentrate sparks at the two symmetric racing spark-heads drawing the shape!
-        float isTracing = 1.0 - smoothstep(0.85, 1.0, uDrawProg);
-        float branch = step(0.5, aSpark.x); // 0 = right arc, 1 = left arc
-        float headT = branch < 0.5 ? (uDrawProg * 0.5) : (1.0 - uDrawProg * 0.5);
-        // Trailing spark tail behind the drawing tip + full perimeter sparks once closed
-        float tailSpread = (branch < 0.5 ? -1.0 : 1.0) * fract(aSpark.x * 7.13) * 0.14;
-        float tTrace = headT + tailSpread * min(uDrawProg * 2.5, 1.0);
-        float tFull = aSpark.x;
-        // Blend smoothly from concentrated tip-drawing shower -> full-perimeter sparks
-        float perimT = mix(tFull, tTrace, isTracing * 0.88);
-        vDrawBoost = 1.0 + isTracing * 0.85;
-
-        vec2 base = samplePerimeter(perimT, uShape);
-        vec2 nextP = samplePerimeter(perimT + (branch < 0.5 ? 0.01 : -0.01), uShape);
-        vec2 tangent = normalize(nextP - base + vec2(0.0001));
-        vec2 outDir = normalize(base + vec2(0.0001));
-
-        // Sparks spray tangentially off the drawing tip like hot sling-ring embers, then radially outward once open
-        vec2 sprayDir = normalize(mix(outDir, tangent * 0.85 + outDir * 0.55, isTracing));
-        vec2 posXY = base + sprayDir * (life * (0.35 + 0.45 * isTracing) * aSpark.y);
-        float posZ = life * (1.2 * (1.0 - isTracing * 0.5)) * aSpark.z - 0.15;
-
-        vec3 vel = normalize(vec3(sprayDir * aSpark.y * 0.85, 0.9 + 0.6 * (1.0 - isTracing)));
-        vec3 side = normalize(cross(vel, vec3(0.0, 0.0, 1.0)) + vec3(outDir.y, -outDir.x, 0.0) * 0.5);
-
-        float len = (0.04 + 0.12 * aSpark.z) * (0.7 + 0.5 * isTracing);
-        float wid = 0.018 * aSpark.w;
-        vec3 localPos = vec3(posXY, posZ) + side * (position.x * wid) + vel * (position.y * len);
-
-        gl_Position = projectionMatrix * modelViewMatrix * vec4(localPos, 1.0);
+        vQ = position.xy;
+        vec4 c = projectionMatrix * modelViewMatrix * vec4(uHead, 0.03, 1.0);
+        float sizePx = uResolution.y * (0.025 + 0.06 * sqrt(uFlare));
+        c.xy += position.xy * vec2(3.0, 1.0) * sizePx * 2.0 / uResolution * c.w;
+        gl_Position = c;
       }
     `,
     fragmentShader: /* glsl */ `
-      uniform float uOpen;
-      uniform vec3 uAccent;
-      uniform vec3 uAccentHot;
-      uniform vec3 uSecondary;
-      varying vec2 vUv;
-      varying float vLife;
-      varying float vWarm;
-      varying float vDrawBoost;
-
+      uniform float uTime;
+      uniform float uFlare;
+      uniform vec3 uHot;
+      uniform vec3 uGold;
+      varying vec2 vQ;
       void main() {
-        vec2 p = vUv * 2.0 - 1.0;
-        float glow = exp(-p.x * p.x * 7.5) * exp(-p.y * p.y * 3.2);
-        float fade = sin(vLife * 3.14159) * smoothstep(0.005, 0.06, uOpen) * (1.0 - smoothstep(0.88, 0.985, uOpen));
-        vec3 col = mix(uSecondary * 1.15, uAccent * 1.35, vWarm);
-        col += uAccentHot * pow(glow, 2.2) * 0.95;
-        gl_FragColor = vec4(col * glow * fade * 1.65 * vDrawBoost, 1.0);
+        vec2 q = vQ * vec2(3.0, 1.0);
+        float r = length(q);
+        float core = exp(-r * 14.0) * 2.5 + exp(-r * 4.5) * 0.5;
+        float streak = exp(-abs(q.y) * 60.0) * exp(-abs(q.x) * 1.4) * 0.9;
+        float a = uTime * 0.6;
+        vec2 rq = mat2(cos(a), -sin(a), sin(a), cos(a)) * q;
+        float star = (exp(-abs(rq.x) * 70.0) + exp(-abs(rq.y) * 70.0)) * exp(-r * 5.0) * 0.6;
+        float flicker = 0.85 + 0.15 * sin(uTime * 53.0) * sin(uTime * 31.0);
+        vec3 col = (uHot * core + mix(uGold, uHot, 0.5) * (streak + star)) * uFlare * flicker;
+        col *= smoothstep(1.0, 0.7, max(abs(vQ.x), abs(vQ.y)));
+        if (dot(col, vec3(1.0)) < 0.003) discard;
+        gl_FragColor = vec4(col, 1.0);
       }
     `,
   });
-  sparkMesh.material = sparkMat;
+  const flareMesh = new Mesh(new PlaneGeometry(2, 2), flareMat);
+  flareMesh.frustumCulled = false;
+  flareMesh.renderOrder = 20;
+  root.add(flareMesh);
+
+  // 5. Sparks: CPU-simulated streaks shed by the drawing head, burst on closing, embers off the burning hole
+  const MAX_SPARKS = 900;
+  const sparkPos = new Float32Array(MAX_SPARKS * 4); // xyz, age 0..1 (>= 1 dead)
+  const sparkVel = new Float32Array(MAX_SPARKS * 4); // xyz, size
+  const sparkLife = new Float32Array(MAX_SPARKS); // seconds
+  const sparkHeat = new Float32Array(MAX_SPARKS);
+  for (let i = 0; i < MAX_SPARKS; i++) sparkPos[i * 4 + 3] = 1;
+  const sparkGeo = new InstancedBufferGeometry();
+  const quad = new PlaneGeometry(2, 2);
+  sparkGeo.index = quad.index;
+  sparkGeo.setAttribute("position", quad.getAttribute("position"));
+  const aPos = new InstancedBufferAttribute(sparkPos, 4);
+  const aVel = new InstancedBufferAttribute(sparkVel, 4);
+  const aHeat = new InstancedBufferAttribute(sparkHeat, 1);
+  sparkGeo.setAttribute("aPos", aPos);
+  sparkGeo.setAttribute("aVel", aVel);
+  sparkGeo.setAttribute("aHeat", aHeat);
+  sparkGeo.instanceCount = MAX_SPARKS;
+  const sparkMat = new ShaderMaterial({
+    transparent: true,
+    depthWrite: false,
+    ...GLOW_BLEND,
+    uniforms: { ...colorUniforms, uResolution: { value: resolution }, uScale: { value: 16 } },
+    vertexShader: /* glsl */ `
+      attribute vec4 aPos;
+      attribute vec4 aVel;
+      attribute float aHeat;
+      uniform vec2 uResolution;
+      uniform float uScale;
+      varying vec2 vQ;
+      varying float vAge;
+      varying float vHeat;
+      varying float vGain;
+      void main() {
+        vQ = position.xy;
+        vAge = aPos.w;
+        vHeat = aHeat;
+        vec4 p0 = projectionMatrix * modelViewMatrix * vec4(aPos.xyz, 1.0);
+        vec4 p1 = projectionMatrix * modelViewMatrix * vec4(aPos.xyz - aVel.xyz * 0.045, 1.0);
+        if (aPos.w >= 1.0 || p0.w <= 0.1 || p1.w <= 0.1) {
+          gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
+          return;
+        }
+        vec2 half_ = uResolution * 0.5;
+        vec2 s0 = p0.xy / p0.w * half_;
+        vec2 s1 = p1.xy / p1.w * half_;
+        vec2 d = s0 - s1;
+        float len = length(d);
+        vec2 dir = len > 1e-3 ? d / len : vec2(1.0, 0.0);
+        vec2 nrm = vec2(-dir.y, dir.x);
+        float sizePx = aVel.w * uScale * projectionMatrix[1][1] * half_.y / p0.w;
+        float hw = max(sizePx, 0.85);
+        vGain = clamp(sizePx / hw, 0.35, 1.0);
+        vec2 sp = mix(s1, s0, position.x * 0.5 + 0.5) + dir * position.x * hw + nrm * position.y * hw;
+        gl_Position = vec4(sp / half_ * p0.w, p0.z, p0.w);
+      }
+    `,
+    fragmentShader: /* glsl */ `
+      uniform vec3 uHot;
+      uniform vec3 uGold;
+      uniform vec3 uEmber;
+      varying vec2 vQ;
+      varying float vAge;
+      varying float vHeat;
+      varying float vGain;
+      void main() {
+        float across = exp(-vQ.y * vQ.y * 3.5);
+        float along = smoothstep(-1.0, 0.6, vQ.x) * smoothstep(1.0, 0.75, vQ.x);
+        float h = vHeat * (1.0 - vAge);
+        vec3 col = mix(uEmber, uGold, smoothstep(0.1, 0.5, h));
+        col = mix(col, uHot, smoothstep(0.5, 0.95, h));
+        float fade = smoothstep(1.0, 0.6, vAge) * smoothstep(0.0, 0.04, vAge);
+        gl_FragColor = vec4(col * across * along * fade * vGain * 2.2, 1.0);
+      }
+    `,
+  });
+  const sparkMesh = new Mesh(sparkGeo, sparkMat);
+  sparkMesh.frustumCulled = false;
+  sparkMesh.renderOrder = 17;
   root.add(sparkMesh);
 
-  let currentParent = null;
+  let sparkCursor = 0;
+  let sparksAlive = false;
+  function emit(x, y, z, vx, vy, vz, life, size, heat) {
+    const i = sparkCursor;
+    sparkCursor = (sparkCursor + 1) % MAX_SPARKS;
+    sparkPos[i * 4] = x;
+    sparkPos[i * 4 + 1] = y;
+    sparkPos[i * 4 + 2] = z;
+    sparkPos[i * 4 + 3] = 0;
+    sparkVel[i * 4] = vx;
+    sparkVel[i * 4 + 1] = vy;
+    sparkVel[i * 4 + 2] = vz;
+    sparkVel[i * 4 + 3] = size;
+    sparkLife[i] = life;
+    sparkHeat[i] = heat;
+    sparksAlive = true;
+  }
+  function killSparks() {
+    for (let i = 0; i < MAX_SPARKS; i++) sparkPos[i * 4 + 3] = 1;
+    aPos.needsUpdate = true;
+    sparksAlive = false;
+  }
+  function stepSparks(dt) {
+    if (!sparksAlive || dt <= 0) return;
+    const drag = Math.exp(-dt * 1.6);
+    let any = false;
+    for (let i = 0; i < MAX_SPARKS; i++) {
+      const k = i * 4;
+      if (sparkPos[k + 3] >= 1) continue;
+      any = true;
+      sparkPos[k + 3] = Math.min(1, sparkPos[k + 3] + dt / sparkLife[i]);
+      sparkVel[k] *= drag;
+      sparkVel[k + 1] = sparkVel[k + 1] * drag - 0.9 * dt;
+      sparkVel[k + 2] *= drag;
+      sparkPos[k] += sparkVel[k] * dt;
+      sparkPos[k + 1] += sparkVel[k + 1] * dt;
+      sparkPos[k + 2] += sparkVel[k + 2] * dt;
+    }
+    sparksAlive = any;
+    aPos.needsUpdate = true;
+    aVel.needsUpdate = true;
+    aHeat.needsUpdate = true;
+  }
 
+  let currentParent = null;
   function attachTo(scene) {
     if (currentParent === scene) return;
     if (currentParent) currentParent.remove(root);
@@ -550,7 +661,6 @@ export function createPortalSystem() {
   let savedResW = 1280;
   let savedResH = 720;
   let savedOccVis = false;
-
   function setReflPass(enabled, reflNextTex = null, reflW = 0, reflH = 0, clipY = -9999.0) {
     if (enabled) {
       savedNextTex = apertureMat.uniforms.uNextTex.value;
@@ -567,101 +677,204 @@ export function createPortalSystem() {
       occluderMesh.visible = savedOccVis;
       apertureMat.uniforms.uClipY.value = -9999.0;
     }
-    for (let i = 0; i < frameLayers.length; i++) {
-      frameLayers[i].mat.uniforms.uClipY.value = enabled ? clipY : -9999.0;
-    }
+    for (const layer of frameLayers) layer.mat.uniforms.uClipY.value = enabled ? clipY : -9999.0;
   }
 
   function setSize(w, h, dpr) {
     resolution.set(Math.max(1, Math.floor(w * dpr)), Math.max(1, Math.floor(h * dpr)));
   }
 
-  function update({ time, shapeName, openProgress, position, rotationY = 0, rotationZ = 0, nextTexture, baseScale = 15.0, palette: _palette = null, targetWidth = 0, targetHeight = 0, camPos = null }) {
-    const visible = openProgress > 0.002;
+  let currentShape = null;
+  function setShape(name) {
+    if (currentShape === name) return;
+    currentShape = name;
+    const shape = SHAPES[name] || SHAPES.circle;
+    const verts = shape.verts || [];
+    shapeUniforms.uN.value = verts.length;
+    for (let i = 0; i < 5; i++) {
+      const v = verts[i] || [0, 0];
+      shapeUniforms.uVerts.value[i].set(v[0], v[1]);
+    }
+    for (let i = 0; i < 6; i++) shapeUniforms.uCum.value[i] = shape.cum ? (shape.cum[i] ?? 1) : 1;
+    shapeUniforms.uLen.value = shape.length;
+    shapeUniforms.uInR.value = shape.inR;
+    shapeUniforms.uCenter.value.set(shape.center[0], shape.center[1]);
+    const start = pointAt(shape, 0, { x: 0, y: 0, tx: 0, ty: 0 });
+    shapeUniforms.uStart.value.set(start.x, start.y);
+  }
+
+  const head = { x: 0, y: 0, tx: 1, ty: 0 };
+  const tmp = { x: 0, y: 0, tx: 1, ty: 0 };
+  let lastTime = null;
+  let lastT = 0;
+  let lastDraw = 0;
+  let traceAcc = 0;
+  let steadyAcc = 0;
+  let emberAcc = 0;
+  let burstDone = false;
+
+  function update({ time, shapeName, openProgress, position, rotationY = 0, rotationZ = 0, nextTexture, baseScale = 15.0, targetWidth = 0, targetHeight = 0, camPos = null }) {
+    const t = clamp01(openProgress);
+    const dt = lastTime === null ? 0 : Math.min(0.1, Math.max(0, time - lastTime));
+    lastTime = time;
+
+    // A new portal (or a jump back in the cycle) starts with no sparks from the last one
+    if (t < lastT - 0.05 || t <= 0.002) {
+      if (sparksAlive) killSparks();
+      burstDone = false;
+      lastDraw = 0;
+    }
+    lastT = t;
+
+    const visible = t > 0.002;
     root.visible = visible;
     if (!visible) return;
 
-    if (targetWidth > 0 && targetHeight > 0) {
-      resolution.set(targetWidth, targetHeight);
-    }
-
-    const shapeIdx = SHAPE_INDEX[shapeName] ?? 0;
-
-    const t = Math.min(Math.max(openProgress, 0), 1);
-    // Perimeter traces 0 -> 1 during Phase 1 (t = 0.00 -> 0.24) while the portal is far in the distance
-    const drawRaw = Math.min(Math.max(t / 0.24, 0), 1);
-    const drawProg = drawRaw * drawRaw * (3.0 - 2.0 * drawRaw);
+    if (targetWidth > 0 && targetHeight > 0) resolution.set(targetWidth, targetHeight);
+    setShape(shapeName);
+    const shape = SHAPES[shapeName] || SHAPES.circle;
     const scale = Math.max(0.1, baseScale);
-
     root.position.copy(position);
     root.rotation.set(0, rotationY, rotationZ);
     root.scale.setScalar(scale);
+    timeUniform.value = time;
 
+    const draw = traceProgress(t);
+    const closeP = clamp01((t - T.close[0]) / (T.close[1] - T.close[0]));
+    const flood = clamp01((t - T.flood[0]) / (T.flood[1] - T.flood[0]));
+    const openP = smooth(T.open[0], T.open[1], t);
+    const steady = smooth(T.close[0], T.open[1], t);
+    const flash = Math.exp(-Math.pow((t - T.close[0] - 0.008) / 0.022, 2));
+
+    // Aperture
     apertureMat.uniforms.uNextTex.value = nextTexture;
-    apertureMat.uniforms.uTime.value = time;
-    apertureMat.uniforms.uShape.value = shapeIdx;
-    apertureMat.uniforms.uOpen.value = t;
-    occluderMat.uniforms.uShape.value = shapeIdx;
-    occluderMesh.visible = visible && t >= 0.27;
-    {
-      apertureMat.uniforms.uAccent.value.copy(GOLD);
-      apertureMat.uniforms.uAccentHot.value.copy(GOLD_HOT);
-      apertureMat.uniforms.uSecondary.value.copy(EMBER);
-    }
+    apertureMat.uniforms.uFlood.value = flood;
+    apertureMat.uniforms.uOpenP.value = openP;
+    apertureMat.uniforms.uRefract.value = 1 - smooth(0.62, 0.86, t);
+    apertureMat.uniforms.uRimGlow.value = 0.6 * (1 - smooth(0.8, 0.96, t));
+    occluderMesh.visible = flood >= 1;
 
-    flareMat.uniforms.uTime.value = time;
-    flareMat.uniforms.uShape.value = shapeIdx;
-    flareMat.uniforms.uOpen.value = t;
-    {
-      flareMat.uniforms.uAccent.value.copy(GOLD);
-      flareMat.uniforms.uAccentHot.value.copy(GOLD_HOT);
-    }
-
-    sparkMat.uniforms.uTime.value = time;
-    sparkMat.uniforms.uShape.value = shapeIdx;
-    sparkMat.uniforms.uOpen.value = t;
-    sparkMat.uniforms.uDrawProg.value = drawProg;
-    {
-      sparkMat.uniforms.uAccent.value.copy(GOLD);
-      sparkMat.uniforms.uAccentHot.value.copy(GOLD_HOT);
-      sparkMat.uniforms.uSecondary.value.copy(EMBER);
-    }
-
-    for (let i = 0; i < frameLayers.length; i++) {
-      const layer = frameLayers[i];
-      const delay = i * 0.035;
-      const lt = Math.min(Math.max((t - delay) / 0.36, 0), 1);
-      const lEase = 1.0 - Math.pow(1.0 - lt, 3.0);
-
-      const stepScale = 1.0 + i * (shapeIdx === 3 ? 0.1 : 0.14);
-      const zOffset = i === 0 ? 0.08 : i * 0.42;
-
-      layer.mesh.position.z = zOffset;
-      layer.mesh.scale.setScalar(stepScale);
-
-      if (shapeIdx === 3 || i === 0) {
-        // Keep primary traced frame locked to the sparkle path so tips stay aligned with the perimeter!
-        layer.mesh.rotation.z = 0;
+    // Rim and echoes
+    const crossFade = 1 - smooth(0.88, 0.98, t);
+    for (const layer of frameLayers) {
+      const i = layer.index;
+      const u = layer.mat.uniforms;
+      let z = 0.02;
+      let opacity;
+      if (i === 0) {
+        u.uDraw.value = draw;
+        pointAt(shape, draw, tmp);
+        u.uHeadP.value.set(tmp.x, tmp.y);
+        u.uClose.value = closeP;
+        u.uFlash.value = flash;
+        u.uSteady.value = steady;
+        opacity = smooth(T.ignite[0], T.ignite[1], t) * crossFade;
+        layer.mesh.scale.setScalar(1);
       } else {
-        const dir = i % 2 === 0 ? 1 : -1;
-        layer.mesh.rotation.z = shapeIdx === 0 ? 0 : dir * (time * (0.10 + i * 0.025) + (1.0 - lEase) * 0.65);
+        const start = T.close[0] + 0.015 + i * 0.022;
+        const e = clamp01((t - start) / 0.09);
+        const ease = 1 - Math.pow(1 - e, 3);
+        z = i * 0.62 * ease;
+        u.uDraw.value = clamp01(e * 1.6);
+        u.uSteady.value = clamp01((e - 0.6) / 0.4);
+        pointAt(shape, u.uDraw.value, tmp);
+        u.uHeadP.value.set(tmp.x, tmp.y);
+        layer.mesh.scale.setScalar(1 + i * 0.035 * ease);
+        opacity = (e > 0 ? 1 : 0) * Math.pow(0.78, i) * crossFade;
       }
-
-      layer.mat.uniforms.uTime.value = time;
-      layer.mat.uniforms.uShape.value = shapeIdx;
-      layer.mat.uniforms.uOpen.value = t;
-      layer.mat.uniforms.uDrawProg.value = i === 0 ? drawProg : Math.min(1.0, Math.max(0.0, (t - delay) / 0.36));
-      const crossFade = 1.0 - Math.max(0, Math.min(1, (t - 0.88) / 0.10));
+      layer.mesh.position.z = z;
       // Gone before the layer's plane reaches the camera, so the near clip never cuts it across the frame
-      const planeDist = camPos ? camPos.z - (position.z + zOffset * scale) : 1e9;
-      const nearFade = Math.min(1, Math.max(0, (planeDist - 6) / 30));
-      layer.mat.uniforms.uOpacity.value = Math.min(1.0, Math.max(0.0, t / 0.08)) * (i === 0 ? 1.0 : lEase) * crossFade * nearFade;
-      {
-        layer.mat.uniforms.uAccent.value.copy(GOLD);
-        layer.mat.uniforms.uAccentHot.value.copy(GOLD_HOT);
-        layer.mat.uniforms.uSecondary.value.copy(EMBER);
-      }
+      const planeDist = camPos ? camPos.z - (position.z + z * scale) : 1e9;
+      u.uOpacity.value = opacity * clamp01((planeDist - 6) / 30);
+      layer.mesh.visible = u.uOpacity.value > 0.003;
     }
+
+    // Shockwave
+    const wave = clamp01((t - T.close[0]) / 0.12);
+    shockMat.uniforms.uWave.value = wave;
+    shockMesh.visible = wave > 0 && wave < 1;
+
+    // Head flare: ignites at the start point, rides the head, blooms where the outline closes, then dies
+    pointAt(shape, draw, head);
+    const ignite = smooth(T.ignite[0], T.ignite[1], t);
+    const igniteBurst = Math.exp(-Math.pow((t - 0.02) / 0.015, 2)) * 0.8;
+    const tracing = t < T.trace[1] ? 1 : 0;
+    const flareLevel = ignite * (0.55 + igniteBurst) * (tracing ? 1 : 0) + flash * 2.2 + (1 - smooth(T.close[0], T.close[0] + 0.07, t)) * (1 - tracing) * 0.6;
+    flareMat.uniforms.uHead.value.set(head.x, head.y);
+    flareMat.uniforms.uFlare.value = flareLevel;
+    flareMesh.visible = flareLevel > 0.005;
+
+    // Sparks
+    sparkMat.uniforms.uScale.value = scale;
+    if (dt > 0) {
+      const r = nativeRandom;
+      if (tracing && t > T.trace[0]) {
+        const span = Math.max(0, draw - lastDraw);
+        traceAcc += dt * 260;
+        const n = Math.floor(traceAcc);
+        traceAcc -= n;
+        for (let k = 0; k < n; k++) {
+          // Spread emission along the stretch the head covered this frame
+          pointAt(shape, draw - span * r(), tmp);
+          const nx = -tmp.ty;
+          const ny = tmp.tx;
+          const back = 0.15 + r() * 0.7;
+          const side = (r() - 0.35) * 0.9;
+          emit(tmp.x, tmp.y, 0.02,
+            -tmp.tx * back + nx * side + (r() - 0.5) * 0.2,
+            -tmp.ty * back + ny * side + 0.15 + (r() - 0.5) * 0.2,
+            (r() - 0.3) * 0.6,
+            0.45 + r() * 0.9, 0.0035 + r() * 0.004, 0.75 + r() * 0.25);
+        }
+      }
+      if (!burstDone && t >= T.close[0]) {
+        burstDone = true;
+        for (let k = 0; k < 380; k++) {
+          const s = r();
+          pointAt(shape, s, tmp);
+          // Hottest and densest where the outline closed
+          const nearStart = Math.exp(-Math.min(s, 1 - s) * 8);
+          if (r() > 0.35 + 0.65 * nearStart) continue;
+          const sp = 0.3 + r() * 1.1 + nearStart * 0.8;
+          emit(tmp.x, tmp.y, 0.02,
+            -tmp.ty * sp + (r() - 0.5) * 0.3,
+            tmp.tx * sp + (r() - 0.5) * 0.3,
+            (r() - 0.2) * 1.2,
+            0.6 + r() * 1.1, 0.004 + r() * 0.005, 0.85 + r() * 0.15);
+        }
+      }
+      if (openP > 0 && openP < 0.95) {
+        emberAcc += dt * 240;
+        const n = Math.floor(emberAcc);
+        emberAcc -= n;
+        const hs = clamp01(openP * 1.25);
+        for (let k = 0; k < n; k++) {
+          pointAt(shape, r(), tmp);
+          const cx = shape.center[0];
+          const cy = shape.center[1];
+          const x = cx + (tmp.x - cx) * hs;
+          const y = cy + (tmp.y - cy) * hs;
+          const dx = x - cx;
+          const dy = y - cy;
+          const dl = Math.hypot(dx, dy) + 1e-4;
+          const sp = 0.1 + r() * 0.35;
+          emit(x, y, 0.03, (dx / dl) * sp, (dy / dl) * sp + 0.1, 0.2 + r() * 0.8, 0.35 + r() * 0.6, 0.003 + r() * 0.003, 0.6 + r() * 0.4);
+        }
+      }
+      if (steady > 0.5 && t < 0.9) {
+        steadyAcc += dt * 45;
+        const n = Math.floor(steadyAcc);
+        steadyAcc -= n;
+        for (let k = 0; k < n; k++) {
+          pointAt(shape, r(), tmp);
+          const sp = 0.06 + r() * 0.2;
+          emit(tmp.x, tmp.y, 0.02, -tmp.ty * sp, tmp.tx * sp + 0.12, 0.1 + r() * 0.4, 0.8 + r() * 1.2, 0.003 + r() * 0.004, 0.5 + r() * 0.3);
+        }
+      }
+      lastDraw = draw;
+    }
+    stepSparks(dt);
+    sparkMesh.visible = sparksAlive;
   }
 
   return { root, attachTo, setReflPass, setSize, update };
