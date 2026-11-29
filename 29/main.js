@@ -196,10 +196,10 @@ const OPEN_START = 0.03;
 const post = createPostPipeline(renderer);
 const audio = createAudioEngine();
 
-// Pointer parallax & warp boost input state
+// Pointer parallax; the warp boost has no input (kept at 0)
 const pointer = new Vector2(0, 0);
 const pointerSmooth = new Vector2(0, 0);
-let pointerBoost = false;
+const pointerBoost = false;
 let boostSmooth = 0;
 
 window.addEventListener("pointermove", (e) => {
@@ -207,15 +207,6 @@ window.addEventListener("pointermove", (e) => {
   pointer.y = -((e.clientY / window.innerHeight) * 2 - 1);
 });
 
-renderer.domElement.addEventListener("pointerdown", (e) => {
-  if (e.button === 0) pointerBoost = true;
-});
-window.addEventListener("pointerup", () => {
-  pointerBoost = false;
-});
-window.addEventListener("pointercancel", () => {
-  pointerBoost = false;
-});
 
 // Sequence & continuous flight state (2-deep lookahead: current -> next -> afterNext so crossings do ZERO generation work!)
 let currentShapeIdx = 0;
@@ -457,8 +448,8 @@ gui.addButton("Open Next Portal", () => triggerNextPortalNow());
 gui.addSeparator();
 gui.addText(keysHelp());
 showHint(
-  "Hold click to warp · R random world · N new variation · M sound",
-  "Hold to warp · tap {randomize} for a new world",
+  "R random world · N new variation · M sound",
+  "Tap {randomize} for a new world",
 );
 showSoundHint(() => !music.running);
 gui.show();

@@ -25,7 +25,6 @@ Nine worlds, each with several compositions and palettes, so a revisit looks new
   - **Soundtrack**: worlds and crossings follow the song
   - **On the beat**: the same worlds, plus a new look of the current world every two beats (every four in the slower
     stretches, none in the intro and outro)
-- **Hold click / touch**: warp boost
 - **Pointer**: parallax and banking
 - **R**: a random world and sequence (leaves the song's order)
 - **N**: a new look of the current world
