@@ -2179,13 +2179,42 @@ function createMountainPeaksWorld(NOISE_GLSL, createStreakField) {
   // 2. High-Resolution Eroded Alpine Canyon Terrain (smooth procedural normals — ZERO flat triangle faceting!)
   //    Shared heightfield math in vertex & fragment so normals are 100% smooth + micro-detailed with granite strata,
   //    talus scree, alpine pine treeline, snowfields, blue glacier ice, and a reflective valley meltwater river!
+  // Path / river / holloway footprint along the winding valley centre; also evaluated per fragment for crisp edges
+  const CORRIDOR_GLSL = /* glsl */ `
+    float corridorCenter(float wz) { return sin(wz * 0.015) * 11.5 + cos(wz * 0.032 + 1.2) * 4.2; }
+    float corridorMask(vec2 wuv, float canyonWidth, float riverAmt, float floorMode) {
+      float dx = abs(wuv.x - corridorCenter(wuv.y)) / max(canyonWidth, 0.5);
+      float riverW = (6.2 + vnoise2(wuv * 0.022) * 7.2) * max(riverAmt, 0.65);
+      if (floorMode < 1.5) {
+        return riverAmt > 0.05 ? (1.0 - smoothstep(riverW * 0.72, riverW * 1.48, dx)) : 0.0;
+      } else if (floorMode < 2.5) {
+        float wRaw = clamp(vnoise2(vec2(wuv.y * 0.022, wuv.x * 0.015) + vec2(2.3, 7.1)), 0.0, 1.0);
+        float pathW = (1.5 + wRaw * sqrt(wRaw) * 3.8) * max(riverAmt, 0.65);
+        return 1.0 - smoothstep(pathW * 0.55, pathW * 1.35, dx);
+      }
+      float hwErode = (vnoise2(vec2(wuv.x * 0.055, wuv.y * 0.042)) - 0.5) * 3.8;
+      float hwW = 6.2 + vnoise2(wuv * 0.026) * 2.8;
+      return 1.0 - smoothstep(hwW * 0.35, hwW * 1.45, max(dx + hwErode, 0.0));
+    }
+  `;
+  // Near-detail region: a fine, world-locked mesh replaces the coarse terrain inside this box around the camera.
+  // Toward its edge it morphs onto the coarse mesh's own triangles, so the two meet exactly (no crack, no pop).
+  const NEAR_GLSL = /* glsl */ `
+    const float NEAR_HALF_W = 57.0;
+    const float NEAR_Z_MIN = -108.0;
+    const float NEAR_Z_MAX = 18.0;
+    float nearInside(vec2 xz) {
+      return min(NEAR_HALF_W - abs(xz.x - cameraPosition.x), min(xz.y - NEAR_Z_MIN, NEAR_Z_MAX - xz.y));
+    }
+  `;
   const MOUNTAIN_HEIGHT_GLSL = /* glsl */ `
+    ${CORRIDOR_GLSL}
     float ridgedMtn(vec2 p) {
       float v = 0.0;
       float a = 0.54;
       float weight = 1.0;
       mat2 r = mat2(0.80, -0.60, 0.60, 0.80);
-      for (int i = 0; i < 4; i++) {
+      for (int i = 0; i < 3; i++) {
         float n = 1.0 - abs(vnoise2(p) * 2.0 - 1.0);
         n = n * n * weight;
         weight = clamp(n * 1.65, 0.15, 1.0);
@@ -2207,21 +2236,7 @@ function createMountainPeaksWorld(NOISE_GLSL, createStreakField) {
       // Natural winding alpine gorge centerline with organic S-bends (1-octave vnoise2 for smooth macro masks!)
       float riverCenter = sin(wuv.y * 0.015) * 11.5 + cos(wuv.y * 0.032 + 1.2) * 4.2;
       float dx = abs(wuv.x - riverCenter) / max(canyonWidth, 0.5);
-      float riverW = (6.2 + vnoise2(wuv * 0.022) * 7.2) * max(riverAmt, 0.65);
-
-      // Mode-specific corridor mask (0: river, 1: dry riverbed, 2: mountain path, 3: holloway sunken lane)
-      if (floorMode < 1.5) {
-        riverMask = riverAmt > 0.05 ? (1.0 - smoothstep(riverW * 0.72, riverW * 1.48, dx)) : 0.0;
-      } else if (floorMode < 2.5) {
-        float wRaw = clamp(vnoise2(vec2(wuv.y * 0.022, wuv.x * 0.015) + vec2(2.3, 7.1)), 0.0, 1.0);
-        float wVar = wRaw * sqrt(wRaw);
-        float pathW = (1.5 + wVar * 3.8) * max(riverAmt, 0.65);
-        riverMask = 1.0 - smoothstep(pathW * 0.55, pathW * 1.35, dx);
-      } else {
-        float hwErode = (vnoise2(vec2(wuv.x * 0.055, wuv.y * 0.042)) - 0.5) * 3.8;
-        float hwW = 6.2 + vnoise2(wuv * 0.026) * 2.8;
-        riverMask = 1.0 - smoothstep(hwW * 0.35, hwW * 1.45, max(dx + hwErode, 0.0));
-      }
+      riverMask = corridorMask(wuv, canyonWidth, riverAmt, floorMode);
 
       // Interlocking mountain spurs & perpendicular side-gullies (smooth cross-valley phase shift — zero x=0 seam!)
       float sideCut = smoothstep(0.28, 0.76, vnoise2(vec2(wuv.x * 0.015, wuv.y * 0.026 + mix(1.3, 5.1, smoothstep(-18.0, 18.0, wuv.x)))));
@@ -2362,6 +2377,9 @@ function createMountainPeaksWorld(NOISE_GLSL, createStreakField) {
     return { normalMap, detailMap };
   }
   const rockMaps = createRockDetailMaps(256);
+  // Ground seen at grazing angles: anisotropic filtering keeps it sharp instead of smearing along the view
+  rockMaps.normalMap.anisotropy = 8;
+  rockMaps.detailMap.anisotropy = 8;
 
   // Hardware-mipmapped seamless 256x256 organic flowing river ripple normal map (ZERO sine-grid/checkerboard!)
   function createRiverNormalMap(size = 256) {
@@ -2420,8 +2438,9 @@ function createMountainPeaksWorld(NOISE_GLSL, createStreakField) {
     return tex;
   }
   const riverNormalMap = createRiverNormalMap(256);
+  riverNormalMap.anisotropy = 8;
 
-  const terrGeo = new PlaneGeometry(940, 660, 190, 160);
+  const terrGeo = new PlaneGeometry(940, 660, 240, 190);
   terrGeo.rotateX(-Math.PI / 2);
   // Keep Z strictly uniform (dz = 660/160) so vertex shader can snap Z to world grid (ZERO peak swimming!),
   // and gently concentrate X toward the valley floor (~1.5m on banks while keeping outer mountain peaks crisp)
@@ -2429,12 +2448,13 @@ function createMountainPeaksWorld(NOISE_GLSL, createStreakField) {
     const pos = terrGeo.attributes.position;
     for (let i = 0; i < pos.count; i++) {
       const ux = pos.getX(i) / 470.0;
-      const wx = Math.sign(ux) * (Math.abs(ux) * 0.32 + Math.pow(Math.abs(ux), 2.2) * 0.68) * 470.0;
+      const wx = Math.sign(ux) * (Math.abs(ux) * 0.55 + Math.pow(Math.abs(ux), 2.0) * 0.45) * 470.0;
       pos.setX(i, wx);
     }
     pos.needsUpdate = true;
   }
   const terrMat = new ShaderMaterial({
+    transparent: true,
     uniforms: {
       uTime: { value: 0 },
       uTravelZ: { value: 0 },
@@ -2454,6 +2474,7 @@ function createMountainPeaksWorld(NOISE_GLSL, createStreakField) {
       uFloorMode: { value: 0.0 },
       uSnowLine: { value: 0.42 },
       uTreeAmt: { value: 0.85 },
+      uGrassCol: { value: new Color(0.2, 0.18, 0.12) },
       uRockNormal: { value: rockMaps.normalMap },
       uRockDetail: { value: rockMaps.detailMap },
       uClipBelow: { value: 0.0 },
@@ -2475,7 +2496,7 @@ function createMountainPeaksWorld(NOISE_GLSL, createStreakField) {
       ${MOUNTAIN_HEIGHT_GLSL}
 
       void main() {
-        const float cellZ = 660.0 / 160.0;
+        const float cellZ = 660.0 / 190.0;
         float zFrac = mod(uTravelZ, cellZ);
         vec3 p = position;
         p.z += zFrac - 300.0;
@@ -2496,7 +2517,7 @@ function createMountainPeaksWorld(NOISE_GLSL, createStreakField) {
           tShadow = 0.0;
           if (dot(baseN, uSunDir) > -0.15) {
             float hSun = evalPeakHeight(wuv + uSunDir.xz * 22.0, p.z, uPeakHeight, uCanyonWidth, uRiverAmt, uFloorMode, rSun);
-            tShadow = smoothstep(-2.5, 4.5, (hC + uSunDir.y * 22.0) - hSun);
+            tShadow = smoothstep(-6.0, 9.0, (hC + uSunDir.y * 22.0) - hSun);
           }
         }
 
@@ -2528,6 +2549,7 @@ function createMountainPeaksWorld(NOISE_GLSL, createStreakField) {
       uniform float uFloorMode;
       uniform float uSnowLine;
       uniform float uTreeAmt;
+      uniform vec3 uGrassCol;
       uniform sampler2D uRockNormal;
       uniform sampler2D uRockDetail;
       uniform float uClipBelow;
@@ -2537,6 +2559,19 @@ function createMountainPeaksWorld(NOISE_GLSL, createStreakField) {
       varying vec3 vBaseN;
       varying float vTerrShadow;
       ${NOISE_GLSL}
+      ${CORRIDOR_GLSL}
+      ${NEAR_GLSL}
+
+      // Fine relief: ribs running down the slope on rock, gentle hummocks on flat ground
+      float erosionDetail(vec2 q, float slope) {
+        // Valley walls fall toward the valley (along x), so ribs and rills are long in x and narrow in z
+        float rib = 1.0 - abs(vnoise2(vec2(q.x * 0.14, q.y * 0.5)) * 2.0 - 1.0);
+        float rill = 1.0 - abs(vnoise2(vec2(q.x * 0.4, q.y * 1.5) + 7.0) * 2.0 - 1.0);
+        float grain = vnoise2(q * 3.1) * 0.5 + vnoise2(q * 7.7) * 0.5;
+        float hummock = vnoise2(q * 0.9) * 0.6 + vnoise2(q * 2.7) * 0.4;
+        float rocky = smoothstep(0.12, 0.42, slope);
+        return mix(hummock * 0.12, rib * rib * 0.3 + rill * rill * 0.1 + grain * 0.04, rocky);
+      }
 
       // Triplanar whiteout-blended normal map sampling (zero UV stretching on vertical cliffs!)
       vec3 sampleTriplanarNormal(vec3 p, vec3 baseN, float scale) {
@@ -2577,11 +2612,19 @@ function createMountainPeaksWorld(NOISE_GLSL, createStreakField) {
       void main() {
         // Exact planar clip right at the flat water surface (y = -12.0) during reflection pass (2cm overlap = zero gap!)
         if (uClipBelow > 0.5 && vWorldPos.y < -12.02) discard;
+        #ifdef NEAR_PATCH
+          if (nearInside(vWorldPos.xz) < 0.0) discard;
+        #else
+          if (nearInside(vWorldPos.xz) >= 0.0) discard;
+        #endif
         vec3 V = normalize(cameraPosition - vWorldPos);
         float dist = length(vWorldPos.xz - cameraPosition.xz);
 
         // Smooth vertex-evaluated heightfield normal (triplanar normal maps add all micro-detail!)
         vec3 baseN = normalize(vBaseN);
+        // Corridor footprint per pixel, with a fine ragged edge (the vertex value is too coarse for a crisp path)
+        float edgeJit = (vnoise2(vWuv * 1.7) - 0.5) * 0.18 + (vnoise2(vWuv * 5.3) - 0.5) * 0.08;
+        float corridor = clamp(corridorMask(vWuv, uCanyonWidth, uRiverAmt, uFloorMode) + edgeJit, 0.0, 1.0);
 
         float elev = clamp((vWorldPos.y + 12.8) / max(52.0 * uPeakHeight, 1.0), 0.0, 1.0);
         float slope = 1.0 - baseN.y; // 0 = flat ledge, 1 = vertical cliff
@@ -2593,10 +2636,23 @@ function createMountainPeaksWorld(NOISE_GLSL, createStreakField) {
         vec4 detFine = detMacro;
         vec3 nFine = nMacro;
         if (uClipBelow < 0.5 && dist < 165.0) {
-          detFine = sampleTriplanarDetail(tp, baseN, 0.095);
-          nFine = sampleTriplanarNormal(tp, baseN, 0.095);
+          // Two differently scaled and offset copies blended by a slow noise, so the tile never repeats visibly
+          float tileMix = smoothstep(0.3, 0.7, vnoise2(vWuv * 0.035));
+          detFine = mix(sampleTriplanarDetail(tp, baseN, 0.095), sampleTriplanarDetail(tp + 37.0, baseN, 0.071), tileMix);
+          nFine = normalize(mix(sampleTriplanarNormal(tp, baseN, 0.095), sampleTriplanarNormal(tp + 37.0, baseN, 0.071), tileMix));
         }
-        vec3 N = normalize(mix(baseN, normalize(nMacro * 0.58 + nFine * 0.42), 0.65 + 0.35 * slope));
+        vec3 N = normalize(mix(baseN, normalize(nMacro * 0.3 + nFine * 0.7), 0.3 + 0.5 * slope));
+        // Per-pixel erosion relief near the camera: rock ribs and rills on slopes, small hummocks on the ground
+        float detailFade = 1.0 - smoothstep(60.0, 160.0, dist);
+        if (detailFade > 0.0 && uClipBelow < 0.5) {
+          vec2 q = vWuv + vec2(0.0, vWorldPos.y * 0.6);
+          float e = 0.12;
+          float d0 = erosionDetail(q, slope);
+          float dX = erosionDetail(q + vec2(e, 0.0), slope);
+          float dZ = erosionDetail(q + vec2(0.0, e), slope);
+          vec3 grad = vec3(dX - d0, 0.0, dZ - d0) / e;
+          N = normalize(N - (grad - N * dot(grad, N)) * detailFade);
+        }
 
         // Organic fractured alpine granite geology (fast LUT vnoise3 + detail maps, zero redundant fbm3!)
         float macroRock = detMacro.b;
@@ -2610,35 +2666,47 @@ function createMountainPeaksWorld(NOISE_GLSL, createStreakField) {
         vec3 darkBasalt = vec3(0.042, 0.050, 0.064);
         vec3 warmGranite = vec3(0.21, 0.195, 0.182);
         vec3 paleGranite = vec3(0.37, 0.36, 0.345);
-        vec3 rockCol = mix(darkBasalt, warmGranite, smoothstep(0.26, 0.78, bedNoise * 0.55 + detailCav * 0.45));
+        // Rock contrast fades on gentle ground, where the surface is soil and turf rather than bare stone
+        float rocky = smoothstep(0.12, 0.42, slope);
+        float rockMix = smoothstep(0.2, 0.85, bedNoise * 0.7 + detailCav * mix(0.08, 0.2, rocky));
+        vec3 rockCol = mix(darkBasalt, warmGranite, mix(0.55 + (rockMix - 0.5) * 0.35, rockMix, rocky));
         rockCol = mix(rockCol, paleGranite, smoothstep(0.54, 0.86, macroRock) * 0.52);
-        rockCol *= (0.48 + 0.68 * detailAO) * (0.80 + 0.30 * fineGrit) * (0.68 + 0.40 * chutes);
+        rockCol *= (0.7 + 0.38 * detailAO) * (0.86 + 0.2 * fineGrit) * (0.68 + 0.40 * chutes);
 
         // 2. Alpine Pine Forest & Dark Moss Bench (lower gentle slopes below snowline)
-        float treeZone = smoothstep(0.36, 0.10, elev) * smoothstep(0.44, 0.18, slope) * smoothstep(0.16, 0.0, vRiver) * uTreeAmt;
-        float canopy = vnoise2(vWuv * 0.72) * 0.55 + vnoise2(vWuv * 1.85) * 0.45;
-        vec3 pineCol = mix(vec3(0.016, 0.042, 0.032), vec3(0.044, 0.088, 0.056), smoothstep(0.28, 0.78, canopy));
-        vec3 albedo = mix(rockCol, pineCol, treeZone * smoothstep(0.25, 0.72, canopy + 0.22));
+        float treeZone = smoothstep(0.36, 0.10, elev) * smoothstep(0.44, 0.18, slope) * smoothstep(0.16, 0.0, corridor) * uTreeAmt;
+        // Forest seen from far away: trees are far smaller than a texel of the mountains, so they read as dark
+        // stippled stands with ragged edges and clearings, never as individual shapes
+        float stands = vnoise2(vWuv * 0.09) * 0.6 + vnoise2(vWuv * 0.31) * 0.4;
+        float stipple = vnoise2(vWuv * 4.5) * 0.5 + vnoise2(vWuv * 11.0) * 0.5;
+        float canopy = smoothstep(0.38, 0.62, stands + (stipple - 0.5) * 0.25);
+        vec3 pineCol = mix(vec3(0.012, 0.022, 0.018), vec3(0.035, 0.055, 0.04), stipple);
+        vec3 albedo = mix(rockCol, pineCol, treeZone * canopy);
+        // Gentle ground: fine dry turf and soil, low contrast, its detail at a small scale
+        float turfN = vnoise2(vWuv * 2.3) * 0.5 + vnoise2(vWuv * 6.7) * 0.3 + fineGrit * 0.2;
+        vec3 turf = uGrassCol * mix(0.65, 1.2, turfN);
+        albedo = mix(albedo, turf, (1.0 - rocky) * smoothstep(0.32, 0.12, elev) * (1.0 - treeZone * canopy) * 0.85);
 
         // 2b. Valley floor surface archetypes (1: dry cobble riverbed, 2: packed dirt mountain path, 3: sunken mossy holloway)
         float hollowayAO = 1.0;
         if (uFloorMode > 0.5 && uFloorMode < 1.5) {
           // Dry Riverbed: sun-bleached pale river cobbles, braided gravel bars & darker dry silt wash in the center
-          float bedMask = smoothstep(0.08, 0.55, vRiver);
+          float bedMask = smoothstep(0.08, 0.55, corridor);
           float cobble = vnoise2(vWuv * 1.45) * 0.55 + detFine.r * 0.45;
           float braid = fbm2(vec2(vWuv.x * 0.16, vWuv.y * 0.045));
           vec3 dryCobble = mix(vec3(0.32, 0.30, 0.27), vec3(0.58, 0.54, 0.48), smoothstep(0.22, 0.78, cobble * 0.65 + braid * 0.35));
-          float dryWash = smoothstep(0.62, 0.96, vRiver) * (0.45 + 0.55 * (1.0 - braid));
+          float dryWash = smoothstep(0.62, 0.96, corridor) * (0.45 + 0.55 * (1.0 - braid));
           dryCobble = mix(dryCobble, vec3(0.22, 0.20, 0.18), dryWash * 0.52);
           albedo = mix(albedo, dryCobble * (0.65 + 0.55 * detailAO), bedMask * 0.92);
         } else if (uFloorMode >= 1.5 && uFloorMode < 2.5) {
           // Winding Mountain Path: compacted ochre-slate trail, subtle worn twin tracks & gravelly verge
-          float pathCore = smoothstep(0.28, 0.72, vRiver);
-          float pathVerge = smoothstep(0.06, 0.38, vRiver) * (1.0 - pathCore * 0.6);
+          float pathCore = smoothstep(0.28, 0.72, corridor);
+          float pathVerge = smoothstep(0.06, 0.38, corridor) * (1.0 - pathCore * 0.6);
           float riverCenterP = sin(vWuv.y * 0.015) * 11.5 + cos(vWuv.y * 0.032 + 1.2) * 4.2;
           float offCenter = abs(vWuv.x - riverCenterP);
           float tracks = smoothstep(0.55, 0.12, abs(offCenter - 0.85)) * pathCore;
-          vec3 dirtCol = mix(vec3(0.28, 0.22, 0.16), vec3(0.46, 0.38, 0.28), fineGrit * 0.65 + detMacro.r * 0.35);
+          float grit = vnoise2(vWuv * 9.0) * 0.5 + vnoise2(vWuv * 23.0) * 0.3 + fineGrit * 0.2;
+          vec3 dirtCol = mix(vec3(0.3, 0.25, 0.19), vec3(0.42, 0.36, 0.27), grit);
           dirtCol = mix(dirtCol, vec3(0.20, 0.16, 0.12), tracks * 0.38);
           vec3 vergeCol = mix(vec3(0.18, 0.20, 0.12), vec3(0.32, 0.29, 0.23), detFine.r);
           albedo = mix(albedo, vergeCol, pathVerge * 0.75);
@@ -2647,7 +2715,7 @@ function createMountainPeaksWorld(NOISE_GLSL, createStreakField) {
           // Holloway: deep ancient sunken lane with dark damp flagstones/earth floor & lush mossy earthen embankments
           float riverCenterH = sin(vWuv.y * 0.015) * 11.5 + cos(vWuv.y * 0.032 + 1.2) * 4.2;
           float dxH = abs(vWuv.x - riverCenterH) / max(uCanyonWidth, 0.5);
-          float hwFloor = smoothstep(0.48, 0.84, vRiver);
+          float hwFloor = smoothstep(0.48, 0.84, corridor);
           float hwBank = smoothstep(9.5, 4.2, dxH) * (1.0 - hwFloor * 0.85) * smoothstep(0.12, 0.55, slope + 0.18);
           float mossN = vnoise2(vWuv * 0.65) * 0.6 + vnoise2(vWuv * 1.9) * 0.4;
           vec3 earthBank = mix(vec3(0.11, 0.085, 0.06), vec3(0.045, 0.12, 0.042), smoothstep(0.28, 0.72, mossN));
@@ -2656,7 +2724,7 @@ function createMountainPeaksWorld(NOISE_GLSL, createStreakField) {
           albedo = mix(albedo, earthBank, hwBank * 0.88);
           albedo = mix(albedo, laneCol, hwFloor * 0.95);
           // Deep shaded enclosure inside the sunken holloway cut
-          hollowayAO = 1.0 - smoothstep(0.15, 0.85, vRiver) * 0.42;
+          hollowayAO = 1.0 - smoothstep(0.15, 0.85, corridor) * 0.42;
         }
 
         // 3. Wind-Swept Alpine Snowfields & Blue Glacial Ice (clings to ridges, ledges & gullies, sheds off sheer walls!)
@@ -2681,7 +2749,7 @@ function createMountainPeaksWorld(NOISE_GLSL, createStreakField) {
             vec2 cUv = (vWuv + uSunDir.xz * min(tC, 650.0)) * 0.0052 + vec2(uTime * 0.016, 0.0);
             float cRaw = smoothstep(0.28, 0.74, fbm2(cUv + vec2(3.1, -1.9)));
             float cSh = smoothstep(1.0 - uCloudCover * 1.08, 1.0 - uCloudCover * 1.08 + 0.34, cRaw);
-            shadow *= (1.0 - cSh * 0.76);
+            shadow *= (1.0 - cSh * 0.45);
           }
         }
         float lit = ndl * (0.20 + 0.80 * shadow);
@@ -2732,8 +2800,9 @@ function createMountainPeaksWorld(NOISE_GLSL, createStreakField) {
           vec3 fogLitCol = mix(uSkyHorizon * 0.94, uSunCol * 0.55 + uSkyHorizon * 0.60, 0.35 + 0.55 * sunFwd);
           col = mix(col, mix(fogShadowCol, fogLitCol, 0.65), mistFac);
         } else if (tMaxFog > tMinFog + 1.0 && (cameraPosition.y < fogTop || vWorldPos.y < fogTop)) {
-          float ign = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715))));
-          const int FOG_STEPS = 6;
+          // White-noise offset: the gradient-noise pattern showed as a diagonal hatch in the mist
+          float ign = fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453);
+          const int FOG_STEPS = 8;
           float fdt = (tMaxFog - tMinFog) / float(FOG_STEPS);
           float sunFwd = pow(max(dot(rd, uSunDir), 0.0), 4.0);
           vec3 fogShadowCol = mix(uCloudDark * 0.92, uSkyHorizon * 0.66, 0.52);
@@ -2758,7 +2827,9 @@ function createMountainPeaksWorld(NOISE_GLSL, createStreakField) {
         }
 
         // Crisp alpine aerial perspective matching exact skyMat color at ray direction rd (including zenith gradient!)
-        float fog = smoothstep(155.0, 520.0, dist);
+        // Layered haze: thicker low in the valley, so each range further away stands paler
+        float hazeLow = exp(-max(vWorldPos.y + 12.0, 0.0) / 60.0);
+        float fog = smoothstep(90.0, 520.0, dist) * mix(0.75, 1.0, hazeLow);
         float skyElev = max(rd.y, 0.0);
         float sunAlign = max(dot(rd, uSunDir), 0.0);
         float horizBand = exp(-abs(rd.y) * 11.0);
@@ -2767,11 +2838,107 @@ function createMountainPeaksWorld(NOISE_GLSL, createStreakField) {
                     + uSunCol * 0.12 * pow(sunAlign, 8.0);
         col = mix(col, fogCol, fog);
 
-        gl_FragColor = vec4(col, 1.0);
+        // The far edge of the terrain tile fades out over the giant ranges rather than ending on a hard silhouette
+        float edgeFade = 1.0 - smoothstep(470.0, 600.0, length(vWorldPos - cameraPosition));
+        if (edgeFade < 0.003) discard;
+        gl_FragColor = vec4(col, edgeFade);
       }
     `,
   });
   const terrMesh = new Mesh(terrGeo, terrMat);
+
+  // Fine near mesh: 0.6-unit cells snapped to a world grid (like the coarse mesh), heights from the true heightfield,
+  // morphing toward the coarse triangles near its edge
+  const NEAR_CELL = 0.6;
+  const nearGeo = new PlaneGeometry(120, 132, 200, 220);
+  nearGeo.rotateX(-Math.PI / 2);
+  const nearMat = new ShaderMaterial({
+    transparent: true,
+    defines: { NEAR_PATCH: 1 },
+    uniforms: terrMat.uniforms,
+    vertexShader: /* glsl */ `
+      uniform float uTravelZ;
+      uniform vec3 uSunDir;
+      uniform float uPeakHeight;
+      uniform float uCanyonWidth;
+      uniform float uRiverAmt;
+      uniform float uFloorMode;
+      uniform float uClipBelow;
+      varying vec3 vWorldPos;
+      varying vec2 vWuv;
+      varying float vRiver;
+      varying vec3 vBaseN;
+      varying float vTerrShadow;
+      ${NOISE_GLSL}
+      ${MOUNTAIN_HEIGHT_GLSL}
+      ${NEAR_GLSL}
+      const float COARSE_CELL_Z = 660.0 / 190.0;
+      float coarseX(float ix) {
+        float u = ix / 240.0 * 2.0 - 1.0;
+        return sign(u) * (abs(u) * 0.55 + u * u * 0.45) * 470.0;
+      }
+      float coarseIx(float x) {
+        float v = abs(x) / 470.0;
+        float u = (-0.55 + sqrt(0.3025 + 1.8 * v)) / 0.9;
+        return (sign(x) * u + 1.0) * 0.5 * 240.0;
+      }
+      float hAt(vec2 xz) {
+        float r;
+        return evalPeakHeight(vec2(xz.x, xz.y - uTravelZ), xz.y, uPeakHeight, uCanyonWidth, uRiverAmt, uFloorMode, r);
+      }
+      // Height of the coarse mesh's triangle under xz (same grid, snapping and diagonal as the PlaneGeometry)
+      float coarseHeight(vec2 xz) {
+        float zFrac = mod(uTravelZ, COARSE_CELL_Z);
+        float kf = (xz.y - (-630.0 + zFrac)) / COARSE_CELL_Z;
+        float iy = floor(kf);
+        float t = kf - iy;
+        float ixf = coarseIx(xz.x);
+        float ix = floor(ixf);
+        float x0 = coarseX(ix), x1 = coarseX(ix + 1.0);
+        float s = clamp((xz.x - x0) / max(x1 - x0, 1e-3), 0.0, 1.0);
+        float z0 = -630.0 + iy * COARSE_CELL_Z + zFrac, z1 = z0 + COARSE_CELL_Z;
+        float ha = hAt(vec2(x0, z0)), hb = hAt(vec2(x0, z1)), hc = hAt(vec2(x1, z1)), hd = hAt(vec2(x1, z0));
+        return s + t <= 1.0 ? ha + (hd - ha) * s + (hb - ha) * t : hc + (hb - hc) * (1.0 - s) + (hd - hc) * (1.0 - t);
+      }
+      void main() {
+        float zFracF = mod(uTravelZ, ${NEAR_CELL.toFixed(2)});
+        float xSnap = floor(cameraPosition.x / ${NEAR_CELL.toFixed(2)}) * ${NEAR_CELL.toFixed(2)};
+        vec3 p = position;
+        p.x += xSnap;
+        p.z += zFracF - 45.0;
+        vec2 wuv = vec2(p.x, p.z - uTravelZ);
+        float riverMask, rX, rZ, rSun;
+        float hTrue = evalPeakHeight(wuv, p.z, uPeakHeight, uCanyonWidth, uRiverAmt, uFloorMode, riverMask);
+        float edge = nearInside(p.xz);
+        float morph = 1.0 - smoothstep(0.0, 18.0, edge);
+        float h = morph > 0.001 ? mix(hTrue, coarseHeight(p.xz), morph) : hTrue;
+        p.y = h;
+        float eps = 0.5;
+        float hX = evalPeakHeight(wuv + vec2(eps, 0.0), p.z, uPeakHeight, uCanyonWidth, uRiverAmt, uFloorMode, rX);
+        float hZ = evalPeakHeight(wuv + vec2(0.0, eps), p.z, uPeakHeight, uCanyonWidth, uRiverAmt, uFloorMode, rZ);
+        vec3 baseN = normalize(vec3(hTrue - hX, eps, hTrue - hZ));
+        float tShadow = 0.55;
+        if (uClipBelow < 0.5) {
+          tShadow = 0.0;
+          if (dot(baseN, uSunDir) > -0.15) {
+            float hSun = evalPeakHeight(wuv + uSunDir.xz * 22.0, p.z, uPeakHeight, uCanyonWidth, uRiverAmt, uFloorMode, rSun);
+            tShadow = smoothstep(-6.0, 9.0, (hTrue + uSunDir.y * 22.0) - hSun);
+          }
+        }
+        vWuv = wuv;
+        vRiver = riverMask;
+        vBaseN = baseN;
+        vTerrShadow = tShadow;
+        vWorldPos = p;
+        gl_Position = projectionMatrix * viewMatrix * vec4(p, 1.0);
+      }
+    `,
+    fragmentShader: terrMat.fragmentShader,
+  });
+  const nearMesh = new Mesh(nearGeo, nearMat);
+  nearMesh.frustumCulled = false;
+  nearMesh.renderOrder = 1;
+  scene.add(nearMesh);
   terrMesh.renderOrder = 1;
   scene.add(terrMesh);
 
@@ -2946,7 +3113,9 @@ function createMountainPeaksWorld(NOISE_GLSL, createStreakField) {
         col = mix(col, mix(fogShadowCol, fogLitCol, 0.55), mistFac);
 
         // Matching alpine aerial perspective into exact skyMat color at ray direction rd
-        float fog = smoothstep(155.0, 520.0, dist);
+        // Layered haze: thicker low in the valley, so each range further away stands paler
+        float hazeLow = exp(-max(vWorldPos.y + 12.0, 0.0) / 60.0);
+        float fog = smoothstep(90.0, 520.0, dist) * mix(0.75, 1.0, hazeLow);
         float skyElev = max(rd.y, 0.0);
         float sunAlign = max(dot(rd, uSunDir), 0.0);
         float horizBand = exp(-abs(rd.y) * 11.0);
@@ -2961,6 +3130,111 @@ function createMountainPeaksWorld(NOISE_GLSL, createStreakField) {
   const riverMesh = new Mesh(riverGeo, riverMat);
   riverMesh.renderOrder = 2;
   scene.add(riverMesh);
+
+  // Giant distant ranges: a real heightfield of massive snow peaks far beyond the valley, several times taller than its
+  // walls. It keeps its distance (moving with the camera) so it reads as the horizon, and its foot dissolves in haze.
+  const rangeGeo = new PlaneGeometry(2200, 420, 260, 70);
+  rangeGeo.rotateX(-Math.PI / 2);
+  const rangeMat = new ShaderMaterial({
+    uniforms: {
+      uSunDir: terrMat.uniforms.uSunDir,
+      uSunCol: terrMat.uniforms.uSunCol,
+      uSkyZenith: terrMat.uniforms.uSkyZenith,
+      uSkyHorizon: terrMat.uniforms.uSkyHorizon,
+      uCloudDark: terrMat.uniforms.uCloudDark,
+      uSnowLine: terrMat.uniforms.uSnowLine,
+      uTravelZ: terrMat.uniforms.uTravelZ,
+      uValleyMist: terrMat.uniforms.uValleyMist,
+      uRangeHeight: { value: 1.0 },
+    },
+    vertexShader: /* glsl */ `
+      uniform float uTravelZ;
+      uniform float uRangeHeight;
+      varying vec3 vWorldPos;
+      varying vec3 vNormal;
+      varying float vH;
+      varying vec2 vXZ;
+      ${NOISE_GLSL}
+      float rangeH(vec2 q) {
+        float h = 0.0, a = 1.0;
+        vec2 p = q * 0.003;
+        mat2 r = mat2(0.8, -0.6, 0.6, 0.8);
+        float wgt = 1.0;
+        for (int i = 0; i < 5; i++) {
+          float n = 1.0 - abs(vnoise2(p) * 2.0 - 1.0);
+          n = (i == 0 ? n : n * n) * wgt;
+          wgt = clamp(n * 1.5, 0.2, 1.0);
+          h += n * a;
+          a *= 0.42;
+          p = r * p * 2.1 + 3.7;
+        }
+        // Massif in the middle of the band, falling to the haze at its front and back edges
+        float band = smoothstep(-210.0, -60.0, q.y) * smoothstep(210.0, 40.0, q.y);
+        return h * band * 330.0 * uRangeHeight - 60.0;
+      }
+      void main() {
+        // Slow parallax: the range drifts a little with the flight, far less than the valley
+        vec2 q = vec2(position.x + cameraPosition.x * 0.85 + uTravelZ * 0.03, position.z);
+        float h = rangeH(q);
+        float e = 6.0;
+        vec3 n = normalize(vec3(h - rangeH(q + vec2(e, 0.0)), e, h - rangeH(q + vec2(0.0, e))));
+        vec3 wp = vec3(position.x + cameraPosition.x, h, cameraPosition.z - 820.0 + position.z);
+        vWorldPos = wp;
+        vNormal = n;
+        vH = h;
+        vXZ = q;
+        gl_Position = projectionMatrix * viewMatrix * vec4(wp, 1.0);
+      }
+    `,
+    fragmentShader: /* glsl */ `
+      uniform vec3 uSunDir;
+      uniform vec3 uSunCol;
+      uniform vec3 uSkyZenith;
+      uniform vec3 uSkyHorizon;
+      uniform vec3 uCloudDark;
+      uniform float uSnowLine;
+      uniform float uValleyMist;
+      varying vec3 vWorldPos;
+      varying vec3 vNormal;
+      varying float vH;
+      varying vec2 vXZ;
+      ${NOISE_GLSL}
+      void main() {
+        vec3 N = normalize(vNormal);
+        float slope = 1.0 - N.y;
+        // Snow holds on the gentler faces high up; steep rock faces stay dark
+        float hN = (vH + 60.0) / 330.0;
+        float snow = smoothstep(0.2 + uSnowLine * 0.3, 0.35 + uSnowLine * 0.3, hN + (vnoise2(vXZ * 0.03) - 0.5) * 0.15) * smoothstep(0.7, 0.4, slope);
+        vec3 albedo = mix(vec3(0.13, 0.13, 0.14), vec3(0.85, 0.88, 0.94), snow);
+        float ndl = max(dot(N, uSunDir), 0.0);
+        vec3 amb = mix(uCloudDark * 0.9, uSkyZenith * 0.9 + uSkyHorizon * 0.4, N.y * 0.5 + 0.5);
+        vec3 col = albedo * (amb + uSunCol * 0.85 * ndl);
+        // Aerial perspective: strong at the foot, thinner up the summits, so the base dissolves into the horizon haze
+        vec3 rd = normalize(vWorldPos - cameraPosition);
+        vec3 fogCol = mix(uSkyHorizon, uSkyZenith, pow(clamp(max(rd.y, 0.0) * 2.0, 0.0, 1.0), 0.56));
+        float sunAlign = max(dot(rd, uSunDir), 0.0);
+        fogCol += uSunCol * 0.12 * pow(sunAlign, 8.0);
+        float haze = mix(0.95, 0.5, smoothstep(-40.0, 220.0, vH));
+        col = mix(col, fogCol, haze);
+        // The valley mist layer continues all the way out: integrate the ray's length inside it analytically,
+        // so the foot of the far range sinks into the same mist as the valley
+        float fogTop = -12.0 + 23.5 * uValleyMist;
+        float tHit = length(vWorldPos - cameraPosition);
+        float inFog = 0.0;
+        if (cameraPosition.y < fogTop) inFog = rd.y > 0.001 ? min(tHit, (fogTop - cameraPosition.y) / rd.y) : tHit;
+        else if (rd.y < -0.001) inFog = max(tHit - (fogTop - cameraPosition.y) / rd.y, 0.0);
+        float mist = 1.0 - exp(-inFog * 0.0042 * uValleyMist);
+        float sunFwd = pow(max(dot(rd, uSunDir), 0.0), 4.0);
+        vec3 mistCol = mix(mix(uCloudDark * 0.92, uSkyHorizon * 0.66, 0.52), mix(uSkyHorizon * 0.7, uSunCol * 0.4 + uSkyHorizon * 0.45, 0.35 + 0.55 * sunFwd), 0.6);
+        col = mix(col, mistCol, mist);
+        gl_FragColor = vec4(col, 1.0);
+      }
+    `,
+  });
+  const rangeMesh = new Mesh(rangeGeo, rangeMat);
+  rangeMesh.frustumCulled = false;
+  rangeMesh.renderOrder = 0.5;
+  scene.add(rangeMesh);
 
   // 3. Delicate Wind-Blown Alpine Spindrift Snow Flakes
   const snow = createStreakField({
@@ -3029,6 +3303,8 @@ function createMountainPeaksWorld(NOISE_GLSL, createStreakField) {
       terrMat.uniforms.uCloudDark.value.copy(cloudDark);
       terrMat.uniforms.uCloudCover.value = cloudCover;
       terrMat.uniforms.uPeakHeight.value = peakHeight;
+      terrMat.uniforms.uGrassCol.value.setRGB(...(dist.grassCol ?? [0.2, 0.18, 0.12]));
+      rangeMat.uniforms.uRangeHeight.value = rnd ? 0.75 + Math.random() * 0.6 : 1.0;
       terrMat.uniforms.uCanyonWidth.value = canyonWidth;
       terrMat.uniforms.uRiverAmt.value = riverAmt;
       terrMat.uniforms.uFloorMode.value = floorMode;
@@ -3111,6 +3387,7 @@ function createMountainPeaksWorld(NOISE_GLSL, createStreakField) {
         snow.mesh.visible = false;
         riverMesh.visible = false;
         terrMat.side = DoubleSide;
+        nearMat.side = DoubleSide;
         terrMat.uniforms.uClipBelow.value = 1.0;
         if (ctx.portalSystem) {
           ctx.portalSystem.setReflPass(true, null, rw, rh, RIVER_Y - 0.35);
@@ -3127,6 +3404,7 @@ function createMountainPeaksWorld(NOISE_GLSL, createStreakField) {
         snow.mesh.visible = snowVis;
         riverMesh.visible = true;
         terrMat.side = 0;
+        nearMat.side = 0;
         terrMat.uniforms.uClipBelow.value = 0.0;
         if (ctx.portalSystem) ctx.portalSystem.setReflPass(false);
         riverMat.uniforms.uHasRefl.value = 1.0;
