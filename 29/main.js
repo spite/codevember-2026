@@ -59,7 +59,7 @@ const startPicked = new Promise((resolve) => {
     return;
   }
   const pick = {
-    quality: /Android|iPhone|iPad|iPod|Mobi/i.test(navigator.userAgent) ? "medium" : "high",
+    quality: "medium",
     mode: q.get("mode") === "beat" ? "beat" : "song",
   };
   const notes = {
