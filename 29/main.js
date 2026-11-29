@@ -12,7 +12,7 @@ import {
   loadingStep,
   Maf,
 } from "common";
-import { GUI } from "guspira";
+import { GUI, effect } from "guspira";
 import { PerspectiveCamera, Vector2, Vector3 } from "three";
 import { precalculateNebulas } from "./nebula.js";
 import { createWorlds, WORLD_ORDER } from "./worlds.js";
@@ -29,6 +29,7 @@ const defaults = {
   cadence: 8.0,
   bloom: 0.36,
   radialBlur: 0.1,
+  glowLines: 1.0,
   sound: false,
 };
 
@@ -114,6 +115,7 @@ let afterNextVariation = pickVariation(ACTIVE_WORLDS[afterNextWorldIdx], nextVar
 lastDistByWorld[ACTIVE_WORLDS[0]] = currentVariation.distIdx;
 lastDistByWorld[ACTIVE_WORLDS[1]] = nextVariation.distIdx;
 lastDistByWorld[ACTIVE_WORLDS[afterNextWorldIdx]] = afterNextVariation.distIdx;
+effect(() => worlds.byName.blocks?.setGlowLines(params.glowLines()));
 worlds.byName[ACTIVE_WORLDS[0]].applyVariation(currentVariation);
 worlds.byName[ACTIVE_WORLDS[1]].applyVariation(nextVariation);
 worlds.byName[ACTIVE_WORLDS[afterNextWorldIdx]].applyVariation(afterNextVariation);
@@ -254,6 +256,7 @@ gui.addSlider("Speed", params.speed, 0.3, 2.5, 0.05);
 gui.addSlider("Cadence (s)", params.cadence, 4.0, 16.0, 0.5);
 gui.addSlider("Bloom", params.bloom, 0.0, 1.5, 0.02);
 gui.addSlider("Warp Blur", params.radialBlur, 0.0, 0.8, 0.02);
+gui.addSlider("Glow Lines (Blocks)", params.glowLines, 0.0, 3.0, 0.05);
 gui.addCheckbox("Sound", params.sound, { randomizable: false });
 gui.addButton("Open Next Portal", () => triggerNextPortalNow());
 gui.addSeparator();

@@ -26,6 +26,7 @@ import {
   RepeatWrapping,
   LinearMipmapLinearFilter,
   LinearFilter,
+  NearestFilter,
   Shape,
   ExtrudeGeometry,
 } from "three";
@@ -4529,8 +4530,46 @@ function createWaterWorld() {
 // ---------------------------------------------------------------------------
 // WORLD 3: CLOUDS (High-Altitude Stratosphere, 3D Volumetric Aurora Curtains & Cirrus Shelves)
 // ---------------------------------------------------------------------------
+
+// Poses of the floating concrete pieces, shared by their own shaders and by the tether ropes hanging from them
+const FLOAT_POSE_GLSL = /* glsl */ `
+mat3 rotAxisX(float a) { float c = cos(a), s = sin(a); return mat3(1.0, 0.0, 0.0, 0.0, c, -s, 0.0, s, c); }
+mat3 rotAxisY(float a) { float c = cos(a), s = sin(a); return mat3(c, 0.0, -s, 0.0, 1.0, 0.0, s, 0.0, c); }
+mat3 rotAxisZ(float a) { float c = cos(a), s = sin(a); return mat3(c, -s, 0.0, s, c, 0.0, 0.0, 0.0, 1.0); }
+// Cylinders: along the flight path, slightly tipped, swaying on their tethers
+void cylPose(vec4 P, vec4 S, float t, float travelZ, float deckY, out mat3 R, out vec3 C, out float z) {
+  z = mod(P.z + travelZ + 980.0, 1120.0) - 980.0;
+  float roll = P.w + sin(t * 0.12 + P.w * 2.0) * 0.05;
+  float pitch = (fract(P.w * 5.3) - 0.5) * 0.16 + sin(t * 0.09 + P.w) * 0.015;
+  float yaw = (fract(P.w * 3.7) - 0.5) * 0.24;
+  R = rotAxisY(yaw) * rotAxisX(pitch) * rotAxisZ(roll);
+  C = vec3(P.x, deckY + P.y + 20.0 + sin(t * 0.28 + P.w * 1.7) * 0.65, z);
+}
+// Cubes: their own small tilt, any heading, turning very slowly
+void cubePose(vec4 P, vec4 B, float t, float travelZ, float deckY, out mat3 R, out vec3 C, out float z) {
+  z = mod(P.z + travelZ + 980.0, 1120.0) - 980.0;
+  vec3 ang = (fract(B.xxx * vec3(1.3, 2.1, 0.7)) - 0.5) * vec3(0.28, 6.28, 0.28) + t * vec3(0.002, 0.006, 0.0015) * (fract(B.x * 3.3) - 0.5) * 2.0;
+  R = rotAxisY(ang.y) * rotAxisX(ang.x) * rotAxisZ(ang.z);
+  C = vec3(P.x, deckY + P.y + sin(t * 0.22 + B.x * 3.0) * 1.2, z);
+}
+`;
+
+
+// Air haze for the floating pieces: thickest near the cloud deck, thinner high up, and coloured like the sky
+// along the view ray, so a high piece against a dark sky doesn't turn into a flat bright cutout
+const PIECE_HAZE_GLSL = /* glsl */ `
+float pieceHazeAmount(float dist, float y, float deckY) {
+  return smoothstep(180.0, 720.0, dist) * mix(1.0, 0.5, smoothstep(deckY + 30.0, deckY + 170.0, y));
+}
+vec3 pieceHazeColor(vec3 worldPos, vec3 skyHorizon, vec3 skyZenith, vec3 limbCol) {
+  vec3 rd = normalize(worldPos - cameraPosition);
+  return mix(skyHorizon * 0.82 + limbCol * 0.24, skyZenith * 1.4 + skyHorizon * 0.35, pow(clamp(rd.y * 2.2, 0.0, 1.0), 0.6));
+}
+`;
+
 function createCloudsWorld() {
   const scene = new Scene();
+  let cloudWind = 3;
 
   // 1. Stratosphere Sky + 36-step 3D Volumetric Aurora Curtains + Curved Limb + Raymarched Noctilucent Cirrus Sea
   const skyGeo = new SphereGeometry(650, 48, 32);
@@ -4554,6 +4593,7 @@ function createCloudsWorld() {
       uAuroraShift: { value: 0.0 },
       uDeckY: { value: -12.0 },
       uSunLimb: { value: 0.0 },
+      uCloudDrift: { value: 0.0 },
     },
     vertexShader: /* glsl */ `
       varying vec3 vDir;
@@ -4579,6 +4619,7 @@ function createCloudsWorld() {
       uniform float uAuroraShift;
       uniform float uDeckY;
       uniform float uSunLimb;
+      uniform float uCloudDrift;
       varying vec3 vDir;
       ${NOISE_GLSL}
 
@@ -4593,21 +4634,22 @@ function createCloudsWorld() {
         return col * band * 0.24 * uAuroraIntensity;
       }
 
-      // Lower stratosphere sculpted stratocumulus & aurora-lit cloud sea density
+      // Billowing cloud deck: rounded domes and deep valleys, carried by the wind, slowly boiling
       float sampleCirrusSea(vec3 p, float yMin, float yMax, float t, float travelZ) {
         float hFrac = clamp((p.y - yMin) / max(yMax - yMin, 1.0), 0.0, 1.0);
         if (hFrac <= 0.0 || hFrac >= 1.0) return 0.0;
-        vec2 wuv = vec2(p.x, p.z - travelZ);
-        vec2 q = wuv * 0.011 + vec2(t * 0.016, 0.0);
-        // Sculpted rounded cumulus domes separated by deep shadowed cloud valleys
-        float shear = fbm2(q * vec2(1.25, 0.72));
-        float billows = fbm2(q * 2.5 + vec2(shear * 1.4, -shear * 0.85));
-        float domes = pow(clamp(shear * 0.52 + billows * 0.48, 0.0, 1.0), 1.25);
-        float cloudTop = clamp(0.10 + domes * 0.88, 0.08, 0.98);
-        float d = smoothstep(cloudTop + 0.12, cloudTop - 0.22, hFrac) * smoothstep(0.0, 0.14, hFrac);
+        vec2 wuv = vec2(p.x - uCloudDrift, p.z - travelZ);
+        vec2 q = wuv * 0.010;
+        float macro = fbm2(q);
+        float puffDom = fbm2(q * 2.2 + vec2(macro * 1.1, -t * 0.03));
+        float rounded = smoothstep(0.16, 0.86, macro * 0.6 + puffDom * 0.4);
+        float cloudTop = clamp(0.12 + pow(rounded, 0.8) * 0.8, 0.1, 0.95);
+        float d = smoothstep(cloudTop + 0.16, cloudTop - 0.22, hFrac) * smoothstep(0.0, 0.12, hFrac);
         if (d <= 0.002) return 0.0;
-        float wisp = fbm3(vec3(wuv * vec2(0.036, 0.022), hFrac * 3.0));
-        return clamp((d - (1.0 - wisp) * 0.42 * hFrac) * 1.65, 0.0, 1.0);
+        float puff = fbm3(vec3(wuv * 0.034, hFrac * 2.6 - t * 0.05));
+        float wisp = fbm3(vec3(wuv * 0.08, hFrac * 4.6 - t * 0.09));
+        float erode = ((1.0 - puff) * 0.65 + (1.0 - wisp) * 0.35) * smoothstep(0.2, 0.92, hFrac);
+        return clamp((d - erode * 0.55) * 1.6, 0.0, 1.0);
       }
 
       void main() {
@@ -4621,9 +4663,9 @@ function createCloudsWorld() {
         vec3 col = mix(uSkyHorizon, uSkyZenith, pow(clamp(elev * 2.4, 0.0, 1.0), 0.52));
 
         // Crisp luminous curved planetary limb airglow right along the horizon
-        float limb = exp(-abs(d.y + 0.012) * 24.0);
-        float limbWide = exp(-abs(d.y + 0.005) * 7.5);
-        col += uLimbCol * (limb * 0.85 + limbWide * 0.22);
+        float limb = exp(-abs(d.y + 0.012) * 16.0);
+        float limbWide = exp(-abs(d.y + 0.005) * 6.0);
+        col += uLimbCol * (limb * 0.22 + limbWide * 0.3);
 
         // Optional low polar twilight sun glow along the limb
         if (uSunLimb > 0.01) {
@@ -4661,12 +4703,12 @@ function createCloudsWorld() {
 
         // Lower volumetric stratosphere cumulus & cirrus cloud sea (aurora-lit from above with 3D self-shadowing!)
         if (d.y < -0.002) {
-          float yTop = uDeckY + 11.0;
+          float yTop = uDeckY + 16.0;
           float yBot = uDeckY - 30.0;
           float tEnter = max((yTop - cameraPosition.y) / d.y, 0.0);
           float tExit = min((yBot - cameraPosition.y) / d.y, min(tEnter + 240.0, 950.0));
           if (tExit > tEnter + 0.5) {
-            const int SEA_STEPS = 24;
+            const int SEA_STEPS = 28;
             float dt = (tExit - tEnter) / float(SEA_STEPS);
             vec3 auroraBounce = mix(uAuroraLow, uAuroraMid, 0.42) * 0.62 + uAuroraHigh * 0.22;
 
@@ -4678,16 +4720,17 @@ function createCloudsWorld() {
               vec3 p = cameraPosition + d * t;
               float dens = sampleCirrusSea(p, yBot, yTop, uTime, uTravelZ);
               if (dens > 0.005) {
-                float stepA = 1.0 - exp(-dens * 0.22 * dt);
+                float stepA = 1.0 - exp(-dens * 0.32 * dt);
                 float hNorm = clamp((p.y - yBot) / (yTop - yBot), 0.0, 1.0);
                 // Fast upward optical-depth self-shadowing (skip second tap in distant aerial haze)
                 float up1 = sampleCirrusSea(p + vec3(0.0, 4.4, 0.0), yBot, yTop, uTime, uTravelZ);
                 float up2 = t < 260.0 ? sampleCirrusSea(p + vec3(0.0, 8.8, 0.0), yBot, yTop, uTime, uTravelZ) : up1 * 0.7;
-                float sunVis = exp(-(up1 * 1.95 + up2 * 1.50));
+                // Strong self-shadowing so the billows read with relief under the aurora
+                float sunVis = exp(-(up1 * 3.0 + up2 * 2.2));
                 float powder = 1.0 - exp(-dens * 2.8);
                 float aurPool = 0.25 + 0.75 * pow(0.5 + 0.5 * sin(p.x * 0.024 + (p.z - uTravelZ) * 0.012 + uTime * 0.32 + uAuroraShift), 1.6);
-                vec3 cloudShadow = uSkyZenith * 0.2 + uSkyHorizon * 0.04;
-                vec3 cloudCrown = uSkyHorizon * 0.3 + auroraBounce * (0.3 + 1.1 * aurPool) * uAuroraIntensity * 0.42 + uLimbCol * 0.1;
+                vec3 cloudShadow = uSkyZenith * 0.15 + uSkyHorizon * 0.025;
+                vec3 cloudCrown = uSkyHorizon * 0.3 + auroraBounce * (0.3 + 1.3 * aurPool) * uAuroraIntensity * 0.5 + uLimbCol * 0.1;
                 vec3 cloudLit = mix(cloudShadow, cloudCrown, clamp(sunVis * (0.20 + 0.80 * pow(hNorm, 1.25)) * (0.50 + 0.50 * powder), 0.0, 1.0));
 
                 if (uPortalOpen > 0.01) {
@@ -4695,7 +4738,7 @@ function createCloudsWorld() {
                   cloudLit += uAccent * 0.75 * exp(-pDist * 0.014) * hNorm * uPortalOpen;
                 }
 
-                float aerial = smoothstep(170.0, 760.0, t);
+                float aerial = smoothstep(140.0, 640.0, t);
                 vec3 sampleCol = mix(cloudLit, uSkyHorizon * 0.6 + uLimbCol * 0.12, aerial);
                 accum += trans * stepA * sampleCol;
                 trans *= (1.0 - stepA);
@@ -4703,7 +4746,7 @@ function createCloudsWorld() {
             }
             vec3 deepBase = mix(uSkyZenith * 0.5, uSkyHorizon * 0.6 + uLimbCol * 0.12, smoothstep(140.0, 560.0, tExit));
             vec3 seaCol = accum + deepBase * trans;
-            col = mix(col, seaCol, smoothstep(-0.005, -0.075, d.y));
+            col = mix(col, seaCol, smoothstep(0.0, -0.11, d.y));
           }
         }
 
@@ -4757,7 +4800,7 @@ function createCloudsWorld() {
         float ph = seed + uAuroraShift * 0.7;
         // Grand sweeping S-curves + secondary dancing geomagnetic folds
         float x = s * spanX + sin(s * freq * 1.4 + t * 0.22 + ph) * 32.0;
-        float z = sin(s * freq + t * 0.18 + ph) * bendZ
+        float z = sin(s * freq + t * 0.32 + ph) * bendZ
                 + cos(s * freq * 2.35 - t * 0.28 + ph * 1.7) * (bendZ * 0.42)
                 + sin(s * freq * 4.4 + t * 0.42 + ph * 2.3) * (bendZ * 0.16);
         return vec2(x, z);
@@ -4815,8 +4858,11 @@ function createCloudsWorld() {
         float drift = uTime * 0.08 + vSeed * 1.3;
         float pleat1 = fbm2(vec2(u * 14.0 + drift, v * 0.75 + vSeed));
         float pleat2 = vnoise2(vec2(u * 42.0 - uTime * 0.22 + vSeed * 3.1, v * 0.45));
-        float fineRays = pow(0.5 + 0.5 * sin(u * 135.0 + pleat1 * 7.5 - uTime * 1.1), 2.2);
-        float curtainMask = smoothstep(0.22, 0.85, pleat1) * (0.42 + 0.58 * pleat2) * (0.55 + 0.65 * fineRays);
+        // Irregular rays: noise instead of a regular sine, so the curtain doesn't read as evenly spaced streaks
+        float fineRays = pow(vnoise2(vec2(u * 160.0 + pleat1 * 6.0 - uTime * 0.6 + vSeed * 7.0, v * 0.6)), 2.0);
+        // Gaps break each curtain into separate folded ribbons
+        float breaks = smoothstep(0.22, 0.72, fbm2(vec2(u * 4.0 + uTime * 0.03 + vSeed * 2.7, v * 1.6 + vSeed)) + (pleat2 - 0.5) * 0.25);
+        float curtainMask = smoothstep(0.25, 0.8, pleat1) * (0.42 + 0.58 * pleat2) * (0.45 + 0.85 * fineRays) * breaks;
 
         // Iconic sharp blazing lower aurora rim + tall silky upward-fading light rays
         float lowRimD = (v - 0.085) / 0.055;
@@ -4841,7 +4887,10 @@ function createCloudsWorld() {
         float nitroFringe = exp(-nitroD * nitroD) * smoothstep(0.45, 0.85, pleat1);
         baseCol += vec3(0.95, 0.18, 0.58) * nitroFringe * 0.65;
 
-        vec3 col = baseCol * curtainMask * vertProfile * foldBoost * endFade * uAuroraIntensity * 0.52;
+        // Ragged lower edge: the curtain frays in instead of starting on a straight line
+        float edgeN = vnoise2(vec2(u * 38.0 + uTime * 0.12 + vSeed * 5.0, vSeed));
+        float bottomFade = smoothstep(0.01 + edgeN * 0.05, 0.07 + edgeN * 0.07, v);
+        vec3 col = baseCol * curtainMask * vertProfile * foldBoost * endFade * bottomFade * uAuroraIntensity * 0.52;
         gl_FragColor = vec4(col, 1.0);
       }
     `,
@@ -4849,11 +4898,11 @@ function createCloudsWorld() {
 
   // 5 layered grand ribbons at staggered depths (-115 to -360) curving across the sky
   const ribbonSpecs = [
-    { z: -135, baseY: 16, height: 115, spanX: 220, bendZ: 48, freq: 2.8, seed: 0.4 },
-    { z: -205, baseY: 20, height: 145, spanX: 280, bendZ: 64, freq: 2.3, seed: 2.1 },
-    { z: -275, baseY: 18, height: 165, spanX: 330, bendZ: 72, freq: 3.1, seed: 4.3 },
-    { z: -340, baseY: 22, height: 185, spanX: 380, bendZ: 80, freq: 2.6, seed: 6.2 },
-    { z: -170, baseY: 28, height: 130, spanX: 240, bendZ: 55, freq: 3.6, seed: 8.5 },
+    { z: -150, baseY: 16, height: 115, spanX: 220, bendZ: 95, freq: 3.4, seed: 0.4 },
+    { z: -230, baseY: 20, height: 145, spanX: 280, bendZ: 120, freq: 2.9, seed: 2.1 },
+    { z: -300, baseY: 18, height: 165, spanX: 330, bendZ: 135, freq: 3.6, seed: 4.3 },
+    { z: -370, baseY: 22, height: 185, spanX: 380, bendZ: 140, freq: 3.1, seed: 6.2 },
+    { z: -190, baseY: 28, height: 130, spanX: 240, bendZ: 105, freq: 4.2, seed: 8.5 },
   ];
   const rGeo = new PlaneGeometry(1, 1, 140, 20);
   const rMesh = new InstancedMesh(rGeo, auroraMat, ribbonSpecs.length);
@@ -4911,23 +4960,43 @@ function createCloudsWorld() {
     cylGeo.computeVertexNormals();
   }
 
-  // 4 colossal floating concrete cylinders spread widely apart along a 1120-unit Z cycle (always well above the lower cloud deck!)
-  const cylSpecs = [
-    { x: 32.0,  y: 20.0, z: -165, r: 12.0, len: 145, seed: 1.3 },
-    { x: -38.0, y: 19.5, z: -445, r: 13.0, len: 165, seed: 3.7 },
-    { x: 12.0,  y: 32.0, z: -725, r: 11.5, len: 150, seed: 6.1 },
-    { x: -34.0, y: 25.0, z: -1005, r: 12.5, len: 155, seed: 8.9 },
-  ];
+  // Colossal concrete cylinders floating above the cloud deck, scattered on both sides of the flight path
+  // (own LCG, so it doesn't shift the seeded sequence)
+  const cylSpecs = [];
+  {
+    let st = 7654321;
+    const rnd = () => ((st = (st * 1103515245 + 12345) % 2147483648) / 2147483648);
+    const COUNT = 4;
+    for (let i = 0; i < COUNT; i++) {
+      const side = i % 2 === 0 ? 1 : -1;
+      const far = rnd() < 0.35;
+      const r = far ? 14 + rnd() * 8 : 7 + rnd() * 8;
+      const len = (far ? 160 : 90) + rnd() * 110;
+      const seed = 0.5 + rnd() * 9;
+      // Same yaw as the vertex shader; the nearest end stays well clear of the flight path
+      const yaw = ((seed * 3.7) % 1 - 0.5) * 0.24;
+      const reach = Math.abs(Math.sin(yaw)) * len * 0.5 + Math.abs(Math.cos(yaw)) * r + r;
+      cylSpecs.push({
+        x: side * (60 + reach + rnd() * (far ? 160 : 60)),
+        y: 55 + rnd() * (far ? 110 : 60),
+        z: -((i + rnd() * 0.6) / COUNT) * 1120,
+        r,
+        len,
+        lean: (rnd() < 0.5 ? -1 : 1) * (0.008 + rnd() * 0.018),
+        seed,
+      });
+    }
+  }
   const cylMesh = new InstancedMesh(cylGeo, null, cylSpecs.length);
   cylMesh.frustumCulled = false;
   cylMesh.renderOrder = 2; // Drawn AFTER distant sky (0) & aurora curtains (1) so cylinders cleanly occlude aurora without ever intersecting it!
   const aCylPos = new Float32Array(cylSpecs.length * 4);   // x, y, z, seed
-  const aCylScale = new Float32Array(cylSpecs.length * 4); // radius, radius, length, rollPhase
+  const aCylScale = new Float32Array(cylSpecs.length * 4); // radius, radius, height, lean
   const cDummy = new Object3D();
   for (let i = 0; i < cylSpecs.length; i++) {
     const s = cylSpecs[i];
     aCylPos[i * 4] = s.x; aCylPos[i * 4 + 1] = s.y; aCylPos[i * 4 + 2] = s.z; aCylPos[i * 4 + 3] = s.seed;
-    aCylScale[i * 4] = s.r; aCylScale[i * 4 + 1] = s.r; aCylScale[i * 4 + 2] = s.len; aCylScale[i * 4 + 3] = (i % 2 === 0 ? 1 : -1) * (0.016 + (i % 3) * 0.005);
+    aCylScale[i * 4] = s.r; aCylScale[i * 4 + 1] = s.r; aCylScale[i * 4 + 2] = s.len; aCylScale[i * 4 + 3] = s.lean;
     cDummy.position.set(0, 0, 0); cDummy.updateMatrix();
     cylMesh.setMatrixAt(i, cDummy.matrix);
   }
@@ -4952,12 +5021,15 @@ function createCloudsWorld() {
       uAuroraHigh: { value: new Color(0.78, 0.18, 0.65) },
       uAuroraIntensity: { value: 1.25 },
       uAuroraShift: { value: 0.0 },
+      uDeckY: skyMat.uniforms.uDeckY,
+      uCloudDrift: skyMat.uniforms.uCloudDrift,
     },
     vertexShader: /* glsl */ `
       attribute vec4 aCylPos;
       attribute vec4 aCylScale;
       uniform float uTime;
       uniform float uTravelZ;
+      uniform float uDeckY;
       varying vec3 vNormal;
       varying vec3 vWorldPos;
       varying vec3 vObjPos;
@@ -4965,24 +5037,16 @@ function createCloudsWorld() {
       flat varying float vSeed;
       varying float vDist;
       varying float vZ;
+      ${FLOAT_POSE_GLSL}
 
       void main() {
-        float z = mod(aCylPos.z + uTravelZ + 980.0, 1120.0) - 980.0;
-        float roll = uTime * aCylScale.w + aCylPos.w;
-        float cr = cos(roll), sr = sin(roll);
-        mat2 rotZ = mat2(cr, -sr, sr, cr);
-
+        float z;
+        mat3 R;
+        vec3 C;
+        cylPose(aCylPos, aCylScale, uTime, uTravelZ, uDeckY, R, C, z);
         vec3 scaled = position * aCylScale.xyz;
-        vec3 lp = scaled;
-        lp.xy = rotZ * lp.xy;
-
-        vec3 n = normal;
-        n.xy = rotZ * n.xy;
-
-        // Subtle solemn mid-air hover bob
-        float bob = sin(uTime * 0.28 + aCylPos.w * 1.7) * 0.65;
-        vec3 wp = vec3(aCylPos.x, aCylPos.y + bob, z) + lp;
-
+        vec3 wp = C + R * scaled;
+        vec3 n = R * normal;
         vNormal = normalize(n);
         vWorldPos = wp;
         vObjPos = scaled; // Object-locked coordinates (zero texture swimming!)
@@ -5007,6 +5071,8 @@ function createCloudsWorld() {
       uniform vec3 uAuroraHigh;
       uniform float uAuroraIntensity;
       uniform float uAuroraShift;
+      uniform float uDeckY;
+      uniform float uCloudDrift;
       varying vec3 vNormal;
       varying vec3 vWorldPos;
       varying vec3 vObjPos;
@@ -5015,6 +5081,7 @@ function createCloudsWorld() {
       varying float vDist;
       varying float vZ;
       ${NOISE_GLSL}
+      ${PIECE_HAZE_GLSL}
 
       // 3D Voronoi edge distance for jagged branching concrete fractures
       float voronoiEdge(vec3 x) {
@@ -5134,6 +5201,7 @@ function createCloudsWorld() {
         float aurPhase = sin(vWorldPos.x * 0.018 + (vWorldPos.z - uTravelZ) * 0.008 + uTime * 0.32 + uAuroraShift);
         float aurBand = 0.5 + 0.5 * aurPhase;
         vec3 auroraTopGI = mix(uAuroraLow, mix(uAuroraMid, uAuroraHigh, 0.42), aurBand) * (0.42 + 0.58 * uAuroraIntensity);
+        auroraTopGI = mix(auroraTopGI, vec3(dot(auroraTopGI, vec3(0.3, 0.5, 0.2))), 0.45);
         vec3 upperIrrad = mix(uSkyZenith * 1.6 + vec3(0.05), auroraTopGI * 0.62, 0.72);
         float upWrap = pow(clamp(N.y * 0.55 + 0.45, 0.0, 1.0), 1.30);
 
@@ -5151,7 +5219,7 @@ function createCloudsWorld() {
         float rimDust = pow(1.0 - max(dot(N, V), 0.0), 3.6) * (0.18 + 0.24 * spallMask);
 
         vec3 indirectGI = upperIrrad * upWrap * 0.90 + cloudBounceCol * downWrap * 0.68 + limbIrrad * 0.46;
-        vec3 col = concreteAlbedo * (indirectGI + auroraTopGI * ndlAur * 0.38) * (0.36 + 0.64 * ao);
+        vec3 col = concreteAlbedo * (indirectGI * 0.85 + auroraTopGI * ndlAur * 0.38 + vec3(0.05)) * (0.36 + 0.64 * ao);
         col += mix(uLimbCol, auroraTopGI, 0.55) * rimDust * ao;
 
         // 5. Real-time Portal GI Bounce when a portal is open ahead
@@ -5167,16 +5235,393 @@ function createCloudsWorld() {
         // Atmospheric stratosphere distance haze blending smoothly into the horizon airglow
         float farAlpha = smoothstep(-975.0, -760.0, vZ);
         if (farAlpha < 0.005) discard;
-        float fog = smoothstep(180.0, 720.0, vDist);
-        vec3 fogCol = uSkyHorizon * 0.82 + uLimbCol * 0.24 + auroraTopGI * 0.10;
+        float fog = pieceHazeAmount(vDist, vWorldPos.y, uDeckY);
+        vec3 fogCol = pieceHazeColor(vWorldPos, uSkyHorizon, uSkyZenith, uLimbCol) + auroraTopGI * 0.06;
         col = mix(col, fogCol, fog);
 
-        gl_FragColor = vec4(col, farAlpha);
+        // The base sinks into the cloud deck: darker cloud colour toward the billow tops, then dissolved into them
+        float billow = fbm2(vec2(vWorldPos.x - uCloudDrift, vWorldPos.z - uTravelZ) * 0.02 + vec2(uTime * 0.02, 0.0));
+        float top = uDeckY + 4.0 + billow * 10.0;
+        float mist = 1.0 - smoothstep(top - 10.0, top + 6.0, vWorldPos.y);
+        vec3 mistCol = mix(uSkyZenith * 0.5 + uSkyHorizon * 0.3, fogCol, fog);
+        col = mix(col, mistCol, mist * 0.8);
+        float sink = smoothstep(top - 18.0, top - 4.0, vWorldPos.y);
+        if (farAlpha * sink < 0.005) discard;
+
+        gl_FragColor = vec4(col, farAlpha * sink);
       }
     `,
   });
   cylMesh.material = cylMat;
   scene.add(cylMesh);
+
+  // Floating concrete cubes, tumbling very slowly, with softened edges
+  const islandGeo = new BoxGeometry(1, 1, 1, 24, 24, 24);
+  {
+    const pos = islandGeo.attributes.position;
+    const nrm = islandGeo.attributes.normal;
+    const R = 0.035, H = 0.5 - R;
+    for (let i = 0; i < pos.count; i++) {
+      const x = pos.getX(i), y = pos.getY(i), z = pos.getZ(i);
+      const ix = Math.max(-H, Math.min(H, x)), iy = Math.max(-H, Math.min(H, y)), iz = Math.max(-H, Math.min(H, z));
+      let dx = x - ix, dy = y - iy, dz = z - iz;
+      const l = Math.hypot(dx, dy, dz) || 1;
+      dx /= l; dy /= l; dz /= l;
+      pos.setXYZ(i, ix + dx * R, iy + dy * R, iz + dz * R);
+      nrm.setXYZ(i, dx, dy, dz);
+    }
+  }
+  const islandSpecs = [];
+  {
+    let st = 2468013;
+    const rnd = () => ((st = (st * 1103515245 + 12345) % 2147483648) / 2147483648);
+    const COUNT = 6;
+    for (let i = 0; i < COUNT; i++) {
+      const side = i % 2 === 0 ? -1 : 1;
+      const far = rnd() < 0.35;
+      const r = far ? 34 + rnd() * 26 : 14 + rnd() * 16;
+      // No piece stands above or below another: footprints (with their ropes' spread) never overlap, z wrapping included
+      const wrapDz = (a, b) => { const d = Math.abs(a - b) % 1120; return Math.min(d, 1120 - d); };
+      const clear = (x, z) =>
+        cylSpecs.every((c) => Math.abs(x - c.x) > c.r + r * 0.75 + 30 || wrapDz(z, c.z) > c.len * 0.5 + r * 0.75 + 30) &&
+        islandSpecs.every((c) => Math.hypot(x - c.x, wrapDz(z, c.z)) > (c.r + r) * 0.75 + 30);
+      let x = 0, z = 0;
+      for (let tries = 0; tries < 200; tries++) {
+        // First within its own slot, then anywhere along the loop, on either side
+        const s2 = tries < 40 ? side : (rnd() < 0.5 ? -1 : 1);
+        x = s2 * (45 + r + rnd() * (far ? 170 : 70));
+        z = tries < 40 ? -((i + rnd()) / COUNT) * 1120 : -rnd() * 1120;
+        if (clear(x, z)) break;
+      }
+      islandSpecs.push({ x, y: 30 + rnd() * (far ? 110 : 60), z, r, seed: rnd() * 10 });
+    }
+  }
+  const islandMesh = new InstancedMesh(islandGeo, null, islandSpecs.length);
+  islandMesh.frustumCulled = false;
+  islandMesh.renderOrder = 2;
+  {
+    const aIsl = new Float32Array(islandSpecs.length * 4);
+    const aIslB = new Float32Array(islandSpecs.length * 2);
+    const d = new Object3D();
+    islandSpecs.forEach((s, i) => {
+      aIsl.set([s.x, s.y, s.z, s.r], i * 4);
+      aIslB.set([s.seed, 1.0], i * 2);
+      d.position.set(0, 0, 0); d.updateMatrix();
+      islandMesh.setMatrixAt(i, d.matrix);
+    });
+    islandGeo.setAttribute("aIsl", new InstancedBufferAttribute(aIsl, 4));
+    islandGeo.setAttribute("aIslB", new InstancedBufferAttribute(aIslB, 2));
+  }
+  const islandMat = new ShaderMaterial({
+    transparent: true,
+    depthWrite: true,
+    uniforms: {
+      uTime: cylMat.uniforms.uTime,
+      uTravelZ: cylMat.uniforms.uTravelZ,
+      uDeckY: skyMat.uniforms.uDeckY,
+      uSkyZenith: cylMat.uniforms.uSkyZenith,
+      uSkyHorizon: cylMat.uniforms.uSkyHorizon,
+      uLimbCol: cylMat.uniforms.uLimbCol,
+      uAuroraLow: cylMat.uniforms.uAuroraLow,
+      uAuroraMid: cylMat.uniforms.uAuroraMid,
+      uAuroraHigh: cylMat.uniforms.uAuroraHigh,
+      uAuroraIntensity: cylMat.uniforms.uAuroraIntensity,
+      uAuroraShift: cylMat.uniforms.uAuroraShift,
+      uPortalPos: cylMat.uniforms.uPortalPos,
+      uPortalOpen: cylMat.uniforms.uPortalOpen,
+      uAccent: cylMat.uniforms.uAccent,
+    },
+    vertexShader: /* glsl */ `
+      attribute vec4 aIsl;  // x, height above deck, z, radius
+      attribute vec2 aIslB; // seed, height stretch
+      uniform float uTime;
+      uniform float uTravelZ;
+      uniform float uDeckY;
+      varying vec3 vNormal;
+      varying vec3 vWorldPos;
+      varying vec3 vObj;
+      varying vec3 vLocal;
+      varying vec3 vLocalN;
+      varying float vDist;
+      varying float vZ;
+      flat varying float vSeed;
+      ${FLOAT_POSE_GLSL}
+      void main() {
+        float z;
+        mat3 R;
+        vec3 C;
+        cubePose(aIsl, vec4(aIslB, 0.0, 0.0), uTime, uTravelZ, uDeckY, R, C, z);
+        vec3 wp = C + R * (position * aIsl.w);
+        vec3 n = R * normal;
+        vNormal = normalize(n);
+        vWorldPos = wp;
+        vObj = position * aIsl.w + aIslB.x * 17.0;
+        vLocal = position;
+        vLocalN = normal;
+        vDist = length(wp - cameraPosition);
+        vZ = z;
+        vSeed = aIslB.x;
+        gl_Position = projectionMatrix * viewMatrix * vec4(wp, 1.0);
+      }
+    `,
+    fragmentShader: /* glsl */ `
+      uniform float uTime;
+      uniform float uTravelZ;
+      uniform vec3 uSkyZenith;
+      uniform vec3 uSkyHorizon;
+      uniform vec3 uLimbCol;
+      uniform vec3 uAuroraLow;
+      uniform vec3 uAuroraMid;
+      uniform vec3 uAuroraHigh;
+      uniform float uAuroraIntensity;
+      uniform float uAuroraShift;
+      uniform vec3 uPortalPos;
+      uniform float uPortalOpen;
+      uniform vec3 uAccent;
+      varying vec3 vNormal;
+      varying vec3 vWorldPos;
+      varying vec3 vObj;
+      varying vec3 vLocal;
+      varying vec3 vLocalN;
+      varying float vDist;
+      varying float vZ;
+      flat varying float vSeed;
+      uniform float uDeckY;
+      ${NOISE_GLSL}
+      ${PIECE_HAZE_GLSL}
+      void main() {
+        vec3 N0 = normalize(vNormal);
+        float grit = fbm3(vObj * 0.35);
+        float e = 0.4;
+        float gx = fbm3((vObj + vec3(e, 0.0, 0.0)) * 0.35) - grit;
+        float gy = fbm3((vObj + vec3(0.0, e, 0.0)) * 0.35) - grit;
+        float gz = fbm3((vObj + vec3(0.0, 0.0, e)) * 0.35) - grit;
+        vec3 N = normalize(N0 - (vec3(gx, gy, gz) / e) * 0.18);
+        vec3 V = normalize(cameraPosition - vWorldPos);
+
+        // Formwork pours on each face (coordinates across the face), with board-marked grain and tie-rod cones
+        vec3 an = abs(vLocalN);
+        bool side = an.y < 0.5;
+        vec2 fuv = an.x > 0.5 ? vLocal.zy : (an.y > 0.5 ? vLocal.xz : vLocal.xy);
+        vec2 pc = (fuv + 0.5) * vec2(3.0, 4.0);
+        vec2 pid = floor(pc);
+        vec2 pf = fract(pc);
+        float seam = smoothstep(0.018, 0.004, min(pf.y, 1.0 - pf.y)) + smoothstep(0.012, 0.003, min(pf.x, 1.0 - pf.x)) * 0.6;
+        vec2 tq = vec2(fract(pf.x * 2.0) - 0.5, pf.y - 0.5) * vec2(0.5, 1.0);
+        float tieD = length(tq);
+        float tie = smoothstep(0.03, 0.015, tieD);
+        float tieRing = smoothstep(0.045, 0.03, tieD) - tie;
+        float board = vnoise2(vec2(fuv.x * 3.0, fuv.y * 90.0 + vSeed)) * 0.5 + vnoise2(vec2(fuv.x * 9.0, fuv.y * 260.0)) * 0.5;
+        float tone = (hash12(pid + vSeed * 7.0 + floor(vLocalN.xz * 3.0)) - 0.5) * 0.08;
+
+        // Cement: mottled batches, aggregate speckle and small air pits
+        float mott = fbm3(vObj * 0.06);
+        float speck = vnoise3(vObj * 9.0);
+        float pits = smoothstep(0.82, 0.9, vnoise3(vObj * 3.2 + 4.0)) * smoothstep(0.7, 0.85, vnoise3(vObj * 1.1));
+        // Rain streaks running down the side faces, darker under the top edge
+        float streaks = side ? fbm2(vec2(fuv.x * 22.0 + vSeed, vLocal.y * 1.5)) * smoothstep(-0.5, 0.45, vLocal.y) : 0.0;
+        float drip = side ? smoothstep(0.35, 0.5, vLocal.y) * 0.25 : 0.0;
+        // Lichen-dark weathering on the top face, chipped pale edges
+        float lichen = !side && vLocalN.y > 0.0 ? smoothstep(0.45, 0.7, fbm3(vObj * 0.12 + 2.0)) : 0.0;
+        vec3 ad = abs(vLocal);
+        float edgeD = 0.5 - (ad.x + ad.y + ad.z - min(ad.x, min(ad.y, ad.z)) - max(ad.x, max(ad.y, ad.z)));
+        float chip = smoothstep(0.035, 0.0, edgeD - 0.02 * vnoise3(vObj * 1.5));
+        float crack = (1.0 - smoothstep(0.0, 0.02, abs(fbm3(vObj * 0.045 + 3.0) - 0.5))) * smoothstep(0.55, 0.78, fbm3(vObj * 0.025 + 9.0));
+
+        vec3 rock = mix(vec3(0.4, 0.395, 0.38), vec3(0.58, 0.57, 0.55), smoothstep(0.3, 0.7, mott)) + tone;
+        rock *= 0.92 + 0.1 * board + 0.08 * (speck - 0.5);
+        rock *= 1.0 - streaks * 0.28 - drip;
+        rock = mix(rock, vec3(0.2, 0.22, 0.2), lichen * 0.6);
+        rock = mix(rock, vec3(0.66, 0.65, 0.62), chip * 0.5);
+        // Panel detail fades with distance, so far cubes read as stone, not crates
+        float detail = 1.0 - smoothstep(120.0, 380.0, vDist);
+        rock *= (1.0 - seam * 0.45 * detail) * (1.0 - tie * 0.75 * detail) * (1.0 + tieRing * 0.12 * detail) * (1.0 - pits * 0.6) * (1.0 - crack * 0.75);
+
+        float aurBand = 0.5 + 0.5 * sin(vWorldPos.x * 0.018 + (vWorldPos.z - uTravelZ) * 0.008 + uTime * 0.32 + uAuroraShift);
+        vec3 auroraGI = mix(uAuroraLow, mix(uAuroraMid, uAuroraHigh, 0.42), aurBand) * (0.42 + 0.58 * uAuroraIntensity);
+        float up = pow(clamp(N.y * 0.55 + 0.45, 0.0, 1.0), 1.3);
+        float down = pow(clamp(-N.y * 0.65 + 0.35, 0.0, 1.0), 1.4);
+        vec3 bounce = uSkyHorizon * 0.62 + mix(uAuroraLow, uAuroraMid, 0.45) * 0.3 * uAuroraIntensity + uLimbCol * 0.2;
+        // Coloured light partly desaturated, plus a neutral fill, so the concrete stays grey under any palette
+        auroraGI = mix(auroraGI, vec3(dot(auroraGI, vec3(0.3, 0.5, 0.2))), 0.45);
+        bounce = mix(bounce, vec3(dot(bounce, vec3(0.3, 0.5, 0.2))), 0.45);
+        vec3 col = rock * (auroraGI * 0.55 * up + bounce * 0.55 * down + (uLimbCol * 0.4 + uSkyHorizon * 0.4) * exp(-abs(N.y) * 2.4) * 0.3 + vec3(0.05));
+        // Soft aurora sheen on faces turned up and away
+        col += auroraGI * pow(1.0 - max(dot(N, V), 0.0), 5.0) * up * 0.1;
+        col += mix(uLimbCol, auroraGI, 0.5) * pow(1.0 - max(dot(N, V), 0.0), 4.0) * 0.12;
+        if (uPortalOpen > 0.01) {
+          vec3 toP = uPortalPos - vWorldPos;
+          float pd = length(toP);
+          col += rock * uAccent * 3.0 * max(dot(N, toP / max(pd, 0.001)), 0.0) / (1.0 + pd * pd * 0.0012) * uPortalOpen;
+        }
+        float farAlpha = smoothstep(-975.0, -760.0, vZ);
+        if (farAlpha < 0.005) discard;
+        float fog = pieceHazeAmount(vDist, vWorldPos.y, uDeckY);
+        col = mix(col, pieceHazeColor(vWorldPos, uSkyHorizon, uSkyZenith, uLimbCol) + auroraGI * 0.06, fog);
+        gl_FragColor = vec4(col, farAlpha);
+      }
+    `,
+  });
+  islandMesh.material = islandMat;
+  scene.add(islandMesh);
+
+  // Tether ropes: the floating concrete is held like balloons, ropes taut from its underside down into the clouds
+  const ropeGeo = new CylinderGeometry(1, 1, 1, 6, 40, true);
+  ropeGeo.translate(0, 0.5, 0);
+  const makeRopes = (kind, attaches) => {
+    const geo = ropeGeo.clone();
+    const mesh = new InstancedMesh(geo, null, attaches.length);
+    mesh.frustumCulled = false;
+    mesh.renderOrder = 2;
+    const A = new Float32Array(attaches.length * 4);
+    const B = new Float32Array(attaches.length * 4);
+    const L = new Float32Array(attaches.length * 4);
+    const d = new Object3D();
+    attaches.forEach((r, i) => {
+      A.set(r.a, i * 4); B.set(r.b, i * 4); L.set(r.l, i * 4);
+      d.updateMatrix(); mesh.setMatrixAt(i, d.matrix);
+    });
+    geo.setAttribute("aObjA", new InstancedBufferAttribute(A, 4));
+    geo.setAttribute("aObjB", new InstancedBufferAttribute(B, 4));
+    geo.setAttribute("aAttach", new InstancedBufferAttribute(L, 4));
+    mesh.material = new ShaderMaterial({
+      transparent: true,
+      depthWrite: true,
+      defines: { ROPE_CUBE: kind === "cube" ? 1 : 0 },
+      uniforms: {
+        uTime: cylMat.uniforms.uTime,
+        uTravelZ: cylMat.uniforms.uTravelZ,
+        uDeckY: skyMat.uniforms.uDeckY,
+        uCloudDrift: skyMat.uniforms.uCloudDrift,
+        uSkyZenith: cylMat.uniforms.uSkyZenith,
+        uSkyHorizon: cylMat.uniforms.uSkyHorizon,
+        uLimbCol: cylMat.uniforms.uLimbCol,
+        uAuroraLow: cylMat.uniforms.uAuroraLow,
+        uAuroraMid: cylMat.uniforms.uAuroraMid,
+      },
+      vertexShader: /* glsl */ `
+        attribute vec4 aObjA;
+        attribute vec4 aObjB;
+        attribute vec4 aAttach; // attach point in the piece's unit space, w: splay seed
+        uniform float uTime;
+        uniform float uTravelZ;
+        uniform float uDeckY;
+        varying vec3 vWorldPos;
+        varying vec3 vNormal;
+        varying float vDist;
+        varying float vZ;
+        varying float vAlong;
+        varying float vCover;
+        varying float vFromTop;
+        ${FLOAT_POSE_GLSL}
+        void main() {
+          float z;
+          mat3 R;
+          vec3 C;
+          #if ROPE_CUBE
+            cubePose(aObjA, aObjB, uTime, uTravelZ, uDeckY, R, C, z);
+            vec3 top = C + R * (aAttach.xyz * aObjA.w);
+          #else
+            cylPose(aObjA, aObjB, uTime, uTravelZ, uDeckY, R, C, z);
+            vec3 top = C + R * (aAttach.xyz * aObjB.xyz);
+          #endif
+          // All ropes of a piece gather toward one anchor deep below it, like a tethered balloon, swaying with the wind
+          vec2 sway = vec2(sin(uTime * 0.2 + aObjA.w * 6.0), cos(uTime * 0.15 + aObjA.w * 4.0)) * 4.0;
+          vec2 anchor = C.xz + sway + (top.xz - C.xz) * 0.15;
+          vec3 bottom = vec3(anchor.x, uDeckY - 45.0, anchor.y);
+          float t = position.y;
+          vec3 axis = top - bottom;
+          // Nearly taut: a slight bow in the middle
+          vec3 bow = vec3(sway.x, 0.0, sway.y) * 0.4 * sin(3.14159 * t);
+          vec3 c = mix(bottom, top, t) + bow;
+          vec3 T = normalize(axis);
+          vec3 X = normalize(cross(T, vec3(0.0, 0.0, 1.0)));
+          vec3 Y = cross(T, X);
+          // At least ~a pixel wide (fading instead), so far ropes don't shimmer
+          float camD = length(c - cameraPosition);
+          float radius = max(0.28, camD * 0.0011);
+          vCover = 0.28 / radius;
+          vFromTop = (1.0 - t) * length(axis);
+          vec3 n = normalize(X * position.x + Y * position.z);
+          vec3 wp = c + n * radius;
+          vWorldPos = wp;
+          vNormal = n;
+          vDist = length(wp - cameraPosition);
+          vZ = z;
+          vAlong = t * length(axis);
+          gl_Position = projectionMatrix * viewMatrix * vec4(wp, 1.0);
+        }
+      `,
+      fragmentShader: /* glsl */ `
+        uniform float uTime;
+        uniform float uTravelZ;
+        uniform float uDeckY;
+        uniform float uCloudDrift;
+        uniform vec3 uSkyZenith;
+        uniform vec3 uSkyHorizon;
+        uniform vec3 uLimbCol;
+        uniform vec3 uAuroraLow;
+        uniform vec3 uAuroraMid;
+        varying vec3 vWorldPos;
+        varying vec3 vNormal;
+        varying float vDist;
+        varying float vZ;
+        varying float vAlong;
+        varying float vCover;
+        varying float vFromTop;
+        ${NOISE_GLSL}
+        ${PIECE_HAZE_GLSL}
+        void main() {
+          vec3 N = normalize(vNormal);
+          // Twisted hemp: a dark rope with a faint spiral lay
+          float lay = 0.85 + 0.15 * sin(vAlong * 3.0 + atan(N.z, N.x) * 3.0);
+          vec3 albedo = vec3(0.16, 0.13, 0.1) * lay;
+          vec3 aur = mix(uAuroraLow, uAuroraMid, 0.4);
+          vec3 V = normalize(cameraPosition - vWorldPos);
+          // In the piece's shadow right under it
+          float under = mix(0.35, 1.0, smoothstep(0.0, 25.0, vFromTop));
+          vec3 col = albedo * (aur * 0.35 * clamp(N.y * 0.5 + 0.5, 0.0, 1.0) + (uSkyHorizon * 0.6 + uLimbCol * 0.2) * 0.5) * under;
+          // Sky and aurora light wrap around the rope's edges
+          col += (aur * 0.25 + uLimbCol * 0.2 + uSkyHorizon * 0.3) * pow(1.0 - abs(dot(N, V)), 3.0) * 0.2 * under;
+          float farAlpha = smoothstep(-975.0, -760.0, vZ);
+          // A thin rope fades into whatever is behind it rather than turning into a pale line of haze colour
+          float fog = pieceHazeAmount(vDist, vWorldPos.y, uDeckY);
+          vec3 fogCol = pieceHazeColor(vWorldPos, uSkyHorizon, uSkyZenith, uLimbCol);
+          col = mix(col, fogCol, fog * 0.3);
+          // Into the clouds: fades with the billows, like the bases of anything sunk in them
+          float billow = fbm2(vec2(vWorldPos.x - uCloudDrift, vWorldPos.z - uTravelZ) * 0.02 + vec2(uTime * 0.02, 0.0));
+          float top = uDeckY + 4.0 + billow * 10.0;
+          float mist = 1.0 - smoothstep(top - 10.0, top + 14.0, vWorldPos.y);
+          col = mix(col, uSkyZenith * 0.5 + uSkyHorizon * 0.3, mist * 0.5);
+          float a = farAlpha * smoothstep(top - 16.0, top - 2.0, vWorldPos.y) * clamp(vCover, 0.0, 1.0) * (1.0 - fog * 0.85);
+          if (a < 0.005) discard;
+          gl_FragColor = vec4(col, a);
+        }
+      `,
+    });
+    scene.add(mesh);
+    return mesh;
+  };
+  const cubeRopeRecs = [];
+  islandSpecs.forEach((sp) => {
+    const a = [sp.x, sp.y, sp.z, sp.r];
+    const b = [sp.seed, 1.0, 0, 0];
+    for (const [cx, cz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) {
+      cubeRopeRecs.push({ a, b, l: [cx * 0.47, -0.5, cz * 0.47, (sp.seed * (cx + 2) * (cz + 3)) % 1] });
+    }
+  });
+  const cylRopeRecs = [];
+  cylSpecs.forEach((sp, i) => {
+    const a = [aCylPos[i * 4], aCylPos[i * 4 + 1], aCylPos[i * 4 + 2], aCylPos[i * 4 + 3]];
+    const b = [aCylScale[i * 4], aCylScale[i * 4 + 1], aCylScale[i * 4 + 2], aCylScale[i * 4 + 3]];
+    for (const along of [-0.32, 0.32]) {
+      for (const side of [-0.55, 0.55]) {
+        cylRopeRecs.push({ a, b, l: [side, -0.84, along, (sp.seed * (along + 2) * (side + 3)) % 1] });
+      }
+    }
+  });
+  const cubeRopes = makeRopes("cube", cubeRopeRecs);
+  const cylRopes = makeRopes("cyl", cylRopeRecs);
 
   // 2. Drifting High-Altitude Translucent Cirrus & Noctilucent Ice-Cloud Shelves catching the Aurora Glow
   const cirrusCount = 150;
@@ -5292,80 +5737,19 @@ function createCloudsWorld() {
 
   // 3. Delicate High-Altitude Stratosphere Ice-Crystal Glints
   const sparks = createStreakField({
-    count: 130,
+    count: 45,
     rMin: 3.5,
     rMax: 30,
     yOffset: 0.5,
     yScale: 0.6,
-    baseLength: 3.2,
-    baseWidth: 0.075,
+    baseLength: 1.8,
+    baseWidth: 0.05,
     goldRatio: 0.55,
     speedScale: 1.15,
   });
   sparks.mesh.renderOrder = 4;
   scene.add(sparks.mesh);
 
-  // 4. Golden plasma highway skimming the cloud tops along the flight path
-  const highwayMat = new ShaderMaterial({
-    transparent: true,
-    depthWrite: false,
-    blending: AdditiveBlending,
-    side: DoubleSide,
-    uniforms: {
-      uTime: { value: 0 },
-      uTravelZ: { value: 0 },
-      uColor: { value: new Color(1.9, 0.95, 0.28) },
-      uHot: { value: new Color(2.4, 1.9, 1.1) },
-    },
-    vertexShader: /* glsl */ `
-      varying vec2 vLocal;
-      varying vec3 vWorldPos;
-      void main() {
-        vLocal = position.xy;
-        vec4 wp = modelMatrix * vec4(position, 1.0);
-        vWorldPos = wp.xyz;
-        gl_Position = projectionMatrix * viewMatrix * wp;
-      }
-    `,
-    fragmentShader: /* glsl */ `
-      uniform float uTime;
-      uniform float uTravelZ;
-      uniform vec3 uColor;
-      uniform vec3 uHot;
-      varying vec2 vLocal;
-      varying vec3 vWorldPos;
-      ${NOISE_GLSL}
-
-      void main() {
-        float x = vLocal.x;
-        float z = vWorldPos.z - uTravelZ;
-        float dist = length(vWorldPos - cameraPosition);
-        float fade = smoothstep(820.0, 300.0, dist) * smoothstep(4.0, 26.0, dist);
-        if (fade < 0.002) discard;
-
-        float bed = exp(-x * x * 5.0) * (0.12 + 0.1 * fbm2(vec2(x * 3.0, z * 0.05 - uTime * 0.6)));
-        float bolts = 0.0;
-        for (int i = 0; i < 4; i++) {
-          float fi = float(i);
-          float path = (fbm2(vec2(z * 0.018 + fi * 7.1, uTime * 0.35 + fi)) - 0.5) * 1.9;
-          path += (vnoise2(vec2(z * 0.11 + fi * 3.3, uTime * 1.3)) - 0.5) * 0.22;
-          float flicker = 0.55 + 0.45 * sin(uTime * (5.0 + fi * 1.7) + z * 0.04 + fi * 2.0);
-          bolts += exp(-abs(x - path) * 55.0) * flicker;
-        }
-        vec2 cell = floor(vec2(x * 22.0, z * 0.7));
-        float ember = step(0.965, hash12(cell)) * (0.5 + 0.5 * sin(uTime * 9.0 + hash12(cell + 3.1) * 40.0)) * exp(-x * x * 2.0);
-        vec3 col = uColor * (bed + ember * 0.8) + uHot * bolts * 0.9;
-        gl_FragColor = vec4(col * fade * smoothstep(1.0, 0.8, abs(x)), 1.0);
-      }
-    `,
-  });
-  const highway = new Mesh(new PlaneGeometry(2, 1, 1, 1), highwayMat);
-  highway.rotation.x = -Math.PI / 2;
-  highway.scale.set(12.0, 980.0, 1.0);
-  highway.position.set(0, -15, -470);
-  highway.frustumCulled = false;
-  highway.renderOrder = 4;
-  scene.add(highway);
 
   return {
     name: "clouds",
@@ -5397,6 +5781,15 @@ function createCloudsWorld() {
       skyMat.uniforms.uAuroraShift.value = auroraShift;
       skyMat.uniforms.uDeckY.value = deckY;
       skyMat.uniforms.uSunLimb.value = dist.sunLimb ?? 0.0;
+      cloudWind = (Math.random() < 0.5 ? -1 : 1) * (1.5 + Math.random() * 5);
+      // Components combine per variation: floating cylinders, floating islands, or both
+      let showCyl = rnd ? Math.random() < 0.55 : (dist.cylinders ?? true);
+      let showIsl = rnd ? Math.random() < 0.55 : (dist.islands ?? false);
+      if (!showCyl && !showIsl) { if (Math.random() < 0.5) showCyl = true; else showIsl = true; }
+      cylMesh.visible = showCyl;
+      islandMesh.visible = showIsl;
+      cylRopes.visible = showCyl;
+      cubeRopes.visible = showIsl;
 
       auroraMat.uniforms.uAuroraLow.value.copy(auroraLow);
       auroraMat.uniforms.uAuroraMid.value.copy(auroraMid);
@@ -5426,11 +5819,9 @@ function createCloudsWorld() {
     },
     update(ctx) {
       sky.position.copy(ctx.camPos);
-      highway.position.y = skyMat.uniforms.uDeckY.value + 10.2;
-      highwayMat.uniforms.uTime.value = ctx.time;
-      highwayMat.uniforms.uTravelZ.value = ctx.travelZ;
       skyMat.uniforms.uTime.value = ctx.time;
       skyMat.uniforms.uTravelZ.value = ctx.travelZ;
+      skyMat.uniforms.uCloudDrift.value += cloudWind * (ctx.dt || 0);
       skyMat.uniforms.uPortalPos.value.copy(ctx.portalPos);
       skyMat.uniforms.uPortalOpen.value = ctx.portalOpen;
 
@@ -5503,7 +5894,7 @@ function createBlocksWorld() {
           Math.hypot(fx - 0.18, fy - 0.5),
           Math.hypot(fx - 0.82, fy - 0.5)
         );
-        const hole = dHole < 0.042 ? (1.0 - dHole / 0.042) : 0.0;
+        const hole = 0.0 * dHole;
 
         // Fine brushed micro-grain + porous concrete aggregate
         const grain = tnoise(u, v, 24, 1.7) * 0.45 + tnoise(u, v, 64, 8.3) * 0.35 + tnoise(u * 0.5, v * 4.0, 32, 13.1) * 0.20;
@@ -5608,7 +5999,7 @@ function createBlocksWorld() {
         // Soft misty atmospheric depth glow + crisp radiant central vanishing light
         col *= 0.5;
         col = mix(col, uFogCol * 0.6, pow(align, 7.0) * 0.7);
-        col += uCoreCol * (0.12 * pow(align, 14.0) * (0.4 + 0.9 * shafts) + 0.5 * pow(align, 40.0) + 1.1 * pow(align, 160.0));
+        col += uCoreCol * (0.12 * pow(align, 14.0) * (0.4 + 0.9 * shafts) + 0.3 * pow(align, 24.0) + 0.45 * pow(align, 60.0) + 0.3 * pow(align, 220.0));
 
         if (uPortalOpen > 0.005) {
           float pAlign = max(dot(d, normalize(uPortalPos)), 0.0);
@@ -5624,7 +6015,10 @@ function createBlocksWorld() {
   scene.add(sky);
 
   // 2. Precision Orthogonal Brutalist Megastructure Blocks (strictly parallel/horizontal/vertical — zero chaotic tumbling!)
-  const blockCount = 1280;
+  let slotBase = 0.1;
+  let shaftStrength = 1;
+  let glowScale = 1;
+  const blockCount = 560;
   const blockGeo = new BoxGeometry(1, 1, 1);
   const blockMesh = new InstancedMesh(blockGeo, null, blockCount);
   blockMesh.frustumCulled = false;
@@ -5637,7 +6031,7 @@ function createBlocksWorld() {
   for (let i = 0; i < blockCount; i++) {
     const angle = Math.random() * Math.PI * 2;
     const layer = Math.pow(Math.random(), 0.76);
-    const radius = 9.0 + layer * 32.0;
+    const radius = 11.0 + layer * 52.0;
     const x = Math.cos(angle) * radius;
     const y = Math.sin(angle) * radius * 0.86;
     const z = -450 + Math.random() * 476;
@@ -5647,9 +6041,11 @@ function createBlocksWorld() {
     bPos[i * 4 + 2] = z;
     bPos[i * 4 + 3] = Math.random();
 
-    const sx = 0.85 + Math.random() * 3.1;
-    const sy = 0.75 + Math.random() * 2.9;
-    const sz = 3.2 + Math.pow(Math.random(), 1.35) * 16.5;
+    // Mostly large clean volumes, with ~6% colossal hero slabs
+    const hero = Math.random() < 0.06 ? 2.6 : 1.0;
+    const sx = (1.6 + Math.random() * 4.6) * hero;
+    const sy = (1.4 + Math.random() * 4.2) * hero;
+    const sz = (5.0 + Math.pow(Math.random(), 1.35) * 24.0) * (hero > 1.0 ? 1.6 : 1.0);
     bScale[i * 4] = sx;
     bScale[i * 4 + 1] = sy;
     bScale[i * 4 + 2] = sz;
@@ -5679,9 +6075,13 @@ function createBlocksWorld() {
       uEmCol: { value: new Color(1.85, 1.05, 0.38) },
       uAccent: { value: new Color(1.45, 0.72, 0.16) },
       uMetalMix: { value: 0.35 },
+      uSlotDensity: { value: 0.1 },
       uMode: { value: 0 },
       uCorridorRadius: { value: 1.0 },
       uStretchZ: { value: 1.15 },
+      uFlightCam: { value: new Vector3() },
+      uCoreShadow: { value: null },
+      uCoreLightVP: { value: new Matrix4() },
       uPanelNormal: { value: archMaps.normalMap },
       uPanelDetail: { value: archMaps.detailMap },
     },
@@ -5694,6 +6094,7 @@ function createBlocksWorld() {
       uniform int uMode;
       uniform float uCorridorRadius;
       uniform float uStretchZ;
+      uniform vec3 uFlightCam;
       varying vec3 vWorldPos;
       varying vec3 vObjPos;
       varying vec3 vHalfDim;
@@ -5715,14 +6116,14 @@ function createBlocksWorld() {
           sc = vec3(sc.x * 1.1, sc.z * 1.35, sc.y * 1.65);
         } else if (uMode == 2) {
           // Mode 2: Orthogonal Vault — crisp 3-axis horizontal + vertical + axial tesseract lattice (ZERO spin/tilt!)
-          xy = floor(xy / 5.2 + 0.5) * 5.2;
+          xy = floor(xy / 8.0 + 0.5) * 8.0;
           if (length(xy) < 9.5) xy = normalize(xy + vec2(0.01)) * 10.5;
           if (aBlockPos.w < 0.35) {
-            sc = vec3(sc.z * 0.95, 1.05, 1.15); // Horizontal structural lintel
+            sc = vec3(sc.z * 0.95, 2.2, 2.4); // Horizontal structural lintel
           } else if (aBlockPos.w < 0.70) {
-            sc = vec3(1.15, sc.z * 1.05, 1.15); // Vertical structural column
+            sc = vec3(2.4, sc.z * 1.05, 1.9); // Vertical structural column
           } else {
-            sc = vec3(1.25, 1.25, sc.z * 1.25); // Axial longitudinal beam
+            sc = vec3(2.6, 2.6, sc.z * 1.25); // Axial longitudinal beam
           }
         } else if (uMode == 3) {
           // Mode 3: Horizontal Strata — sweeping wide horizontal cantilever slabs stacked cleanly above/below/flanking
@@ -5731,6 +6132,11 @@ function createBlocksWorld() {
           sc = vec3(sc.z * 1.25, 0.75 + aBlockScale.y * 0.42, sc.x * 2.4 + 2.2);
         }
 
+        // No two blocks share a face plane (z-fighting): every block gets its own few-percent size and a small offset
+        vec3 jit = fract(aBlockPos.w * vec3(57.31, 91.17, 23.73));
+        sc *= 1.0 + 0.03 + jit * 0.06;
+        xy += (jit.xy - 0.5) * 0.5;
+
         // Subtle calm architectural breathing (strictly orthogonal along radial/axis)
         float breathe = sin(uTime * 0.75 + aBlockScale.w + z * 0.025) * 0.28;
         vec2 radialDir = normalize(xy + vec2(0.001));
@@ -5738,7 +6144,7 @@ function createBlocksWorld() {
 
         // Enforce a guaranteed clear central flight corridor around camera & portal axis
         float tLine = clamp(-z / max(-uPortalPos.z, 35.0), 0.0, 1.0);
-        vec2 corridor = mix(cameraPosition.xy, uPortalPos.xy, tLine);
+        vec2 corridor = mix(uFlightCam.xy, uPortalPos.xy, tLine);
         vec2 rel = xy - corridor;
         float distXY = length(rel);
         float halfExtent = max(sc.x, sc.y) * 0.56;
@@ -5776,7 +6182,21 @@ function createBlocksWorld() {
       uniform vec3 uEmCol;
       uniform vec3 uAccent;
       uniform float uMetalMix;
+      uniform float uSlotDensity;
       uniform sampler2D uPanelNormal;
+      uniform sampler2D uCoreShadow;
+      uniform mat4 uCoreLightVP;
+      // Depth comparison interpolated between the 4 nearest texels, so the filtered shadow has no texel steps
+      float coreShadowBilinear(vec2 uv, float d) {
+        vec2 t = uv * 1024.0 - 0.5;
+        vec2 f = fract(t);
+        vec2 b = (floor(t) + 0.5) / 1024.0;
+        float s00 = step(d, texture2D(uCoreShadow, b).r);
+        float s10 = step(d, texture2D(uCoreShadow, b + vec2(1.0 / 1024.0, 0.0)).r);
+        float s01 = step(d, texture2D(uCoreShadow, b + vec2(0.0, 1.0 / 1024.0)).r);
+        float s11 = step(d, texture2D(uCoreShadow, b + vec2(1.0 / 1024.0)).r);
+        return mix(mix(s00, s10, f.x), mix(s01, s11, f.x), f.y);
+      }
       uniform sampler2D uPanelDetail;
       varying vec3 vWorldPos;
       varying vec3 vObjPos;
@@ -5797,30 +6217,42 @@ function createBlocksWorld() {
         vec2 faceUv;
         vec3 tang, bitang;
         vec2 faceEdgeDist;
+        vec2 faceHalf;
         if (abs(baseN.x) > 0.5) {
           faceUv = vObjPos.zy;
           tang = vec3(0.0, 0.0, 1.0);
           bitang = vec3(0.0, 1.0, 0.0);
           faceEdgeDist = vHalfDim.zy - abs(vObjPos.zy);
+          faceHalf = vHalfDim.zy;
         } else if (abs(baseN.y) > 0.5) {
           faceUv = vObjPos.xz;
           tang = vec3(1.0, 0.0, 0.0);
           bitang = vec3(0.0, 0.0, 1.0);
           faceEdgeDist = vHalfDim.xz - abs(vObjPos.xz);
+          faceHalf = vHalfDim.xz;
         } else {
           faceUv = vObjPos.xy;
           tang = vec3(1.0, 0.0, 0.0);
           bitang = vec3(0.0, 1.0, 0.0);
           faceEdgeDist = vHalfDim.xy - abs(vObjPos.xy);
+          faceHalf = vHalfDim.xy;
         }
 
         // Hardware-mipmapped architectural concrete/metal panel normal & detail maps
-        vec2 pUv = faceUv * 0.22 + vec2(vSeed * 3.7, vSeed * 7.1);
+        // A whole number of ~5-unit panels per face, starting at its corner, so every groove lines up with the edges
+        // (the map holds 4 x 4 panels per tile; the seed shifts by whole panels to vary their tones)
+        // Per block: ~30% smooth monoliths, the rest with ~5 or ~10 unit panels
+        float pStyle = fract(vSeed * 23.3);
+        float panelSize = pStyle < 0.65 ? 5.0 : 10.0;
+        float panelled = step(0.3, fract(vSeed * 41.9));
+        vec2 panelCount = max(floor(faceHalf * 2.0 / panelSize + 0.5), vec2(1.0));
+        vec2 pUv = (faceUv + faceHalf) / (faceHalf * 2.0) * panelCount / 4.0 + floor(vec2(vSeed * 37.0, vSeed * 71.0)) / 4.0;
         vec3 mapN = texture2D(uPanelNormal, pUv).xyz * 2.0 - 1.0;
         vec4 det = texture2D(uPanelDetail, pUv);
-        float panelH = det.r;
-        float panelAO = det.g;
-        float panelRough = det.b;
+        mapN = mix(vec3(0.0, 0.0, 1.0), mapN, panelled);
+        float panelH = mix(0.65, det.r, panelled);
+        float panelAO = mix(1.0, det.g, panelled);
+        float panelRough = mix(0.45, det.b, panelled);
 
         // Analytic physical chamfer/bevel rounding along all 90-degree edges so every corner catches crisp rim-light!
         float edgeMin = min(faceEdgeDist.x, faceEdgeDist.y);
@@ -5829,14 +6261,16 @@ function createBlocksWorld() {
         if (faceEdgeDist.x < 0.16) edgeTilt += tang * sign(dot(vObjPos, tang)) * (1.0 - faceEdgeDist.x / 0.16) * 0.42;
         if (faceEdgeDist.y < 0.16) edgeTilt += bitang * sign(dot(vObjPos, bitang)) * (1.0 - faceEdgeDist.y / 0.16) * 0.42;
 
-        vec3 N = normalize(baseN + (tang * mapN.x + bitang * mapN.y) * 0.42 + edgeTilt);
+        vec3 N = normalize(baseN + (tang * mapN.x + bitang * mapN.y) * 0.12 + edgeTilt * 0.6);
 
         // Per-block material mix: matte brutalist cast concrete vs anodized brushed gunmetal/titanium
         float isMetal = smoothstep(0.45, 0.55, fract(vSeed * 13.7)) * uMetalMix;
         float blockTone = fract(vSeed * 5.3);
-        vec3 albedo = mix(uBlockDark, uBlockLight, blockTone * 0.72 + panelH * 0.28);
-        albedo = mix(albedo, albedo * 1.28 + vec3(0.04), edgeWear * (0.28 + 0.45 * isMetal));
-        albedo *= (0.45 + 0.55 * panelAO);
+        // Smooth cast concrete: per-block tone, large soft mottling, faint pour lines, very light panel relief
+        float mott = fbm3(vObjPos * 0.09 + vSeed * 11.0);
+        vec3 albedo = mix(uBlockDark, uBlockLight, blockTone * 0.6 + mott * 0.3 + panelH * 0.1);
+        albedo = mix(albedo, albedo * 1.22 + vec3(0.03), edgeWear * (0.2 + 0.4 * isMetal));
+        albedo *= (0.8 + 0.2 * panelAO);
 
         // =====================================================================
         // FAKED GLOBAL ILLUMINATION & PBR SPECULAR
@@ -5846,12 +6280,49 @@ function createBlocksWorld() {
         vec3 toCore = corePos - vWorldPos;
         float coreDist = length(toCore);
         vec3 Lcore = toCore / max(coreDist, 0.001);
-        float ndlCore = max(dot(N, Lcore), 0.0);
-        float coreWrap = clamp(dot(N, Lcore) * 0.55 + 0.45, 0.0, 1.0);
+        // Soft shadow from the core, a large glowing source: the penumbra widens with the gap between blocker and
+        // receiver (blocker search, then a filter sized to it), so shadows read as soft shapes, not hard fragments
+        float coreLit = 1.0;
+        vec4 lc = uCoreLightVP * vec4(vWorldPos, 1.0);
+        if (lc.w > 0.0) {
+          vec2 luv = lc.xy / lc.w * 0.5 + 0.5;
+          if (all(greaterThan(luv, vec2(0.0))) && all(lessThan(luv, vec2(1.0)))) {
+            float bias = 0.6 + coreDist * 0.006;
+            const float LIGHT_SIZE = 8.0;
+            float uvPerUnit = 1.0 / (3.46 * coreDist);
+            float searchR = min(LIGHT_SIZE * uvPerUnit, 0.02);
+            float bSum = 0.0, bN = 0.0;
+            for (int j = -2; j <= 2; j++) {
+              for (int i = -2; i <= 2; i++) {
+                float st = texture2D(uCoreShadow, luv + vec2(float(i), float(j)) * searchR * 0.5).r;
+                if (st < coreDist - bias) { bSum += st; bN += 1.0; }
+              }
+            }
+            if (bN > 0.0) {
+              float dB = bSum / bN;
+              float pen = LIGHT_SIZE * (coreDist - dB) / max(dB, 1.0);
+              float kr = clamp(pen * 0.5 * uvPerUnit, 1.5 / 1024.0, 0.009);
+              float sum = 0.0;
+              for (int j = 0; j < 5; j++) {
+                for (int i = 0; i < 5; i++) {
+                  vec2 o = (vec2(float(i), float(j)) - 2.0) * kr * 0.5;
+                  sum += coreShadowBilinear(luv + o, coreDist - bias);
+                }
+              }
+              coreLit = sum / 25.0;
+            }
+            coreLit = mix(0.3, 1.0, coreLit);
+          }
+        }
+        float ndlCore = max(dot(N, Lcore), 0.0) * coreLit;
+        float coreWrap = clamp(dot(N, Lcore) * 0.55 + 0.45, 0.0, 1.0) * mix(0.35, 1.0, coreLit);
         float coreAtten = 1.0 / (1.0 + coreDist * coreDist * 0.000018);
 
         // 2. Architectural hemisphere GI (upper skylight bounce + lower dark ambient + deep corridor AO)
-        float ao = (0.24 + 0.76 * vCorridorAO) * (0.38 + 0.62 * panelAO);
+        // Mass shading: the deeper into the field and the more a face turns away from the corridor, the darker
+        vec3 toAx = normalize(vec3(-vWorldPos.x, -vWorldPos.y, 0.0) + vec3(1e-4));
+        float facing = dot(baseN, toAx) * 0.5 + 0.5;
+        float ao = (0.2 + 0.8 * vCorridorAO) * mix(0.45, 1.0, facing) * (0.7 + 0.3 * panelAO);
         vec3 hemiGI = mix(uSkyBot * 0.8, uSkyTop * 1.2 + uFogCol * 0.3, clamp(N.y * 0.5 + 0.5, 0.0, 1.0));
         // Subtle inward-facing bounce from bright corridor center
         vec3 toAxis = normalize(vec3(-vWorldPos.x, -vWorldPos.y, 0.0));
@@ -5862,11 +6333,14 @@ function createBlocksWorld() {
         vec3 H = normalize(Lcore + V);
         float rough = mix(0.66, 0.20, isMetal) * (0.72 + 0.52 * panelRough);
         float specPow = mix(14.0, 110.0, (1.0 - rough) * (1.0 - rough));
-        float spec = pow(max(dot(N, H), 0.0), specPow) * mix(0.16, 1.55, isMetal);
+        float spec = pow(max(dot(N, H), 0.0), specPow) * mix(0.16, 1.55, isMetal) * coreLit;
         float edgeSpec = pow(max(dot(N, H), 0.0), 42.0) * edgeWear * (0.45 + 0.95 * isMetal);
         float fresnel = pow(1.0 - max(dot(N, V), 0.0), 3.4);
 
-        vec3 col = albedo * (hemiGI + corridorGI + uCoreCol * (0.30 * coreWrap + 0.92 * ndlCore) * coreAtten) * ao;
+        // Faint bounce off neighbouring lit faces, varying across the field so back faces aren't one flat tone
+        float bounceVar = 0.5 + 0.5 * vnoise3(vWorldPos * 0.04 + vSeed * 9.0);
+        vec3 bounceGI = uCoreCol * 0.05 * (1.0 - ndlCore) * bounceVar * (0.4 + 0.6 * vCorridorAO);
+        vec3 col = albedo * (hemiGI + corridorGI + bounceGI + uCoreCol * (0.30 * coreWrap + 0.92 * ndlCore) * coreAtten) * ao;
         col += uCoreCol * (spec + edgeSpec) * coreAtten * (0.45 + 0.55 * panelAO);
         col += mix(uFogCol, uCoreCol, 0.55) * fresnel * (0.18 + 0.48 * isMetal + 0.36 * edgeWear) * ao;
 
@@ -5882,11 +6356,18 @@ function createBlocksWorld() {
         }
 
         // 5. Intentional recessed architectural light-slit grilles on ~12% of hero monoliths (inward-facing!)
-        if (vSeed > 0.875 && inward > 0.35) {
-          float slitGrid = smoothstep(0.14, 0.04, abs(fract(faceUv.y * 0.32) - 0.5));
-          float margin = smoothstep(0.18, 0.42, edgeMin);
-          float pulse = 0.82 + 0.18 * sin(uTime * 1.6 + vSeed * 40.0);
-          col += uEmCol * slitGrid * margin * pulse * 1.35;
+        // A single precise light slot along the inward face of ~1 block in 10
+        vec3 slotGlow = vec3(0.0);
+        if (fract(vSeed * 91.7) < uSlotDensity && inward > 0.6) {
+          vec2 fh = abs(baseN.x) > 0.5 ? vHalfDim.zy : vHalfDim.xz;
+          vec2 fa = abs(baseN.x) > 0.5 ? vObjPos.zy : vObjPos.xz;
+          float inSpan = smoothstep(fh.x - 0.4, fh.x - 0.7, abs(fa.x));
+          float slot = smoothstep(0.09, 0.03, abs(fa.y)) * inSpan;
+          // Light spilling onto the face around the slot
+          float spill = exp(-abs(fa.y) * 1.6) * inSpan;
+          // Fades out before it shrinks to a flickering tick
+          float slotFar = 1.0 - smoothstep(140.0, 300.0, length(vWorldPos - cameraPosition));
+          slotGlow = uEmCol * (slot * 6.0 + spill * 0.35) * slotFar;
         }
 
         // Volumetric atmospheric distance haze blending seamlessly into the glowing central void
@@ -5896,6 +6377,8 @@ function createBlocksWorld() {
         float coreAlign = max(dot(rd, normalize(vec3(0.0, 0.03, -1.0))), 0.0);
         vec3 fogCol = mix(uFogCol * 0.3, uCoreCol * 0.4 + uFogCol * 0.3, pow(coreAlign, 9.0));
         col = mix(col, fogCol, fog);
+        // Slots shine through the haze (bright enough to bloom)
+        col += slotGlow * (1.0 - fog * 0.6);
 
         gl_FragColor = vec4(col, farAlpha);
       }
@@ -5904,13 +6387,107 @@ function createBlocksWorld() {
   blockMesh.material = blockMat;
   scene.add(blockMesh);
 
+  // Distance map seen from the core light, rendered each frame from the same block placement
+  const CORE_POS = new Vector3(0, 2, -320);
+  const coreShadowRT = new WebGLRenderTarget(1024, 1024, { type: HalfFloatType, minFilter: NearestFilter, magFilter: NearestFilter });
+  const coreCam = new PerspectiveCamera(120, 1, 2, 800);
+  coreCam.position.copy(CORE_POS);
+  coreCam.lookAt(0, 2, 0);
+  coreCam.updateMatrixWorld();
+  blockMat.uniforms.uCoreShadow.value = coreShadowRT.texture;
+  blockMat.uniforms.uCoreLightVP.value.multiplyMatrices(coreCam.projectionMatrix, coreCam.matrixWorldInverse);
+  const coreDepthMat = new ShaderMaterial({
+    uniforms: blockMat.uniforms,
+    vertexShader: blockMat.vertexShader,
+    fragmentShader: /* glsl */ `
+      varying vec3 vWorldPos;
+      void main() { gl_FragColor = vec4(length(vWorldPos - vec3(0.0, 2.0, -320.0))); }
+    `,
+    side: DoubleSide,
+  });
+  const shadowScene = new Scene();
+  const shadowBlocks = new InstancedMesh(blockGeo, coreDepthMat, blockCount);
+  shadowBlocks.instanceMatrix = blockMesh.instanceMatrix;
+  shadowBlocks.frustumCulled = false;
+  shadowScene.add(shadowBlocks);
+  const shadowClear = new Color(1e4, 1e4, 1e4);
+  const prevClear = new Color();
+  function renderCoreShadow(renderer) {
+    const prevTarget = renderer.getRenderTarget();
+    renderer.getClearColor(prevClear);
+    const prevAlpha = renderer.getClearAlpha();
+    renderer.setRenderTarget(coreShadowRT);
+    renderer.setClearColor(shadowClear, 1);
+    renderer.clear(true, true, false);
+    renderer.render(shadowScene, coreCam);
+    renderer.setClearColor(prevClear, prevAlpha);
+    renderer.setRenderTarget(prevTarget);
+  }
+
+  // Light shafts: from each pixel, step toward the core on screen and count where the open sky shows through the blocks
+  const shaftMat = new ShaderMaterial({
+    uniforms: {
+      ...depthLayerUniforms,
+      uCoreCol: skyMat.uniforms.uCoreCol,
+      uStrength: { value: 1.0 },
+    },
+    vertexShader: /* glsl */ `
+      varying vec4 vCore;
+      void main() {
+        vec4 wp = modelMatrix * vec4(position, 1.0);
+        vCore = projectionMatrix * viewMatrix * vec4(cameraPosition + normalize(vec3(0.0, 0.03, -1.0)) * 500.0, 1.0);
+        gl_Position = projectionMatrix * viewMatrix * wp;
+      }
+    `,
+    fragmentShader: /* glsl */ `
+      varying vec4 vCore;
+      uniform sampler2D uSceneDepth;
+      uniform vec2 uDepthInvRes;
+      uniform vec3 uCoreCol;
+      uniform float uStrength;
+      void main() {
+        vec2 uv = gl_FragCoord.xy * uDepthInvRes;
+        vec4 cc = vCore;
+        if (cc.w <= 0.0) discard;
+        vec2 cuv = cc.xy / cc.w * 0.5 + 0.5;
+        const int TAPS = 28;
+        vec2 stepUv = (cuv - uv) / float(TAPS);
+        float jitter = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715))));
+        vec2 p = uv + stepUv * jitter;
+        float lit = 0.0;
+        float w = 1.0;
+        float wSum = 0.0;
+        for (int i = 0; i < TAPS; i++) {
+          float open = step(0.99999, texture2D(uSceneDepth, clamp(p, 0.0, 1.0)).x);
+          lit += open * w;
+          wSum += w;
+          w *= 0.93;
+          p += stepUv;
+        }
+        lit /= wSum;
+        // Strongest near the core, fading out toward the frame edges
+        float r = length((uv - cuv) * vec2(uDepthInvRes.y / uDepthInvRes.x, 1.0));
+        float fall = exp(-r * 3.6);
+        vec3 col = uCoreCol * lit * fall * 0.2 * uStrength;
+        gl_FragColor = vec4(col, 0.0);
+      }
+    `,
+    side: BackSide,
+    depthTest: false,
+    depthWrite: false,
+  });
+  const shaftMesh = new Mesh(new SphereGeometry(30, 16, 12), shaftMat);
+  shaftMesh.frustumCulled = false;
+  const lateScene = new Scene();
+  lateScene.add(shaftMesh);
+
   // 3. Fine Atmospheric Dust Motes drifting through the volumetric light shafts
   const sparks = createStreakField({
-    count: 900,
+    count: 160,
     rMin: 2.5,
     rMax: 30,
-    baseLength: 0.9,
-    baseWidth: 0.09,
+    baseLength: 0.3,
+    baseWidth: 0.06,
     goldRatio: 0.6,
     speedScale: 1.25,
   });
@@ -5919,6 +6496,11 @@ function createBlocksWorld() {
 
   return {
     name: "blocks",
+    lateScene,
+    setGlowLines(v) {
+      glowScale = v;
+      blockMat.uniforms.uSlotDensity.value = Math.min(1, slotBase * glowScale);
+    },
     label: "Abstract Blocks",
     scene,
     applyVariation({ palette, dist, seed }) {
@@ -5945,6 +6527,10 @@ function createBlocksWorld() {
       blockMat.uniforms.uBlockLight.value.copy(blockLight);
       blockMat.uniforms.uEmCol.value.copy(emCol);
       blockMat.uniforms.uAccent.value.copy(palette.accent);
+      shaftStrength = (dist.shaftStrength ?? 1.0) * (rnd ? 0.7 + Math.random() * 0.5 : 1.0);
+      // Share of blocks carrying a glowing light slot; the panel's Glow Lines slider scales it
+      slotBase = rnd ? 0.02 + Math.pow(Math.random(), 1.6) * 0.5 : (dist.slotDensity ?? 0.1);
+      blockMat.uniforms.uSlotDensity.value = Math.min(1, slotBase * glowScale);
       blockMat.uniforms.uMetalMix.value = rnd ? Math.max(0.1, Math.min(0.95, (dist.metalMix ?? 0.4) + (Math.random() - 0.5) * 0.45)) : (dist.metalMix ?? 0.4);
       blockMat.uniforms.uMode.value = rnd ? Math.floor(Math.random() * 4) : (dist.mode ?? 0);
       blockMat.uniforms.uCorridorRadius.value = (dist.corridorRadius ?? 1.0) * (rnd ? 0.80 + Math.random() * 0.44 : 1.0);
@@ -5955,11 +6541,15 @@ function createBlocksWorld() {
     },
     update(ctx) {
       sky.position.copy(ctx.camPos);
+      shaftMesh.position.copy(ctx.camPos);
+      shaftMat.uniforms.uStrength.value = ctx.isPreview ? 0.0 : shaftStrength;
       skyMat.uniforms.uTime.value = ctx.time;
       skyMat.uniforms.uPortalPos.value.copy(ctx.portalPos);
       skyMat.uniforms.uPortalOpen.value = ctx.portalOpen;
 
       blockMat.uniforms.uTime.value = ctx.time;
+      blockMat.uniforms.uFlightCam.value.copy(ctx.camPos);
+      if (ctx.renderer) renderCoreShadow(ctx.renderer);
       blockMat.uniforms.uTravelZ.value = ctx.travelZ;
       blockMat.uniforms.uPortalPos.value.copy(ctx.portalPos);
       blockMat.uniforms.uPortalOpen.value = ctx.portalOpen;
