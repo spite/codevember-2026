@@ -354,7 +354,26 @@ function resolveShapeName() {
   return sel === "auto" ? PORTAL_SHAPES[currentShapeIdx % PORTAL_SHAPES.length] : sel;
 }
 
+// Picks the world after next and gives it a fresh look (its GPU warmup goes on a later frame)
+function prepareAfterNext() {
+  pendingPrepareAfterNext = false;
+  afterNextWorldIdx = songMode ? songWorldIdx(2) : nextWorldAfter(nextWorldIdx, [currentWorldIdx]);
+  const afterName = ACTIVE_WORLDS[afterNextWorldIdx];
+  // A world on screen now (or next) keeps its look; it comes back as it is
+  if (afterNextWorldIdx === currentWorldIdx) afterNextVariation = currentVariation;
+  else if (afterNextWorldIdx === nextWorldIdx) afterNextVariation = nextVariation;
+  else {
+    afterNextVariation = pickVariation(afterName, nextVariation.paletteIdx, lastDistByWorld[afterName] ?? -1);
+    lastDistByWorld[afterName] = afterNextVariation.distIdx;
+    const afterWorld = worlds.byName[afterName];
+    afterWorld.applyVariation(afterNextVariation);
+    pendingWarmupWorld = afterWorld;
+  }
+}
+
 function advanceWorld() {
+  // A leg too short (or too far behind the song) for its quiet frame still gets its world after next before the swap
+  if (pendingPrepareAfterNext) prepareAfterNext();
   legStartCycle = 0;
   if (songMode) songSeg = (songSeg + 1) % SONG_SCHEDULE.length;
   // Instant zero-allocation pointer swap: next & afterNext are ALREADY pre-generated & GPU-warmed!
@@ -639,6 +658,14 @@ function stepFrame(time, dt) {
   const following = songMode && params.scene() === "auto" && portalsEnabled && !freezeCycle;
   if (following && (cycleT < OPEN_START || crossed)) cycleT = songCycle(1, legDist, speedParam, time);
   if (crossed) legStartCycle = Maf.clamp(cycleT, 0, 0.9);
+  // Each frame's step is capped, so slow frames leave the flight behind the song: it catches up gently
+  if (following && !crossed && cycleT >= OPEN_START && dt > 0) {
+    const len = music.duration || SONG_LENGTH;
+    const boundary = SONG_SCHEDULE[(songSeg + 1) % SONG_SCHEDULE.length].at;
+    const toBoundary = ((((boundary - songClock(time)) % len) + 1.5 * len) % len) - 0.5 * len;
+    const behind = 1 - toBoundary / (legDist / (FLIGHT_SPEED * speedParam)) - cycleT;
+    if (behind > 0) cycleT += Math.min(behind, 0.05) * Math.min(1, dt * 2);
+  }
 
   const openStart = OPEN_START;
   const openProgress = portalsEnabled && cycleT >= openStart ? Maf.clamp((cycleT - openStart) / (1.0 - openStart), 0, 1) : 0;
@@ -648,19 +675,7 @@ function stepFrame(time, dt) {
   if (openProgress < 0.18) {
     // Not right at a crossing: a hitch there reads as the flight surging forward
     if (pendingPrepareAfterNext && cycleT > 0.04 && time - lastCrossTime > 0.6) {
-      pendingPrepareAfterNext = false;
-      afterNextWorldIdx = songMode ? songWorldIdx(2) : nextWorldAfter(nextWorldIdx, [currentWorldIdx]);
-      const afterName = ACTIVE_WORLDS[afterNextWorldIdx];
-      // A world on screen now (or next) keeps its look; it comes back as it is
-      if (afterNextWorldIdx === currentWorldIdx) afterNextVariation = currentVariation;
-      else if (afterNextWorldIdx === nextWorldIdx) afterNextVariation = nextVariation;
-      else {
-        afterNextVariation = pickVariation(afterName, nextVariation.paletteIdx, lastDistByWorld[afterName] ?? -1);
-        lastDistByWorld[afterName] = afterNextVariation.distIdx;
-        const afterWorld = worlds.byName[afterName];
-        afterWorld.applyVariation(afterNextVariation);
-        pendingWarmupWorld = afterWorld;
-      }
+      prepareAfterNext();
     } else if (pendingWarmupWorld) {
       // Spread GPU texture/uniform warmup onto the next quiet frame with a 1x1 pixel scissor (<0.2ms!)
       const w = pendingWarmupWorld;
@@ -886,6 +901,12 @@ window.app = {
   portalSystem,
   post,
   stepFrame,
+  music,
+  seekSong,
+  // Resolves once every world's shaders are compiled (recordings start after it)
+  async preload() {
+    while (!worldsCompiled) await new Promise((r) => setTimeout(r, 100));
+  },
   setState({ scene, next, shape, t }) {
     if (scene) params.scene.set(scene);
     if (next) {
