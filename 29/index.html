@@ -44,6 +44,78 @@
     />
     <link rel="stylesheet" type="text/css" href="../css/styles.css" />
     <link rel="stylesheet" type="text/css" href="../css/gui.css" />
+    <style>
+      /* Start options under the loading pill: one choice per row, then Go */
+      #start-pick {
+        position: fixed;
+        inset: 0;
+        z-index: 6;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        align-items: center;
+        justify-content: center;
+        padding-top: 210px;
+        font-family: "Segoe UI", sans-serif;
+        font-size: 13px;
+        letter-spacing: 0.06em;
+        color: rgba(240, 240, 240, 0.6);
+        pointer-events: none;
+        opacity: 0;
+        transition: opacity 0.4s ease;
+      }
+      #start-pick.shown {
+        opacity: 1;
+      }
+      #start-pick.shown button {
+        pointer-events: auto;
+      }
+      #start-pick .rows {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        align-items: flex-start;
+      }
+      #start-pick .row {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+      }
+      #start-pick .row span {
+        width: 64px;
+      }
+      #start-pick button {
+        padding: 8px 16px;
+        border: none;
+        border-radius: 999px;
+        background: rgb(32, 32, 32);
+        box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.14), 0 2px 10px rgba(0, 0, 0, 0.18);
+        color: rgba(240, 240, 240, 0.7);
+        font: inherit;
+        letter-spacing: inherit;
+        cursor: pointer;
+        transition: background-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+      }
+      #start-pick button:hover {
+        background: rgb(58, 58, 58);
+      }
+      #start-pick .row button.on {
+        background: rgb(240, 240, 240);
+        color: rgb(20, 20, 20);
+        box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.9), 0 2px 10px rgba(0, 0, 0, 0.18);
+      }
+      #start-pick small {
+        min-height: 1.2em;
+        font-size: 11px;
+        color: rgba(240, 240, 240, 0.45);
+      }
+      #start-pick #pick-go {
+        margin-top: 2px;
+        padding: 8px 40px;
+        color: rgb(240, 240, 240);
+        box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.55), 0 2px 10px rgba(0, 0, 0, 0.18);
+      }
+    </style>
     <script type="importmap">
       {
         "imports": {
@@ -63,6 +135,23 @@
   </head>
   <body>
     <div id="loading" style="--loading-background: #050a14"><span>Opening portals…</span></div>
+    <div id="start-pick">
+      <div class="rows">
+      <div class="row" data-group="quality">
+        <span>Quality</span>
+        <button data-v="high">High</button>
+        <button data-v="medium">Medium</button>
+        <button data-v="low">Low</button>
+      </div>
+      <div class="row" data-group="mode">
+        <span>Mode</span>
+        <button data-v="song">Soundtrack</button>
+        <button data-v="beat">On the beat</button>
+      </div>
+      </div>
+      <small id="pick-note"></small>
+      <button id="pick-go">Go</button>
+    </div>
     <div id="main-gui">
       <div id="randomize-button" class="button" title="Randomize">
         <img src="../assets/randomize.svg" alt="Randomize" />

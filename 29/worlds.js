@@ -35,6 +35,7 @@ import { createExtraWorlds } from "./worlds_extra.js";
 import { createHalfResSky } from "./halfSky.js";
 import { depthLayerUniforms, sceneDistanceGLSL } from "./depthLayer.js";
 import { portalClipUniforms, PORTAL_CLIP_GLSL } from "./portal.js";
+import { nativeRandom } from "modules/random.js";
 
 // Shared 256x256 tileable hardware-bilinear 2D/3D value-noise LUT (Inigo Quilez single-fetch trick:
 // R = noise(x,y), G = noise(x+37, y+17) so vnoise3 does 1 hardware texture2D fetch instead of 8 hash13 ALU calls!)
@@ -1728,6 +1729,7 @@ function createSpaceWorld(nebula) {
       uCrackedEnable: { value: 1.0 },
     },
     vertexShader: /* glsl */ `
+      invariant gl_Position;
       attribute vec4 aRockOffset;
       attribute vec4 aRockSpin;
       uniform float uTime;
@@ -1856,7 +1858,8 @@ function createSpaceWorld(nebula) {
         float gritW = 1.0 - smoothstep(0.04, 0.1, lodPx);
         float smallW = 1.0 - smoothstep(0.08, 0.2, lodPx);
         float eps = 0.032;
-        float h0 = rockHeight(lp, smallW, gritW);
+        // rockHeight(lp, smallW, gritW) from the terms above
+        float h0 = macro * 0.36 + bigC * 0.32 + mix(1.0, smallW > 0.01 ? smallC : 1.0, smallW) * 0.16 + (gritW > 0.01 ? grit : 0.5) * 0.16;
         vec3 objGrad = vec3(
           rockHeight(lp + vec3(eps, 0.0, 0.0), smallW, gritW) - h0,
           rockHeight(lp + vec3(0.0, eps, 0.0), smallW, gritW) - h0,
@@ -1917,6 +1920,32 @@ function createSpaceWorld(nebula) {
     `,
   });
 
+  // three's uuids draw from Math.random: build the prepass objects off the seeded stream
+  const withNativeRandom = (fn) => {
+    const seeded = Math.random;
+    Math.random = nativeRandom;
+    try {
+      return fn();
+    } finally {
+      Math.random = seeded;
+    }
+  };
+  // Depth-only prepass where rocks are fully opaque, so hidden rock fragments skip the heavy shading
+  const rockDepthMat = withNativeRandom(() => new ShaderMaterial({
+    transparent: true,
+    depthWrite: true,
+    colorWrite: false,
+    uniforms: rockMat.uniforms,
+    vertexShader: rockMat.vertexShader,
+    fragmentShader: /* glsl */ `
+      varying vec3 vWorldPos;
+      void main() {
+        if (vWorldPos.z < -240.0) discard;
+        gl_FragColor = vec4(0.0);
+      }
+    `,
+  }));
+
   const dummy = new Object3D();
   const heroRecords = [];
   const rockMeshes = [];
@@ -1965,6 +1994,10 @@ function createSpaceWorld(nebula) {
       // Blended only to fade in at the far end; drawn first among blended objects so streaks still depth-test against them
       rockMesh.renderOrder = -1;
       for (let i = 0; i < to - from; i++) rockMesh.setMatrixAt(i, dummy.matrix);
+      const rockDepth = withNativeRandom(() => new InstancedMesh(rockGeo, rockDepthMat, to - from));
+      rockDepth.frustumCulled = false;
+      rockDepth.renderOrder = -2;
+      rockMesh.add(rockDepth);
       rockMeshes.push(rockMesh);
       scene.add(rockMesh);
     }
@@ -3500,7 +3533,8 @@ function createWaterWorld() {
               float t2n = fbm3(np * 2.3 + vec3(t1n * 1.8));
               float wisps = smoothstep(0.26, 0.80, t1n * 0.55 + t2n * 0.45);
               float rNorm = r / max(funnelR * (0.76 + 0.52 * t1n), 0.035);
-              float core = exp(-rNorm * rNorm * 2.5) * wisps * smoothstep(0.0, 0.04, h);
+              // Wisps shade the body instead of cutting holes in it, so the funnel never breaks into pieces
+              float core = exp(-rNorm * rNorm * 2.5) * mix(0.55, 1.0, wisps) * smoothstep(0.0, 0.04, h);
 
               // Turbulent, frayed sea-spray cascade bush swirling around the waterline base
               float baseSpray = 0.0;
@@ -3512,15 +3546,17 @@ function createWaterWorld() {
                 float sprayWisps = smoothstep(0.36, 0.84, sN1 * 0.58 + sN2 * 0.42);
                 float sprayRad = 0.11 + 0.24 * exp(-h * 11.0) * (0.65 + 0.70 * sN1);
                 float ringMask = exp(-pow(max(r - sprayRad * 0.35, 0.0) / max(sprayRad, 0.04), 2.0));
+                // Fades out before the march bound, which would otherwise cut the spray along a hard cone
+                ringMask *= smoothstep(sprayOuter, sprayOuter * 0.55, r);
                 float botDissolve = smoothstep(0.0, 0.038, h) * exp(-h * 12.5);
-                baseSpray = botDissolve * ringMask * sprayWisps * 0.78;
+                baseSpray = botDissolve * ringMask * sprayWisps * 0.78 * smoothstep(0.24, 0.14, h);
               }
 
               float topBlend = smoothstep(1.0, 0.55, h);
               float dens = (core * 0.92 + baseSpray) * topBlend;
 
               if (dens > 0.008) {
-                float stepA = 1.0 - exp(-dens * dt * 4.5);
+                float stepA = 1.0 - exp(-dens * dt * 16.0);
                 vec2 outDir = r > 0.001 ? relXZ / r : vec2(1.0, 0.0);
                 float sideLit = clamp(dot(normalize(vec3(outDir.x, 0.18, outDir.y)), uSunDir) * 0.5 + 0.5, 0.0, 1.0);
                 vec3 mistCol = mix(uCloudDark * 0.8, uSkyHorizon * 0.6 + uSunCol * 0.2, sideLit * 0.5 + baseSpray * 0.55);
@@ -3533,8 +3569,8 @@ function createWaterWorld() {
           }
 
           float opacity = 1.0 - trans;
-          // Solid body: coverage saturates quickly so the sky never shows through the funnel
-          float alpha = clamp(opacity * 2.2, 0.0, 1.0) * vFade;
+          // Dense enough to be solid in the core; the edges keep their falloff (the march stops at 96%)
+          float alpha = clamp(opacity / 0.96, 0.0, 1.0) * vFade;
           if (alpha < 0.005) discard;
           vec3 finalCol = accum / max(opacity, 0.001);
           // Same distance haze as the mountains, so the spout sits in the scene at its real depth
@@ -4458,13 +4494,19 @@ function createWaterWorld() {
         let reflNextTex = null;
         if (ctx.nextScene && ctx.portalOpen > 0.01 && ctx.portalSystem && -ctx.portalPos.z < 120.0 && -ctx.portalPos.z > 24.0) {
           const p = ctx.portalPos;
-          const rad = (ctx.portalScale ?? 20) * 1.25;
+          const ps = ctx.portalScale ?? 20;
+          const shape = ctx.portalShape;
+          const radX = shape ? ps * 1.16 * (shape === "monolith" ? 0.34 : shape === "square" ? 0.96 : 1.08) : ps * 1.25;
+          const radY = shape ? ps * 1.16 * (shape === "monolith" ? 1.09 : shape === "square" ? 0.96 : 1.08) : ps * 1.25;
+          // The reflection pass discards the portal below seaY - 0.35, so the box starts there
+          const y0 = Math.max(p.y - radY, seaY - 0.35);
+          const y1 = Math.max(p.y + radY, y0 + 0.01);
           let minX = 1, maxX = -1, minY = 1, maxY = -1;
           const useScissor = (-p.z > 20.0);
           if (useScissor) {
             for (let cx = -1; cx <= 1; cx += 2) {
               for (let cy = -1; cy <= 1; cy += 2) {
-                reflProj.set(p.x + cx * rad, p.y + cy * rad, p.z).project(reflCamera);
+                reflProj.set(p.x + cx * radX, cy < 0 ? y0 : y1, p.z).project(reflCamera);
                 if (reflProj.x < minX) minX = reflProj.x;
                 if (reflProj.x > maxX) maxX = reflProj.x;
                 if (reflProj.y < minY) minY = reflProj.y;

@@ -1408,7 +1408,8 @@ export function createMountainPeaksWorld(NOISE_GLSL, createStreakField) {
   });
   const nearMesh = new Mesh(nearGeo, nearMat);
   nearMesh.frustumCulled = false;
-  nearMesh.renderOrder = 1;
+  // Drawn before the coarse tile so the far slopes it hides fail the depth test
+  nearMesh.renderOrder = 0.99;
   scene.add(nearMesh);
   terrMesh.renderOrder = 1;
   scene.add(terrMesh);

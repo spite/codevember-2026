@@ -748,6 +748,48 @@ function createCloudSpiresWorld(NOISE_GLSL, createStreakField, helpers = {}) {
 
       void main() {
         if (vFarAlpha < 0.005) discard;
+        float aaX = fwidth(vUv.x) + 1e-4;
+        float aaY = fwidth(vObjPos.y) + 1e-3;
+        // Transmittance of the cloud sea in front of this fragment, with the same density as the sky's cloud sea
+        float cloudT = 1.0;
+        float yTop = uCloudY + 12.0;
+        float yBot = uCloudY - 34.0;
+        // Below the deck there is nothing but cloud
+        float deckT = smoothstep(yBot - 40.0, yBot + 4.0, vWorldPos.y);
+        if (deckT <= 0.0) discard;
+        if (vWorldPos.y < yTop) {
+          vec3 ro = cameraPosition;
+          vec3 rv = vWorldPos - ro;
+          float tLen = length(rv);
+          vec3 rd = rv / tLen;
+          float t0 = 0.0;
+          float t1 = tLen;
+          if (abs(rd.y) > 1e-4) {
+            float ta = (yTop - ro.y) / rd.y;
+            float tb = (yBot - ro.y) / rd.y;
+            t0 = max(min(ta, tb), 0.0);
+            t1 = min(max(ta, tb), tLen);
+          }
+          if (t1 > t0) {
+            const int CSTEPS = 14;
+            float cdt = (t1 - t0) / float(CSTEPS);
+            float jit = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715))));
+            for (int i = 0; i < CSTEPS; i++) {
+              vec3 cp = ro + rd * (t0 + (float(i) + jit) * cdt);
+              float dens = sampleSeaCloud(cp, yBot, yTop, uTime, uTravelZ, cdt < 30.0);
+              if (dens > 0.004) {
+                float a = 1.0 - exp(-dens * CLOUD_SIGMA * cdt);
+                cloudT *= 1.0 - a;
+              }
+            }
+          }
+        }
+        cloudT *= deckT;
+        // The sky behind already holds the cloud sea, so the cloud in front is shown by letting it through
+        // (alpha = transmittance); lane lights glow through more than the tower, like warning lights in fog
+        float lightT = pow(cloudT, 0.45);
+        float a = cloudT * vFarAlpha;
+        if (a < 0.003 && lightT < 0.01) discard;
         vec3 baseN = normalize(vNormal);
         vec3 V = normalize(cameraPosition - vWorldPos);
         bool isRuin = (vArch > 1.5 && vArch < 2.5);
@@ -837,8 +879,6 @@ function createCloudSpiresWorld(NOISE_GLSL, createStreakField, helpers = {}) {
         if (!isRuin && uWindowGlow > 0.05) {
           float faceId = dot(step(vec3(0.5), abs(baseN)), vec3(1.0, 2.0, 3.0)) + step(0.0, baseN.x + baseN.z) * 4.0;
           float ph = fract(vPhase * 0.37 + faceId * 0.21);
-          float aaX = fwidth(vUv.x) + 1e-4;
-          float aaY = fwidth(vObjPos.y) + 1e-3;
           // Under the cloud tops the lights spread into soft blurs, like warning lights in fog
           float fogDepth = clamp((uCloudY + 6.0 - vWorldPos.y) / 70.0, 0.0, 1.0);
           float spreadX = mix(0.0, 0.035, fogDepth);
@@ -907,44 +947,6 @@ function createCloudSpiresWorld(NOISE_GLSL, createStreakField, helpers = {}) {
         // Traffic lights glow through the mist and haze instead of being washed out with the tower
         vec3 lanes = laneGlow * 1.8 * (1.0 - fog * 0.6);
 
-        // Transmittance of the cloud sea in front of this fragment, with the same density as the sky's cloud sea
-        float cloudT = 1.0;
-        float yTop = uCloudY + 12.0;
-        float yBot = uCloudY - 34.0;
-        if (vWorldPos.y < yTop) {
-          vec3 ro = cameraPosition;
-          vec3 rv = vWorldPos - ro;
-          float tLen = length(rv);
-          vec3 rd = rv / tLen;
-          float t0 = 0.0;
-          float t1 = tLen;
-          if (abs(rd.y) > 1e-4) {
-            float ta = (yTop - ro.y) / rd.y;
-            float tb = (yBot - ro.y) / rd.y;
-            t0 = max(min(ta, tb), 0.0);
-            t1 = min(max(ta, tb), tLen);
-          }
-          if (t1 > t0) {
-            const int CSTEPS = 14;
-            float cdt = (t1 - t0) / float(CSTEPS);
-            float jit = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715))));
-            for (int i = 0; i < CSTEPS; i++) {
-              vec3 cp = ro + rd * (t0 + (float(i) + jit) * cdt);
-              float dens = sampleSeaCloud(cp, yBot, yTop, uTime, uTravelZ, cdt < 30.0);
-              if (dens > 0.004) {
-                float a = 1.0 - exp(-dens * CLOUD_SIGMA * cdt);
-                cloudT *= 1.0 - a;
-              }
-            }
-          }
-        }
-        // Below the deck there is nothing but cloud
-        cloudT *= smoothstep(yBot - 40.0, yBot + 4.0, vWorldPos.y);
-        // The sky behind already holds the cloud sea, so the cloud in front is shown by letting it through
-        // (alpha = transmittance); lane lights glow through more than the tower, like warning lights in fog
-        float lightT = pow(cloudT, 0.45);
-        float a = cloudT * vFarAlpha;
-        if (a < 0.003 && lightT < 0.01) discard;
         vec3 premul = col * a + lanes * lightT * vFarAlpha;
         gl_FragColor = vec4(premul / max(a, 1e-3), a);
       }

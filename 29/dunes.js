@@ -556,6 +556,11 @@ export function createDesertDunesWorld(NOISE_GLSL) {
       }
       geo.setIndex(keep);
     }
+    // Near triangles first (rows run far to near), so dunes hidden behind nearer ones fail the depth test before shading
+    const idx = geo.index.array;
+    const rev = new idx.constructor(idx.length);
+    for (let t = 0, n = idx.length / 3; t < n; t++) rev.set(idx.subarray((n - 1 - t) * 3, (n - t) * 3), t * 3);
+    geo.setIndex(new BufferAttribute(rev, 1));
     return geo;
   }
 
@@ -847,7 +852,8 @@ export function createDesertDunesWorld(NOISE_GLSL) {
   pyGeo.setAttribute("aPyVar", pyVar);
   const obMesh = new InstancedMesh(pyGeo, null, PY_MAX);
   obMesh.frustumCulled = false;
-  obMesh.renderOrder = 2;
+  // Before the sand, so the dunes behind a pylon are never shaded
+  obMesh.renderOrder = 0.9;
   const obMat = new ShaderMaterial({
     uniforms: U,
     vertexShader: /* glsl */ `

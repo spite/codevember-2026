@@ -140,6 +140,7 @@ const maxDPR = parseFloat(query.get("dpr")) || 2;
 const cameras = [];
 const resizeFns = [];
 let pixelRatioOverride = null;
+let pixelRatioScale = 1;
 
 // <html data-canvas="pipeline">: only a full-screen pass draws to the canvas (the pipeline's final pass), so it needs no
 // MSAA or depth of its own; the picture is the same.
@@ -161,8 +162,19 @@ let composer = null;
 // ?size=N renders an exact N x N canvas at pixel ratio 1, whatever the window (for recording).
 const fixedSize = parseInt(query.get("size")) || 0;
 
+function basePixelRatio() {
+  return fixedSize ? 1 : Math.min(window.devicePixelRatio, maxDPR);
+}
+
 function getPixelRatio() {
-  return pixelRatioOverride ?? (fixedSize ? 1 : Math.min(window.devicePixelRatio, maxDPR));
+  return pixelRatioOverride ?? basePixelRatio() * pixelRatioScale;
+}
+
+// Opt-in render scale on top of the device pixel ratio (a day's quality setting); screenshots ignore it
+function setPixelRatioScale(scale) {
+  if (scale === pixelRatioScale) return;
+  pixelRatioScale = scale;
+  resize();
 }
 
 function getSize() {
@@ -644,7 +656,7 @@ function render(fn) {
 }
 
 function screenshot(scale = 1) {
-  pixelRatioOverride = getPixelRatio() * scale;
+  pixelRatioOverride = basePixelRatio() * scale;
   resize();
   frameFn?.({ time, dt: 0, frame });
   const canvas = renderer.domElement;
@@ -690,6 +702,7 @@ export {
   addActionButton,
   addActionLink,
   screenshot,
+  setPixelRatioScale,
   setDay,
   ready,
   showHint,

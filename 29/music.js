@@ -11,11 +11,13 @@ export function createMusic({ url = new URL("./sound/soundtrack.mp3", import.met
   let started = false;
   let failed = false;
   let startAt = 0;
+  let paused = false;
   const data = fetchWithProgress(url, onProgress).then((r) => r.arrayBuffer());
   data.catch(() => (failed = true));
 
   async function init() {
     ctx = new AudioContext();
+    if (paused) ctx.suspend();
     gain = ctx.createGain();
     gain.gain.value = 0;
     gain.connect(ctx.destination);
@@ -32,13 +34,22 @@ export function createMusic({ url = new URL("./sound/soundtrack.mp3", import.met
   function begin() {
     if (!buffer || started) return;
     started = true;
-    const source = ctx.createBufferSource();
+    startSource(0);
+    fadeTo(on ? volume : 0, 0.6);
+  }
+
+  let source = null;
+  function startSource(offset) {
+    if (source) {
+      source.stop();
+      source.disconnect();
+    }
+    source = ctx.createBufferSource();
     source.buffer = buffer;
     source.loop = true;
     source.connect(gain);
-    source.start();
-    startAt = ctx.currentTime;
-    fadeTo(on ? volume : 0, 0.6);
+    source.start(0, offset);
+    startAt = ctx.currentTime - offset;
   }
 
   function fadeTo(v, tc = 0.15) {
@@ -51,7 +62,7 @@ export function createMusic({ url = new URL("./sound/soundtrack.mp3", import.met
   init();
   // A gesture may resume the context during loading, but nothing plays until play()
   const resume = () => {
-    if (ctx && ctx.state === "suspended") ctx.resume();
+    if (ctx && ctx.state === "suspended" && !paused) ctx.resume();
   };
   for (const e of ["pointerdown", "touchend", "click", "keydown"]) addEventListener(e, resume, { capture: true });
 
@@ -78,6 +89,17 @@ export function createMusic({ url = new URL("./sound/soundtrack.mp3", import.met
     // Not waiting for a gesture
     get running() {
       return !!ctx && ctx.state === "running";
+    },
+    // Jumps to t seconds into the track (once it has started)
+    seek(t) {
+      if (started) startSource(Math.max(0, Math.min(t, buffer.duration - 0.01)));
+    },
+    // Pausing suspends the context, so the track (and its clock) hold where they are
+    setPaused(v) {
+      paused = v;
+      if (!ctx) return;
+      if (paused) ctx.suspend();
+      else ctx.resume();
     },
     setEnabled(v) {
       on = v;

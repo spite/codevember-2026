@@ -940,6 +940,7 @@ export function createMirrorGridWorld(createStreakField) {
   return {
     name: "grid",
     label: "Mirror Light Grid",
+    portalFloorY: FLOOR_Y,
     scene,
     lateScene,
     applyVariation({ palette, dist }) {
@@ -1081,7 +1082,7 @@ export function createMirrorGridWorld(createStreakField) {
       renderer.getClearColor(prevClearCol);
       const prevClearAlpha = renderer.getClearAlpha();
 
-      // The next world as seen in the mirror through the portal, scissored to the portal's box
+      // The next world as seen in the mirror through the portal, scissored to the portal's box above the floor
       let reflNextTex = null;
       if (!ctx.isPreview && ctx.nextScene && ctx.portalOpen > 0.01 && ctx.portalSystem && -ctx.portalPos.z < 120.0 && -ctx.portalPos.z > 24.0) {
         const p = ctx.portalPos;
@@ -1089,7 +1090,7 @@ export function createMirrorGridWorld(createStreakField) {
         let minX = 1, maxX = -1, minY = 1, maxY = -1;
         for (let cx = -1; cx <= 1; cx += 2) {
           for (let cy = -1; cy <= 1; cy += 2) {
-            reflProj.set(p.x + cx * rad, p.y + cy * rad, p.z).project(reflCamera);
+            reflProj.set(p.x + cx * rad, Math.max(p.y + cy * rad, FLOOR_Y), p.z).project(reflCamera);
             minX = Math.min(minX, reflProj.x); maxX = Math.max(maxX, reflProj.x);
             minY = Math.min(minY, reflProj.y); maxY = Math.max(maxY, reflProj.y);
           }

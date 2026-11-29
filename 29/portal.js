@@ -454,6 +454,8 @@ export function createPortalSystem() {
           float w = max(0.006 + 0.006 * heat, px * 0.75);
           float core = exp(-ad * ad / (w * w));
           float halo = exp(-ad / (0.035 + 0.03 * heat));
+          // Echo halos reach zero before their discard distance, so they end without a hard ring
+          if (uEcho > 0.5) halo *= smoothstep(0.16, 0.08, ad);
           vec3 col;
 
           if (uEcho > 0.5) {
@@ -463,7 +465,8 @@ export function createPortalSystem() {
           } else {
             float arcFromStart = min(s, 1.0 - s) * uLen;
             float pulse = uClose > 0.0 ? exp(-abs(arcFromStart - uClose * uLen * 0.5) * 6.0) * (1.0 - uClose) : 0.0;
-            float wide = exp(-ad / 0.16);
+            // Reaches zero before the discard distance, so the glow has no hard edge there
+            float wide = exp(-ad / 0.16) * smoothstep(0.42, 0.2, ad);
             vec2 ring = ringOf(s);
             float flick = fbm2(ring * 2.5 + vec2(uTime * 0.9, uTime * 0.3));
             float flow = pow(0.5 + 0.5 * sin(6.2831853 * (s * 6.0 - uTime * 0.35) + flick * 3.0), 8.0);
@@ -760,7 +763,7 @@ export function createPortalSystem() {
   let emberAcc = 0;
   let burstDone = false;
 
-  function update({ time, shapeName, openProgress, age = 0, position, rotationY = 0, rotationZ = 0, nextTexture, baseScale = 15.0, targetWidth = 0, targetHeight = 0, camPos = null }) {
+  function update({ time, shapeName, openProgress, age = 0, fadeIn = 1, position, rotationY = 0, rotationZ = 0, nextTexture, baseScale = 15.0, targetWidth = 0, targetHeight = 0, camPos = null }) {
     const t = clamp01(openProgress);
     const dt = lastTime === null ? 0 : Math.min(0.1, Math.max(0, time - lastTime));
     lastTime = time;
@@ -837,7 +840,7 @@ export function createPortalSystem() {
       layer.mesh.position.z = z;
       // Gone before the layer's plane reaches the camera, so the near clip never cuts it across the frame
       const planeDist = camPos ? camPos.z - (position.z + z * scale) : 1e9;
-      u.uOpacity.value = opacity * clamp01((planeDist - 6) / 30);
+      u.uOpacity.value = opacity * fadeIn * clamp01((planeDist - 6) / 30);
       layer.mesh.visible = u.uOpacity.value > 0.003;
     }
 
@@ -853,7 +856,7 @@ export function createPortalSystem() {
     const tracing = t < T.trace[1] ? 1 : 0;
     const flareLevel = ignite * (0.55 + igniteBurst) * (tracing ? 1 : 0) + flash * 2.2 + (1 - smooth(T.close[0], T.close[0] + 0.07, t)) * (1 - tracing) * 0.6;
     flareMat.uniforms.uHead.value.set(head.x, head.y);
-    flareMat.uniforms.uFlare.value = flareLevel;
+    flareMat.uniforms.uFlare.value = flareLevel * fadeIn;
     flareMesh.visible = flareLevel > 0.005;
 
     // Sparks
