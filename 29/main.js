@@ -630,6 +630,17 @@ function stepFrame(time, dt) {
     }
   }
 
+  // Each frame's step is capped, so slow frames leave the flight behind the song: it catches up (before the crossing
+  // check, so it never carries the camera past a portal without crossing it)
+  const following = songMode && params.scene() === "auto" && portalsEnabled && !freezeCycle;
+  if (following && cycleT >= OPEN_START && dt > 0) {
+    const len = music.duration || SONG_LENGTH;
+    const boundary = SONG_SCHEDULE[(songSeg + 1) % SONG_SCHEDULE.length].at;
+    const toBoundary = ((((boundary - songClock(time)) % len) + 1.5 * len) % len) - 0.5 * len;
+    const behind = 1 - toBoundary / (legDist / (FLIGHT_SPEED * speedParam)) - cycleT;
+    if (behind > 0) cycleT += Math.min(behind, 0.1) * Math.min(1, dt * 4);
+  }
+
   // On the beat: a new variation of the current world every two beats, through crossings too; a jump of the
   // clock (start, loop, seek) only catches up
   if (params.mode() === "beat" && !freezeCycle && dt > 0) {
@@ -655,17 +666,8 @@ function stepFrame(time, dt) {
 
   // Following the song, a leg holds until its portal must appear to cross on the next section boundary; from there
   // the flight runs as usual. It applies on the crossing frame too, so the new leg starts where it will stay.
-  const following = songMode && params.scene() === "auto" && portalsEnabled && !freezeCycle;
   if (following && (cycleT < OPEN_START || crossed)) cycleT = songCycle(1, legDist, speedParam, time);
   if (crossed) legStartCycle = Maf.clamp(cycleT, 0, 0.9);
-  // Each frame's step is capped, so slow frames leave the flight behind the song: it catches up gently
-  if (following && !crossed && cycleT >= OPEN_START && dt > 0) {
-    const len = music.duration || SONG_LENGTH;
-    const boundary = SONG_SCHEDULE[(songSeg + 1) % SONG_SCHEDULE.length].at;
-    const toBoundary = ((((boundary - songClock(time)) % len) + 1.5 * len) % len) - 0.5 * len;
-    const behind = 1 - toBoundary / (legDist / (FLIGHT_SPEED * speedParam)) - cycleT;
-    if (behind > 0) cycleT += Math.min(behind, 0.05) * Math.min(1, dt * 2);
-  }
 
   const openStart = OPEN_START;
   const openProgress = portalsEnabled && cycleT >= openStart ? Maf.clamp((cycleT - openStart) / (1.0 - openStart), 0, 1) : 0;

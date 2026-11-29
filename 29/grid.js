@@ -1050,8 +1050,8 @@ export function createMirrorGridWorld(createStreakField) {
       if (!ctx.renderer || !ctx.camera) return;
       const renderer = ctx.renderer;
       const cam = ctx.camera;
-      const rw = Math.max(240, Math.round(renderer.domElement.width * 0.55));
-      const rh = Math.max(150, Math.round(renderer.domElement.height * 0.55));
+      const rw = Math.max(240, renderer.domElement.width);
+      const rh = Math.max(150, renderer.domElement.height);
       if (rtRefl.width !== rw || rtRefl.height !== rh) {
         rtRefl.setSize(rw, rh);
         rtNextRefl.setSize(rw, rh);

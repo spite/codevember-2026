@@ -1,24 +1,49 @@
 # 29 — Portal
 
-**Prompt:** Portal  
-**Date:** 2026-11-29
+November 29, 2026 · Prompt: *Portal*
 
-Continuous high-speed flight through massive luminous geometric portals that dynamically unfold ahead of the camera and seamlessly bridge four procedural worlds: **Space** (stars, volumetric nebulas, tumbling meteorites), **Water** (dark choppy ocean, golden wake, drifting embers), **Clouds** (curved planet-horizon cumulus deck, aurora stratosphere, crackling plasma highway), and **Abstract Blocks** (dense radial megastructure corridor).
+A continuous flight through a chain of worlds, each reached through a portal that traces itself open ahead of the
+camera and shows the next world, live, inside it. Crossing is seamless: the camera flies straight through the
+aperture into the world it was showing. The sequence follows the soundtrack: a crossing lands on each section of
+the song.
 
-Each portal opens from a blazing spark into nested concentric or stepped geometric frames (circle, square, triangle, or tall monolith slit), displaying the live next 3D world inside the aperture with subtle rim refraction, shockwave rings, radial light streaks, and sparks.
+Nine worlds, each with several compositions and palettes, so a revisit looks new:
+
+- **Space**: a fluid-simulated nebula, asteroid belts, ancient rings, comets
+- **Water**: an open Gerstner ocean between islands and monoliths
+- **Cloud Spires**: towers and bridges standing out of a cloud sea
+- **Clouds**: an aurora over a cloud deck, with floating ruins
+- **Mountain Peaks**: alpine valleys, snow, mist
+- **Abstract Blocks**: a corridor of hanging slabs and light lines
+- **Desert Dunes**: dune fields with standing stones
+- **Volcanic Rift**: lava fissures, steam columns, ash
+- **Mirror Light Grid**: a mirror floor under arches of light
 
 ## Controls
 
-- **Pointer**: Subtle flight parallax & banking
-- **Hold Click / Space**: Warp boost (accelerates flight, widens FOV, intensifies radial blur and streaks)
-- **N**: Force-open the next portal immediately
-- **M** / sound button: Toggle the soundtrack (the procedural drone soundscape is a separate GUI checkbox, off by default)
-- **R**: Randomize seed / next sequence
-- **GUI**: Scene selector/lock, portal shape selector, flight speed, portal cadence, and bloom/blur controls
+- **Start screen**: pick the quality (High, Medium or Low: full, half or quarter resolution) and the mode, then Go
+  - **Soundtrack**: worlds and crossings follow the song
+  - **On the beat**: the same worlds, plus a new look of the current world every two beats (every four in the slower
+    stretches, none in the intro and outro)
+- **Hold click / touch**: warp boost
+- **Pointer**: parallax and banking
+- **R**: a random world and sequence (leaves the song's order)
+- **N**: a new look of the current world
+- **M** / sound button: the soundtrack
+- **T**: the song timeline (debug), to jump to any section
+- **Space**: pause (the music pauses with it)
 
 ## Notable
 
-- **Precalculated 3D fluid nebula**: Runs 52 steps of the shared `SmokeGrid` Navier-Stokes solver (`48³` atlas) at startup with an advected warm/cool gas field, then raymarches the 3D fluid atlas in world space for parallax fly-through nebula filaments.
-- **Physical Gerstner ocean & cratered asteroids**: 6-wave trochoidal Gerstner ocean with analytical normals, backlit subsurface crest translucency, Schlick Fresnel reflections, and lacy crest foam; 3 procedural triaxial asteroid archetypes with planar fractures, impact craters, and screen-space regolith micro-bump.
-- **Pixel-seamless dual-world portal crossing**: Synchronized C¹ camera trajectory, matched next-world state, and depth-tested HDR aperture projection with zero artificial flash hiding the transition.
-- **Soundtrack**: `sound/soundtrack.mp3` ("Epic Sci-Fi Cinematic Track", 2:50, looped). It downloads as a load step and starts only once the first frame is up and every world has finished compiling in the background.
+- The next world renders into its own target, scissored to the portal's box on screen, and is composited into the
+  aperture by depth. The world after next is prepared and warmed up on a quiet frame, so a crossing does no work.
+- The flight follows the song's clock: a leg holds until its portal must appear to cross on the next section
+  boundary, and catches up when slow frames leave it behind.
+- Distant geometry fades into the sky behind it, never rises out of the horizon: each world mixes far terrain into
+  its actual sky colour for that direction.
+- The nebula is a 3D fluid simulation (the shared `SmokeGrid` solver) run at startup and raymarched in world space;
+  more are generated in the background while no portal is open.
+- The mirror grid reflects the scene with a planar mirror camera into a mipmapped MSAA target, blurred by distance
+  to the reflected object; its light strips light the floor analytically, integrated along each strip.
+- Every world's shaders compile in parallel behind the loading screen; the music starts once they're ready.
+- Soundtrack: `sound/soundtrack.mp3`, made by spite with Lyria 3.5 (2:50, looped).
