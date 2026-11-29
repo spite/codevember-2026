@@ -10,6 +10,8 @@ import {
   setDay,
   showHint,
   loadingStep,
+  addActionButton,
+  showSoundHint,
   Maf,
 } from "common";
 import { GUI, effect } from "guspira";
@@ -19,6 +21,7 @@ import { createWorlds, WORLD_ORDER } from "./worlds.js";
 import { createPortalSystem, PORTAL_SHAPES, portalLightLevel, portalRevealsNext } from "./portal.js";
 import { createPostPipeline } from "./post.js";
 import { createAudioEngine } from "./audio.js";
+import { createMusic } from "./music.js";
 import { PALETTES, WORLD_DISTRIBUTIONS, WORLD_GRADES, paletteToColors, pickVariation } from "./themes.js";
 
 const defaults = {
@@ -38,10 +41,45 @@ const ACTIVE_WORLDS = WORLD_ORDER.filter((n) => n !== "crystal");
 
 const params = fromDefaults(defaults);
 const load = {
+  music: loadingStep(2, "Loading the music…"),
   nebula: loadingStep(2, "Simulating 3D nebula…"),
   worlds: loadingStep(2, "Shaping worlds…"),
   compile: loadingStep(3, "Compiling portals…"),
 };
+
+// Downloads while the rest loads; play() waits for the first frame and every world's shaders
+const music = createMusic({ onProgress: load.music.set });
+load.music.track(music.loaded);
+let worldsCompiled = false;
+let musicStarted = false;
+let compiledAt = 0;
+
+// The soundtrack's sections (8-bar phrases at 126 BPM, 15.24 s each) and the world for each; a crossing lands on each
+// boundary. Space runs from the fade-out through the loop into the intro, so the first crossing is at 0:15.
+const SONG_LENGTH = 169.77;
+const SONG_SCHEDULE = [
+  { at: 15.24, world: "water" },
+  { at: 45.71, world: "peaks" },
+  { at: 60.95, world: "clouds" },
+  { at: 76.19, world: "blocks" },
+  { at: 91.43, world: "volcanic" },
+  { at: 106.67, world: "dunes" },
+  { at: 121.9, world: "spires" },
+  { at: 137.14, world: "grid" },
+  { at: 152.38, world: "space" },
+];
+// Until the visitor randomizes, worlds and crossings follow the song
+let songMode = true;
+let songSeg = SONG_SCHEDULE.length - 1;
+let lastCrossTime = -1e9;
+const songWorldIdx = (offset) => ACTIVE_WORLDS.indexOf(SONG_SCHEDULE[(songSeg + offset) % SONG_SCHEDULE.length].world);
+// Seconds on the soundtrack's clock: held at 0 until it plays; without music, counted from the end of loading
+function songClock(time) {
+  const t = music.time;
+  const len = music.duration || SONG_LENGTH;
+  if (t !== null) return t % len;
+  return worldsCompiled ? (time - compiledAt) % len : 0;
+}
 
 // Camera dedicated to continuous forward flight (extended far plane for deep horizon)
 const camera = new PerspectiveCamera(62, window.innerWidth / window.innerHeight, 0.4, 950);
@@ -144,8 +182,8 @@ let currentWorldIdx = Math.max(0, ACTIVE_WORLDS.indexOf("space"));
   refillBag(kind, worldPool(isAbstract(currentWorldIdx)).filter((i) => i !== currentWorldIdx));
   lastDrawn[kind] = currentWorldIdx;
 }
-let nextWorldIdx = nextWorldAfter(currentWorldIdx);
-let afterNextWorldIdx = nextWorldAfter(nextWorldIdx, [currentWorldIdx]);
+let nextWorldIdx = songMode ? songWorldIdx(1) : nextWorldAfter(currentWorldIdx);
+let afterNextWorldIdx = songMode ? songWorldIdx(2) : nextWorldAfter(nextWorldIdx, [currentWorldIdx]);
 
 // Track per-world last distribution & active/upcoming/after-next variations so every visit feels brand new
 const lastDistByWorld = {};
@@ -223,6 +261,7 @@ function resolveShapeName() {
 }
 
 function advanceWorld() {
+  if (songMode) songSeg = (songSeg + 1) % SONG_SCHEDULE.length;
   // Instant zero-allocation pointer swap: next & afterNext are ALREADY pre-generated & GPU-warmed!
   currentWorldIdx = nextWorldIdx;
   nextWorldIdx = afterNextWorldIdx;
@@ -264,10 +303,12 @@ function randomizeCurrentWorldVariables() {
 
 // Hotkeys (must register before keysHelp())
 addKey("KeyN", "randomize current world variables", () => randomizeCurrentWorldVariables());
-addKey("KeyM", "toggle sound", () => {
-  const next = audio.toggle();
-  params.sound.set(next);
-});
+const soundButton = addActionButton("../assets/sound.svg", "Sound", () => toggleMusic());
+function toggleMusic() {
+  music.setEnabled(!music.enabled);
+  soundButton.querySelector("img").src = `../assets/${music.enabled ? "sound" : "sound-off"}.svg`;
+}
+addKey("KeyM", "toggle sound", toggleMusic);
 
 // GUI
 const gui = new GUI(setDay(), document.querySelector("#gui-container"), { expanded: false });
@@ -296,7 +337,7 @@ gui.addSlider("Cadence (s)", params.cadence, 4.0, 16.0, 0.5);
 gui.addSlider("Bloom", params.bloom, 0.0, 1.5, 0.02);
 gui.addSlider("Warp Blur", params.radialBlur, 0.0, 0.8, 0.02);
 gui.addSlider("Glow Lines (Blocks)", params.glowLines, 0.0, 3.0, 0.05);
-gui.addCheckbox("Sound", params.sound, { randomizable: false });
+gui.addCheckbox("Soundscape (drones)", params.sound, { randomizable: false });
 gui.addButton("Open Next Portal", () => triggerNextPortalNow());
 gui.addSeparator();
 gui.addText(keysHelp());
@@ -304,6 +345,7 @@ showHint(
   "Hold click to warp · R random world · N new variation · M sound",
   "Hold to warp · tap {randomize} for a new world",
 );
+showSoundHint(() => !music.running);
 gui.show();
 
 onResize((w, h, dpr) => {
@@ -314,6 +356,7 @@ onResize((w, h, dpr) => {
 });
 
 onRandomize(() => {
+  songMode = false;
   const curIdxBefore = ACTIVE_WORLDS.indexOf(resolveCurrentWorldName());
   const prevIdx = curIdxBefore >= 0 ? curIdxBefore : currentWorldIdx;
   currentWorldIdx = drawWorldIdx(Math.random() < 0.5, [prevIdx]);
@@ -405,7 +448,7 @@ function compileWorld(w) {
   portalSystem.attachTo(worlds.byName[firstNames[0]].scene);
   let done = 0;
   await Promise.all(firstNames.map((n) => compileWorld(worlds.byName[n]).then(() => load.compile.set(++done / firstNames.length))));
-  restNames.reduce((chain, n) => chain.then(() => compileWorld(worlds.byName[n])), Promise.resolve());
+  restNames.reduce((chain, n) => chain.then(() => compileWorld(worlds.byName[n])), Promise.resolve()).catch(() => {}).then(() => (worldsCompiled = true));
 }
 load.compile.done();
 
@@ -425,6 +468,7 @@ function stepFrame(time, dt) {
   const portalsEnabled = !!params.portals();
   const legDist = cadenceParam * FLIGHT_SPEED;
 
+  const cycleBefore = cycleT;
   if (dt > 0 && !freezeCycle) {
     const stepZ = dt * FLIGHT_SPEED * effectiveSpeed;
     travelZ += stepZ;
@@ -434,10 +478,20 @@ function stepFrame(time, dt) {
       cycleT = 0.25;
     }
   }
+  // Following the song, a leg holds until its portal must appear to cross on the next section boundary; from there
+  // the flight runs as usual
+  if (songMode && params.scene() === "auto" && portalsEnabled && !freezeCycle && cycleBefore < OPEN_START) {
+    const legSecs = legDist / (FLIGHT_SPEED * speedParam);
+    const len = music.duration || SONG_LENGTH;
+    const boundary = SONG_SCHEDULE[(songSeg + 1) % SONG_SCHEDULE.length].at;
+    const toBoundary = (((boundary - songClock(time)) % len) + len) % len;
+    cycleT = Math.min(1 - toBoundary / legSecs, OPEN_START);
+  }
 
   // Trigger 100% seamless swap when portal reaches the camera plane (cycleT >= 1.0)
   if (portalsEnabled && cycleT >= 1.0) {
     advanceWorld();
+    lastCrossTime = time;
   }
 
   const openStart = OPEN_START;
@@ -448,7 +502,7 @@ function stepFrame(time, dt) {
   if (openProgress < 0.18) {
     if (pendingPrepareAfterNext && cycleT > 0.04) {
       pendingPrepareAfterNext = false;
-      afterNextWorldIdx = nextWorldAfter(nextWorldIdx, [currentWorldIdx]);
+      afterNextWorldIdx = songMode ? songWorldIdx(2) : nextWorldAfter(nextWorldIdx, [currentWorldIdx]);
       const afterName = ACTIVE_WORLDS[afterNextWorldIdx];
       afterNextVariation = pickVariation(afterName, nextVariation.paletteIdx, lastDistByWorld[afterName] ?? -1);
       lastDistByWorld[afterName] = afterNextVariation.distIdx;
@@ -494,12 +548,13 @@ function stepFrame(time, dt) {
   const shapeName = resolveShapeName();
 
   // Smooth C1-continuous S-curve from prevOffset (at cycleT=0) -> portalOffset (at cycleT=1)
-  const steer = cycleT * cycleT * (3.0 - 2.0 * cycleT);
+  const legT = Maf.clamp(cycleT, 0, 1);
+  const steer = legT * legT * (3.0 - 2.0 * legT);
   const baseX = Maf.lerp(prevOffsetX, portalOffsetX, steer);
   const baseY = Maf.lerp(prevOffsetY, portalOffsetY, steer);
 
   // Sway & banking envelope is 0 at BOTH cycleT=0 and cycleT=1 so crossing has zero angle/pos jump
-  const swayEnv = Maf.smoothStep(0.0, 0.22, cycleT) * (1.0 - Maf.smoothStep(0.76, 0.98, cycleT));
+  const swayEnv = Maf.smoothStep(0.0, 1.8, time - lastCrossTime) * (1.0 - Maf.smoothStep(0.76, 0.98, cycleT));
   const swayX = (Math.sin(time * 0.55) * 1.1 + pointerSmooth.x * 2.2) * swayEnv;
   const swayY = (Math.cos(time * 0.42) * 0.55 + pointerSmooth.y * 1.4) * swayEnv;
 
@@ -539,6 +594,7 @@ function stepFrame(time, dt) {
     time,
     shapeName,
     openProgress,
+    age: openProgress > 0 ? (cycleT - openStart) * legDist : 0,
     position: portalWorldPos,
     rotationY: 0,
     rotationZ: 0,
@@ -681,5 +737,10 @@ window.app = {
 };
 
 render(({ time, dt }) => {
+  if (!musicStarted && worldsCompiled) {
+    musicStarted = true;
+    compiledAt = time;
+    music.play();
+  }
   stepFrame(time, dt);
 });

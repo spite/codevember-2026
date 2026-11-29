@@ -34,6 +34,7 @@ import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { createExtraWorlds } from "./worlds_extra.js";
 import { createHalfResSky } from "./halfSky.js";
 import { depthLayerUniforms, sceneDistanceGLSL } from "./depthLayer.js";
+import { portalClipUniforms, PORTAL_CLIP_GLSL } from "./portal.js";
 
 // Shared 256x256 tileable hardware-bilinear 2D/3D value-noise LUT (Inigo Quilez single-fetch trick:
 // R = noise(x,y), G = noise(x+37, y+17) so vnoise3 does 1 hardware texture2D fetch instead of 8 hash13 ALU calls!)
@@ -221,8 +222,10 @@ function createStreakField({
       uCoolColor: { value: new Color(0.25, 0.75, 1.0) },
       uPortalPos: { value: new Vector3(0, 0, -90) },
       uPortalOpen: { value: 0 },
+      ...portalClipUniforms,
     },
     vertexShader: /* glsl */ `
+      ${PORTAL_CLIP_GLSL}
       attribute vec3 aOffset;
       attribute vec4 aSeed;
       uniform float uTime;
@@ -274,8 +277,10 @@ function createStreakField({
         float farFade = smoothstep(uZMin, uZMin + 95.0, z);
         float nearFade = 1.0 - smoothstep(10.0, 22.0, z);
         vFade = farFade * nearFade * (0.75 + 0.25 * sin(uTime * 3.5 + aSeed.w));
+        float clipVis = portalClipVis(center, len, uSpeedScale, uPortalOpen);
+        vFade *= clipVis;
 
-        gl_Position = projectionMatrix * viewMatrix * vec4(worldPos, 1.0);
+        gl_Position = clipVis <= 0.0 ? vec4(2.0, 2.0, 2.0, 1.0) : projectionMatrix * viewMatrix * vec4(worldPos, 1.0);
       }
     `,
     fragmentShader: /* glsl */ `
@@ -6083,13 +6088,16 @@ function createBlocksWorld() {
       uCoreLightVP: { value: new Matrix4() },
       uPanelNormal: { value: archMaps.normalMap },
       uPanelDetail: { value: archMaps.detailMap },
+      ...portalClipUniforms,
     },
     vertexShader: /* glsl */ `
+      ${PORTAL_CLIP_GLSL}
       attribute vec4 aBlockPos;
       attribute vec4 aBlockScale;
       uniform float uTime;
       uniform float uTravelZ;
       uniform vec3 uPortalPos;
+      uniform float uPortalOpen;
       uniform int uMode;
       uniform float uCorridorRadius;
       uniform float uStretchZ;
@@ -6154,8 +6162,9 @@ function createBlocksWorld() {
         }
 
         vec3 center = vec3(xy, z);
+        float clipVis = portalClipVis(center, length(sc) * 0.5, 1.12, uPortalOpen);
         vec3 localP = position * sc;
-        vec3 worldPos = center + localP;
+        vec3 worldPos = center + localP * clipVis;
 
         vWorldPos = worldPos;
         vObjPos = localP;
@@ -6165,7 +6174,7 @@ function createBlocksWorld() {
         // Blocks deeper inside the outer megastructure walls receive deeper ambient occlusion than inner-corridor blocks
         vCorridorAO = smoothstep(38.0, 10.5, length(xy - corridor));
         vZ = z;
-        gl_Position = projectionMatrix * viewMatrix * vec4(worldPos, 1.0);
+        gl_Position = clipVis <= 0.0 ? vec4(2.0, 2.0, 2.0, 1.0) : projectionMatrix * viewMatrix * vec4(worldPos, 1.0);
       }
     `,
     fragmentShader: /* glsl */ `

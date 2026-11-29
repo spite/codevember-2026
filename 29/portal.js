@@ -6,6 +6,7 @@ import {
   InstancedBufferAttribute,
   ShaderMaterial,
   Vector2,
+  Vector3,
   Color,
   DoubleSide,
   CustomBlending,
@@ -163,6 +164,52 @@ float fbm2(vec2 p) {
 
 // Adds light without writing alpha: reflection targets read alpha as coverage
 const GLOW_BLEND = { blending: CustomBlending, blendSrc: OneFactor, blendDst: OneFactor, blendSrcAlpha: ZeroFactor, blendDstAlpha: OneFactor };
+
+// Lets a world's moving objects avoid coming out of the open portal (see portalClipVis)
+export const portalClipUniforms = {
+  uPCPortal: { value: new Vector3() },
+  uPCScale: { value: 1 },
+  uPCAge: { value: 0 },
+  uPCVerts: { value: Array.from({ length: 5 }, () => new Vector2()) },
+  uPCN: { value: 0 },
+};
+
+export const PORTAL_CLIP_GLSL = /* glsl */ `
+uniform vec3 uPCPortal;
+uniform float uPCScale;
+uniform float uPCAge;
+uniform vec2 uPCVerts[5];
+uniform int uPCN;
+
+// Distance outside the portal outline in portal-local units (negative inside); convex shapes only
+float portalClipSd(vec2 p) {
+  if (uPCN == 0) return length(p) - 1.0;
+  float d = -1e9;
+  for (int i = 0; i < 5; i++) {
+    if (i >= uPCN) break;
+    vec2 a = uPCVerts[i];
+    vec2 b = uPCVerts[i + 1 == uPCN ? 0 : i + 1];
+    vec2 e = b - a;
+    if (dot(e, e) < 1e-6) continue;
+    vec2 n = normalize(vec2(-e.y, e.x));
+    d = max(d, dot(p - a, n));
+  }
+  return d;
+}
+
+// Visibility of an object centred at c (radius r) that moves toward the camera at k times the world's speed:
+// 0 for one that was behind the portal plane when the portal appeared, sits inside its outline and would come out of
+// it before the camera arrives; it fades while the portal is still far away. open is the material's uPortalOpen
+// (0 for a world seen through a portal).
+float portalClipVis(vec3 c, float r, float k, float open) {
+  if (open <= 0.0 || uPCAge <= 0.0 || k <= 1.0) return 1.0;
+  float dNow = c.z + r - uPCPortal.z;
+  if (dNow - (k - 1.0) * uPCAge > 0.0) return 1.0;
+  if (dNow + (k - 1.0) * (-uPCPortal.z) < 0.0) return 1.0;
+  if (portalClipSd((c.xy - uPCPortal.xy) / uPCScale) * uPCScale > r) return 1.0;
+  return 1.0 - smoothstep(0.0, 40.0, uPCAge);
+}
+`;
 
 const HOT = new Color(3.0, 2.35, 1.6);
 const GOLD = new Color(1.7, 0.78, 0.2);
@@ -713,7 +760,7 @@ export function createPortalSystem() {
   let emberAcc = 0;
   let burstDone = false;
 
-  function update({ time, shapeName, openProgress, position, rotationY = 0, rotationZ = 0, nextTexture, baseScale = 15.0, targetWidth = 0, targetHeight = 0, camPos = null }) {
+  function update({ time, shapeName, openProgress, age = 0, position, rotationY = 0, rotationZ = 0, nextTexture, baseScale = 15.0, targetWidth = 0, targetHeight = 0, camPos = null }) {
     const t = clamp01(openProgress);
     const dt = lastTime === null ? 0 : Math.min(0.1, Math.max(0, time - lastTime));
     lastTime = time;
@@ -728,6 +775,7 @@ export function createPortalSystem() {
 
     const visible = t > 0.002;
     root.visible = visible;
+    portalClipUniforms.uPCAge.value = visible ? age : 0;
     if (!visible) return;
 
     if (targetWidth > 0 && targetHeight > 0) resolution.set(targetWidth, targetHeight);
@@ -738,6 +786,10 @@ export function createPortalSystem() {
     root.rotation.set(0, rotationY, rotationZ);
     root.scale.setScalar(scale);
     timeUniform.value = time;
+    portalClipUniforms.uPCPortal.value.copy(position);
+    portalClipUniforms.uPCScale.value = scale;
+    portalClipUniforms.uPCN.value = shapeUniforms.uN.value;
+    for (let i = 0; i < 5; i++) portalClipUniforms.uPCVerts.value[i].copy(shapeUniforms.uVerts.value[i]);
 
     const draw = traceProgress(t);
     const closeP = clamp01((t - T.close[0]) / (T.close[1] - T.close[0]));

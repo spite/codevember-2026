@@ -12,7 +12,7 @@ Each portal opens from a blazing spark into nested concentric or stepped geometr
 - **Pointer**: Subtle flight parallax & banking
 - **Hold Click / Space**: Warp boost (accelerates flight, widens FOV, intensifies radial blur and streaks)
 - **N**: Force-open the next portal immediately
-- **M**: Toggle procedural WebAudio soundscape (per-world drone + Doppler portal crossing)
+- **M** / sound button: Toggle the soundtrack (the procedural drone soundscape is a separate GUI checkbox, off by default)
 - **R**: Randomize seed / next sequence
 - **GUI**: Scene selector/lock, portal shape selector, flight speed, portal cadence, and bloom/blur controls
 
@@ -21,3 +21,4 @@ Each portal opens from a blazing spark into nested concentric or stepped geometr
 - **Precalculated 3D fluid nebula**: Runs 52 steps of the shared `SmokeGrid` Navier-Stokes solver (`48³` atlas) at startup with an advected warm/cool gas field, then raymarches the 3D fluid atlas in world space for parallax fly-through nebula filaments.
 - **Physical Gerstner ocean & cratered asteroids**: 6-wave trochoidal Gerstner ocean with analytical normals, backlit subsurface crest translucency, Schlick Fresnel reflections, and lacy crest foam; 3 procedural triaxial asteroid archetypes with planar fractures, impact craters, and screen-space regolith micro-bump.
 - **Pixel-seamless dual-world portal crossing**: Synchronized C¹ camera trajectory, matched next-world state, and depth-tested HDR aperture projection with zero artificial flash hiding the transition.
+- **Soundtrack**: `sound/soundtrack.mp3` ("Epic Sci-Fi Cinematic Track", 2:50, looped). It downloads as a load step and starts only once the first frame is up and every world has finished compiling in the background.

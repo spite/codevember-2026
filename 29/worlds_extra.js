@@ -1400,7 +1400,7 @@ function createCloudSpiresWorld(NOISE_GLSL, createStreakField, helpers = {}) {
 
   // Pods share the bridge's anchor transform and ride its crown, rising and falling with the arch
   const bridgeVS = bridgeMat.vertexShader;
-  const anchorFn = bridgeVS.slice(bridgeVS.indexOf("      vec3 towerAnchor("), bridgeVS.indexOf("      void main() {"));
+  const anchorFn = bridgeVS.slice(bridgeVS.indexOf("vec3 towerAnchor("), bridgeVS.indexOf("void main() {"));
   const podMat = new ShaderMaterial({
     uniforms: {
       uTime: bridgeMat.uniforms.uTime,
