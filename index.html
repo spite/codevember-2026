@@ -270,6 +270,7 @@
         [27, "How Burrow Casts"],
         [28, "How Hive Grows"],
         [29, "How Portal Opens"],
+        [30, "How Dissolve Crumbles"],
       ]
         .filter(([day]) => days[day - 1].title)
         .map(([day, title]) => ({ small: `Day ${day} · ${days[day - 1].prompt}`, title, href: `./${day}/explainer.html`, thumb: `screenshots/${day}.jpg` }));
