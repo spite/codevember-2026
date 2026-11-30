@@ -3,6 +3,7 @@ import { globalUniforms } from "./uniforms.js";
 import { shGLSL } from "./studio.js";
 import { shadowChunk } from "shaders/pipeline/shadow.js";
 import { giChunk } from "shaders/pipeline/gi.js";
+import { ssrChunk } from "shaders/pipeline/ssr.js";
 import { brdf } from "shaders/pipeline/brdf.js";
 import { octahedral } from "shaders/pipeline/octahedral.js";
 
@@ -211,6 +212,9 @@ float pipelineFragZ = 0.0;
 #endif
 ${shadowChunk}
 ${giChunk}
+#ifdef PIPELINE_SSR
+${ssrChunk}
+#endif
 ${brdf}
 ${octahedral}
 ${shGLSL}
@@ -476,6 +480,10 @@ void main() {
   #endif
   R = normalize(mix(R, n, alpha * alpha));
   vec3 radiance = textureLod(envMap, envRotation * R, envMapMaxLod * rough * (2.0 - rough)).rgb * envIntensity;
+  #ifdef PIPELINE_SSR
+  vec4 ssr = pipelineSSR(P, R, rough);
+  radiance = mix(radiance, ssr.rgb, ssr.a);
+  #endif
   #ifdef PIPELINE_REFLECTIONS
   // The material's own tracer (fragmentPars) replaces the environment where its reflection ray hits something.
   vec4 traced = traceReflection(P, R, rough);
@@ -502,6 +510,11 @@ void main() {
   if (pipelineDebug > 0.5) {
     int d = int(pipelineDebug + 0.5);
     color = d == 1 ? vec3(shadow) : d == 2 ? vec3(ao) : d == 3 ? gi.rgb : s.albedo;
+    #ifdef PIPELINE_SSR
+    if (d == 5) color = ssr.rgb * ssr.a;
+    #else
+    if (d == 5) color = vec3(0.0);
+    #endif
   }
 
   #ifdef OPAQUE
@@ -548,6 +561,8 @@ class PipelineMaterial extends ShaderMaterial {
       anisotropy = false,
       stochasticShadows = false,
       reflections = false,
+      ssr = false,
+      fragmentHit = false,
       ...rest
     } = params;
 
@@ -558,7 +573,6 @@ class PipelineMaterial extends ShaderMaterial {
       sheen: { value: sheen },
       sheenColor: { value: new Color(sheenColor) },
       sheenRoughness: { value: sheenRoughness },
-      fragmentHit = false,
       emissive: { value: new Color(emissive) },
       opacity: { value: opacity },
       transmission: { value: new Color(transmissionColor).multiplyScalar(transmission) },
@@ -573,6 +587,8 @@ class PipelineMaterial extends ShaderMaterial {
     if (anisotropy) baseDefines.PIPELINE_ANISOTROPY = "";
     if (stochasticShadows) baseDefines.PIPELINE_STOCHASTIC_SHADOW = "";
     if (reflections) baseDefines.PIPELINE_REFLECTIONS = "";
+    if (ssr) baseDefines.PIPELINE_SSR = "";
+    if (fragmentHit) baseDefines.PIPELINE_FRAG_HIT = "";
 
     super({
       ...rest,
@@ -584,7 +600,6 @@ class PipelineMaterial extends ShaderMaterial {
       transparent,
       side,
     });
-    if (fragmentHit) baseDefines.PIPELINE_FRAG_HIT = "";
 
     this.flatShading = flatShading;
     this.isPipelineMaterial = true;
@@ -594,6 +609,7 @@ class PipelineMaterial extends ShaderMaterial {
     this.lights = false;
     this.fog = false;
     this.instanceMotion = instanceMotion;
+    this.ssr = ssr;
     this._source = source;
     this._baseDefines = baseDefines;
     this._variants = {};
@@ -628,6 +644,7 @@ class PipelineMaterial extends ShaderMaterial {
     this.lights = false;
     this.fog = false;
     this.instanceMotion = source.instanceMotion;
+    this.ssr = source.ssr;
     this._source = source._source;
     this._baseDefines = { ...source._baseDefines };
     this._variants = {};

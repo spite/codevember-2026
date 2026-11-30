@@ -15,6 +15,7 @@ import {
   FloatType,
   UnsignedByteType,
   LinearFilter,
+  LinearMipmapLinearFilter,
   NearestFilter,
   ClampToEdgeWrapping,
   NoColorSpace,
@@ -53,9 +54,9 @@ const TIERS = {
 };
 
 const TONEMAPPERS = ["agx", "aces", "neutral", "none"];
-const DEBUG_VIEWS = ["none", "normals", "depth", "velocity", "shadow", "ao", "gi", "albedo", "clipping"];
+const DEBUG_VIEWS = ["none", "normals", "depth", "velocity", "shadow", "ao", "gi", "albedo", "reflections", "clipping"];
 // Views the material writes into the HDR target (pipelineDebug), shown untonemapped.
-const MATERIAL_DEBUG = { shadow: 1, ao: 2, gi: 3, albedo: 4 };
+const MATERIAL_DEBUG = { shadow: 1, ao: 2, gi: 3, albedo: 4, reflections: 5 };
 const FINAL_DEBUG = { normals: 1, depth: 2, velocity: 3, clipping: 5 };
 
 // useUrl false gives what "auto" picks on this device, ignoring ?quality and ?capture.
@@ -206,6 +207,15 @@ class Pipeline {
     if (this.stillSamples > 0 && !this.dof) this.dof = new DepthOfFieldPass({ aperture: 0 });
     this.lensCount = 0;
     this._stillKey = [];
+
+    // Screen-space reflections run only for materials with ssr: true; these options tune them (see uniforms.js).
+    const ssrOptions = options.ssr ?? {};
+    this.ssrRequested = !!options.ssr;
+    this.ssr = ssrOptions.enabled ?? true;
+    const ssrUniforms = { maxDistance: "ssrMaxDistance", thickness: "ssrThickness", roughnessCutoff: "ssrRoughnessCutoff", edgeFade: "ssrEdgeFade" };
+    for (const [key, name] of Object.entries(ssrUniforms)) if (ssrOptions[key] !== undefined) globalUniforms[name].value = ssrOptions[key];
+    this._ssrUsed = false;
+    this.ssrColorTarget = null;
 
     this.shadow = new ShadowPass({ mapSize: shadowOptions.mapSize });
     this.gi = new GIPass({ ...tier.gi, ...options.giOptions });
@@ -376,6 +386,8 @@ class Pipeline {
     }
     globalUniforms.resolution.value.set(w, h);
     this.hasPrevColor = false;
+    this.ssrColorTarget?.setSize(Math.max(1, w >> 1), Math.max(1, h >> 1));
+    globalUniforms.ssrColorValid.value = 0;
     this._buildBloom(w, h);
   }
 
@@ -483,9 +495,11 @@ class Pipeline {
     _box.makeEmpty();
     // Anything that changes the picture, for telling when the view holds still.
     let signature = 0;
+    let ssrUsed = false;
     scene.traverseVisible((object) => {
       if (!object.material) return;
       meshes.push(object);
+      if (!ssrUsed) ssrUsed = Array.isArray(object.material) ? object.material.some((m) => m?.ssr) : !!object.material.ssr;
       this._syncDefines(object);
       if (!object.userData.prevMatrixWorld) object.userData.prevMatrixWorld = object.matrixWorld.clone();
       else if (!object.matrixWorld.equals(object.userData.prevMatrixWorld)) signature += 1e9;
@@ -508,6 +522,7 @@ class Pipeline {
       _box.union(_meshBox);
     });
     this.sceneSignature = signature + meshes.length;
+    this._ssrUsed = ssrUsed;
   }
 
   // Pipeline-wide shader defines: a lighter getShadow fallback while the denoised shadow mask is on, and an invariant
@@ -719,10 +734,17 @@ class Pipeline {
       u.shadowMaskEnabled.value = 0;
     }
 
+    const ssr = this._ssrUsed && this.ssr;
+    u.ssrEnabled.value = ssr ? 1 : 0;
+    if (ssr && !this.giEnabled && !denoise) {
+      this.gi.renderGeometry(renderer, { depthTexture: this.depthTexture, normalVelocity: this.prepassTarget.texture, camera });
+    }
+
     // Material debug views redraw after the copy so next frame's GI still sees the beauty pass.
     const debug = u.pipelineDebug.value;
     u.pipelineDebug.value = 0;
     this._renderMain(scene, camera);
+    if (ssr) this._storeReflectionColor();
     // Nothing draws into mainTarget again before the next frame's GI reads it, except a debug view.
     this._prevColor = this.mainTarget.texture;
     if (debug > 0) {
@@ -735,6 +757,22 @@ class Pipeline {
     u.pipelineDebug.value = debug;
     if (debug > 0) this._renderMain(scene, camera);
     this.frame++;
+  }
+
+  // Half-res copy of this frame's colour with mips, for next frame's screen-space reflections.
+  _storeReflectionColor() {
+    if (!this.ssrColorTarget) {
+      this.ssrColorTarget = colorTarget(HalfFloatType, { generateMipmaps: true, minFilter: LinearMipmapLinearFilter });
+      this.ssrColorTarget.setSize(Math.max(1, this.width >> 1), Math.max(1, this.height >> 1));
+    }
+    const target = this.ssrColorTarget;
+    this.copyMaterial.uniforms.tInput.value = this.mainTarget.texture;
+    this.copyMaterial.uniforms.weight.value = 1;
+    this._pass(this.copyMaterial, target);
+    const u = globalUniforms;
+    u.ssrColor.value = target.texture;
+    u.ssrColorMaxLod.value = Math.floor(Math.log2(Math.max(target.width, target.height)));
+    u.ssrColorValid.value = 1;
   }
 
   _renderMain(scene, camera) {
@@ -1070,6 +1108,11 @@ class Pipeline {
     add("AO power", () => u.aoPower.value, (v) => (u.aoPower.value = v), 0.5, 4, 0.01);
     add("GI", () => u.giIntensity.value, (v) => (u.giIntensity.value = v), 0, 4, 0.01);
     add("GI radius", () => this.gi.radius, (v) => (this.gi.radius = v), 0.05, 4, 0.01);
+    if (this.ssrRequested) {
+      gui.addCheckbox("Reflections", this.ssr, opts((v) => (this.ssr = v)));
+      add("Reflection distance", () => u.ssrMaxDistance.value, (v) => (u.ssrMaxDistance.value = v), 0.1, 20, 0.01);
+      add("Reflection roughness", () => u.ssrRoughnessCutoff.value, (v) => (u.ssrRoughnessCutoff.value = v), 0.05, 1, 0.01);
+    }
     if (this.motionBlurAvailable) {
       gui.addCheckbox("Motion blur", this.motionBlur, opts((v) => (this.motionBlur = v)));
       add("Shutter", () => this.shutter, (v) => (this.shutter = v), 0, 0.2, 0.001);
@@ -1109,6 +1152,7 @@ class Pipeline {
     this.dof?.dispose();
     this._settleFrom?.dispose();
     this._holdFrom?.dispose();
+    this.ssrColorTarget?.dispose();
     this.gi.dispose();
   }
 }

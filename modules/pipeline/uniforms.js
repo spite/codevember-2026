@@ -64,6 +64,15 @@ export const globalUniforms = {
   occluderCount: { value: 0 },
   occluderStrength: { value: 1 },
   occluderReach: { value: 4 }, // falloff distance in radii
-  // 0 beauty, 1 shadow, 2 ao, 3 gi, 4 albedo (set by Pipeline.debug)
+  // screen-space reflections (materials with ssr: true), shaded from last frame's half-res colour
+  ssrColor: { value: null },
+  ssrColorValid: { value: 0 },
+  ssrColorMaxLod: { value: 0 },
+  ssrEnabled: { value: 1 },
+  ssrMaxDistance: { value: 4 }, // world units along the ray
+  ssrThickness: { value: 0.03 }, // how far behind a surface a crossing still hits, as a fraction of its depth
+  ssrRoughnessCutoff: { value: 0.5 },
+  ssrEdgeFade: { value: 0.08 }, // screen fraction over which hits fade out at the border
+  // 0 beauty, 1 shadow, 2 ao, 3 gi, 4 albedo, 5 reflections (set by Pipeline.debug)
   pipelineDebug: { value: 0 },
 };
