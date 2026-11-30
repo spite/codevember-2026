@@ -1,6 +1,4 @@
-// Sample-based sound (CC0 recordings from freesound.org, see README): a wind bed following the wind and gusts, granular
-// crumbling and sifting driven by how many grains come loose, a soft patter as they land, and whooshes for gusts.
-// The AudioContext is created on load and resumes on the first gesture; nothing plays before arm() (the first frame).
+// CC0 samples (see README): wind bed, granular crumble driven by the detach rate, patter of landings, gust whooshes.
 import { nativeRandom } from "modules/random.js";
 
 const SETS = { bed: 1, crumble: 3, patter: 2, gust: 3 };

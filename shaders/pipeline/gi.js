@@ -599,6 +599,9 @@ void main() {
 export const giChunk = /* glsl */ `
 #ifndef GI_CHUNK
 #define GI_CHUNK
+#ifndef PIPELINE_FRAG_Z
+#define PIPELINE_FRAG_Z gl_FragCoord.z
+#endif
 uniform sampler2D giMap;
 uniform float giEnabled;
 uniform sampler2D depthTexture;
@@ -631,7 +634,7 @@ vec3 giUnpackNormal(float v) {
 // Depth tolerance for giUpsample; widens with the pixel's own depth slope (half-res texels are 2 px
 // apart). Call it in uniform control flow (it uses derivatives).
 float giDepthTolerance() {
-  float z = giLinearDepth(gl_FragCoord.z);
+  float z = giLinearDepth(PIPELINE_FRAG_Z);
   return 0.02 * z + 2.0 * fwidth(z);
 }
 
@@ -648,7 +651,7 @@ struct GIUpsample {
 GIUpsample giUpsampleWeights(vec3 worldNormal, float zTol) {
   GIUpsample u = GIUpsample(ivec2(0), ivec2(0), ivec2(0), ivec2(0), vec4(0.0), 1.0);
   ivec2 hs = textureSize(giGeoMap, 0);
-  float z = giLinearDepth(gl_FragCoord.z);
+  float z = giLinearDepth(PIPELINE_FRAG_Z);
   // A zero normal (the no-argument overload) disables the normal weight.
   bool useN = dot(worldNormal, worldNormal) > 0.0;
   vec3 n = useN ? normalize(worldNormal) : vec3(0.0);

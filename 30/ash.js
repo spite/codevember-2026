@@ -26,11 +26,12 @@ import {
   OneFactor,
   AddEquation,
   IcosahedronGeometry,
+  OctahedronGeometry,
 } from "three";
 import { mergeVertices } from "three/addons/utils/BufferGeometryUtils.js";
 import { PipelineMaterial } from "modules/pipeline/PipelineMaterial.js";
 import { burnFieldGLSL, fluidAtlasGLSL, colorLayersGLSL, confettiGLSL } from "./burnField.js";
-import { FLOOR_Y, PALETTES, confettiUniform } from "./sculpture.js";
+import { FLOOR_Y, PALETTES, confettiUniform, sculptureFieldGLSL } from "./sculpture.js";
 
 // Live volume SDF (w) and its world-space outward normal (xyz) at a world position; w = 1 outside the volume box.
 const liveFieldGLSL = /* glsl */ `
@@ -39,10 +40,10 @@ vec4 liveField(vec3 wp) {
   vec3 t = (lp - uVolMin) / uVolSize;
   if (any(lessThan(t, vec3(0.02))) || any(greaterThan(t, vec3(0.98)))) return vec4(0.0, 1.0, 0.0, 1.0);
   float e = uVolSize / (uVolG - 1.0);
-  float d = sampleAtlas3D(tVolume, volumeUvw(lp, uVolMin, uVolSize, uVolG), uVolG, uVolTilesX, uVolTilesY).r;
-  float dx = sampleAtlas3D(tVolume, volumeUvw(lp + vec3(e, 0.0, 0.0), uVolMin, uVolSize, uVolG), uVolG, uVolTilesX, uVolTilesY).r;
-  float dy = sampleAtlas3D(tVolume, volumeUvw(lp + vec3(0.0, e, 0.0), uVolMin, uVolSize, uVolG), uVolG, uVolTilesX, uVolTilesY).r;
-  float dz = sampleAtlas3D(tVolume, volumeUvw(lp + vec3(0.0, 0.0, e), uVolMin, uVolSize, uVolG), uVolG, uVolTilesX, uVolTilesY).r;
+  float d = sampleVolume(tVolume, volumeUvw(lp, uVolMin, uVolSize, uVolG)).r;
+  float dx = sampleVolume(tVolume, volumeUvw(lp + vec3(e, 0.0, 0.0), uVolMin, uVolSize, uVolG)).r;
+  float dy = sampleVolume(tVolume, volumeUvw(lp + vec3(0.0, e, 0.0), uVolMin, uVolSize, uVolG)).r;
+  float dz = sampleVolume(tVolume, volumeUvw(lp + vec3(0.0, 0.0, e), uVolMin, uVolSize, uVolG)).r;
   vec3 g = vec3(dx, dy, dz) - d;
   vec3 n = mat3(uSculptureMatrix) * (g / max(length(g), 1e-5));
   return vec4(n, d);
@@ -153,10 +154,8 @@ uniform sampler2D tPos;
 uniform sampler2D tVel;
 uniform sampler2D tOrigin;
 uniform sampler2D tProps;
-uniform sampler2D tVolume;
+uniform highp sampler3D tVolume;
 uniform float uVolG;
-uniform float uVolTilesX;
-uniform float uVolTilesY;
 uniform vec3 uVolMin;
 uniform float uVolSize;
 uniform sampler2D tFluidVel;
@@ -224,7 +223,7 @@ void main() {
   }
 
   vec3 volUvw = clamp(volumeUvw(orig.xyz, uVolMin, uVolSize, uVolG), vec3(0.0), vec3(1.0));
-  float dustBurst = sampleAtlas3D(tVolume, volUvw, uVolG, uVolTilesX, uVolTilesY).b;
+  float dustBurst = sampleVolume(tVolume, volUvw).b;
 
   vec3 fluidVel = sampleFluidVelocity(pos);
 
@@ -291,7 +290,7 @@ void main() {
     // Updrafts carry less near the floor, so eddies there don't hold dust up for good.
     float updraft = 0.4 * smoothstep(0.0, 0.6, pos.y - floorH);
     vec3 target = air * mix(1.0, 0.7, heavy) * vec3(1.0, updraft, 1.0) - vec3(0.0, terminal, 0.0);
-    // Each grain rides the gust at its own speed, faster higher up, so the heap breaks into a rising, thinning plume.
+    // Each grain rides the gust at its own speed, faster higher up, so the heap lifts as a thinning plume.
     float gr = fract(rand * 3.7 + props.z * 0.13);
     float high = smoothstep(0.0, 1.4, pos.y - floorH);
     target += uSweepDir * (0.5 + (1.0 + 3.2 * gr) * (0.25 + 0.75 * high)) * (1.0 - 0.3 * heavy) * uSweep;
@@ -363,8 +362,7 @@ void main() {
 }
 `;
 
-// Grains a frame could show, per COUNT_BLOCK² block: in the frustum with a size the render draws (x), of which airborne
-// (y) and on the floor (z), plus all detached (w). The size terms match the render's displace().
+// Per COUNT_BLOCK² block: grains drawn in the frustum (x), of them airborne (y) and landed (z), and all detached (w).
 const COUNT_BLOCK = 16;
 const countFS = /* glsl */ `
 precision highp float;
@@ -405,10 +403,7 @@ uniform sampler2D tPos;
 uniform sampler2D tVel;
 uniform sampler2D tOrigin;
 uniform sampler2D tProps;
-uniform sampler2D tVolume;
 uniform float uVolG;
-uniform float uVolTilesX;
-uniform float uVolTilesY;
 uniform vec3 uVolMin;
 uniform float uVolSize;
 uniform sampler2D tFluidVel;
@@ -421,6 +416,8 @@ uniform float uFloorY;
 in vec2 vUv;
 out vec4 outColor;
 
+${burnFieldGLSL}
+${sculptureFieldGLSL}
 ${fluidAtlasGLSL}
 ${fluidGLSL}
 ${liveFieldGLSL}
@@ -447,7 +444,7 @@ void main() {
 
   vec3 restWorld = (uSculptureMatrix * vec4(orig.xyz, 1.0)).xyz;
   vec3 volUvw = clamp(volumeUvw(orig.xyz, uVolMin, uVolSize, uVolG), vec3(0.0), vec3(1.0));
-  vec4 vol = sampleAtlas3D(tVolume, volUvw, uVolG, uVolTilesX, uVolTilesY);
+  vec4 vol = sampleVolume(tVolume, volUvw);
   float liveSdf = vol.r;
   float ashAmt = vol.g;
   float dustBurst = vol.b;
@@ -469,6 +466,11 @@ void main() {
     bool carvedOut = eroded && liveSdf >= -0.02 + (rand - 0.5) * 0.06;
     bool mouseDusted = dustBurst > 0.08 && liveSdf >= -0.06 + (rand - 0.5) * 0.04;
     bool carvedAway = eroded && liveSdf > 0.05 + rand * 0.03;
+    // Its chip of the sculpture has broken off, leaving it in the air: it goes too, rather than hover.
+    if (liveSdf - vol.a > 0.0 && !carvedAway) {
+      vec3 fi, cg, wn;
+      carvedAway = sculptureField(orig.xyz, fi, cg, wn) > 0.004 + rand * 0.006;
+    }
     if (mouseDusted || carvedAway || (carvedOut && (shear > 0.04 || dustBurst > 0.01))) {
       state = 1.0;
     }
@@ -492,7 +494,7 @@ void main() {
 }
 `;
 
-function createAshSystem(renderer, fluid, volume, { texW = 512, texH = 256 } = {}) {
+function createAshSystem(renderer, fluid, volume, { texW = 512, texH = 256, field } = {}) {
   const count = texW * texH;
   const hasFloatRT = renderer.extensions.has("EXT_color_buffer_float");
   const rtType = hasFloatRT ? FloatType : HalfFloatType;
@@ -538,8 +540,6 @@ function createAshSystem(renderer, fluid, volume, { texW = 512, texH = 256 } = {
     tProps: { value: tProps },
     tVolume: { value: volume.texture },
     uVolG: { value: volume.G },
-    uVolTilesX: { value: volume.tilesX },
-    uVolTilesY: { value: volume.tilesY },
     uVolMin: { value: volume.box.min },
     uVolSize: { value: volume.box.size },
     tFluidVel: { value: fluid.velocityTexture },
@@ -601,6 +601,8 @@ function createAshSystem(renderer, fluid, volume, { texW = 512, texH = 256 } = {
     generateMipmaps: false,
   });
   sharedSimUniforms.tPile.value = pileRT.texture;
+  // The sculpture's live solid (sculpture.js fieldUniforms), for the position pass.
+  if (field) Object.assign(sharedSimUniforms, field);
   const depositGeo = new BufferGeometry();
   const depositUv = new Float32Array(count * 2);
   for (let i = 0; i < count; i++) {
@@ -678,8 +680,7 @@ function createAshSystem(renderer, fluid, volume, { texW = 512, texH = 256 } = {
 
   let reading = false;
   let readFailed = false;
-  // Starts an async count of the grains in the camera frustum (countFS); resolves with the counts, or null where float
-  // targets can't be read.
+  // Async count of the grains in the camera frustum (countFS); null where float targets can't be read.
   async function readCounts(camera) {
     if (!countRT || readFailed || reading) return null;
     reading = true;
@@ -731,7 +732,11 @@ function createAshSystem(renderer, fluid, volume, { texW = 512, texH = 256 } = {
     }
   }
 
-  function uploadShape(origins, props, sculptureMatrix) {
+  // bigCount: grains before the fine dust (shapes.js packs the dust last).
+  function uploadShape(origins, props, bigCount, sculptureMatrix) {
+    split = Math.min(count, Math.max(0, bigCount ?? count));
+    dustTexCoord.array.set(texCoords.subarray(split * 2));
+    dustTexCoord.needsUpdate = true;
     tOrigin.image.data.set(origins);
     tOrigin.needsUpdate = true;
     tProps.image.data.set(props);
@@ -751,6 +756,16 @@ function createAshSystem(renderer, fluid, volume, { texW = 512, texH = 256 } = {
     renderUniforms.tPos.value = posA.texture;
     renderUniforms.tPrevPos.value = posB.texture;
     renderUniforms.tVel.value = velA.texture;
+    setLive(false);
+  }
+
+  // Until the piece first erodes or is dusted no grain can show: the sim and the grain draws are skipped.
+  let live = true;
+  let split = count;
+  function setLive(v) {
+    live = v;
+    instGeo.instanceCount = v ? split : 0;
+    dustGeo.instanceCount = v ? count - split : 0;
   }
 
   // Sub-steps of at most MAX_SUB_DT, so grains move the same at low frame rates.
@@ -760,6 +775,7 @@ function createAshSystem(renderer, fluid, volume, { texW = 512, texH = 256 } = {
       renderUniforms.tPrevPos.value = posA.texture;
       return;
     }
+    if (!live) return;
     sharedSimUniforms.tVolume.value = volume.texture;
     sharedSimUniforms.uVolSize.value = volume.box.size;
     sharedSimUniforms.tFluidVel.value = fluid.velocityTexture;
@@ -797,16 +813,21 @@ function createAshSystem(renderer, fluid, volume, { texW = 512, texH = 256 } = {
     deposit();
   }
 
-  // One irregular icosahedral grain per instance; its corners and normals are jittered per grain in displace().
-  const instGeo = new InstancedBufferGeometry();
-  const ico = new IcosahedronGeometry(1, 0);
-  const icoMerged = mergeVertices(ico.deleteAttribute("normal").deleteAttribute("uv"));
-  const icoPos = icoMerged.getAttribute("position");
-  instGeo.setAttribute("position", icoPos);
-  instGeo.setAttribute("normal", icoPos);
-  instGeo.setAttribute("uv", new Float32BufferAttribute(new Float32Array(icoPos.count * 2), 2));
-  instGeo.setIndex(icoMerged.getIndex());
-  ico.dispose();
+  // One irregular grain per instance, its corners and normals jittered per grain in displace(): an icosahedron, or an
+  // octahedron for the fine dust, which is a pixel or two across.
+  const grainGeometry = (solid) => {
+    const geo = new InstancedBufferGeometry();
+    const merged = mergeVertices(solid.deleteAttribute("normal").deleteAttribute("uv"));
+    const pos = merged.getAttribute("position");
+    geo.setAttribute("position", pos);
+    geo.setAttribute("normal", pos);
+    geo.setAttribute("uv", new Float32BufferAttribute(new Float32Array(pos.count * 2), 2));
+    geo.setIndex(merged.getIndex());
+    solid.dispose();
+    return geo;
+  };
+  const instGeo = grainGeometry(new IcosahedronGeometry(1, 0));
+  const dustGeo = grainGeometry(new OctahedronGeometry(1, 0));
 
   const texCoords = new Float32Array(count * 2);
   let ptr = 0;
@@ -818,9 +839,13 @@ function createAshSystem(renderer, fluid, volume, { texW = 512, texH = 256 } = {
     }
   }
   instGeo.setAttribute("aTexCoord", new InstancedBufferAttribute(texCoords, 2));
+  const dustTexCoord = new InstancedBufferAttribute(new Float32Array(count * 2), 2);
+  dustGeo.setAttribute("aTexCoord", dustTexCoord);
   instGeo.instanceCount = count;
+  dustGeo.instanceCount = 0;
   // Only sizes the shadow fit (the mesh is never culled): the piece and the floor downwind of it.
   instGeo.boundingSphere = new Sphere(new Vector3(1, -0.1, 0.3), 2.2);
+  dustGeo.boundingSphere = instGeo.boundingSphere;
 
   const renderUniforms = {
     tPos: { value: posA.texture },
@@ -877,28 +902,27 @@ function createAshSystem(renderer, fluid, volume, { texW = 512, texH = 256 } = {
     vertex: /* glsl */ `
       vec3 displace(vec3 p, inout vec3 n) {
         vec4 ps = pipelinePrevPose ? texture(tPrevPos, aTexCoord) : texture(tPos, aTexCoord);
-        vec4 vh = texture(tVel, aTexCoord);
-        vec4 orig = texture(tOrigin, aTexCoord);
-        vec4 pr = texture(tProps, aTexCoord);
-
         vec3 center = ps.xyz;
         float state = ps.w;
+        vState = state;
+        // Most grains are still hidden: skip their other fetches.
+        if (state <= 0.04) return vec3(0.0);
+        vec4 pr = texture(tProps, aTexCoord);
         float sizeMul = pr.x;
+        #ifdef PIPELINE_SHADOW
+        // Fine dust is far below a shadow-map texel.
+        if (sizeMul < 0.28) return vec3(0.0);
+        #endif
+        vec4 vh = texture(tVel, aTexCoord);
+        vec4 orig = texture(tOrigin, aTexCoord);
         float spinSeed = pr.z;
         float rand = pr.w;
 
-        vState = state;
         vSeed = spinSeed;
         vRand = rand;
         vSizeClass = sizeMul;
         vOrigPos = orig.xyz;
         vDepth = orig.w;
-
-        if (state <= 0.04) return vec3(0.0);
-        #ifdef PIPELINE_SHADOW
-        // Fine dust is far below a shadow-map texel.
-        if (sizeMul < 0.28) return vec3(0.0);
-        #endif
 
         // Scales in on the crust and again right after detaching.
         float age = max(0.0, state - 1.0);
@@ -965,7 +989,7 @@ function createAshSystem(renderer, fluid, volume, { texW = 512, texH = 256 } = {
         float reveal = 0.0;
         float foil = 0.0;
         if (uLayerMode == 1) {
-          col = evalLayerColor(vOrigPos, vDepth, uLayerMode, uSeedOffset) * (0.8 + 0.28 * tone);
+          col = evalLayerColor(vOrigPos, vDepth, uSeedOffset) * (0.8 + 0.28 * tone);
         } else {
           col = uAshColor * (0.8 + 0.28 * tone) * mix(0.95, 1.06, fine);
           if (uLayerMode == 2) {
@@ -998,6 +1022,12 @@ function createAshSystem(renderer, fluid, volume, { texW = 512, texH = 256 } = {
   mesh.frustumCulled = false;
   mesh.castShadow = true;
   mesh.receiveShadow = true;
+  // The dust casts no shadow (displace() drops it there anyway).
+  const dustMesh = new Mesh(dustGeo, material);
+  dustMesh.frustumCulled = false;
+  dustMesh.receiveShadow = true;
+  dustMesh.userData.noShadow = true;
+  mesh.add(dustMesh);
 
   return {
     mesh,
@@ -1010,6 +1040,12 @@ function createAshSystem(renderer, fluid, volume, { texW = 512, texH = 256 } = {
     step,
     readCounts,
     readRates,
+    get live() {
+      return live;
+    },
+    set live(v) {
+      if (v !== live) setLive(v);
+    },
     get readable() {
       return hasFloatRT && !readFailed;
     },

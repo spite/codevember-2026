@@ -243,6 +243,15 @@ function makeShapeSDF(name, seedRng) {
       spin: seedRng() * Math.PI,
     });
   }
+  // Face normals of each prism, so evaluation needs no trigonometry.
+  for (const sp of spires) {
+    sp.fc = [];
+    sp.fs = [];
+    for (let k = 0; k < 6; k++) {
+      sp.fc.push(Math.cos(sp.spin + (k * Math.PI) / 3));
+      sp.fs.push(Math.sin(sp.spin + (k * Math.PI) / 3));
+    }
+  }
   // Hexagonal prism faces and the six faces of the termination, about 52 degrees off the axis.
   const tA = Math.cos(0.9), tB = Math.sin(0.9);
   return (x, y, z) => {
@@ -256,8 +265,7 @@ function makeShapeSDF(name, seedRng) {
       let hex = -1e9;
       let cap = -1e9;
       for (let k = 0; k < 6; k++) {
-        const a = sp.spin + (k * Math.PI) / 3;
-        const f = lx * Math.cos(a) + lz * Math.sin(a);
+        const f = lx * sp.fc[k] + lz * sp.fs[k];
         hex = Math.max(hex, f - sp.r);
         cap = Math.max(cap, f * tA + (ly - sp.h) * tB);
       }
@@ -328,8 +336,7 @@ function gridBounds(vals, N, o, step) {
   return { min, max };
 }
 
-// Solid crumbs the grid cuts off the main body (under a fifth of the largest piece) are cleared, so nothing floats free;
-// returns a mask of the cleared nodes, or null.
+// Clears crumbs under a fifth of the largest piece, so nothing floats free; returns a mask of them, or null.
 function dropSmallIslands(vals, G, step) {
   const N3 = G * G * G;
   const labels = new Int32Array(N3).fill(-1);
@@ -403,6 +410,7 @@ function trilinear(vals, N, fx, fy, fz, g) {
 }
 
 // Ash origins (x, y, z, depth) and props (size, buoyancy, spinSeed, rand): a third on the crust, the rest inside.
+// Fine dust is packed after the other grains (from bigCount on), so it can draw as a lighter mesh.
 function sampleVolumeParticles(vals, G, o, step, count, rng) {
   const insideCells = [];
   const surfaceCells = [];
@@ -433,6 +441,7 @@ function sampleVolumeParticles(vals, G, o, step, count, rng) {
   const surfaceShare = hasInside ? 0.32 : 1.0;
   const inv = 1 / step;
   const g = [0, 0, 0];
+  const dust = new Uint8Array(count);
 
   for (let i = 0; i < count; i++) {
     const wantSurface = hasSurface && (rng() < surfaceShare || !hasInside);
@@ -474,6 +483,7 @@ function sampleVolumeParticles(vals, G, o, step, count, rng) {
     const rClass = rng();
     let size, buoyancy;
     if (rClass < 0.58) {
+      dust[i] = 1;
       size = 0.08 + Math.pow(rng(), 1.4) * 0.18;
       buoyancy = 0.95 + rng() * 0.4;
     } else if (rClass < 0.88) {
@@ -491,7 +501,16 @@ function sampleVolumeParticles(vals, G, o, step, count, rng) {
     props[i4 + 2] = rng() * 6.2831853;
     props[i4 + 3] = rng();
   }
-  return { origins, props };
+  const sortedOrigins = new Float32Array(count * 4);
+  const sortedProps = new Float32Array(count * 4);
+  let bigCount = 0;
+  for (let i = 0; i < count; i++) bigCount += 1 - dust[i];
+  for (let i = 0, big = 0, fine = bigCount; i < count; i++) {
+    const to = (dust[i] ? fine++ : big++) * 4;
+    sortedOrigins.set(origins.subarray(i * 4, i * 4 + 4), to);
+    sortedProps.set(props.subarray(i * 4, i * 4 + 4), to);
+  }
+  return { origins: sortedOrigins, props: sortedProps, bigCount };
 }
 
 // Lowest point of a piece: it hovers 0.42 over the floor (sculpture.js FLOOR_Y = -1.06).
@@ -525,10 +544,10 @@ function buildShapeData({ name, key, G, count, probeRes = 48 }, progress = () =>
   const boundaryInside = probeInside + countBoundaryInside(vals, G);
   progress(0.75);
 
-  const { origins, props } = sampleVolumeParticles(vals, G, o, step, count, rng);
+  const { origins, props, bigCount } = sampleVolumeParticles(vals, G, o, step, count, rng);
   progress(0.85);
   const surface = (x, y, z) => sdf(x, y - yOffset, z);
-  return { vals, surface, dropped, o, center, bound, seedOffset, rotationY, origins, props, boundaryInside };
+  return { vals, surface, dropped, o, center, bound, seedOffset, rotationY, origins, props, bigCount, boundaryInside };
 }
 
 export { SHAPE_NAMES, makeShapeSDF, buildShapeData };

@@ -18,6 +18,7 @@ import {
   onPause,
   randomize,
   loadSeed,
+  setPixelRatioScale,
 } from "common";
 import { getSeed } from "modules/random.js";
 import { GUI } from "guspira";
@@ -30,6 +31,7 @@ import {
   Plane,
   Raycaster,
   BufferGeometry,
+  BoxGeometry,
   Float32BufferAttribute,
   Color,
 } from "three";
@@ -46,6 +48,7 @@ import {
   setConfettiPalette,
   createSculptureMaterial,
   createBackdropMaterial,
+  fieldUniforms,
 } from "./sculpture.js";
 import { createVolumeSystem } from "./volume.js";
 import { createFluidSolver } from "./fluid.js";
@@ -83,10 +86,9 @@ const KEY_DIRECTION = new Vector3(-0.62, 0.84, 0.44);
 const IGNITE_MODES = ["windward", "bottom", "top", "center", "organic"];
 const LAYER_MODES = ["none", "strata", "confetti"];
 const mobile = /Mobi|Android|iPhone|iPad/.test(navigator.userAgent) || matchMedia("(pointer: coarse)").matches;
-// Phones that report little memory or few cores start on the low tier; ?quality= (the Quality setting) overrides.
+// Phones with little memory or few cores start on the low tier.
 const lowEnd = mobile && ((navigator.deviceMemory ?? 8) <= 4 || (navigator.hardwareConcurrency ?? 8) <= 4);
-// Per shape, fixed at its build: the dissolve mode it always uses, how much of the wind reaches it, and how far its
-// flakes start down along its surface.
+// Per shape: its fixed dissolve mode, the share of the wind it gets, and how far down its surface flakes launch.
 const SHAPE_TRAITS = { crystal: { ignite: "top", wind: 0.3, launchDown: 0.8 } };
 const NO_TRAITS = { ignite: null, wind: 1, launchDown: 0 };
 
@@ -141,13 +143,9 @@ const pipeline = new Pipeline(renderer, {
   },
 });
 
-// skinRes: nodes per edge of the fine skin that draws the untouched surface (skin.js).
-const VOL_OPTS = {
-  low: { G: 32, tilesX: 8, tilesY: 4, skinRes: 64 },
-  medium: { G: 40, tilesX: 8, tilesY: 5, skinRes: 96 },
-  high: { G: 48, tilesX: 8, tilesY: 6, skinRes: 128 },
-  capture: { G: 48, tilesX: 8, tilesY: 6, skinRes: 144 },
-}[pipeline.quality] ?? { G: 48, tilesX: 8, tilesY: 6, skinRes: 128 };
+// The erosion runs on the same coarse grid on every tier, so a piece dissolves alike everywhere; hiRes is the bake
+// of the untouched shape the sculpture shader marches.
+const VOL_OPTS = { G: 48, hiRes: { low: 64, medium: 96, high: 128, capture: 160 }[pipeline.quality] ?? 128 };
 
 const ASH_DIMS = {
   low: { texW: 256, texH: 128 },
@@ -181,6 +179,8 @@ const cycle = { phase: "hold", t: 0, appear: 1, boost: 1, sweepDir: new Vector3(
 // The pending change ({ kind: "random" | "seed" | "replay", seed, look, done }) and one asked for after its swap.
 let request = null;
 let queued = null;
+// Cycle time of the last grain-count readback (pollGrains).
+let grainsAskedAt = -Infinity;
 let dissolveLevel = 0;
 let gustPulse = 0;
 let seedOffset = 0;
@@ -189,11 +189,16 @@ let currentShapeKey = "";
 let shownSeed = getSeed();
 let traits = NO_TRAITS;
 
-const volume = createVolumeSystem(VOL_OPTS);
+const volume = createVolumeSystem({ renderer, ...VOL_OPTS });
 // Below this fraction of its solid nodes, a piece counts as gone.
 const SOLID_GONE = 0.001;
 const fluid = createFluidSolver(renderer, volume, pipeline.quality);
-const ash = createAshSystem(renderer, fluid, volume, ASH_DIMS);
+// The live solid's uniforms, shared by the sculpture's march and the grains.
+const field = fieldUniforms();
+field.tVolume.value = volume.texture;
+field.tNear.value = volume.nearTexture;
+field.uBoxMin.value = volume.box.min;
+const ash = createAshSystem(renderer, fluid, volume, { ...ASH_DIMS, field });
 haze = new HazePass(renderer, fluid, pipeline.quality);
 fadeIn = new FadeInPass(renderer);
 
@@ -216,7 +221,7 @@ const pace = { settle: 1.5, heap: 0.5, fadeAfter: 2.4 };
 const changing = () => request !== null || changing.inCycle();
 changing.inCycle = () => ["sweep", "build", "enter"].includes(cycle.phase);
 
-// Every change of piece (R, the button, auto change, a seed, D) goes through here; the randomize itself waits for the swap.
+// Every change of piece goes through here; the randomize itself waits for the swap.
 function requestChange(r) {
   if (cycle.phase === "build" || cycle.phase === "enter") {
     // After the swap: the next change starts once the new piece is fully in.
@@ -245,11 +250,11 @@ function replay() {
   changeRequest("replay");
 }
 
-addKey("KeyG", "gust of wind", () => triggerGust(1.8));
-addKey("KeyD", "replay dissolve", () => replay());
+addKey("KeyG", "blow a gust", () => triggerGust(1.8));
+addKey("KeyD", "replay the dissolve", () => replay());
 addKey("KeyM", "toggle sound", () => toggleSound());
 
-const gui = new GUI(setDay(), document.querySelector("#gui-container"), { expanded: true });
+const gui = new GUI(setDay(), document.querySelector("#gui-container"), { expanded: false });
 gui.addSelect("Studio", params.studio, STUDIO_NAMES, { randomizable: false });
 gui.addSelect("Shape", params.shape, SHAPE_NAMES);
 gui.addSelect("Material", params.palette, PALETTE_NAMES);
@@ -306,8 +311,8 @@ pipeline.addGUI(gui);
 gui.addSeparator();
 gui.addText(keysHelp());
 showHint(
-  "Move cursor over shape to dust it off · Drag to orbit · Space pause & inspect · G gust · D replay",
-  "Drag across the shape to dust it · drag around it to orbit · tap {randomize} for a new shape",
+  "Move the mouse over the shape to dissolve it · drag to orbit · G for a gust · R for a new shape",
+  "Drag your finger across the shape to dissolve it · drag around it to orbit · tap {randomize} for a new shape",
 );
 showSoundHint(() => !sound.running);
 gui.show();
@@ -382,21 +387,36 @@ cycMesh.receiveShadow = true;
 cycMesh.userData.noShadow = true;
 scene.add(cycMesh);
 
-// Meshed by volumeWorker.js: the eroded grid mesh, with the fine skin of the untouched surface as its child.
-const sculptureMat = createSculptureMaterial();
-const sculptureMesh = new Mesh(volume.geometry, sculptureMat);
+// Raymarched within the untouched piece's bounding box (sculpture.js), which is replaced on each build.
+const sculptureMat = createSculptureMaterial({ steps: { low: 48, medium: 64 }[pipeline.quality] ?? 80, field });
+const sculptureMesh = new Mesh(new BoxGeometry(), sculptureMat);
 sculptureMesh.frustumCulled = false;
 sculptureMesh.castShadow = true;
 sculptureMesh.receiveShadow = true;
 scene.add(sculptureMesh);
-const skinMat = createSculptureMaterial({ skin: true, shared: sculptureMat.userData.uniforms });
-const skinMesh = new Mesh(volume.skinGeometry, skinMat);
-skinMesh.frustumCulled = false;
-skinMesh.castShadow = true;
-skinMesh.receiveShadow = true;
-sculptureMesh.add(skinMesh);
-sculptureMat.userData.uniforms.tVolume.value = volume.texture;
-sculptureMat.userData.uniforms.uBoxMin.value = volume.box.min;
+sculptureMat.userData.uniforms.uAabbMin.value = volume.aabb.min;
+sculptureMat.userData.uniforms.uAabbMax.value = volume.aabb.max;
+
+// Unit box corners of the proxy, refitted in place to the march bounds as the piece is eaten.
+const unitBox = sculptureMesh.geometry.attributes.position.array.slice();
+let proxyVersion = -1;
+function fitProxy() {
+  if (proxyVersion === volume.aabb.version) return;
+  proxyVersion = volume.aabb.version;
+  const { min, max } = volume.aabb;
+  const pos = sculptureMesh.geometry.attributes.position;
+  for (let i = 0; i < pos.count; i++) {
+    pos.setXYZ(
+      i,
+      min.x + (unitBox[i * 3] + 0.5) * (max.x - min.x),
+      min.y + (unitBox[i * 3 + 1] + 0.5) * (max.y - min.y),
+      min.z + (unitBox[i * 3 + 2] + 0.5) * (max.z - min.z),
+    );
+  }
+  pos.needsUpdate = true;
+  sculptureMesh.geometry.computeBoundingSphere();
+  sculptureMesh.geometry.computeBoundingBox();
+}
 
 scene.add(ash.mesh);
 
@@ -419,6 +439,7 @@ async function rebuildShape(force = false, change = true, progress = null) {
   if (built.boundaryInside > 0) console.warn(`Dissolve: ${name} has ${built.boundaryInside} boundary voxels inside the solid`);
 
   traits = SHAPE_TRAITS[name] ?? NO_TRAITS;
+  sculptureMat.userData.uniforms.tOrigHi.value = volume.origTexture;
   seedOffset = built.seedOffset;
   sculptureMesh.rotation.set(0, built.rotationY, 0);
   sculptureMesh.updateMatrixWorld(true);
@@ -427,7 +448,7 @@ async function rebuildShape(force = false, change = true, progress = null) {
 
   const rad = (params.windAngle() * Math.PI) / 180;
   fluid.reset(new Vector3(Math.cos(rad), 0, Math.sin(rad)).normalize(), params.wind() * traits.wind);
-  ash.uploadShape(built.origins, built.props, sculptureMesh.matrixWorld);
+  ash.uploadShape(built.origins, built.props, built.bigCount, sculptureMesh.matrixWorld);
 
   dissolveLevel = 0;
   gustPulse = 0;
@@ -480,8 +501,7 @@ function syncMaterialColors() {
   haze.ashColor.copy(easedColors.ash);
 }
 
-// Cursor: dusts the piece, stirs the air and kicks up settled ash. Events only store where it is; its motion is
-// integrated once a frame. A touch that lands on the piece dusts along its drag instead of orbiting.
+// Cursor: dusts the piece, stirs the air and kicks up settled ash; a touch on the piece dusts instead of orbiting.
 const raycaster = new Raycaster();
 const pointerNDC = new Vector2();
 const dragPlane = new Plane();
@@ -610,6 +630,38 @@ controls.maxPolarAngle = Math.PI * 0.51;
 controls.enableDamping = true;
 onResize((w, h, dpr) => pipeline.setSize(w, h, dpr));
 
+// Render scale: high-DPR screens draw at most MAX_DPR device pixels per CSS pixel, and less if frames run slow.
+const query = new URLSearchParams(location.search);
+const deviceDpr = query.has("size") ? 1 : Math.min(window.devicePixelRatio, parseFloat(query.get("dpr")) || 2);
+const MAX_DPR = { capture: Infinity, high: 1.5, medium: 1.25, low: 1 }[pipeline.quality] ?? 1.5;
+const renderScale = {
+  scale: Math.min(1, MAX_DPR / deviceDpr),
+  // Recordings and fixed-size renders keep a fixed resolution.
+  adaptive: !["capture", "size", "w", "dpr"].some((k) => query.has(k)),
+  floor: Math.min(1, Math.max(0.75, deviceDpr * 0.5) / deviceDpr),
+  gaps: [],
+  last: 0,
+  since: 0,
+};
+setPixelRatioScale(renderScale.scale);
+// Steps the scale down (never up, so it can't oscillate) while the median frame stays under ~45 fps.
+function adaptRenderScale(nowMs) {
+  const r = renderScale;
+  const gap = r.last ? nowMs - r.last : 0;
+  r.last = nowMs;
+  if (!r.adaptive || r.scale <= r.floor || document.hidden || gap <= 0 || gap > 250) return;
+  r.since += gap;
+  r.gaps.push(gap);
+  if (r.gaps.length < 90) return;
+  const sorted = r.gaps.sort((a, b) => a - b);
+  const median = sorted[sorted.length >> 1];
+  r.gaps.length = 0;
+  if (r.since < 3000 || median < 22) return;
+  r.since = 0;
+  r.scale = Math.max(r.floor, r.scale * 0.85);
+  setPixelRatioScale(r.scale);
+}
+
 let initialized = false;
 let swapping = false;
 onRandomize(() => {
@@ -617,8 +669,7 @@ onRandomize(() => {
     gui.randomizeAll();
     return;
   }
-  // Called from outside the change cycle (console randomize() or loadSeed()): the piece keeps its look and this
-  // seed is replayed at the next swap.
+  // From outside the change cycle (console randomize(), loadSeed()): this seed is replayed at the next swap.
   const before = params.$snapshot(params.$keys);
   gui.randomizeAll();
   params.$apply(before);
@@ -769,6 +820,7 @@ window.app = {
 function setPhase(phase) {
   cycle.phase = phase;
   cycle.t = 0;
+  grainsAskedAt = -Infinity;
   if (phase === "dissolving") cycle.boost = 1;
 }
 
@@ -793,8 +845,10 @@ function showPieceNow() {
 let grains = null;
 let grainsPending = false;
 function pollGrains() {
-  if (grainsPending) return;
+  // About 8 a second: each readback flushes the GPU queue while it waits, which is costly on Metal.
+  if (grainsPending || cycle.t - grainsAskedAt < 0.12) return;
   grainsPending = true;
+  grainsAskedAt = cycle.t;
   const phase = cycle.phase;
   ash.readCounts(camera).then((c) => {
     grainsPending = false;
@@ -944,6 +998,7 @@ function stepSoundRates(dt) {
 render(({ time, dt, frame }) => {
   if (frame === 0) sound.arm();
   const nowMs = performance.now();
+  adaptRenderScale(nowMs);
   const wallDt = Math.min(0.1, Math.max(0.001, (nowMs - prevWallMs) / 1000));
   prevWallMs = nowMs;
 
@@ -1042,16 +1097,16 @@ render(({ time, dt, frame }) => {
       launchDown: traits.launchDown,
     };
 
-    // The haze settles out once the piece is gone, and clears with the sweep.
-    // It thins as the last of the piece goes, so it's about gone before the sweep.
+    // The haze thins as the last of the piece goes and clears with the sweep.
     const hazeTarget = cycle.phase === "dissolving" ? 2.5 * Math.min(1, Math.max(0, (volume.state.solid - 0.02) / 0.15)) : 0;
     const hazeTau = hazeTarget > haze.strength ? 0.6 : cycle.phase === "sweep" ? 0.4 : 0.8;
     haze.strength += (hazeTarget - haze.strength) * (1 - Math.exp(-dt / hazeTau));
-    // The decay never reaches 0 by itself, and the march runs while strength > 0.
+    // Snapped to 0, since the march runs while strength > 0.
     if (hazeTarget === 0 && haze.strength < 0.01) haze.strength = 0;
 
     volume.step(dt, simState);
     fluid.step(dt, time, simState);
+    if (!ash.live && (volume.state.dry || volume.state.solid < 1 || brushing || dissolveLevel > 0)) ash.live = true;
     ash.step(dt, time, simState);
 
     if (sound.active) stepSoundRates(dt);
@@ -1063,12 +1118,17 @@ render(({ time, dt, frame }) => {
     });
   }
 
-  const cutStep = volume.box.size / (volume.G - 1);
-  sculptureMat.userData.uniforms.uVolDims.value.set(volume.G, volume.tilesX, volume.tilesY, volume.box.size);
-  sculptureMat.userData.uniforms.uCut.value.set(0.12 * cutStep, 0.25 * cutStep, 0.55 * cutStep);
-  skinMesh.visible = volume.state.skin;
-  sculptureMat.userData.uniforms.uDry.value = volume.state.dry ? 1 : 0;
-  sculptureMat.userData.uniforms.uRot.value.setFromMatrix4(sculptureMesh.matrixWorld);
+  const su = sculptureMat.userData.uniforms;
+  fitProxy();
+  sculptureMesh.updateMatrixWorld();
+  su.uVolDims.value.set(volume.G, volume.hiRes, 0, volume.box.size);
+  su.uOutside.value = (0.05 * volume.box.size) / (volume.hiRes - 1);
+  su.uDry.value = volume.state.dry ? 1 : 0;
+  su.uGone.value = volume.state.solidNodes === 0 ? 1 : 0;
+  su.uRot.value.setFromMatrix4(sculptureMesh.matrixWorld);
+  su.uInvModel.value.copy(sculptureMesh.matrixWorld).invert();
+  // Soft silhouettes need MSAA samples to cover.
+  su.uPixelAngle.value = pipeline.msaa > 0 ? (2 * Math.tan((camera.fov * Math.PI) / 360)) / Math.max(1, pipeline.height ?? renderer.domElement.height) : 0;
   const layerIdx = Math.max(0, LAYER_MODES.indexOf(params.layers()));
   sculptureMat.userData.uniforms.uLayerMode.value = layerIdx;
   ash.uniforms.uLayerMode.value = layerIdx;

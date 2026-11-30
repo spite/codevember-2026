@@ -1,5 +1,4 @@
-// Fine dust haze: marches the wind grid's dust density (fluid.js, w) along each pixel's ray, in front of the scene.
-// The march runs at half resolution; a depth-aware upsample composites it over the full-resolution image.
+// Dust haze: a half-res march of the wind grid's dust density, upsampled by depth over the frame.
 import { WebGLRenderTarget, RawShaderMaterial, GLSL3, Mesh, Scene, OrthographicCamera, BufferGeometry, BufferAttribute, HalfFloatType, NearestFilter, NoColorSpace, Color, Matrix4, Vector2, Vector3 } from "three";
 import { fullscreenVertex } from "shaders/pipeline/copy.js";
 import { globalUniforms } from "modules/pipeline/uniforms.js";
@@ -129,8 +128,7 @@ void main() {
 }
 `;
 
-// A new piece fades in as a cross-fade of the whole lit frame (piece, shadow, AO) over the empty studio kept from
-// just before it.
+// A new piece fades in as a cross-fade of the whole lit frame over the empty studio kept from just before it.
 class FadeInPass {
   constructor(renderer) {
     this.renderer = renderer;

@@ -17,12 +17,10 @@ const MIN_STEP = 1 / 75;
 const MAX_STEP = 1 / 30;
 
 const UNIFORMS_GLSL = /* glsl */ `
-uniform sampler2D tVolume;
+uniform highp sampler3D tVolume;
 uniform vec3 uVolMin;
 uniform float uVolSize;
 uniform float uVolG;
-uniform float uVolTilesX;
-uniform float uVolTilesY;
 uniform mat4 uInvSculpture;
 uniform vec3 uOmega;
 uniform vec3 uWindDir;
@@ -55,7 +53,7 @@ void main() {
   vec3 t = (lp - uVolMin) / uVolSize;
   float sd;
   if (all(greaterThan(t, vec3(0.01))) && all(lessThan(t, vec3(0.99)))) {
-    sd = sampleAtlas3D(tVolume, volumeUvw(lp, uVolMin, uVolSize, uVolG), uVolG, uVolTilesX, uVolTilesY).r - 0.03;
+    sd = sampleVolume(tVolume, volumeUvw(lp, uVolMin, uVolSize, uVolG)).r - 0.03;
   } else {
     sd = max(length(max(abs(t - 0.5) - 0.49, 0.0)) * uVolSize, 0.05);
   }
@@ -132,12 +130,12 @@ void main() {
   float dust = a.w * exp(-dt * uDecay);
   if (solid.w < 0.25) {
     vec3 lp = (uInvSculpture * vec4(p, 1.0)).xyz;
-    vec4 vol = sampleAtlas3D(tVolume, volumeUvw(lp, uVolMin, uVolSize, uVolG), uVolG, uVolTilesX, uVolTilesY);
+    vec4 vol = sampleVolume(tVolume, volumeUvw(lp, uVolMin, uVolSize, uVolG));
     // Just outside the eroded front, where ash has dried: the band moves inward as the piece crumbles.
     float front = smoothstep(0.0, 0.05, vol.r) * (1.0 - smoothstep(0.08, 0.22, vol.r));
     dust += dt * uEmission * (vol.g * front + vol.b);
   }
-  // Kept faint: confinement grows with density, up to 1.3x here.
+  // Capped, since confinement grows with density.
   fragColor = vec4(vel, min(dust, 0.12));
 }
 `;
@@ -165,8 +163,6 @@ function createFluidSolver(renderer, volume, quality = "high") {
     uVolMin: { value: volume.box.min },
     uVolSize: { value: volume.box.size },
     uVolG: { value: volume.G },
-    uVolTilesX: { value: volume.tilesX },
-    uVolTilesY: { value: volume.tilesY },
     uInvSculpture: { value: new Matrix4() },
     uOmega: { value: new Vector3() },
     uWindDir: { value: new Vector3(1, 0, 0) },

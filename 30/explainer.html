@@ -1,0 +1,725 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<script src="../modules/theme.js"></script><script src="../modules/page.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>How Dissolve Crumbles</title>
+<meta name="description" content="How Codevember 2026 day 30, Dissolve, crumbles a carved sculpture into dry ash: an SDF volume eroded in a worker and raymarched with no mesh, the exact shape cut into chips by the erosion, a front scheduled by mass, a drying band with craquelure, a smoke-grid wind with the piece as its obstacle, GPU grains that settle into a heap at the angle of repose, confetti packed inside, and sound driven by the grains themselves.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Chalk and ash greys, terracotta accent, confetti in the figures. */
+:root {
+  --bg: #ecebe8;
+  --panel: #f6f5f2;
+  --ink: #191817;
+  --muted: #625f5a;
+  --line: #d9d6d0;
+  --accent: #b8452c;
+  --accent2: #2e60c4;
+  --stage: #1c1a19;
+  --stage-ink: #b9b4ac;
+  --stage-line: #34312e;
+  --chalk: #ddd7cc;
+  --dry: #f2eee6;
+  --ash: #8e8c88;
+  --front: #f08a2a;
+  --c1: #df3b74;
+  --c2: #f2c33e;
+  --c3: #25a38c;
+  --c4: #2e60c4;
+  --glow: #f08a2a;
+  --display: "Bricolage Grotesque", "Avenir Next", "Segoe UI", system-ui, sans-serif;
+  --text: "Literata", Georgia, "Times New Roman", serif;
+  --mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #121110; --panel: #1b1a18; --ink: #ebe8e3; --muted: #a29d95; --line: #2e2c29;
+    --accent: #ec7a5c; --accent2: #7fa6ec; --stage: #0d0c0b; --stage-ink: #aaa59c; --stage-line: #2a2826;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #121110; --panel: #1b1a18; --ink: #ebe8e3; --muted: #a29d95; --line: #2e2c29;
+  --accent: #ec7a5c; --accent2: #7fa6ec; --stage: #0d0c0b; --stage-ink: #aaa59c; --stage-line: #2a2826;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--ink); font: 400 17px/1.62 var(--text); margin: 0;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 0 64px;
+}
+main { max-width: 1060px; margin: 0 auto; display: flex; flex-direction: column; gap: 72px; }
+.col { max-width: 680px; }
+h1, h2, h3 { font-family: var(--display); text-wrap: balance; margin: 0; line-height: 1.05; }
+h1 { font-weight: 800; font-size: clamp(44px, 9vw, 104px); letter-spacing: -0.035em; }
+h2 { font-weight: 700; font-size: clamp(28px, 4.4vw, 42px); letter-spacing: -0.02em; }
+h3 { font-weight: 700; font-size: 19px; letter-spacing: -0.005em; }
+p { margin: 0; }
+.prose { display: flex; flex-direction: column; gap: 16px; }
+.eyebrow { font: 600 12px/1 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.eyebrow b { color: var(--accent); font-weight: 600; }
+code, .mono { font-family: var(--mono); font-size: 0.84em; }
+code { background: color-mix(in srgb, var(--ink) 7%, transparent); padding: 0.08em 0.35em; border-radius: 3px; }
+a { color: var(--accent); }
+a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 2px; }
+section { display: flex; flex-direction: column; gap: 24px; }
+.hero { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: 40px; align-items: end; padding-top: 48px; }
+.hero .lede { font-size: 20px; line-height: 1.5; max-width: 34ch; }
+.hero-text { display: flex; flex-direction: column; gap: 24px; min-width: 0; }
+.hero h1 .glow { color: var(--accent); }
+@supports ((background-clip: text) or (-webkit-background-clip: text)) {
+  .hero h1 .glow { background: linear-gradient(100deg, var(--accent) 10%, var(--glow) 95%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+}
+.hero figure { margin: 0; position: relative; }
+.hero img { display: block; width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; border-radius: 2px; background: var(--stage); }
+.hero figcaption { font: 400 12px/1.4 var(--mono); color: var(--muted); margin-top: 8px; }
+.live { font: 600 14px/1 var(--mono); display: inline-flex; gap: 8px; align-items: center; text-decoration: none; }
+.meta { display: flex; flex-wrap: wrap; gap: 8px 20px; font: 400 13px/1.3 var(--mono); color: var(--muted); }
+.meta span b { color: var(--ink); font-weight: 600; }
+.fig { background: var(--panel); border-radius: 4px; padding: 24px; display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.fig-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 24px; align-items: baseline; }
+.fig-cap { font-size: 14.5px; line-height: 1.5; color: var(--muted); max-width: 70ch; }
+.fig canvas { display: block; width: 100%; max-width: 100%; touch-action: pan-y; border-radius: 3px; background: var(--stage); }
+.controls { display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: center; font: 400 13px/1.2 var(--mono); color: var(--muted); }
+.controls label { display: flex; gap: 10px; align-items: center; }
+.controls output { color: var(--ink); min-width: 3ch; font-variant-numeric: tabular-nums; }
+.controls select { font: 400 13px/1 var(--mono); color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 3px; padding: 5px 6px; }
+input[type="range"] { accent-color: var(--accent); width: 150px; }
+button { font: 600 13px/1 var(--mono); color: var(--bg); background: var(--ink); border: 0; border-radius: 3px; padding: 9px 14px; cursor: pointer; }
+button.ghost { background: transparent; color: var(--ink); box-shadow: inset 0 0 0 1px var(--line); }
+button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.readout { display: flex; flex-wrap: wrap; gap: 6px 22px; font: 400 13px/1.3 var(--mono); color: var(--muted); font-variant-numeric: tabular-nums; }
+.readout b { color: var(--ink); font-weight: 600; }
+.facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
+.fact { background: var(--panel); border-radius: 4px; padding: 14px 16px; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.fact b { font: 700 15px/1.2 var(--display); }
+.fact span { font-size: 14px; line-height: 1.45; color: var(--muted); }
+.fact code { font-size: 12.5px; }
+.formula { font: 400 14px/1.6 var(--mono); background: var(--panel); border-radius: 4px; padding: 14px 16px; overflow-x: auto; white-space: pre; }
+.formula .c { color: var(--muted); }
+.table-wrap { overflow-x: auto; background: var(--panel); border-radius: 4px; }
+table { border-collapse: collapse; width: 100%; font: 400 14px/1.4 var(--mono); font-variant-numeric: tabular-nums; }
+th, td { text-align: left; padding: 9px 14px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+th { font-weight: 600; color: var(--muted); font-size: 12px; letter-spacing: 0.04em; text-transform: uppercase; }
+td.num, th.num { text-align: right; }
+td.wrap { white-space: normal; min-width: 260px; }
+tr:last-child td { border-bottom: 0; }
+.swatch { display: inline-block; width: 12px; height: 12px; border-radius: 2px; vertical-align: -1px; margin-right: 3px; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink) 15%, transparent); }
+footer { font: 400 13px/1.6 var(--mono); color: var(--muted); border-top: 1px solid var(--line); padding-top: 20px; }
+@media (max-width: 760px) {
+  .hero { grid-template-columns: minmax(0, 1fr); padding-top: 28px; gap: 28px; }
+  .fig { padding: 16px; }
+  main { gap: 56px; }
+}
+.keys { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 6px 24px; font-size: 15px; line-height: 1.45; margin: 0; padding: 0; list-style: none; }
+.keys li { padding: 6px 0; border-bottom: 1px solid var(--line); }
+.keys b { font: 600 13px/1 var(--mono); }
+</style>
+</head>
+<body>
+<main>
+  <header class="hero">
+    <div class="hero-text">
+      <div class="eyebrow"><a href="../">Codevember 2026</a> · <b>Day 30</b> · Dissolve</div>
+      <h1>How Dissolve <span class="glow">crumbles</span></h1>
+      <p class="lede">A carved sculpture floats over a studio floor. A front moves through its volume: ahead of it the surface dries, bleaches and cracks; behind it the piece breaks into grains and dust that ride a simulated wind and settle into a heap downwind. About every other piece is confetti, plain outside and packed with coloured paper behind a thin shell. Then a gust sweeps the floor clean and the next piece fades in.</p>
+      <a class="live" href="./">See it live <svg viewBox="0 0 12 12" width="11" height="11" aria-hidden="true"><path d="M3 1.8v8.4c0 .5.5.8.9.5l6.6-4.2a.6.6 0 0 0 0-1L3.9 1.3c-.4-.3-.9 0-.9.5z" fill="currentColor"/></svg></a>
+    </div>
+    <figure>
+      <img src="../screenshots/30.jpg" width="1080" height="1080" alt="A carved sculpture crumbling in a dark studio, the coloured confetti packed inside it breaking out as paper chips and dust that the wind carries into a heap on the floor." fetchpriority="high" decoding="async">
+      <figcaption>A confetti piece halfway through, its chips drifting downwind onto the heap.</figcaption>
+    </figure>
+  </header>
+
+  <!-- 1. The idea -->
+  <section>
+    <div class="col prose">
+      <div class="eyebrow">The idea</div>
+      <h2>Three simulations, one volume</h2>
+      <p>Everything that happens to a piece reads from one shared object: a 48³ cube of signed distances around the sculpture, uploaded as a half-float 3D texture. A worker owns it and erodes it. The sculpture's march carves the exact shape with it, the wind grid uses it as an obstacle, the grains use it to know when to come loose and where the solid is, and the sculpture's shader uses it to know what has dried and what has been carved. Each of the four channels of that texture is one quantity: the live distance (r), how much ash the material has turned to (g), a short-lived burst where the cursor brushed it (b), and the original, untouched distance (a), so anything can measure how deep the erosion has gone by <code>live − original</code>.</p>
+      <p>The piece hovers 0.42 above the floor, its lowest point at <code>y = −0.64</code> over a floor at <code>−1.06</code>, so its shadow sits clear below it and the heap can grow underneath. The whole day is built to look like a photograph of a real object turning to dust: soft studio light, a near-black cyc, chalky dry surfaces, matte grains with their own shadows.</p>
+    </div>
+    <div class="facts">
+      <div class="fact"><b>7 shapes</b><span>Gyroid, knot, arch, vessel, toroid, coral and crystal, each a seeded distance function.</span></div>
+      <div class="fact"><b>6 materials</b><span>Alabaster, obsidian, terracotta, bronze, porcelain and basalt, each with its own dry crust and ash.</span></div>
+      <div class="fact"><b>6 confetti sets</b><span>Fiesta, candy, marigold, riso, bauhaus and metallic foil, packed inside about one piece in two.</span></div>
+      <div class="fact"><b>2 studios</b><span>A dark cyc with the key pooling on the floor and a light warm-grey paper cyc, eased between.</span></div>
+    </div>
+  </section>
+
+  <!-- 2. Shapes -->
+  <section>
+    <div class="col prose">
+      <div class="eyebrow">The forms · <b>shapes.js</b></div>
+      <h2>Seven distance fields</h2>
+      <p>Every shape is a plain JavaScript function <code>sdf(x, y, z)</code>, built from a seeded random stream (the same mulberry-style generator as <code>modules/random.js</code>, which can't load in a worker) keyed by the shape's name and the page seed. The seed also picks the piece's turn about the vertical and a <code>seedOffset</code> that shifts every noise the shaders use, so two pieces of the same shape never crack or vein alike.</p>
+      <ul class="keys">
+        <li><b>gyroid</b> · <code>sin x cos y + sin y cos z + sin z cos x</code> at a scale of about 4.3, thickened to a sheet <code>|g| − 0.66</code> and cut by an ovoid of radius 1.05 with a smooth max: a perforated shell of saddle walls.</li>
+        <li><b>knot</b> · a trefoil swept by 72 round-capped segments, the tube swelling from 0.165 to 0.27 on the outer lobes; each lookup starts from the last nearest segment and skips any whose bounding sphere is farther than the best so far.</li>
+        <li><b>arch</b> · a groin-vaulted pavilion: two crossing vaults (pointed in 65% of seeds) cut from a block on a plinth, with a cornice, a cap and an oculus over the crossing.</li>
+        <li><b>vessel</b> · an amphora profile with a lip and foot, 10 to 20 flutes and walls 0.28 thick, so erosion never pinches a thin sheet.</li>
+        <li><b>toroid</b> · a rounded band on a saddle that turns over once (70%) or three times as it goes round, swelling and thinning.</li>
+        <li><b>coral</b> · a trunk forking three ways, then in pairs over four levels, each branch a round cone leaning up toward the light, blended with a smooth min, with shallow corallite ridges.</li>
+        <li><b>crystal</b> · five to seven hexagonal quartz points with six-faced terminations about 52° off their axis, grown from a flattened, noisy matrix rock.</li>
+      </ul>
+      <p>To place a shape, the worker first probes it on a 48³ grid over ±1.5, finds the bounds of its zero crossings and shifts it so its lowest point sits at the hover height. Then it fits a cube around it with two voxels of margin, so no boundary node is ever inside the solid, and samples the real grid. Crumbs that the grid cuts off the main body (any connected part under a fifth of the largest) are cleared and remembered, so the exact bake skips them too and nothing floats free from the first frame.</p>
+    </div>
+  </section>
+
+  <!-- 3. Rendering -->
+  <section>
+    <div class="col prose">
+      <div class="eyebrow">Rendering · <b>sculpture.js, volume.js</b></div>
+      <h2>A solid with no mesh</h2>
+      <p>A grid coarse enough to erode many times a second is far too coarse to show a polished surface: rims would facet and the gyroid's notches would stair-step. So the piece is not meshed at all. It is raymarched, inside its own bounding box, from two volumes.</p>
+      <p><b>The untouched shape</b> is baked once per piece, in the worker, from the exact distance function into an R16F 3D texture over the same box: 128³ on high, 96³ on medium, 64³ on low and 160³ for captures. The exact function is evaluated only within 1.4 coarse voxels of the surface; everywhere else the coarse grid is interpolated, which keeps the bake short. The bake also records the bounds of the solid, padded by a voxel and a half, which is the box the shader marches in.</p>
+      <p><b>The erosion</b> is the coarse 48³ grid, the same size on every tier so a piece dissolves alike everywhere. After each step the worker sends back only the 8³ bricks that changed, and only their slices are re-uploaded. A second 48³ byte texture marks every node within three nodes of one the erosion has touched; elsewhere the shader skips the erosion lookups altogether.</p>
+    </div>
+    <div class="col prose">
+      <h3>Chips</h3>
+      <p>Subtracting a smooth coarse field from the exact shape would melt it. Instead the carving comes in chips. Space is divided into cells of 0.075 units around jittered points (a 2×2×2 search for the two nearest), and a sample belongs to the chip of its nearest point. The chip breaks out <b>whole</b> once the erosion depth at its <i>centre</i>, <code>live − original</code>, passes 0.03 plus a per-chip lead of ±0.02. A broken chip lowers the surface by at least that erosion depth (never less than a quarter of the scoop), plus a scoop of 0.02 that is deepest at the chip's centre, so each broken face is a shallow dish. Because a chip is all or nothing, broken faces meet the intact surface and each other in sharp stepped edges, and nothing ever shows a cut between two surfaces. A floor <code>erosion − 0.02 − 0.02</code> keeps any chip from lagging far behind, so none is left standing as a sliver.</p>
+    </div>
+    <div class="formula"><span class="c">// the live solid at p (all in sculpture space)</span>
+o     = exactShape(p)                          <span class="c">// R16F bake</span>
+if (o &gt; ε  or  no erosion near p)  return o
+g     = erosion(p) − 0.03                      <span class="c">// live − original, coarse</span>
+chip  = nearest jittered point, cell 0.075
+if (erosion(chip) − 0.03 + lead(chip) &gt; 0)
+  off = max(g + lead, 0.005) + 0.02 · max(1 − 2|p − chip|²/cell², 0)
+off   = max(off, g − 0.02 − 0.02)
+return o + off</div>
+    <div class="col prose">
+      <h3>The march</h3>
+      <p>The material is a <code>PipelineMaterial</code> on the bounding box, drawn from the inside so it still shows with the camera within it. Each fragment turns the view ray into sculpture space, clips it to the box and sphere-traces: steps are lower bounds of the distance to the solid, the larger of 0.9 × the exact shape's distance (the live solid is inside it) and the coarse live distance minus a margin, which lets empty cavities go in big steps; never less than 0.3 of a fine voxel (a whole voxel in the shadow pass). Where it crosses into the solid, it <b>bisects</b> the crossing (two to five times by pass) and finishes with a <b>secant</b> step. A crossing where the field jumps by more than its step allows is a chip's broken side, and takes the plane between the two chips as its normal; elsewhere the normal is a four-tap gradient of the exact shape plus the erosion's gradient and the scoop's. The march is capped at 80 steps on high and capture, 64 on medium and 48 on low.</p>
+      <p>Silhouettes are soft: in the main pass the march also tracks the ray's closest approach relative to the pixel's footprint, and a pixel that only grazes the surface gets partial coverage through <b>alpha to coverage</b>. The main pass starts each ray just before the depth the prepass found there, and skips pixels that neither it nor a neighbour hit, so only edge pixels march in full.</p>
+      <p>Every pipeline pass (shadow, prepass, main) writes the depth of the hit, through an opt-in <code>fragmentHit</code> in the shared <code>PipelineMaterial</code>: the material supplies <code>pipelineFragHit()</code>, which returns the hit's world and local position and its normal, and the pipeline writes its depth to <code>gl_FragDepth</code> and shades, and measures motion, from the hit instead of the box. So the shadows, AO/GI and motion vectors all see the true surface, not the box.</p>
+    </div>
+  </section>
+
+  <!-- 4. Erosion -->
+  <section>
+    <div class="col prose">
+      <div class="eyebrow">The front · <b>volumeWorker.js</b></div>
+      <h2>When each voxel's turn comes</h2>
+      <p>The dissolve is one number running from 0 to 1, at 0.095 a second times the Speed setting, so an untouched piece takes about ten and a half seconds. Each solid voxel gets a <b>threshold</b>, the point in that run where the front reaches it. It is built from three parts:</p>
+      <ul class="keys">
+        <li><b>direction</b> · by mode: <code>windward</code> projects the position on the wind (turned into the piece's own frame), from the face the wind hits to the far one; <code>bottom</code> and <code>top</code> use height; <code>center</code> the distance from the solid's centroid; <code>organic</code> has none.</li>
+        <li><b>noise</b> · a four-octave fbm of the position, normalised between its 2nd and 98th percentile over the solid, weighted 0.28 (0.85 in <code>organic</code>), plus a jitter of ±0.08 from a cellular noise about 2.6 voxels across, so the front breaks the piece into chunks rather than shaving it.</li>
+        <li><b>support</b> · how far a voxel is, through the solid, from its piece's deepest core (a breadth-first walk from every node within 80% of the deepest distance), normalised to 1 at the farthest tip. Thresholds are pulled 45% of the way toward <code>1 − reach</code> (80% for coral), so tips go before what holds them up and the piece never leaves a hanging overhang. <code>center</code> skips this.</li>
+      </ul>
+      <p>Then the thresholds are made <b>even by mass</b>: about six thousand solid nodes are sampled once per shape, their thresholds are binned into a 128-bin histogram every step, and the cumulative share replaces the raw value. Whatever the shape and mode, the front eats the same fraction of the solid per second, so a thin knot lasts as long as a bulky vessel. A voxel's turn comes at <code>dissolve = 0.08 + 0.87 · cdf(threshold)</code>.</p>
+    </div>
+    <div class="fig">
+      <div class="fig-head"><h3>The front through a slice</h3><div class="readout" id="erRead"></div></div>
+      <canvas id="erFig" aria-label="A slice through a sculpture: intact material, the pale dry band ahead of the front, and the carved-away part, for a chosen dissolve level and mode."></canvas>
+      <div class="controls">
+        <label>dissolve <input type="range" id="erD" min="0" max="1" step="0.002" value="0.45"><output id="erDo"></output></label>
+        <label>mode <select id="erM"><option value="0">windward</option><option value="1">bottom</option><option value="2">top</option><option value="3">center</option><option value="4">organic</option></select></label>
+        <label>support <input type="range" id="erS" min="0" max="0.9" step="0.05" value="0.45"><output id="erSo"></output></label>
+        <button class="ghost" id="erP">play</button>
+      </div>
+      <p class="fig-cap">A 2D version of the schedule on a slice with holes, the wind from the left. Grey is intact, pale is the dry band (it runs 0.3 of the dissolve ahead of the front, on exposed surface only), and dark is carved away. Raise the support bias and the thin arms go first; drop it and the front cuts straight across, leaving islands.</p>
+    </div>
+    <div class="col prose">
+      <h3>Carving</h3>
+      <p>Per step, every voxel with <code>b = dissolve − turn</code> past −0.3 starts to <b>dry</b>: its ash rises toward 0.34 on a smoothstep across that lead, but only where it is exposed (<code>smoothstep(−0.28, 0.04, max(d, max neighbour))</code>), so drying stays on the surface. Once <code>b</code> passes 0 the ash rises toward 1, and past 0.012 the distance is pushed outward at <code>0.3 · (0.55 + 0.9 · drive) · speed</code> units a second, where <code>drive</code> grows over the next 0.2 of the dissolve and each chunk carves at its own pace (a factor of 0.6 to 1.4) with a little grit on top, so the carved face breaks rather than melts. Near the front, a damped <b>Eikonal redistancing</b> pulls each value toward its largest neighbour minus 1.02 voxels, which keeps the field a usable distance as it is carved; the untouched piece is left alone so it holds its exact shape. Past a dissolve of 0.94 every remaining voxel is pushed out, so a run always ends empty.</p>
+      <p>The worker sub-steps whatever time has passed since its last message in steps of at most 0.04 s (up to twelve), and interpolates the dissolve level across them, so a slow frame carves the same as two fast ones. When a step changes nothing (a piece held by a manual Dissolve scrub, or a finished one), steps pause until an input changes, with a check every second. Within a step, bricks of 8³ nodes the front can't reach yet are skipped.</p>
+      <h3>Thin walls</h3>
+      <p>A wall with no thick material around it (no neighbour deeper than 0.048, about 0.8 of a voxel) can't stand as a paper-thin shell. Once it is eroded itself, or erosion reaches it from beside or below, it crumbles away at 0.35 units a second, scaled by its chunk. So a hollow is never left with an intact skin over it.</p>
+      <h3>Islands</h3>
+      <p>About ten times a second of scene time, while something is changing, the worker labels the live solid's 6-connected components. For each piece of the original shape (most shapes are one, the crystal's rock and points too), it keeps the largest live part if that part still holds some of its core (reach under 0.12) or more than 15% of the solid; anything else has been <b>cut loose</b>. A second pass labels only the solid deeper than 0.3 of a voxel, which finds cores still joined to the body by a sliver thinner than a voxel, and cuts those loose too, with the thin shell around them. Once less than 0.2% of the solid is left, all of it goes.</p>
+      <p>A cut-loose piece doesn't drop. Its nodes dry at once, then each is given a time to start crumbling: a breadth-first walk from the piece's open faces inward sets the order, and for a large piece (up to a fifth of the solid) three quarters of the order follows the front's own thresholds across it. The spread is 0.35 s plus up to 1.6 s for a large piece. Crumbling nodes move outward at <code>(1.3 + 3.5 · depth) · speed</code> a second, the open nodes around them go with them so a piece thinner than a voxel goes too, and the whole piece wears away from where it was cut, at about the front's own pace.</p>
+      <h3>Per shape</h3>
+      <p>The crystal always uses <code>top</code>, gets 30% of the wind and launches its flakes down along its own surface, so the points crumble from their tips and the flakes cascade over the facets to the floor.</p>
+    </div>
+  </section>
+
+  <!-- 5. Dry band -->
+  <section>
+    <div class="col prose">
+      <div class="eyebrow">The surface · <b>sculpture.js</b></div>
+      <h2>Drying, cracking, breaking</h2>
+      <p>The sculpture's <code>surface()</code> turns the ash amount (from the erosion texture at the hit) and the carved depth (how far the chips have lowered the surface) into three states that blend into each other.</p>
+      <p><b>Intact</b>: the material's base colour mixed with its vein colour by a four-octave fbm at a scale of 3.6, a finer vein at 12, and broad smudges at 1.6 that make the finish duller or more polished in patches. Roughness, metalness and specular come from the material, with the veins carrying their own (bronze's patina, terracotta's darker clay).</p>
+      <p><b>Dry</b>: across the band ahead of the front, <code>dryT = smoothstep(0, 0.2, ash · (0.55 + 0.9 · blotch))</code>, so it dries in patches. The colour moves to the material's own dry colour (chalk that keeps its hue, tarnish on bronze, frost on obsidian) with a ghost of its veins, the roughness to its dry roughness, and a faint dusty sheen comes in. In the later half of the band (ash 0.1 to 0.3), fine <b>craquelure</b> opens: a cellular crackle (second minus first nearest distance) at a scale of 21, the crack width growing with the ash and varying with a pore noise at 26. It is antialiased against its own pixel footprint and disappears once it would be thinner than a pixel.</p>
+      <p><b>Broken</b>: when the front arrives, the crust's plates lift off cell by cell. Each crackle cell has a random value, and the cell turns to broken material when the ash passes <code>0.36 + 0.5 · cellRandom</code>; deeper carving is broken material everywhere. It takes the ash colour with a sandy grain of two value-noise octaves at 85 and 178, roughness 0.97 and a little occlusion between the grains. Cracks only ever draw on the intact crust.</p>
+      <p>All the relief (pores and crack grooves on the crust, grain on broken faces) bends the normal with <b>analytic gradients</b> of the noises rather than screen derivatives, which would shade in 2×2 blocks; every layer fades out before its features reach pixel size, by a footprint <code>|dp/dx| + |dp/dy|</code> in object units. None of the dry detail runs until some voxel has dried, so an untouched piece shades only its veins.</p>
+    </div>
+    <div class="table-wrap"><table>
+      <thead><tr><th>material</th><th>base</th><th>dry</th><th>ash</th><th class="num">rough</th><th class="num">metal</th><th class="num">dry rough</th></tr></thead>
+      <tbody>
+        <tr><td>alabaster</td><td><span class="swatch" style="background:#ddd7cc"></span>#ddd7cc</td><td><span class="swatch" style="background:#e4ded3"></span>#e4ded3</td><td><span class="swatch" style="background:#d6d0c5"></span>#d6d0c5</td><td class="num">0.36</td><td class="num">0</td><td class="num">0.86</td></tr>
+        <tr><td>obsidian</td><td><span class="swatch" style="background:#17181b"></span>#17181b</td><td><span class="swatch" style="background:#2c2d32"></span>#2c2d32</td><td><span class="swatch" style="background:#727378"></span>#727378</td><td class="num">0.06</td><td class="num">0</td><td class="num">0.46</td></tr>
+        <tr><td>terracotta</td><td><span class="swatch" style="background:#b56345"></span>#b56345</td><td><span class="swatch" style="background:#c98a60"></span>#c98a60</td><td><span class="swatch" style="background:#c99a78"></span>#c99a78</td><td class="num">0.74</td><td class="num">0</td><td class="num">0.90</td></tr>
+        <tr><td>bronze</td><td><span class="swatch" style="background:#9a7c52"></span>#9a7c52</td><td><span class="swatch" style="background:#4f4534"></span>#4f4534</td><td><span class="swatch" style="background:#5a4c3c"></span>#5a4c3c</td><td class="num">0.30</td><td class="num">0.95</td><td class="num">0.64</td></tr>
+        <tr><td>porcelain</td><td><span class="swatch" style="background:#ebe8e2"></span>#ebe8e2</td><td><span class="swatch" style="background:#e2dfd8"></span>#e2dfd8</td><td><span class="swatch" style="background:#dedcd7"></span>#dedcd7</td><td class="num">0.09</td><td class="num">0</td><td class="num">0.80</td></tr>
+        <tr><td>basalt</td><td><span class="swatch" style="background:#46494e"></span>#46494e</td><td><span class="swatch" style="background:#6c6b68"></span>#6c6b68</td><td><span class="swatch" style="background:#8e8c88"></span>#8e8c88</td><td class="num">0.74</td><td class="num">0</td><td class="num">0.90</td></tr>
+      </tbody>
+    </table></div>
+    <div class="col prose">
+      <p>Bronze keeps 0.4 of its metalness when it tarnishes; every other dry crust is a dielectric. A change of material eases on wall-clock time, so it shows even while paused, except at a change of piece, where the hidden new piece takes its finish outright.</p>
+    </div>
+  </section>
+
+  <!-- 6. Confetti -->
+  <section>
+    <div class="col prose">
+      <div class="eyebrow">Colour layers · <b>burnField.js, sculpture.js, ash.js</b></div>
+      <h2>A piñata of paper</h2>
+      <p>In <b>confetti</b> mode the outside stays the plain material, but everything deeper than a thin shell is packed paper. The colour at a point is a band index, <code>floor(5 · noise(1.9p) + 2.8 · y + seedOffset)</code>, from two octaves of value noise, so the colours lie in wavy, tilted layers and pockets, and band <code>b</code> takes the palette's <code>(b + seedShift) mod 6</code>-th colour. Stepping through the palette in order means neighbouring bands are always different colours. Inside each band, a cellular pattern at a scale of 48 swaps 40% of its cells for chips of the other colours, faded out before they reach a pixel across.</p>
+      <p>The carved face shows it: the reveal rises over the first 0.03 of carved depth, and the paper is satin (roughness 0.72, specular 0.7, a soft sheen) or, for foil, crinkled metal at roughness 0.34. Every flake that comes off from deeper than 0.01 to 0.025 is paper too: the same band and the same chance of an odd chip as the face it came from, flattened to a sliver <code>1.3 × 0.07 × 1.1–1.4</code> and 1.6 times larger, so the heap becomes a colourful drift. Only the shell's outer skin crumbles grey; the haze keeps the material's ash colour.</p>
+      <p><b>Strata</b> is the quiet alternative: six sandstone, ochre and umber bands by carved depth, warped by noise, on the face and on the flakes. A randomize draws both from one number so the seeded sequence keeps its length: confetti for half the pieces, strata for one in ten, plain for the rest.</p>
+    </div>
+    <div class="table-wrap"><table>
+      <thead><tr><th>set</th><th>colours, in band order</th></tr></thead>
+      <tbody>
+        <tr><td>fiesta</td><td><span class="swatch" style="background:#df3b74"></span><span class="swatch" style="background:#f08a2a"></span><span class="swatch" style="background:#f2c33e"></span><span class="swatch" style="background:#25a38c"></span><span class="swatch" style="background:#2e60c4"></span><span class="swatch" style="background:#efe8da"></span></td></tr>
+        <tr><td>candy</td><td><span class="swatch" style="background:#ee7fa6"></span><span class="swatch" style="background:#62c7a8"></span><span class="swatch" style="background:#f5d65e"></span><span class="swatch" style="background:#9b84d8"></span><span class="swatch" style="background:#f59a6b"></span><span class="swatch" style="background:#6fb3e6"></span></td></tr>
+        <tr><td>marigold</td><td><span class="swatch" style="background:#f2981d"></span><span class="swatch" style="background:#cf2f7c"></span><span class="swatch" style="background:#6a3f9e"></span><span class="swatch" style="background:#98c13d"></span><span class="swatch" style="background:#19a3b2"></span><span class="swatch" style="background:#de3a2c"></span></td></tr>
+        <tr><td>riso</td><td><span class="swatch" style="background:#ff5c8c"></span><span class="swatch" style="background:#1f63c6"></span><span class="swatch" style="background:#ffd03b"></span><span class="swatch" style="background:#00a27a"></span><span class="swatch" style="background:#ff7a3e"></span><span class="swatch" style="background:#f1ebe1"></span></td></tr>
+        <tr><td>bauhaus</td><td><span class="swatch" style="background:#d42a2f"></span><span class="swatch" style="background:#f3bf18"></span><span class="swatch" style="background:#1d4ea1"></span><span class="swatch" style="background:#efebe2"></span><span class="swatch" style="background:#232326"></span><span class="swatch" style="background:#e0662a"></span></td></tr>
+        <tr><td>foil</td><td><span class="swatch" style="background:#e0b55e"></span><span class="swatch" style="background:#f0e9dc"></span><span class="swatch" style="background:#d9927f"></span><span class="swatch" style="background:#b2263a"></span><span class="swatch" style="background:#cfd4da"></span><span class="swatch" style="background:#1f3b73"></span> gold, rose and silver are metallic</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <!-- 7. Wind -->
+  <section>
+    <div class="col prose">
+      <div class="eyebrow">The wind · <b>fluid.js, modules/fumes/SmokeGrid.js</b></div>
+      <h2>Air that has to go around</h2>
+      <p>The wind is the shared <code>SmokeGrid</code> solver, the stable-fluids grid tiled into one 2D atlas that day 10's fumes and day 23's smoke use. Here it spans 6.8 × 6.8 units across and 5.4 up from the floor, with one extra row of cells under the floor that is solid. Each step runs the day's own passes inside the solver's loop:</p>
+      <ul class="keys">
+        <li><b>obstacle</b> · each cell samples the live volume through the piece's inverse transform: its distance minus 0.03 is the solid, and its velocity is the spin's <code>ω × p</code>, so the air is dragged round by a turning piece. As holes open, air pours through them.</li>
+        <li><b>advect</b> · semi-Lagrangian; a trace that leaves the grid takes the prevailing wind, with a boundary layer from 25% at the floor to full speed about a metre up, and an unsteady shear of three value noises scrolling with the wind, so the piece sheds a wake.</li>
+        <li><b>forces</b> · a gentle pull toward the prevailing wind at <code>0.35 + 0.75 · gust</code> a second, the cursor's jet, a swirl and lift where the cursor stirs the floor, a speed cap of 9, and dust: density is given off just outside the eroded front, where ash has dried, and decays at 0.35 a second.</li>
+        <li><b>confinement and pressure</b> · vorticity confinement of <code>1.6 + 2.8 · Vorticity</code> (stronger where there is dust) puts back the swirl the coarse grid smears out; Jacobi iterations make the flow divergence-free around the obstacle.</li>
+      </ul>
+      <p>The grid steps on a fixed clock, 1/75 to 1/30 s a step and at most two a frame, whatever the frame rate. The wind blows at 0.55 by default (a randomize picks 0.35 to 0.75) from a fixed angle of 15°. On top, <b>natural gusts</b> come and go as <code>max(0, sin 0.55t · sin(1.37t + 1.2))³ · 0.75 · wind</code>, and <b>G</b> adds a pulse of 1.8 that decays at <code>e^(−1.15 t)</code>. Other shaders sample the grid with a world-space lookup; outside the box they fall back to the same analytic boundary-layer wind.</p>
+    </div>
+  </section>
+
+  <!-- 8. Grains -->
+  <section>
+    <div class="col prose">
+      <div class="eyebrow">The grains · <b>ash.js</b></div>
+      <h2>Dust, grains, crumbs and chunks</h2>
+      <p>Every grain is a texel in a pair of float textures, position and velocity, ping-ponged each step. At build time the worker gives each one an origin in the piece (a third on the crust, projected to within 0.085 of a voxel under the surface, the rest anywhere inside) and a size class. A grain's state in the position's alpha is below 1 while attached: it fades in on the crust where the surface has dried, and detaches when the front has carved past its origin (staggered over a small band by its own random value), when the cursor dusts it, or when its spot is carved and the air there is moving.</p>
+    </div>
+    <div class="table-wrap"><table>
+      <thead><tr><th>class</th><th class="num">share</th><th class="num">size</th><th class="num">buoyancy</th><th>does</th></tr></thead>
+      <tbody>
+        <tr><td>fine dust</td><td class="num">58%</td><td class="num">0.08–0.26</td><td class="num">0.95–1.35</td><td class="wrap">drifts far, hangs, follows every eddy; too small for the shadow map</td></tr>
+        <tr><td>small grains</td><td class="num">30%</td><td class="num">0.24–0.51</td><td class="num">0.6–0.95</td><td class="wrap">most of the visible stream and the heap</td></tr>
+        <tr><td>crumbs</td><td class="num">10%</td><td class="num">0.5–1.0</td><td class="num">0.3–0.6</td><td class="wrap">drop near the base</td></tr>
+        <tr><td>chunks</td><td class="num">2%</td><td class="num">0.9–1.45</td><td class="num">0.15–0.3</td><td class="wrap">fall almost straight down, roll on the heap</td></tr>
+      </tbody>
+    </table></div>
+    <div class="col prose">
+      <p>Size is a multiplier on the grain radius of 0.015 (times the Ash size setting). From buoyancy, <code>heavy = clamp((1.3 − buoyancy) / 1.05)</code>. At the moment it comes loose a grain is <b>launched</b>: with the local air, a push downwind, a random kick, and a push out along the live surface's normal so flakes from the windward face don't blow back into the solid. Airborne, it eases toward a target velocity:</p>
+    </div>
+    <div class="formula">target   = air · mix(1, 0.7, heavy) · (1, updraft, 1) − (0, terminal, 0)
+terminal = gravity · mix(0.35, 1.9, heavy²) · (0.5 + rand)
+v       += (target − v) · min(1, rate · dt),   rate = mix(7, 2, heavy)
+<span class="c">// updraft = 0.4 · smoothstep(0, 0.6, height): eddies near the floor can't hold dust up</span></div>
+    <div class="fig">
+      <div class="fig-head"><h3>Where each class lands</h3><div class="readout" id="grRead"></div></div>
+      <canvas id="grFig" aria-label="Side view: paths of the four grain classes released from the piece into the wind, falling to the floor at different distances downwind."></canvas>
+      <div class="controls">
+        <label>wind <input type="range" id="grW" min="0" max="1.5" step="0.01" value="0.55"><output id="grWo"></output></label>
+        <label>gravity <input type="range" id="grG" min="0.3" max="2" step="0.02" value="1"><output id="grGo"></output></label>
+      </div>
+      <p class="fig-cap">The airborne update above, integrated from a release 1.2 units over the floor, with the boundary-layer wind and no eddies. Fine dust carries furthest and hangs longest; chunks land almost under the piece. In the page, eddies and the gusts carry the dust much further. A randomize makes about one piece in four light (gravity 0.3 to 0.6), so its dust hangs and spreads.</p>
+    </div>
+    <div class="col prose">
+      <p>The air a grain feels is the grid's velocity, except in the cells hugging the solid, which carry only the spin: there it is mixed toward the open wind over three cells of distance. Grains also wander a little on their own and, close to the solid, lose any velocity into it and get pushed back out, so nothing passes through the piece. The update is sub-stepped at most 1/30 s (up to four), so grains move the same at any frame rate.</p>
+      <h3>Drawing them</h3>
+      <p>Each grain is one instance of an icosahedron whose twelve corners are pushed in, out and sideways by a hash of the grain, then flattened into a chip or left as a lump, so no two look alike. It holds a random pose, and once airborne it tumbles (small grains faster) on its age, which runs at 0.3 a second. Fast grains stretch along their velocity; landed grains slump to 45% of their height. Grains scale in as they detach, fade with age between 5.5 and 10.5 s in the air, and fade with distance past 4.2 units from the centre. They render through the photographic pipeline, with velocity for motion and their own cast shadows. The fine dust, a pixel or two across, is packed last in the grain textures and drawn as a separate, lighter mesh of jittered octahedra that casts no shadow; the larger grains below a size of 0.28 skip the shadow pass too, being far below a shadow-map texel. Until the piece first erodes or is dusted, no grain can show, so the simulation and both grain draws are skipped.</p>
+    </div>
+  </section>
+
+  <!-- 9. Heap -->
+  <section>
+    <div class="col prose">
+      <div class="eyebrow">The heap · <b>ash.js</b></div>
+      <h2>Drifts at the angle of repose</h2>
+      <p>The floor has a height map: a 128² float target over ±4.5 units. Every step, every landed grain is splatted into it as a 3-pixel Gaussian point, additively, weighted by its area (<code>size²</code>); the sum times a scale (normalised by the grain count, so a heap is as tall on any tier) and capped at 0.5 is the heap's height. Where float blending is available the sums stay in full float, since half-float sums drop the light grains once a heap is tall.</p>
+      <p>A grain <b>lands</b> when it reaches the heap's surface moving down. From then on it is held by friction (its sideways speed decays at <code>e^(−30t)</code>) and stops ageing, so the drift lasts. Strong air near the floor can slide it (shear past <code>0.75 + 0.8·heavy + 0.3·rand</code>) or lift it back up (past <code>1.4 + heavy + 0.5·rand</code>). And a grain on the surface looks at its eight neighbouring texels for the steepest way down; where that slope is steeper than 0.7 (about 35°), it slides down it. So the heap can never grow a spike: it slumps into a drift with the slope of real dry sand, downwind of the piece.</p>
+    </div>
+    <div class="fig">
+      <div class="fig-head"><h3>A drift building up</h3><div class="readout" id="hpRead"></div></div>
+      <canvas id="hpFig" aria-label="A cross-section of the floor: grains falling downwind of the piece and piling into a heap whose slopes never exceed the angle of repose."></canvas>
+      <div class="controls">
+        <label>repose slope <input type="range" id="hpR" min="0.2" max="2" step="0.05" value="0.7"><output id="hpRo"></output></label>
+        <button class="ghost" id="hpP">pause</button>
+        <button class="ghost" id="hpC">clear</button>
+      </div>
+      <p class="fig-cap">A 1D cut of the same rule: grains land spread downwind of the piece; any grain on a slope steeper than the repose slope moves one cell downhill. At 0.7 the drift takes the shape the day's heaps have; raise it and the pile grows tall and narrow.</p>
+    </div>
+    <div class="col prose">
+      <p>The cursor stirs the heap too: where it meets the floor, grains within reach get a kick of its velocity, an outward swirl and lift, and the grid gets a matching swirl, so the dust rolls up and settles again.</p>
+    </div>
+  </section>
+
+  <!-- 10. Haze -->
+  <section>
+    <div class="col prose">
+      <div class="eyebrow">The haze · <b>haze.js</b></div>
+      <h2>A veil from the wind grid</h2>
+      <p>The finest dust is not grains but the density the wind grid carries. A composite pass marches it at half resolution, between the grid's box and the scene's depth, with a per-pixel interleaved-gradient start so few steps don't band. Density saturates (<code>w / (w + 0.004)</code>) so a thick collapse stays a veil rather than a cloud, hangs low (fading out 1.6 units above the floor), and thins toward the grid's sides and top so the box never shows. The march returns two scattering weights, one for dust in the heap's shade near the floor and one for dust lit by the key higher up, plus the transmittance and the distance it measured.</p>
+      <p>The full-resolution composite takes the four nearest half-resolution texels, weighting each bilinearly and down by how far its distance differs from this pixel's (<code>1 / (1 + err²)</code>, with <code>err</code> relative to 3% of the distance), so the haze never bleeds across the piece's silhouette. Its colour is the material's ash colour lit by the environment's ambient term and a share of the key's luminance. The haze rises while the piece crumbles, thins as the last of it goes and clears with the sweep.</p>
+    </div>
+  </section>
+
+  <!-- 11. Change cycle -->
+  <section>
+    <div class="col prose">
+      <div class="eyebrow">Changing pieces · <b>main.js, haze.js</b></div>
+      <h2>Never two looks at once</h2>
+      <p>A change never alters what is on screen. R, the randomize button, auto change, a seed and D all go through one request; the randomize itself waits until nothing of the old piece is visible, so the old piece crumbles in its own look and its own colours, all the way to the floor.</p>
+    </div>
+    <div class="table-wrap"><table>
+      <thead><tr><th>phase</th><th>lasts</th><th>what happens</th></tr></thead>
+      <tbody>
+        <tr><td>hold</td><td>0.8 s</td><td class="wrap">the intact piece floats; a pending request starts the dissolve at once</td></tr>
+        <tr><td>dissolving</td><td>≈ 10.5 s</td><td class="wrap">the front runs; a request speeds the rest up so it ends within about 2.6 s</td></tr>
+        <tr><td>settle</td><td>≤ 3 s</td><td class="wrap">until the GPU readback finds at most 6% of the loose grains still airborne (longer under light gravity; 1.5 s when a change is waiting)</td></tr>
+        <tr><td>heap</td><td>2 s</td><td class="wrap">the finished drift holds for a beat (0.5 s when a change is waiting); with auto change off, the same piece comes back after 2.5 s</td></tr>
+        <tr><td>sweep</td><td>≈ 2–3 s</td><td class="wrap">a gust ramps up over 1.3 s and peels the heap off the floor</td></tr>
+        <tr><td>build</td><td>hidden</td><td class="wrap">the new seed is drawn, the shape built in the worker; nothing is on screen</td></tr>
+        <tr><td>enter</td><td>1.1 s</td><td class="wrap">the new piece fades in with a small settle, then holds</td></tr>
+      </tbody>
+    </table></div>
+    <div class="col prose">
+      <p><b>The sweep</b> blows toward the side of the frame on the downwind side, the shortest way out. It peels the heap from its upwind end to its downwind end: a grain lifts once the ramp passes <code>0.03 + 0.62 · along + 0.18 · rand</code>, and in the air each grain rides the gust at its own speed, faster higher up, with eddies tied to space, so the heap rises as a thinning, tearing plume rather than sliding away as a sheet.</p>
+      <p><b>Verified off screen.</b> A small pass counts, per 16² block of grain texels, the grains that the frame could draw inside the camera's frustum (with a margin for their size), and reads the sums back asynchronously. When the on-screen count falls to a tenth of what it was when the sweep began (or after 2.4 s), the stragglers fade where they are over 0.5 s. The swap happens only on a readback taken after that fade that counts zero, with the haze below 0.02 and nothing of the piece drawn; without float readback the fade alone decides, and an 8 s limit guards against a grain stuck in view.</p>
+      <p><b>The fade-in.</b> During the hidden build, the composite keeps a copy of each frame of the empty studio. The new piece then appears as a cross-fade of the whole lit frame (piece, shadow, occlusion) over that copy on a smoothstep over 1.1 s, while it rises 0.14 onto its float and settles with <code>−0.14 · e^(−4t) · cos 4t</code>. Fading the frame rather than the material keeps the piece opaque in every pass, so its shadow and AO arrive with it. A studio change asked for in the same randomize waits until it is mostly done, so the room and the piece arrive together.</p>
+      <p><b>Auto change</b> waits 20 s by default (14 to 60), counting only while nothing is changing and not before the heap has had its beat; a heap that is already waiting with no input for 3 s asks for the change itself. A request during the build or fade-in is queued and starts once the new piece is fully in. Panel edits apply at once and drop any pending change.</p>
+    </div>
+  </section>
+
+  <!-- 12. Studios -->
+  <section>
+    <div class="col prose">
+      <div class="eyebrow">The studio · <b>main.js, sculpture.js</b></div>
+      <h2>A dark cyc and a paper one</h2>
+      <p>The backdrop is a cyclorama mesh: a floor that curves up into a wall over a radius of 5.5. Its albedo is near-black at the rim with a soft pool under the piece and its drift, centred 0.6 downwind, and its sheen is dulled away from that pool so the key doesn't lift the dark studio to grey. Both studio environments are baked at load (one small cube each, with a key from <code>(−0.62, 0.84, 0.44)</code>, a cool fill and warm tint), and a switch eases over 1.4 s on wall-clock time: the spherical harmonics, key colour, shadow softness, background, exposure, bloom, vignette and backdrop all interpolate, and the environment cube swaps at the midpoint. The loading screen and the browser's theme colour follow the background. The studio is not randomized.</p>
+    </div>
+    <div class="table-wrap"><table>
+      <thead><tr><th></th><th>background</th><th class="num">albedo</th><th class="num">key</th><th class="num">key size</th><th class="num">fill</th><th class="num">exposure</th><th class="num">bloom</th><th class="num">vignette</th></tr></thead>
+      <tbody>
+        <tr><td>dark</td><td><span class="swatch" style="background:#1c1a19"></span>#1c1a19</td><td class="num">0.0035</td><td class="num">9.5</td><td class="num">0.46</td><td class="num">0.26</td><td class="num">1.05</td><td class="num">0.14</td><td class="num">0.55</td></tr>
+        <tr><td>light</td><td><span class="swatch" style="background:#a49d94"></span>#a49d94</td><td class="num">0.36</td><td class="num">8</td><td class="num">0.52</td><td class="num">0.30</td><td class="num">0.74</td><td class="num">0.08</td><td class="num">0.30</td></tr>
+      </tbody>
+    </table></div>
+    <div class="col prose">
+      <p>The rest is the shared photographic pipeline: PCSS shadows denoised in screen space, GTAO with one bounce of GI (multi-bounce occlusion on, so pale chalky cavities keep their own bounce light instead of going black), a depth prepass, AgX, a little bloom and grain. The camera frames the piece and its drift across the wind in landscape, and the drift below the piece in portrait, reframing only when the orientation flips.</p>
+    </div>
+  </section>
+
+  <!-- 13. Sound -->
+  <section>
+    <div class="col prose">
+      <div class="eyebrow">Sound · <b>sound.js</b></div>
+      <h2>Listening to the grains</h2>
+      <p>The sound is nine CC0 recordings, driven by the simulation itself. Four times a second, a pass sums per 8² block of grain texels the grains that came loose in the last quarter second (detached, with an age under 0.075) and those that landed in it (landed for under 0.75 of the landing ramp), and reads the sums back asynchronously after the frame; the two rates, as fractions of all grains per second, are smoothed over 0.2 s.</p>
+      <ul class="keys">
+        <li><b>wind bed</b> · a looping desert-wind recording through a low-pass, its gain <code>0.05 + 0.09·wind + 0.22·gust</code> and cutoff <code>380 + 900·wind + 1800·gust</code> Hz.</li>
+        <li><b>crumble</b> · short slices (0.09–0.26 s) of a sand pour and a sugar pour, with 18% of them dry-leaf crackle, at <code>3 + 16·c</code> grains a second, where <code>c</code> is the detach rate over 0.3, so a trickle crackles and a collapse sifts.</li>
+        <li><b>patter</b> · 30–80 ms ticks of sandfall and salt pours at <code>18·p</code> a second, <code>p</code> the landing rate over 0.15, one in ten louder.</li>
+        <li><b>whoosh</b> · one of three gust recordings for G and for the sweep, never the same one twice in a row.</li>
+      </ul>
+      <p>Each grain of sound gets a random offset into its recording, a playback rate of 0.82–1.12, a smooth envelope and a pan, all from the unseeded random, so sound never shifts the seeded look. Everything goes through a gentle compressor (−18 dB, 3:1). Nothing plays before the first frame; the context starts on load and resumes on the first gesture. Without float readback, the solid lost per second stands in for the detach rate.</p>
+    </div>
+  </section>
+
+  <!-- 14. Hands -->
+  <section>
+    <div class="col prose">
+      <div class="eyebrow">Interaction · <b>main.js, volumeWorker.js</b></div>
+      <h2>Dusting it off</h2>
+      <p>On desktop the cursor dusts whatever it hovers. Its ray is turned into the piece's frame and sent to the worker, which sphere-traces it against the live field; around the hit, within 1.35 brush radii, voxels near the surface are pushed outward and turned to ash, scaled by the brush's speed, and a dust burst is written to the volume's blue channel. Grains attached there detach and are thrown along the cursor's motion, and the wind grid gets a jet of the cursor's velocity. Over the floor, the same motion stirs the heap.</p>
+      <p>On a touch screen, a drag that starts on the piece dusts along its path instead of orbiting: a capture-phase listener raymarches the live volume on the main thread (trilinear over the coarse volume) before OrbitControls sees the event, and turns the controls off for that drag. A drag that starts anywhere else orbits.</p>
+    </div>
+  </section>
+
+  <!-- 15. Quality -->
+  <section>
+    <div class="col prose">
+      <div class="eyebrow">Quality · <b>main.js</b></div>
+      <h2>Tiers</h2>
+      <p>The pipeline's quality tier also sizes the day's own work. Phones get the medium tier, and phones that report 4 GB of memory or four cores or fewer start on low. The haze, the wind and the volume keep their behaviour across tiers; only their resolution changes, and the heap is normalised by the grain count so it reaches the same height.</p>
+      <p>The render scale is capped too: a high-density screen draws at most 1.5 device pixels per CSS pixel on high, 1.25 on medium and 1 on low (capture is uncapped). On top of that, the page watches its frame times: whenever the median of 90 frames stays slower than about 45 fps for three seconds, the scale steps down by 15%, never below 0.75 device pixels per CSS pixel (or half the screen's density), and never back up, so it can't oscillate. Recordings and fixed-size renders (<code>?capture</code>, <code>?size</code>, <code>?w</code>, <code>?dpr</code>) keep a fixed resolution. The frustum count that guards the change cycle reads back about eight times a second.</p>
+    </div>
+    <div class="table-wrap"><table>
+      <thead><tr><th>tier</th><th class="num">erosion</th><th class="num">shape bake</th><th class="num">march steps</th><th class="num">grains</th><th class="num">wind grid</th><th class="num">Jacobi</th><th class="num">haze steps</th><th class="num">max DPR</th></tr></thead>
+      <tbody>
+        <tr><td>low</td><td class="num">48³</td><td class="num">64³</td><td class="num">48</td><td class="num">32,768</td><td class="num">32 × 27 × 32</td><td class="num">10</td><td class="num">12</td><td class="num">1</td></tr>
+        <tr><td>medium</td><td class="num">48³</td><td class="num">96³</td><td class="num">64</td><td class="num">65,536</td><td class="num">32 × 27 × 32</td><td class="num">12</td><td class="num">12</td><td class="num">1.25</td></tr>
+        <tr><td>high</td><td class="num">48³</td><td class="num">128³</td><td class="num">80</td><td class="num">131,072</td><td class="num">48 × 40 × 48</td><td class="num">14</td><td class="num">18</td><td class="num">1.5</td></tr>
+        <tr><td>capture</td><td class="num">48³</td><td class="num">160³</td><td class="num">80</td><td class="num">196,608</td><td class="num">48 × 40 × 48</td><td class="num">18</td><td class="num">18</td><td class="num">—</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <!-- Controls -->
+  <section>
+    <div class="col prose">
+      <div class="eyebrow">Using it</div>
+      <h2>Controls</h2>
+    </div>
+    <ul class="keys col">
+      <li>Move the mouse over the shape to dissolve it; over the floor, stir the heap. On touch, drag your finger across the shape to dissolve it.</li>
+      <li>Drag to orbit, scroll or pinch to zoom.</li>
+      <li><b>R</b> (or the dice): a new piece, through the full cycle. <b>D</b>: replay the dissolve. <b>G</b>: a gust.</li>
+      <li><b>Studio</b>, <b>Shape</b>, <b>Material</b>, <b>Color layers</b>, <b>Confetti</b>, <b>Dissolve mode</b>: the piece.</li>
+      <li><b>Dissolve</b> scrubs by hand; <b>Auto dissolve</b> and <b>Speed</b> run it.</li>
+      <li><b>Wind</b>, <b>Wind angle</b>, <b>Vorticity</b>, <b>Gravity</b>, <b>Dust brush</b>, <b>Ash size</b>, <b>Spin</b>.</li>
+      <li><b>M</b> or the speaker: sound. <b>Space</b> pauses, <b>F</b> goes fullscreen, <b>Tab</b> hides the panel, <b>P</b> saves a screenshot.</li>
+      <li>A new piece every 20 s (<b>Auto change</b>).</li>
+    </ul>
+  </section>
+
+  <footer class="col">
+    <div class="meta">
+      <span><b>three.js</b> r187</span><span>WebGL2</span><span>photographic pipeline</span><span>worker-eroded SDF volume</span><span>raymarched SDF</span><span>chip-carved fractures</span><span>smoke-grid wind</span><span>GPU grains</span><span>angle-of-repose heap</span><span>started in <b>Antigravity</b> with Gemini 4 Neon, finished in <b>Claude Code</b> with Opus 5.5</span>
+    </div>
+    Day 30 of <a href="../">Codevember 2026</a> by Jaume Sanchez Elias. See it live at <a href="https://spite.github.io/codevember-2026/30/">spite.github.io/codevember-2026/30</a>; the source is in <a href="https://github.com/spite/codevember-2026/tree/main/30">30/ of the codevember-2026 repository</a>. Sounds are CC0 recordings from freesound.org by dhallcomposer, nicoproson, davahey, Elandre01, Wagna, xenognosis, Tony B kksm, NIKOKnecht and crashoverride6; see the README.
+  </footer>
+</main>
+
+<script>
+(() => {
+  const css = (n) => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+  const $ = (id) => document.getElementById(id);
+  const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+  const clamp01 = (x) => clamp(x, 0, 1);
+  const smoothstep = (a, b, x) => { const t = clamp01((x - a) / (b - a)); return t * t * (3 - 2 * t); };
+  const font = (px, w = 400) => `${w} ${px}px ${css("--mono") || "monospace"}`;
+  const rgb = (hex) => { const c = document.createElement("canvas").getContext("2d"); c.fillStyle = hex; const s = c.fillStyle; if (s[0] === "#") return [1, 3, 5].map((i) => parseInt(s.slice(i, i + 2), 16)); return s.match(/\d+/g).slice(0, 3).map(Number); };
+  const rgba = (hex, a) => `rgba(${rgb(hex).join(",")},${a})`;
+  const mulberry32 = (a) => () => { a |= 0; a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  const visible = (el) => { const r = el.getBoundingClientRect(); return r.bottom > 0 && r.top < innerHeight; };
+
+  function setup(canvas, aspect, draw) {
+    const ctx = canvas.getContext("2d");
+    let lastW = -1;
+    const fit = (force) => {
+      if (force !== true && canvas.clientWidth === lastW) return;
+      lastW = canvas.clientWidth;
+      const W = canvas.clientWidth || 600, H = Math.round(W * (typeof aspect === "function" ? aspect(W) : aspect));
+      const dpr = Math.min(2, devicePixelRatio || 1);
+      canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr); canvas.style.height = H + "px";
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      draw(ctx, W, H);
+    };
+    new ResizeObserver(() => requestAnimationFrame(fit)).observe(canvas);
+    matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => fit(true));
+    new MutationObserver(() => fit(true)).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+    return { redraw: () => fit(true) };
+  }
+  const bind = (id, out, fmt, fn) => { const el = $(id); const o = $(out); const show = () => { if (o) o.textContent = fmt(+el.value); }; el.addEventListener("input", () => { show(); fn(); }); show(); return el; };
+  const stage = (ctx, W, H) => { ctx.fillStyle = css("--stage"); ctx.fillRect(0, 0, W, H); };
+  const label = (ctx, text, x, y, color = css("--stage-ink"), size = 11, align = "left") => { ctx.fillStyle = color; ctx.font = font(size); ctx.textAlign = align; ctx.fillText(text, x, y); ctx.textAlign = "left"; };
+
+  // Value noise for the figures.
+  const hash2 = (x, y) => { let h = Math.imul(x, 374761393) + Math.imul(y, 668265263); h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967295; };
+  const vnoise = (x, y) => { const ix = Math.floor(x), iy = Math.floor(y), fx = x - ix, fy = y - iy, ux = fx * fx * (3 - 2 * fx), uy = fy * fy * (3 - 2 * fy); const a = hash2(ix, iy), b = hash2(ix + 1, iy), c = hash2(ix, iy + 1), d = hash2(ix + 1, iy + 1); return a + (b - a) * ux + (c - a) * uy + (a - b - c + d) * ux * uy; };
+  const fbm = (x, y) => { let s = 0, a = 0.52; for (let i = 0; i < 4; i++) { s += a * vnoise(x, y); x = x * 2.03 + 17.3; y = y * 2.03 + 31.7; a *= 0.5; } return s; };
+
+  // ---- 1. The front through a slice (volumeWorker.js thresholdAt + mass CDF) ----
+  const N = 120;
+  const sdf2 = (x, y) => {
+    const body = Math.hypot(x * 0.95, (y + 0.05) * 1.1) - 0.78;
+    const holes = Math.min(Math.hypot(x + 0.28, y - 0.18) - 0.17, Math.hypot(x - 0.3, y + 0.12) - 0.13, Math.hypot(x - 0.02, y - 0.48) - 0.1);
+    const arm1 = Math.hypot(Math.max(0, Math.abs(x - 0.95) - 0.25), y - 0.35) - 0.07;
+    const arm2 = Math.hypot(Math.max(0, Math.abs(y - 0.83) - 0.27), x + 0.35) - 0.08;
+    return Math.min(Math.max(body, -holes), arm1, arm2);
+  };
+  const inside = new Uint8Array(N * N), nMed = new Float32Array(N * N), nFine = new Float32Array(N * N), reach = new Float32Array(N * N), dist = new Float32Array(N * N);
+  const P = (i) => [-1.3 + (2.6 * (i % N)) / (N - 1), 1.3 - (2.6 * Math.floor(i / N)) / (N - 1)];
+  {
+    let deepest = 0;
+    for (let i = 0; i < N * N; i++) { const [x, y] = P(i); const d = sdf2(x, y); dist[i] = d; inside[i] = d < 0 ? 1 : 0; nMed[i] = fbm(x * 2.4 + 3, y * 2.4 + 1); nFine[i] = vnoise(x * 7.5 + 9, y * 7.5); deepest = Math.min(deepest, d); }
+    const bfs = new Int32Array(N * N).fill(-1), q = [];
+    for (let i = 0; i < N * N; i++) if (inside[i] && dist[i] <= deepest * 0.8) { bfs[i] = 0; q.push(i); }
+    for (let h = 0; h < q.length; h++) { const i = q[h], x = i % N, y = (i / N) | 0; for (const j of [x > 0 ? i - 1 : -1, x < N - 1 ? i + 1 : -1, y > 0 ? i - N : -1, y < N - 1 ? i + N : -1]) if (j >= 0 && inside[j] && bfs[j] < 0) { bfs[j] = bfs[i] + 1; q.push(j); } }
+    let far = 1; for (let i = 0; i < N * N; i++) far = Math.max(far, bfs[i]);
+    for (let i = 0; i < N * N; i++) reach[i] = Math.max(0, bfs[i]) / far;
+  }
+  let nLo = 1, nHi = 0; { const v = []; for (let i = 0; i < N * N; i++) if (inside[i]) v.push(nMed[i]); v.sort((a, b) => a - b); nLo = v[Math.floor(v.length * 0.02)]; nHi = v[Math.floor(v.length * 0.98)]; }
+  const turn = new Float32Array(N * N);
+  const schedule = (mode, bias) => {
+    const raw = [];
+    let yLo = 9, yHi = -9, cx = 0, cy = 0, n = 0, xLo = 9, xHi = -9, r = 0.01;
+    for (let i = 0; i < N * N; i++) if (inside[i]) { const [x, y] = P(i); yLo = Math.min(yLo, y); yHi = Math.max(yHi, y); xLo = Math.min(xLo, x); xHi = Math.max(xHi, x); cx += x; cy += y; n++; }
+    cx /= n; cy /= n;
+    for (let i = 0; i < N * N; i++) if (inside[i]) { const [x, y] = P(i); r = Math.max(r, Math.hypot(x - cx, y - cy)); }
+    const w = mode === 4 ? 0.85 : 0.28;
+    const hist = new Float32Array(129);
+    for (let i = 0; i < N * N; i++) {
+      if (!inside[i]) continue;
+      const [x, y] = P(i);
+      let dir = 0.5;
+      if (mode === 0) dir = (x - xLo) / (xHi - xLo); else if (mode === 1) dir = (y - yLo) / (yHi - yLo); else if (mode === 2) dir = (yHi - y) / (yHi - yLo); else if (mode === 3) dir = Math.hypot(x - cx, y - cy) / r;
+      const t = clamp01(dir) * (1 - w) + clamp01((nMed[i] - nLo) / (nHi - nLo)) * w;
+      const s = mode === 3 ? t : t + (1 - reach[i] - t) * bias;
+      raw[i] = clamp01(s + (nFine[i] - 0.5) * 0.07);
+      hist[Math.min(127, (raw[i] * 128) | 0)]++;
+    }
+    const cdf = new Float32Array(129); for (let k = 0; k < 128; k++) cdf[k + 1] = cdf[k] + hist[k] / n;
+    for (let i = 0; i < N * N; i++) if (inside[i]) { const f = raw[i] * 128, k = Math.min(127, f | 0); turn[i] = 0.08 + 0.87 * (cdf[k] + (cdf[k + 1] - cdf[k]) * (f - k)); }
+  };
+  const erD = $("erD"), erM = $("erM"), erS = $("erS");
+  let erKey = "";
+  const erFig = setup($("erFig"), (W) => (W < 560 ? 0.9 : 0.5), (ctx, W, H) => {
+    stage(ctx, W, H);
+    const mode = +erM.value, bias = +erS.value, D = +erD.value;
+    const key = mode + ":" + bias; if (key !== erKey) { erKey = key; schedule(mode, bias); }
+    const side = Math.min(H - 20, W * 0.62), ox = 14, oy = (H - side) / 2, c = side / N;
+    const chalk = rgb(css("--chalk")), dry = rgb(css("--dry")), front = rgb(css("--front"));
+    const img = ctx.createImageData(N, N);
+    const carved = (i) => inside[i] && D - turn[i] > 0.012;
+    let left = 0, total = 0, dryN = 0;
+    for (let i = 0; i < N * N; i++) {
+      let col = null;
+      if (inside[i]) {
+        total++;
+        const b = D - turn[i];
+        if (!carved(i)) {
+          left++;
+          const x = i % N, y = (i / N) | 0;
+          let edge = false;
+          for (let dy = -2; dy <= 2 && !edge; dy++) for (let dx = -2; dx <= 2 && !edge; dx++) { const xx = x + dx, yy = y + dy; if (xx < 0 || yy < 0 || xx >= N || yy >= N) continue; const j = xx + yy * N; if (!inside[j] || carved(j)) edge = true; }
+          const shade = 0.82 + 0.18 * nMed[i];
+          col = chalk.map((v) => v * shade);
+          if (b > -0.3 && edge && D > 0.004) { const k = smoothstep(-0.3, 0, b); col = col.map((v, ch) => v + (dry[ch] - v) * k); dryN++; if (b > 0) col = col.map((v, ch) => v + (front[ch] - v) * 0.55); }
+        }
+      }
+      const o = i * 4;
+      if (col) { img.data[o] = col[0]; img.data[o + 1] = col[1]; img.data[o + 2] = col[2]; img.data[o + 3] = 255; }
+    }
+    const tmp = document.createElement("canvas"); tmp.width = N; tmp.height = N; tmp.getContext("2d").putImageData(img, 0, 0);
+    ctx.imageSmoothingEnabled = false; ctx.drawImage(tmp, ox, oy, side, side);
+    ctx.strokeStyle = css("--stage-line"); ctx.strokeRect(ox + 0.5, oy + 0.5, side - 1, side - 1);
+    if (mode === 0) { ctx.strokeStyle = css("--stage-ink"); for (let k = 0; k < 3; k++) { const y = oy + side * (0.3 + 0.2 * k); ctx.beginPath(); ctx.moveTo(ox + 6, y); ctx.lineTo(ox + 30, y); ctx.lineTo(ox + 25, y - 4); ctx.moveTo(ox + 30, y); ctx.lineTo(ox + 25, y + 4); ctx.stroke(); } label(ctx, "wind", ox + 6, oy + side * 0.3 - 8); }
+    // Right: the turn histogram (even by construction) and where the dissolve is.
+    const gx = ox + side + 24, gw = W - gx - 14;
+    if (gw > 80) {
+      const g0 = oy + 16, g1 = oy + side - 18;
+      label(ctx, "solid left vs dissolve", gx, g0 - 4);
+      ctx.strokeStyle = css("--stage-line"); ctx.strokeRect(gx + 0.5, g0 + 0.5, gw - 1, g1 - g0 - 1);
+      ctx.strokeStyle = css("--stage-ink"); ctx.lineWidth = 1.5; ctx.beginPath();
+      for (let k = 0; k <= 100; k++) { const d = k / 100; let s = 0; for (let i = 0; i < N * N; i++) if (inside[i] && d - turn[i] <= 0.012) s++; const X = gx + gw * d, Y = g1 - (g1 - g0) * (s / total); k ? ctx.lineTo(X, Y) : ctx.moveTo(X, Y); }
+      ctx.stroke(); ctx.lineWidth = 1;
+      ctx.strokeStyle = css("--front"); ctx.beginPath(); ctx.moveTo(gx + gw * D, g0); ctx.lineTo(gx + gw * D, g1); ctx.stroke();
+      label(ctx, "0", gx, g1 + 14); label(ctx, "1", gx + gw, g1 + 14, css("--stage-ink"), 11, "right");
+    }
+    $("erRead").innerHTML = `<span>solid left <b>${((100 * left) / total).toFixed(0)}%</b></span><span>dry surface <b>${dryN}</b> cells</span>`;
+  });
+  bind("erD", "erDo", (v) => v.toFixed(2), () => erFig.redraw());
+  bind("erS", "erSo", (v) => v.toFixed(2), () => erFig.redraw());
+  erM.addEventListener("change", () => erFig.redraw());
+  let erPlay = false, erLast = 0;
+  $("erP").addEventListener("click", () => { erPlay = !erPlay; $("erP").textContent = erPlay ? "pause" : "play"; if (erPlay && +erD.value >= 1) erD.value = 0; erLast = performance.now(); if (erPlay) requestAnimationFrame(erTick); });
+  function erTick(now) {
+    if (!erPlay) return;
+    const dt = Math.min(0.1, (now - erLast) / 1000); erLast = now;
+    erD.value = Math.min(1, +erD.value + dt * 0.095); $("erDo").textContent = (+erD.value).toFixed(2); erFig.redraw();
+    if (+erD.value >= 1) { erPlay = false; $("erP").textContent = "play"; return; }
+    requestAnimationFrame(erTick);
+  }
+
+  // ---- 2. Where each class lands (ash.js airborne update) ----
+  const CLASSES = [
+    { name: "dust", size: 0.15, buoy: 1.15, col: "--c2" },
+    { name: "grain", size: 0.36, buoy: 0.78, col: "--c3" },
+    { name: "crumb", size: 0.72, buoy: 0.45, col: "--c4" },
+    { name: "chunk", size: 1.15, buoy: 0.22, col: "--c1" },
+  ];
+  const grW = $("grW"), grG = $("grG");
+  const grFig = setup($("grFig"), (W) => (W < 560 ? 0.75 : 0.38), (ctx, W, H) => {
+    stage(ctx, W, H);
+    const wind = +grW.value, grav = +grG.value;
+    const X0 = 40, floorY = H - 26, sx = (W - 60) / 3, sy = (floorY - 16) / 2.6;
+    const X = (x) => X0 + x * sx, Y = (y) => floorY - y * sy;
+    ctx.strokeStyle = css("--stage-line"); ctx.beginPath(); ctx.moveTo(0, floorY + 0.5); ctx.lineTo(W, floorY + 0.5); ctx.stroke();
+    for (let k = 0; k <= 3; k++) label(ctx, String(k), X(k), floorY + 16, css("--stage-ink"), 10, "center");
+    ctx.fillStyle = rgba(css("--chalk"), 0.85); ctx.beginPath(); ctx.ellipse(X(0), Y(1.05), 0.55 * sx, 0.62 * sy, 0, 0, 7); ctx.fill();
+    const out = [];
+    for (const c of CLASSES) {
+      const heavy = clamp01((1.3 - c.buoy) / 1.05);
+      for (const rnd of [0.2, 0.5, 0.8]) {
+        let x = 0.5, y = 1.2, vx = wind * 0.6, vy = 0.09 * c.buoy, t = 0;
+        const terminal = grav * (0.35 + (1.9 - 0.35) * heavy * heavy) * (0.5 + rnd), rate = 7 + (2 - 7) * heavy;
+        ctx.strokeStyle = rgba(css(c.col), rnd === 0.5 ? 1 : 0.45); ctx.lineWidth = rnd === 0.5 ? 2 : 1; ctx.beginPath(); ctx.moveTo(X(x), Y(y));
+        while (y > 0 && t < 30 && x < 3.2) {
+          const dt = 1 / 60, layer = 0.25 + 0.75 * smoothstep(0, 0.97, y), air = wind * layer;
+          const tx = air * (1 - 0.3 * heavy), ty = -terminal;
+          vx += (tx - vx) * Math.min(1, rate * dt); vy += (ty - vy) * Math.min(1, rate * dt);
+          x += vx * dt; y += vy * dt; t += dt; ctx.lineTo(X(x), Y(Math.max(0, y)));
+        }
+        ctx.stroke();
+        if (rnd === 0.5) out.push(`<span>${c.name} <b>${(x - 0.5).toFixed(2)}</b> in <b>${t.toFixed(1)} s</b></span>`);
+      }
+    }
+    ctx.lineWidth = 1;
+    CLASSES.forEach((c, k) => { ctx.fillStyle = css(c.col); ctx.fillRect(W - 92, 12 + k * 16, 10, 10); label(ctx, c.name, W - 76, 21 + k * 16); });
+    label(ctx, "units downwind", X(3), floorY - 6, css("--stage-ink"), 10, "right");
+    $("grRead").innerHTML = out.join("");
+  });
+  bind("grW", "grWo", (v) => v.toFixed(2), () => grFig.redraw());
+  bind("grG", "grGo", (v) => v.toFixed(2), () => grFig.redraw());
+
+  // ---- 3. A drift building up (ash.js landing + repose) ----
+  const HN = 140, heap = new Float32Array(HN), hpR = $("hpR");
+  const rng = mulberry32(7);
+  let falling = [], hpRun = true, hpLast = performance.now(), landed = 0;
+  const cellW = 0.05, grainH = 0.004;
+  const hpFig = setup($("hpFig"), (W) => (W < 560 ? 0.6 : 0.3), (ctx, W, H) => {
+    stage(ctx, W, H);
+    const floorY = H - 18, sx = (W - 20) / HN, sy = sx / cellW;
+    ctx.fillStyle = rgba(css("--chalk"), 0.85); ctx.beginPath(); ctx.ellipse(10 + 21 * sx, floorY - 1.05 * sy, 6 * sx, 0.3 * sy, 0, 0, 7); ctx.fill();
+    ctx.fillStyle = css("--ash"); ctx.beginPath(); ctx.moveTo(10, floorY);
+    for (let i = 0; i < HN; i++) ctx.lineTo(10 + (i + 0.5) * sx, floorY - heap[i] * sy);
+    ctx.lineTo(10 + HN * sx, floorY); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = css("--stage-line"); ctx.beginPath(); ctx.moveTo(0, floorY + 0.5); ctx.lineTo(W, floorY + 0.5); ctx.stroke();
+    ctx.fillStyle = css("--dry"); for (const g of falling) ctx.fillRect(10 + g.x * sx - 1, floorY - g.y * sy - 1, 2, 2);
+    let peak = 0, steep = 0; for (let i = 0; i < HN; i++) { peak = Math.max(peak, heap[i]); if (i) steep = Math.max(steep, Math.abs(heap[i] - heap[i - 1]) / cellW); }
+    $("hpRead").innerHTML = `<span>grains <b>${landed}</b></span><span>peak <b>${peak.toFixed(2)}</b></span><span>steepest <b>${steep.toFixed(2)}</b> (${((Math.atan(steep) * 180) / Math.PI).toFixed(0)}°)</span>`;
+  });
+  function hpStep() {
+    for (let k = 0; k < 14; k++) falling.push({ x: 18 + rng() * 6, y: 0.9 + rng() * 0.3, vx: 9 + rng() * 26 * rng(), vy: 0 });
+    const repose = +hpR.value;
+    falling = falling.filter((g) => {
+      g.vy -= 0.04; g.x += g.vx * 0.016; g.y += g.vy * 0.016 * 20 * cellW;
+      const i = Math.min(HN - 1, Math.max(0, Math.round(g.x)));
+      if (g.y > heap[i]) return g.x < HN;
+      let j = i;
+      for (let s = 0; s < 60; s++) {
+        const l = j > 0 ? (heap[j] - heap[j - 1]) / cellW : 0, r = j < HN - 1 ? (heap[j] - heap[j + 1]) / cellW : 0;
+        if (Math.max(l, r) <= repose) break;
+        j += l > r ? -1 : 1;
+      }
+      heap[j] += grainH; landed++;
+      return false;
+    });
+  }
+  function hpTick(now) {
+    const dt = now - hpLast; hpLast = now;
+    if (hpRun && visible($("hpFig")) && dt < 200 && landed < 40000) { hpStep(); hpFig.redraw(); }
+    requestAnimationFrame(hpTick);
+  }
+  requestAnimationFrame(hpTick);
+  bind("hpR", "hpRo", (v) => `${v.toFixed(2)} · ${((Math.atan(v) * 180) / Math.PI).toFixed(0)}°`, () => {});
+  $("hpP").addEventListener("click", () => { hpRun = !hpRun; $("hpP").textContent = hpRun ? "pause" : "play"; });
+  $("hpC").addEventListener("click", () => { heap.fill(0); falling = []; landed = 0; hpFig.redraw(); });
+})();
+</script>
+</body>
+</html>

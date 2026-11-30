@@ -1,72 +1,70 @@
-// Main-thread side of volumeWorker.js: the live sculpture geometry and the slice-atlas texture fluid.js and ash.js read.
+// Main-thread side of volumeWorker.js: the live coarse volume (a 3D texture fluid.js, ash.js and the sculpture read)
+// and the hi-res bake of the untouched shape that the sculpture shader marches.
 import {
-  BufferGeometry,
-  BufferAttribute,
-  DynamicDrawUsage,
-  DataTexture,
+  Data3DTexture,
   RGBAFormat,
+  RedFormat,
   HalfFloatType,
+  UnsignedByteType,
   LinearFilter,
   ClampToEdgeWrapping,
-  Sphere,
   Vector3,
   DataUtils,
 } from "three";
 
-const MAX_VERTS = 90000;
-const MAX_INDICES = 360000;
 const IDLE_CHECK = 1;
 
-function createVolumeSystem({ G = 48, tilesX = 8, tilesY = 6, bound = 1.6, skinRes = 128 } = {}) {
-  const W = G * tilesX;
-  const H = G * tilesY;
+function volumeTexture(data, size, format, type = HalfFloatType) {
+  const t = new Data3DTexture(data, size, size, size);
+  t.format = format;
+  t.type = type;
+  t.minFilter = LinearFilter;
+  t.magFilter = LinearFilter;
+  t.wrapS = t.wrapT = t.wrapR = ClampToEdgeWrapping;
+  t.unpackAlignment = 1;
+  t.needsUpdate = true;
+  return t;
+}
 
-  const gpuPos = new Float32Array(MAX_VERTS * 3);
-  const gpuNorm = new Float32Array(MAX_VERTS * 3);
-  const gpuVol = new Float32Array(MAX_VERTS * 2);
-  const gpuIdx = new Uint32Array(MAX_INDICES);
+// Uploads slices z0..z1 of an already uploaded volume texture (three re-uploads a whole Data3DTexture).
+function uploadSlices(renderer, texture, z0, z1) {
+  const props = renderer.properties.get(texture);
+  if (!props.__webglTexture || texture.version !== props.__version) {
+    texture.needsUpdate = true;
+    return;
+  }
+  const gl = renderer.getContext();
+  const { width: w, height: h, data } = texture.image;
+  const comps = texture.format === RGBAFormat ? 4 : 1;
+  renderer.state.bindTexture(gl.TEXTURE_3D, props.__webglTexture);
+  gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
+  gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
+  gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
+  const format = comps === 4 ? gl.RGBA : gl.RED;
+  const type = texture.type === HalfFloatType ? gl.HALF_FLOAT : gl.UNSIGNED_BYTE;
+  gl.texSubImage3D(gl.TEXTURE_3D, 0, 0, 0, z0, w, h, z1 - z0 + 1, format, type, data, z0 * w * h * comps);
+}
 
-  const posAttr = new BufferAttribute(gpuPos, 3);
-  const normAttr = new BufferAttribute(gpuNorm, 3);
-  const volAttr = new BufferAttribute(gpuVol, 2);
-  const idxAttr = new BufferAttribute(gpuIdx, 1);
-  posAttr.setUsage(DynamicDrawUsage);
-  normAttr.setUsage(DynamicDrawUsage);
-  volAttr.setUsage(DynamicDrawUsage);
-  idxAttr.setUsage(DynamicDrawUsage);
+function createVolumeSystem({ renderer, G = 48, hiRes = 128 } = {}) {
+  const N3 = G * G * G;
+  // Per node: live SDF, ash, dust burst, original SDF.
+  const gpuVol = new Uint16Array(N3 * 4);
+  const texture = volumeTexture(gpuVol, G, RGBAFormat);
+  // Where the erosion has reached, dilated by a few nodes: 1 near it, 0 on the untouched piece.
+  const gpuNear = new Uint8Array(N3);
+  const nearTexture = volumeTexture(gpuNear, G, RedFormat, UnsignedByteType);
+  // The untouched shape's exact SDF at hiRes^3 over the same box; replaced on each build.
+  let origTexture = volumeTexture(new Uint16Array(8), 2, RedFormat);
 
-  const geometry = new BufferGeometry();
-  geometry.setAttribute("position", posAttr);
-  geometry.setAttribute("normal", normAttr);
-  geometry.setAttribute("aVolInfo", volAttr);
-  geometry.setIndex(idxAttr);
-  geometry.setDrawRange(0, 0);
-  geometry.boundingSphere = new Sphere(new Vector3(0, 0, 0), bound * 1.8);
+  let pool = { vol: new Uint16Array(N3 * 4), near: new Uint8Array(N3) };
 
-  // The fine skin of the untouched piece (skin.js), replaced on each build.
-  const skinGeometry = new BufferGeometry();
-  skinGeometry.boundingSphere = new Sphere(new Vector3(0, 0, 0), bound * 1.8);
-
-  const gpuAtlas = new Uint16Array(W * H * 4);
-  const texture = new DataTexture(gpuAtlas, W, H, RGBAFormat, HalfFloatType);
-  texture.minFilter = LinearFilter;
-  texture.magFilter = LinearFilter;
-  texture.wrapS = ClampToEdgeWrapping;
-  texture.wrapT = ClampToEdgeWrapping;
-  texture.needsUpdate = true;
-
-  // Buffers shuttled to and from the worker.
-  let pool = {
-    positions: new Float32Array(MAX_VERTS * 3),
-    normals: new Float32Array(MAX_VERTS * 3),
-    volAttrs: new Float32Array(MAX_VERTS * 2),
-    indices: new Uint32Array(MAX_INDICES),
-    atlas: new Uint16Array(W * H * 4),
-  };
-
-  // Node-centred volume box in sculpture-local space: min corner and edge length, as the live atlas has it.
-  const boxMin = new Vector3(-bound, -bound, -bound);
-  const box = { min: boxMin, size: bound * 2 };
+  // Node-centred volume box in sculpture-local space: min corner and edge length.
+  const boxMin = new Vector3(-1.6, -1.6, -1.6);
+  const box = { min: boxMin, size: 3.2 };
+  // Bounds the shader marches within: the untouched solid's, shrunk to where the carved solid can still be.
+  const aabb = { min: new Vector3(-1, -1, -1), max: new Vector3(1, 1, 1), version: 0 };
+  const origMin = new Vector3(-1, -1, -1);
+  const origMax = new Vector3(1, 1, 1);
 
   const worker = new Worker(new URL("./volumeWorker.js", import.meta.url), { type: "module" });
   let busy = false;
@@ -83,9 +81,10 @@ function createVolumeSystem({ G = 48, tilesX = 8, tilesY = 6, bound = 1.6, skinR
   let settledFor = 0;
   let lastAutoErode = true;
   let lastIgnite = -1;
-  // Fraction of the shape's solid nodes still inside, from the latest mesh.
-  // dry: some node has started drying, so the material needs its dry detail; skin: some of the skin is still untouched.
-  const state = { solid: 1, dry: false, skin: false, onMesh: null };
+  // solid: share of solid nodes left; solidNodes: their count; dry: some node has dried.
+  const state = { solid: 1, solidNodes: 1, dry: false, onMesh: null };
+  // Worker and build timings (ms) of the last update, for profiling.
+  const timings = { step: 0, pack: 0, bake: 0, build: 0 };
 
   function notifyWaiters() {
     if (waiters.length === 0) return;
@@ -101,13 +100,6 @@ function createVolumeSystem({ G = 48, tilesX = 8, tilesY = 6, bound = 1.6, skinR
     r(result);
   }
 
-  // Uploads only the used start of an attribute.
-  function uploadRange(attr, count) {
-    attr.clearUpdateRanges();
-    attr.addUpdateRange(0, count);
-    attr.needsUpdate = true;
-  }
-
   worker.onmessage = (e) => {
     const msg = e.data;
     if (msg.type === "progress") {
@@ -115,13 +107,7 @@ function createVolumeSystem({ G = 48, tilesX = 8, tilesY = 6, bound = 1.6, skinR
       return;
     }
 
-    pool = {
-      positions: msg.positions,
-      normals: msg.normals,
-      volAttrs: msg.volAttrs,
-      indices: msg.indices,
-      atlas: msg.atlas,
-    };
+    pool = { vol: msg.vol, near: msg.near };
     busy = false;
 
     if (msg.type === "error") {
@@ -130,44 +116,53 @@ function createVolumeSystem({ G = 48, tilesX = 8, tilesY = 6, bound = 1.6, skinR
       notifyWaiters();
       return;
     }
-    if (msg.type !== "mesh") {
+    if (msg.type !== "volume") {
       notifyWaiters();
       return;
     }
 
     if (msg.gen === generation) {
       settled = msg.changed === false;
-      const vc = msg.vCount;
-      const ic = msg.iCount;
-      if (vc > 0 && ic > 0) {
-        gpuPos.set(msg.positions.subarray(0, vc * 3));
-        gpuNorm.set(msg.normals.subarray(0, vc * 3));
-        gpuVol.set(msg.volAttrs.subarray(0, vc * 2));
-        gpuIdx.set(msg.indices.subarray(0, ic));
-        uploadRange(posAttr, vc * 3);
-        uploadRange(normAttr, vc * 3);
-        uploadRange(volAttr, vc * 2);
-        uploadRange(idxAttr, ic);
+      if (msg.zRange) {
+        const [z0, z1] = msg.zRange;
+        gpuVol.set(msg.vol.subarray(z0 * G * G * 4, (z1 + 1) * G * G * 4), z0 * G * G * 4);
+        uploadSlices(renderer, texture, z0, z1);
       }
-      geometry.setDrawRange(0, ic);
-
-      gpuAtlas.set(msg.atlas);
-      texture.needsUpdate = true;
+      if (msg.nearChanged) {
+        gpuNear.set(msg.near);
+        uploadSlices(renderer, nearTexture, 0, G - 1);
+      }
       boxMin.fromArray(msg.box.center).subScalar(msg.box.bound);
       box.size = msg.box.bound * 2;
-      geometry.boundingSphere.center.fromArray(msg.box.center);
-      geometry.boundingSphere.radius = msg.box.bound * Math.sqrt(3);
       state.solid = msg.solid;
+      state.solidNodes = msg.solidNodes;
       state.dry = msg.dry;
-      state.skin = msg.skin;
-      const sk = msg.build?.skin;
-      if (sk) {
-        skinGeometry.dispose();
-        skinGeometry.setAttribute("position", new BufferAttribute(sk.positions, 3));
-        skinGeometry.setAttribute("normal", new BufferAttribute(sk.normals, 3));
-        skinGeometry.setIndex(new BufferAttribute(sk.indices, 1));
-        skinGeometry.boundingSphere.copy(geometry.boundingSphere);
+      timings.step = msg.stepMs ?? 0;
+      timings.subSteps = msg.subSteps ?? 1;
+      timings.pack = msg.packMs ?? 0;
+      const o = msg.build?.orig;
+      if (o) {
+        if (origTexture.image.width === o.R) {
+          origTexture.image.data = o.data;
+          origTexture.needsUpdate = true;
+        } else {
+          origTexture.dispose();
+          origTexture = volumeTexture(o.data, o.R, RedFormat);
+        }
+        origMin.fromArray(o.aabbMin);
+        origMax.fromArray(o.aabbMax);
+        timings.bake = msg.build.bakeMs;
       }
+      const lb = msg.liveBox;
+      if (lb) {
+        aabb.min.set(Math.max(origMin.x, lb[0]), Math.max(origMin.y, lb[1]), Math.max(origMin.z, lb[2]));
+        aabb.max.set(Math.min(origMax.x, lb[3]), Math.min(origMax.y, lb[4]), Math.min(origMax.z, lb[5]));
+        aabb.max.max(aabb.min);
+      } else {
+        aabb.min.copy(origMin);
+        aabb.max.copy(origMin);
+      }
+      aabb.version++;
       state.onMesh?.();
     }
     if (msg.build) finishBuild(msg.gen === generation ? msg.build : null);
@@ -185,31 +180,14 @@ function createVolumeSystem({ G = 48, tilesX = 8, tilesY = 6, bound = 1.6, skinR
     const p = pool;
     pool = null;
     busy = true;
-    worker.postMessage(
-      {
-        ...payload,
-        gen: generation,
-        positions: p.positions,
-        normals: p.normals,
-        volAttrs: p.volAttrs,
-        indices: p.indices,
-        atlas: p.atlas,
-      },
-      [
-        p.positions.buffer,
-        p.normals.buffer,
-        p.volAttrs.buffer,
-        p.indices.buffer,
-        p.atlas.buffer,
-      ],
-    );
+    worker.postMessage({ ...payload, gen: generation, vol: p.vol, near: p.near }, [p.vol.buffer, p.near.buffer]);
   }
 
   function waitMessage() {
     return new Promise((resolve) => waiters.push(resolve));
   }
 
-  // Builds a shape and makes it the live volume; resolves with its build data once meshed, or null if superseded.
+  // Builds a shape and makes it the live volume; resolves with its build data once packed, or null if superseded.
   async function runBuild({ name, key, count }, progress) {
     const myGen = ++generation;
     // Reserved while waiting, so step() can't take the pool between the idle check and the post.
@@ -222,9 +200,11 @@ function createVolumeSystem({ G = 48, tilesX = 8, tilesY = 6, bound = 1.6, skinR
     lastDissolve = 0;
     settled = false;
     state.solid = 1;
+    const t0 = performance.now();
     const built = new Promise((resolve) => (buildResolve = resolve));
-    postWithPool({ type: "build", name, key, G, tilesX, tilesY, count, skinRes });
+    postWithPool({ type: "build", name, key, G, count, hiRes });
     const result = await built;
+    timings.build = performance.now() - t0;
     onProgress = null;
     return result;
   }
@@ -298,7 +278,7 @@ function createVolumeSystem({ G = 48, tilesX = 8, tilesY = 6, bound = 1.6, skinR
     return true;
   }
 
-  // Live SDF at a sculpture-local point, trilinear over the atlas nodes.
+  // Live SDF at a sculpture-local point, trilinear over the nodes.
   function sdfAt(x, y, z) {
     const s = (G - 1) / box.size;
     const fx = Math.min(G - 1.001, Math.max(0, (x - boxMin.x) * s));
@@ -306,7 +286,7 @@ function createVolumeSystem({ G = 48, tilesX = 8, tilesY = 6, bound = 1.6, skinR
     const fz = Math.min(G - 1.001, Math.max(0, (z - boxMin.z) * s));
     const x0 = fx | 0, y0 = fy | 0, z0 = fz | 0;
     const tx = fx - x0, ty = fy - y0, tz = fz - z0;
-    const node = (ix, iy, iz) => DataUtils.fromHalfFloat(gpuAtlas[(((iz / tilesX) | 0) * G + iy) * W * 4 + ((iz % tilesX) * G + ix) * 4]);
+    const node = (ix, iy, iz) => DataUtils.fromHalfFloat(gpuVol[(ix + G * (iy + G * iz)) * 4]);
     const lerp = (a, b, t) => a + (b - a) * t;
     const plane = (iz) =>
       lerp(lerp(node(x0, y0, iz), node(x0 + 1, y0, iz), tx), lerp(node(x0, y0 + 1, iz), node(x0 + 1, y0 + 1, iz), tx), ty);
@@ -334,15 +314,18 @@ function createVolumeSystem({ G = 48, tilesX = 8, tilesY = 6, bound = 1.6, skinR
 
   return {
     G,
-    tilesX,
-    tilesY,
+    hiRes,
     box,
-    geometry,
-    skinGeometry,
-    // Indices drawn: the eroded mesh, plus the skin while any of it is untouched.
-    drawCount: () => geometry.drawRange.count + (state.skin ? skinGeometry.index?.count ?? 0 : 0),
+    aabb,
+    // Solid nodes left; 0 once nothing of the piece can show.
+    drawCount: () => state.solidNodes,
     texture,
+    nearTexture,
+    get origTexture() {
+      return origTexture;
+    },
     state,
+    timings,
     buildAsync,
     resetAsync,
     raycast,

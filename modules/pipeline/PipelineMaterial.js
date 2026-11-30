@@ -195,6 +195,15 @@ struct Surface {
   float shadow; // opt-in key visibility, 0..1, used instead of the per-pixel shadow lookup (< 0: look it up, the default)
 };
 
+#ifdef PIPELINE_FRAG_HIT
+// Opt-in (fragmentHit: true): the material finds its own surface in pipelineFragHit() and every pass takes its depth.
+uniform mat4 projectionMatrix;
+uniform mat4 modelMatrix;
+uniform mat4 prevModelMatrix;
+float pipelineFragZ = 0.0;
+#define PIPELINE_FRAG_Z pipelineFragZ
+#endif
+
 #if defined(PIPELINE_DENOISED_SHADOWS) && (defined(OPAQUE) || defined(ALPHA_TO_COVERAGE))
 // With the denoised mask, getShadow only fills the mask's rare gaps; a small kernel keeps the main shader light.
 #define SHADOW_BLOCKER_SAMPLES 8
@@ -228,6 +237,14 @@ ${fragmentPars}
 ${surface}
 
 void main() {
+#ifdef PIPELINE_FRAG_HIT
+  // World and object-space hit and world normal; the material discards a miss.
+  vec3 hitWorld, hitLocal, hitNormal;
+  pipelineFragHit(hitWorld, hitLocal, hitNormal);
+  vec4 hitClip = projectionMatrix * viewMatrix * vec4(hitWorld, 1.0);
+  pipelineFragZ = clamp(hitClip.z / hitClip.w * 0.5 + 0.5, 0.0, 1.0);
+  gl_FragDepth = pipelineFragZ;
+#endif
 #ifdef FLAT_SHADED
   vec3 N = normalize(cross(dFdx(vWorldPosition), dFdy(vWorldPosition)));
 #else
@@ -238,6 +255,9 @@ void main() {
   #ifdef DOUBLE_SIDED
   N *= gl_FrontFacing ? 1.0 : -1.0;
   #endif
+#endif
+#ifdef PIPELINE_FRAG_HIT
+  N = hitNormal;
 #endif
 
   Surface s;
@@ -273,7 +293,11 @@ void main() {
   if (s.alpha < 0.5) discard;
   #endif
   // The shadow map's raw depth (ShadowPass).
+  #ifdef PIPELINE_FRAG_HIT
+  outColor = vec4(pipelineFragZ);
+  #else
   outColor = vec4(gl_FragCoord.z);
+  #endif
 #elif defined(PIPELINE_DEPTH)
   // Pipeline depthPrepass: depth only, with the main pass's own cutout.
   if (s.alpha < 0.5) discard;
@@ -281,7 +305,12 @@ void main() {
 #elif defined(PIPELINE_PREPASS)
   if (s.alpha < 0.5) discard;
   vec3 nv = normalize(mat3(viewMatrix) * normalize(s.normal));
+  #ifdef PIPELINE_FRAG_HIT
+  vec4 hitPrevClip = prevViewProjection * prevModelMatrix * vec4(hitLocal, 1.0);
+  vec2 velocity = (hitClip.xy / hitClip.w - jitter) - hitPrevClip.xy / hitPrevClip.w;
+  #else
   vec2 velocity = (vCurrClip.xy / vCurrClip.w - jitter) - vPrevClip.xy / vPrevClip.w;
+  #endif
   outColor = vec4(octEncode(nv), velocity);
 #else
   #ifdef OPAQUE
@@ -291,7 +320,11 @@ void main() {
   // Opt-in (alphaToCoverage: true): alpha becomes MSAA coverage; opaque otherwise.
   if (s.alpha < 0.02) discard;
   #endif
+  #ifdef PIPELINE_FRAG_HIT
+  vec3 P = hitWorld;
+  #else
   vec3 P = vWorldPosition;
+  #endif
   vec3 n = normalize(s.normal);
   vec3 V = isOrthographic
     ? normalize(vec3(viewMatrix[0][2], viewMatrix[1][2], viewMatrix[2][2]))
@@ -525,6 +558,7 @@ class PipelineMaterial extends ShaderMaterial {
       sheen: { value: sheen },
       sheenColor: { value: new Color(sheenColor) },
       sheenRoughness: { value: sheenRoughness },
+      fragmentHit = false,
       emissive: { value: new Color(emissive) },
       opacity: { value: opacity },
       transmission: { value: new Color(transmissionColor).multiplyScalar(transmission) },
@@ -550,6 +584,7 @@ class PipelineMaterial extends ShaderMaterial {
       transparent,
       side,
     });
+    if (fragmentHit) baseDefines.PIPELINE_FRAG_HIT = "";
 
     this.flatShading = flatShading;
     this.isPipelineMaterial = true;
