@@ -31,7 +31,7 @@ import { createTimeline } from "./timeline.js";
 import { PALETTES, WORLD_DISTRIBUTIONS, WORLD_GRADES, paletteToColors, pickVariation } from "./themes.js";
 
 const defaults = {
-  quality: "high",
+  quality: "medium",
   mode: "song",
   scene: "auto",
   portals: true,
@@ -49,18 +49,19 @@ const ACTIVE_WORLDS = WORLD_ORDER.filter((n) => n !== "crystal");
 
 const params = fromDefaults(defaults);
 
-// Quality and mode are picked on the loading screen; the flight starts on Go. Skipped when the url already carries a
-// quality (it's saved there after a pick) or for recordings
+// Quality and mode are picked on the loading screen, starting from the ones in the url; the flight starts on Go.
+// Recordings skip it and render at high quality
 const startPicked = new Promise((resolve) => {
   const el = document.getElementById("start-pick");
   const q = new URLSearchParams(location.search);
-  if (!el || q.has("_quality") || q.has("capture")) {
+  if (!el || q.has("capture")) {
     el?.remove();
+    if (q.has("capture") && !q.has("_quality")) params.quality.set("high");
     resolve();
     return;
   }
   const pick = {
-    quality: "medium",
+    quality: ["high", "medium", "low"].includes(q.get("_quality")) ? q.get("_quality") : "medium",
     mode: ["beat", "free"].includes(q.get("mode")) ? q.get("mode") : "song",
   };
   const notes = {
@@ -145,7 +146,7 @@ function songCycle(ahead, legDist, speedParam, time) {
   const toBoundary = (((boundary - songClock(time)) % len) + len) % len;
   return 1 - toBoundary / legSecs;
 }
-// On the beat: the soundtrack's off beats (2 and 4 at 126 BPM; only 2 in the slow stretches, none in space's intro and
+// On the beat: the soundtrack's off beats (2 and 4 at 126 BPM; a quarter beat before 3 in the slow stretches, none in space's intro and
 // outro), the next one due, and the clock last frame
 const BEAT = 60 / 126;
 const SLOW_BEATS = [
@@ -158,11 +159,13 @@ const NO_BEATS = [
   [160.0, SONG_LENGTH],
 ];
 const beatHits = [];
-for (let k = 1; k * BEAT < SONG_LENGTH; k += 2) {
+for (let k = 0; k * BEAT < SONG_LENGTH; k++) {
   const t = k * BEAT;
   if (NO_BEATS.some(([a, b]) => t > a && t < b)) continue;
-  if (k % 4 !== 1 && SLOW_BEATS.some(([a, b]) => t > a && t < b)) continue;
-  beatHits.push(t);
+  const slow = SLOW_BEATS.some(([a, b]) => t > a && t < b);
+  if (slow ? k % 4 !== 2 : k % 2 !== 1) continue;
+  // In the slow stretches, a quarter beat ahead of beat 3
+  beatHits.push(slow ? t - BEAT * 0.25 : t);
 }
 let beatIdx = 0;
 let beatClock = -1;
@@ -279,10 +282,12 @@ lastDistByWorld[ACTIVE_WORLDS[currentWorldIdx]] = currentVariation.distIdx;
 lastDistByWorld[ACTIVE_WORLDS[nextWorldIdx]] = nextVariation.distIdx;
 lastDistByWorld[ACTIVE_WORLDS[afterNextWorldIdx]] = afterNextVariation.distIdx;
 effect(() => worlds.byName.blocks?.setGlowLines(params.glowLines()));
-// Pixel ratio: the device's on high, at most 1 on medium, at most 0.5 on low (as a scale of common's ratio, capped by ?dpr)
+// Pixel ratio: the device's on high; medium is 3/4 of it, at most 1; low is half of medium (as a scale of common's ratio,
+// capped by ?dpr)
 effect(() => {
   const base = Math.min(window.devicePixelRatio, parseFloat(new URLSearchParams(location.search).get("dpr")) || 2);
-  const ratio = { high: base, medium: Math.min(base, 1), low: Math.min(base, 1) * 0.5 }[params.quality()] ?? base;
+  const medium = Math.min(base * 0.75, 1);
+  const ratio = { high: base, medium, low: medium * 0.5 }[params.quality()] ?? base;
   setPixelRatioScale(ratio / base);
 });
 worlds.byName[ACTIVE_WORLDS[currentWorldIdx]].applyVariation(currentVariation);

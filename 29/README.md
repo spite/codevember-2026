@@ -21,7 +21,7 @@ Nine worlds, each with several compositions and palettes, so a revisit looks new
 
 ## Controls
 
-- **Start screen**: pick the quality (High: the device pixel ratio; Medium: at most 1; Low: at most 0.5) and the mode, then Go
+- **Start screen**: pick the quality (High: the device pixel ratio; Medium: ¾ of it, at most 1; Low: half of Medium) and the mode, then Go
   - **Soundtrack**: worlds and crossings follow the song
   - **On the beat**: the same worlds, plus a new look of the current world every two beats (every four in the slower
     stretches, none in the intro and outro)
