@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<script src="../../modules/theme.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Worlds Beyond the Portals · Codevember 2026 #29</title>
+<meta name="description" content="Every world and composition the day 29 portals open onto: nine worlds, thirty-eight compositions, from nebulae and asteroid belts to lava rifts and mirror grids.">
+<style>.eyebrow a { color: inherit; text-decoration: none; } .eyebrow a:hover { text-decoration: underline; }</style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Literata:ital,opsz,wght@0,7..72,400;1,7..72,400&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* An atlas of destinations: wide plates on night blue, portal amber for numbers and rules. */
+:root {
+  --night: #070a12;
+  --plate: #0f1420;
+  --rule: #1f2738;
+  --amber: #f0a040;
+  --amber-dim: #8a6430;
+  --ink: #e6e9f0;
+  --muted: #929bb0;
+  --display: "Bricolage Grotesque", "Avenir Next", system-ui, sans-serif;
+  --body: "Literata", Georgia, serif;
+  --mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
+  --backdrop: rgb(4 6 12 / 0.88);
+  color-scheme: dark;
+}
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) {
+    --night: #eef0f4; --plate: #e2e6ee; --rule: #cdd3de; --amber: #b25a08; --amber-dim: #c99a62;
+    --ink: #12151c; --muted: #5d6474; --backdrop: rgb(238 240 244 / 0.92); color-scheme: light;
+  }
+}
+:root[data-theme="light"] {
+  --night: #eef0f4; --plate: #e2e6ee; --rule: #cdd3de; --amber: #b25a08; --amber-dim: #c99a62;
+  --ink: #12151c; --muted: #5d6474; --backdrop: rgb(238 240 244 / 0.92); color-scheme: light;
+}
+* { box-sizing: border-box; }
+body { background: var(--night); color: var(--ink); font: 400 1rem/1.55 var(--body); margin: 0; }
+.wrap { max-width: 1500px; margin: 0 auto; padding-block: 56px 72px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+header { display: grid; gap: 14px; margin-bottom: 36px; }
+.eyebrow { font: 600 0.72rem/1 var(--mono); letter-spacing: 0.16em; text-transform: uppercase; color: var(--amber); }
+h1 { font: 800 clamp(2.2rem, 5.5vw, 4rem)/1.02 var(--display); letter-spacing: -0.02em; margin: 0; text-wrap: balance; }
+.lede { max-width: 66ch; margin: 0; color: var(--muted); font-size: 1.05rem; }
+.lede em { color: var(--ink); }
+.bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; border-block: 1px solid var(--rule); padding-block: 12px; margin-bottom: 28px; position: sticky; top: 0; background: var(--night); z-index: 2; }
+.filters { display: flex; flex-wrap: wrap; gap: 6px; }
+.filters button { font: 600 0.74rem/1 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); background: none; border: 1px solid var(--rule); border-radius: 2px; padding: 9px 12px; cursor: pointer; }
+.filters button:hover { color: var(--ink); border-color: var(--amber-dim); }
+.filters button[aria-pressed="true"] { color: var(--night); background: var(--amber); border-color: var(--amber); }
+.filters button:focus-visible, .card:focus-visible, dialog button:focus-visible, dialog a:focus-visible { outline: 2px solid var(--amber); outline-offset: 3px; }
+.count { font: 400 0.78rem/1 var(--mono); color: var(--muted); font-variant-numeric: tabular-nums; }
+.world-head { display: flex; align-items: baseline; gap: 14px; margin: 44px 0 18px; padding-top: 18px; border-top: 1px solid var(--rule); }
+.world-head:first-child { margin-top: 0; border-top: 0; padding-top: 0; }
+.world-head h2 { font: 800 clamp(1.5rem, 3vw, 2.1rem)/1.1 var(--display); letter-spacing: -0.01em; margin: 0; }
+.world-head span { font: 400 0.78rem/1 var(--mono); color: var(--muted); }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 440px), 1fr)); gap: 26px 22px; }
+.card { display: grid; gap: 10px; background: none; border: 0; padding: 0; color: inherit; text-align: left; cursor: zoom-in; font: inherit; }
+.card .plate { aspect-ratio: 16 / 9; overflow: hidden; background: var(--plate); border: 1px solid var(--rule); }
+.card img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform 0.5s ease; }
+.card:hover img { transform: scale(1.03); }
+.meta { display: grid; gap: 3px; min-width: 0; }
+.no { font: 600 0.7rem/1 var(--mono); letter-spacing: 0.14em; color: var(--amber); font-variant-numeric: tabular-nums; text-transform: uppercase; }
+.name { font: 600 1.08rem/1.25 var(--display); }
+.figs { font: 400 0.76rem/1.45 var(--mono); color: var(--muted); }
+dialog { width: min(1500px, calc(100vw - 32px)); max-height: calc(100vh - 32px); padding: 0; border: 1px solid var(--rule); background: var(--plate); color: var(--ink); }
+dialog::backdrop { background: var(--backdrop); }
+.view { display: grid; grid-template-columns: minmax(0, 2.6fr) minmax(0, 1fr); }
+.view img { width: 100%; height: auto; display: block; }
+.detail { display: grid; align-content: start; gap: 18px; padding: 26px 24px; min-width: 0; }
+.detail h2 { margin: 0; font: 800 1.6rem/1.15 var(--display); text-wrap: balance; }
+dl { display: grid; grid-template-columns: auto 1fr; gap: 8px 18px; margin: 0; font: 400 0.84rem/1.4 var(--mono); }
+dt { color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; font-size: 0.72rem; padding-top: 2px; }
+dd { margin: 0; }
+.actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.actions a, .actions button { font: 600 0.76rem/1 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; padding: 11px 14px; border-radius: 2px; cursor: pointer; text-decoration: none; }
+.actions a { background: var(--amber); color: var(--night); border: 1px solid var(--amber); }
+.actions button { background: none; color: var(--ink); border: 1px solid var(--rule); }
+footer { margin-top: 56px; padding-top: 18px; border-top: 1px solid var(--rule); font: 400 0.76rem/1.6 var(--mono); color: var(--muted); }
+@media (max-width: 900px) { .view { grid-template-columns: 1fr; } .detail { padding: 18px; } }
+@media (prefers-reduced-motion: reduce) { .card img { transition: none; } .card:hover img { transform: none; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow"><a href="../">Codevember 2026 · Day 29 · Portal</a></div>
+    <h1>The Worlds Beyond the Portals</h1>
+    <p class="lede">Every world the portals open onto, in <em>every composition</em>: nine worlds, thirty-eight looks. Each is shown as the flight sees it, at the composition's own settings; in the sketch every visit also jitters them, so no two are quite alike.</p>
+  </header>
+  <div class="bar">
+    <div class="filters" role="group" aria-label="Show" id="filters"></div>
+    <div class="count" id="count"></div>
+  </div>
+  <div id="sections"></div>
+  <footer>Rendered at 1920×1080 with the sketch's capture view, with the portals off. "Open in the sketch" locks the flight to that world with that composition and palette.</footer>
+</div>
+<dialog id="view" aria-label="World">
+  <div class="view">
+    <img id="v-img" alt="">
+    <div class="detail">
+      <div class="no" id="v-no"></div>
+      <h2 id="v-name"></h2>
+      <dl id="v-dl"></dl>
+      <div class="actions">
+        <a id="v-open" href="#">Open in the sketch</a>
+        <button type="button" id="v-close">Close</button>
+      </div>
+      <div class="actions">
+        <button type="button" id="v-prev">Previous</button>
+        <button type="button" id="v-next">Next</button>
+      </div>
+    </div>
+  </div>
+</dialog>
+<script>
+const ENTRIES = [{"n": 1, "world": "space", "label": "Space", "title": "Ancient Ring Corridor", "palette": "Solar & Midnight", "img": "img/space-0.jpg", "thumb": "img/space-0-s.jpg", "href": "../?scene=space&dist=0&palette=0"}, {"n": 2, "world": "space", "label": "Space", "title": "Comet & Ring Expanse", "palette": "Crimson Supernova", "img": "img/space-1.jpg", "thumb": "img/space-1-s.jpg", "href": "../?scene=space&dist=1&palette=1"}, {"n": 3, "world": "space", "label": "Space", "title": "Molten Asteroid Belt", "palette": "Ultraviolet & Amber", "img": "img/space-2.jpg", "thumb": "img/space-2-s.jpg", "href": "../?scene=space&dist=2&palette=4"}, {"n": 4, "world": "space", "label": "Space", "title": "Ecliptic Ring Plane", "palette": "Twilight Coral", "img": "img/space-3.jpg", "thumb": "img/space-3-s.jpg", "href": "../?scene=space&dist=3&palette=7"}, {"n": 5, "world": "space", "label": "Space", "title": "Comet Shower", "palette": "Solar & Midnight", "img": "img/space-4.jpg", "thumb": "img/space-4-s.jpg", "href": "../?scene=space&dist=4&palette=0"}, {"n": 6, "world": "space", "label": "Space", "title": "Shattered Citadel Belt", "palette": "Crimson Supernova", "img": "img/space-5.jpg", "thumb": "img/space-5-s.jpg", "href": "../?scene=space&dist=5&palette=1"}, {"n": 7, "world": "water", "label": "Water", "title": "Golden Swell", "palette": "Solar & Midnight", "img": "img/water-0.jpg", "thumb": "img/water-0-s.jpg", "href": "../?scene=water&dist=0&palette=0"}, {"n": 8, "world": "water", "label": "Water", "title": "Storm Squall", "palette": "Jade Aurora & Copper", "img": "img/water-1.jpg", "thumb": "img/water-1-s.jpg", "href": "../?scene=water&dist=1&palette=6"}, {"n": 9, "world": "water", "label": "Water", "title": "Tropical Turquoise", "palette": "Crimson Supernova", "img": "img/water-2.jpg", "thumb": "img/water-2-s.jpg", "href": "../?scene=water&dist=2&palette=1"}, {"n": 10, "world": "water", "label": "Water", "title": "Midnight Bioluminescence", "palette": "Solar & Midnight", "img": "img/water-3.jpg", "thumb": "img/water-3-s.jpg", "href": "../?scene=water&dist=3&palette=0"}, {"n": 11, "world": "water", "label": "Water", "title": "Crimson Dusk Chop", "palette": "Jade Aurora & Copper", "img": "img/water-4.jpg", "thumb": "img/water-4-s.jpg", "href": "../?scene=water&dist=4&palette=6"}, {"n": 12, "world": "water", "label": "Water", "title": "Arctic Silver Mirror", "palette": "Crimson Supernova", "img": "img/water-5.jpg", "thumb": "img/water-5-s.jpg", "href": "../?scene=water&dist=5&palette=1"}, {"n": 13, "world": "spires", "label": "Cloud Spires", "title": "Golden Cloud Citadel", "palette": "Ultraviolet & Amber", "img": "img/spires-0.jpg", "thumb": "img/spires-0-s.jpg", "href": "../?scene=spires&dist=0&palette=4"}, {"n": 14, "world": "spires", "label": "Cloud Spires", "title": "Twilight Megacity", "palette": "Twilight Coral", "img": "img/spires-1.jpg", "thumb": "img/spires-1-s.jpg", "href": "../?scene=spires&dist=1&palette=7"}, {"n": 15, "world": "spires", "label": "Cloud Spires", "title": "Shattered Sky Ruins", "palette": "Solar & Midnight", "img": "img/spires-2.jpg", "thumb": "img/spires-2-s.jpg", "href": "../?scene=spires&dist=2&palette=0"}, {"n": 16, "world": "spires", "label": "Cloud Spires", "title": "Stratosphere Storm Spires", "palette": "Ultraviolet & Amber", "img": "img/spires-3.jpg", "thumb": "img/spires-3-s.jpg", "href": "../?scene=spires&dist=3&palette=4"}, {"n": 17, "world": "clouds", "label": "Clouds", "title": "Emerald Borealis", "palette": "Jade Aurora & Copper", "img": "img/clouds-0.jpg", "thumb": "img/clouds-0-s.jpg", "href": "../?scene=clouds&dist=0&palette=6"}, {"n": 18, "world": "clouds", "label": "Clouds", "title": "Magenta Storm Australis", "palette": "Bioluminescent Abyss", "img": "img/clouds-1.jpg", "thumb": "img/clouds-1-s.jpg", "href": "../?scene=clouds&dist=1&palette=2"}, {"n": 19, "world": "clouds", "label": "Clouds", "title": "Polar Twilight Limb", "palette": "Solar & Midnight", "img": "img/clouds-2.jpg", "thumb": "img/clouds-2-s.jpg", "href": "../?scene=clouds&dist=2&palette=0"}, {"n": 20, "world": "clouds", "label": "Clouds", "title": "Indigo Corona", "palette": "Jade Aurora & Copper", "img": "img/clouds-3.jpg", "thumb": "img/clouds-3-s.jpg", "href": "../?scene=clouds&dist=3&palette=6"}, {"n": 21, "world": "peaks", "label": "Mountain Peaks", "title": "Alpine Summer", "palette": "Solar & Midnight", "img": "img/peaks-0.jpg", "thumb": "img/peaks-0-s.jpg", "href": "../?scene=peaks&dist=0&palette=0"}, {"n": 22, "world": "peaks", "label": "Mountain Peaks", "title": "High Winter", "palette": "Arctic Cobalt", "img": "img/peaks-1.jpg", "thumb": "img/peaks-1-s.jpg", "href": "../?scene=peaks&dist=1&palette=5"}, {"n": 23, "world": "peaks", "label": "Mountain Peaks", "title": "Arid Badlands", "palette": "Twilight Coral", "img": "img/peaks-2.jpg", "thumb": "img/peaks-2-s.jpg", "href": "../?scene=peaks&dist=2&palette=7"}, {"n": 24, "world": "peaks", "label": "Mountain Peaks", "title": "Misty Himalaya", "palette": "Solar & Midnight", "img": "img/peaks-3.jpg", "thumb": "img/peaks-3-s.jpg", "href": "../?scene=peaks&dist=3&palette=0"}, {"n": 25, "world": "blocks", "label": "Abstract Blocks", "title": "Astral Brutalism", "palette": "Solar & Midnight", "img": "img/blocks-0.jpg", "thumb": "img/blocks-0-s.jpg", "href": "../?scene=blocks&dist=0&palette=0"}, {"n": 26, "world": "blocks", "label": "Abstract Blocks", "title": "Obsidian Sunwell", "palette": "Jade Aurora & Copper", "img": "img/blocks-1.jpg", "thumb": "img/blocks-1-s.jpg", "href": "../?scene=blocks&dist=1&palette=6"}, {"n": 27, "world": "blocks", "label": "Abstract Blocks", "title": "Orthogonal Vault", "palette": "Solar & Midnight", "img": "img/blocks-2.jpg", "thumb": "img/blocks-2-s.jpg", "href": "../?scene=blocks&dist=2&palette=0"}, {"n": 28, "world": "blocks", "label": "Abstract Blocks", "title": "Horizontal Strata", "palette": "Jade Aurora & Copper", "img": "img/blocks-3.jpg", "thumb": "img/blocks-3-s.jpg", "href": "../?scene=blocks&dist=3&palette=6"}, {"n": 29, "world": "dunes", "label": "Desert Dunes", "title": "Namib Red", "palette": "Solar & Midnight", "img": "img/dunes-0.jpg", "thumb": "img/dunes-0-s.jpg", "href": "../?scene=dunes&dist=0&palette=0"}, {"n": 30, "world": "dunes", "label": "Desert Dunes", "title": "Sahara Erg", "palette": "Crimson Supernova", "img": "img/dunes-1.jpg", "thumb": "img/dunes-1-s.jpg", "href": "../?scene=dunes&dist=1&palette=1"}, {"n": 31, "world": "dunes", "label": "Desert Dunes", "title": "White Sands", "palette": "Twilight Coral", "img": "img/dunes-2.jpg", "thumb": "img/dunes-2-s.jpg", "href": "../?scene=dunes&dist=2&palette=7"}, {"n": 32, "world": "volcanic", "label": "Volcanic Rift", "title": "Iceland Fissure", "palette": "Crimson Supernova", "img": "img/volcanic-0.jpg", "thumb": "img/volcanic-0-s.jpg", "href": "../?scene=volcanic&dist=0&palette=1"}, {"n": 33, "world": "volcanic", "label": "Volcanic Rift", "title": "Hawaii Pahoehoe", "palette": "Solar & Midnight", "img": "img/volcanic-1.jpg", "thumb": "img/volcanic-1-s.jpg", "href": "../?scene=volcanic&dist=1&palette=0"}, {"n": 34, "world": "volcanic", "label": "Volcanic Rift", "title": "Ash Wasteland", "palette": "Twilight Coral", "img": "img/volcanic-2.jpg", "thumb": "img/volcanic-2-s.jpg", "href": "../?scene=volcanic&dist=2&palette=7"}, {"n": 35, "world": "grid", "label": "Mirror Light Grid", "title": "Obsidian Mirror Conduit", "palette": "Solar & Midnight", "img": "img/grid-0.jpg", "thumb": "img/grid-0-s.jpg", "href": "../?scene=grid&dist=0&palette=0"}, {"n": 36, "world": "grid", "label": "Mirror Light Grid", "title": "Solar Brutalist Corridor", "palette": "Arctic Cobalt", "img": "img/grid-1.jpg", "thumb": "img/grid-1-s.jpg", "href": "../?scene=grid&dist=1&palette=5"}, {"n": 37, "world": "grid", "label": "Mirror Light Grid", "title": "Ultraviolet Synth Vault", "palette": "Ultraviolet & Amber", "img": "img/grid-2.jpg", "thumb": "img/grid-2-s.jpg", "href": "../?scene=grid&dist=2&palette=4"}, {"n": 38, "world": "grid", "label": "Mirror Light Grid", "title": "Silver Glass Monolith", "palette": "Solar & Midnight", "img": "img/grid-3.jpg", "thumb": "img/grid-3-s.jpg", "href": "../?scene=grid&dist=3&palette=0"}];
+const WORLDS = [...new Set(ENTRIES.map((e) => e.world))];
+const LABEL = Object.fromEntries(ENTRIES.map((e) => [e.world, e.label]));
+const pad = (n) => "No. " + String(n).padStart(2, "0");
+const filters = document.getElementById("filters"), sections = document.getElementById("sections"), count = document.getElementById("count");
+let shown = ENTRIES, current = 0;
+for (const k of ["all", ...WORLDS]) {
+  const b = document.createElement("button");
+  b.type = "button"; b.dataset.kind = k; b.textContent = k === "all" ? "All" : LABEL[k];
+  b.addEventListener("click", () => render(k));
+  filters.append(b);
+}
+function card(e, list, i) {
+  const b = document.createElement("button");
+  b.type = "button"; b.className = "card";
+  b.innerHTML = `<div class="plate"><img loading="lazy" width="640" height="360" src="${e.thumb}" alt="${e.label}, ${e.title}"></div><div class="meta"><span class="no">${pad(e.n)} · ${e.label}</span><span class="name">${e.title}</span><span class="figs">${e.palette}</span></div>`;
+  b.addEventListener("click", () => open(list, i));
+  return b;
+}
+function render(kind) {
+  const list = kind === "all" ? ENTRIES : ENTRIES.filter((e) => e.world === kind);
+  const out = [];
+  for (const w of WORLDS) {
+    const items = list.filter((e) => e.world === w);
+    if (!items.length) continue;
+    const head = document.createElement("div"); head.className = "world-head";
+    head.innerHTML = `<h2>${LABEL[w]}</h2><span>${items.length} compositions</span>`;
+    const grid = document.createElement("div"); grid.className = "grid";
+    grid.append(...items.map((e) => card(e, list, list.indexOf(e))));
+    out.push(head, grid);
+  }
+  sections.replaceChildren(...out);
+  count.textContent = `${list.length} of ${ENTRIES.length} compositions`;
+  for (const f of filters.querySelectorAll("button")) f.setAttribute("aria-pressed", String(f.dataset.kind === kind));
+}
+const dlg = document.getElementById("view");
+// Previous and next step through the list the view was opened from.
+function open(list, i) {
+  shown = list;
+  current = (i + shown.length) % shown.length;
+  const e = shown[current];
+  const img = document.getElementById("v-img");
+  img.src = e.img; img.alt = `${e.label}, ${e.title}`;
+  document.getElementById("v-no").textContent = `${pad(e.n)} · ${e.label}`;
+  document.getElementById("v-name").textContent = e.title;
+  document.getElementById("v-dl").innerHTML = `<dt>World</dt><dd>${e.label}</dd><dt>Composition</dt><dd>${e.title}</dd><dt>Palette</dt><dd>${e.palette}</dd>`;
+  document.getElementById("v-open").href = e.href;
+  if (!dlg.open) dlg.showModal();
+}
+document.getElementById("v-close").addEventListener("click", () => dlg.close());
+document.getElementById("v-prev").addEventListener("click", () => open(shown, current - 1));
+document.getElementById("v-next").addEventListener("click", () => open(shown, current + 1));
+dlg.addEventListener("click", (ev) => { if (ev.target === dlg) dlg.close(); });
+addEventListener("keydown", (ev) => {
+  if (!dlg.open) return;
+  if (ev.key === "ArrowLeft") open(shown, current - 1);
+  if (ev.key === "ArrowRight") open(shown, current + 1);
+});
+render("all");
+</script>
+</body>
+</html>

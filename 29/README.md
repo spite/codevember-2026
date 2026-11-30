@@ -10,7 +10,7 @@ the song.
 Nine worlds, each with several compositions and palettes, so a revisit looks new:
 
 - **Space**: a fluid-simulated nebula, asteroid belts, ancient rings, comets
-- **Water**: an open Gerstner ocean between islands and monoliths
+- **Water**: an open ocean of sharp-crested waves between islands and monoliths
 - **Cloud Spires**: towers and bridges standing out of a cloud sea
 - **Clouds**: an aurora over a cloud deck, with floating ruins
 - **Mountain Peaks**: alpine valleys, snow, mist

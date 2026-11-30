@@ -1,0 +1,786 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<script src="../modules/theme.js"></script><script src="../modules/page.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>How Portal Opens</title>
+<meta name="description" content="How Codevember 2026 day 29, Portal, flies through nine procedural worlds: portals that trace themselves open and show the next world live inside, a flight timed to the soundtrack's sections, a three-deep lookahead so crossings do no work, and the worlds themselves: a fluid-simulated nebula, an exp-sine ocean, cloud seas, alpine valleys, dunes, a lava rift and a mirror grid lit by analytic strip lights.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Night sky blue, portal amber, molten rim. */
+:root {
+  --bg: #eceef2;
+  --panel: #f6f7fa;
+  --ink: #12151c;
+  --muted: #5d6474;
+  --line: #d6dae3;
+  --accent: #c2640e;
+  --accent2: #2f6fb0;
+  --stage: #080c16;
+  --stage-ink: #aab3c6;
+  --stage-line: #252d40;
+  --ember: #ff7a1a;
+  --gold: #ffc35a;
+  --hot: #fff1cf;
+  --cool: #6fa8ff;
+  --glow: #ffb347;
+  --display: "Bricolage Grotesque", "Avenir Next", "Segoe UI", system-ui, sans-serif;
+  --text: "Literata", Georgia, "Times New Roman", serif;
+  --mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0b0e15; --panel: #131824; --ink: #e6e9f0; --muted: #949db0; --line: #232a3a;
+    --accent: #f0a040; --accent2: #7fb0ec; --stage: #05080f; --stage-ink: #a3adc2; --stage-line: #1f2738;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0b0e15; --panel: #131824; --ink: #e6e9f0; --muted: #949db0; --line: #232a3a;
+  --accent: #f0a040; --accent2: #7fb0ec; --stage: #05080f; --stage-ink: #a3adc2; --stage-line: #1f2738;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--ink); font: 400 17px/1.62 var(--text); margin: 0;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 0 64px;
+}
+main { max-width: 1060px; margin: 0 auto; display: flex; flex-direction: column; gap: 72px; }
+.col { max-width: 680px; }
+h1, h2, h3 { font-family: var(--display); text-wrap: balance; margin: 0; line-height: 1.05; }
+h1 { font-weight: 800; font-size: clamp(44px, 9vw, 104px); letter-spacing: -0.035em; }
+h2 { font-weight: 700; font-size: clamp(28px, 4.4vw, 42px); letter-spacing: -0.02em; }
+h3 { font-weight: 700; font-size: 19px; letter-spacing: -0.005em; }
+p { margin: 0; }
+.prose { display: flex; flex-direction: column; gap: 16px; }
+.eyebrow { font: 600 12px/1 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.eyebrow b { color: var(--accent); font-weight: 600; }
+code, .mono { font-family: var(--mono); font-size: 0.84em; }
+code { background: color-mix(in srgb, var(--ink) 7%, transparent); padding: 0.08em 0.35em; border-radius: 3px; }
+a { color: var(--accent); }
+a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 2px; }
+section { display: flex; flex-direction: column; gap: 24px; }
+.hero { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: 40px; align-items: end; padding-top: 48px; }
+.hero .lede { font-size: 20px; line-height: 1.5; max-width: 34ch; }
+.hero-text { display: flex; flex-direction: column; gap: 24px; min-width: 0; }
+.hero h1 .glow { color: var(--accent); }
+@supports ((background-clip: text) or (-webkit-background-clip: text)) {
+  .hero h1 .glow { background: linear-gradient(100deg, var(--accent) 10%, var(--glow) 95%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+}
+.hero figure { margin: 0; position: relative; }
+.hero img { display: block; width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; border-radius: 2px; background: var(--stage); }
+.hero figcaption { font: 400 12px/1.4 var(--mono); color: var(--muted); margin-top: 8px; }
+.live { font: 600 14px/1 var(--mono); display: inline-flex; gap: 8px; align-items: center; text-decoration: none; }
+.meta { display: flex; flex-wrap: wrap; gap: 8px 20px; font: 400 13px/1.3 var(--mono); color: var(--muted); }
+.meta span b { color: var(--ink); font-weight: 600; }
+.fig { background: var(--panel); border-radius: 4px; padding: 24px; display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.fig-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 24px; align-items: baseline; }
+.fig-cap { font-size: 14.5px; line-height: 1.5; color: var(--muted); max-width: 70ch; }
+.fig canvas { display: block; width: 100%; max-width: 100%; touch-action: pan-y; border-radius: 3px; background: var(--stage); }
+.controls { display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: center; font: 400 13px/1.2 var(--mono); color: var(--muted); }
+.controls label { display: flex; gap: 10px; align-items: center; }
+.controls output { color: var(--ink); min-width: 3ch; font-variant-numeric: tabular-nums; }
+.controls select { font: 400 13px/1 var(--mono); color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 3px; padding: 5px 6px; }
+input[type="range"] { accent-color: var(--accent); width: 150px; }
+input[type="checkbox"] { accent-color: var(--accent); }
+button { font: 600 13px/1 var(--mono); color: var(--bg); background: var(--ink); border: 0; border-radius: 3px; padding: 9px 14px; cursor: pointer; }
+button.ghost { background: transparent; color: var(--ink); box-shadow: inset 0 0 0 1px var(--line); }
+button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.readout { display: flex; flex-wrap: wrap; gap: 6px 22px; font: 400 13px/1.3 var(--mono); color: var(--muted); font-variant-numeric: tabular-nums; }
+.readout b { color: var(--ink); font-weight: 600; }
+.facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
+.fact { background: var(--panel); border-radius: 4px; padding: 14px 16px; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.fact b { font: 700 15px/1.2 var(--display); }
+.fact span { font-size: 14px; line-height: 1.45; color: var(--muted); }
+.fact code { font-size: 12.5px; }
+.formula { font: 400 14px/1.6 var(--mono); background: var(--panel); border-radius: 4px; padding: 14px 16px; overflow-x: auto; white-space: pre; }
+.formula .c { color: var(--muted); }
+.table-wrap { overflow-x: auto; background: var(--panel); border-radius: 4px; }
+table { border-collapse: collapse; width: 100%; font: 400 14px/1.4 var(--mono); font-variant-numeric: tabular-nums; }
+th, td { text-align: left; padding: 9px 14px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+th { font-weight: 600; color: var(--muted); font-size: 12px; letter-spacing: 0.04em; text-transform: uppercase; }
+td.num, th.num { text-align: right; }
+td.wrap { white-space: normal; min-width: 260px; }
+tr:last-child td { border-bottom: 0; }
+.swatch { display: inline-block; width: 12px; height: 12px; border-radius: 2px; vertical-align: -1px; margin-right: 6px; }
+.worlds { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; }
+.world { background: var(--panel); border-radius: 4px; overflow: hidden; display: flex; flex-direction: column; min-width: 0; }
+.world img { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; background: var(--stage); }
+.world > div { padding: 14px 16px 16px; display: flex; flex-direction: column; gap: 6px; }
+.world h3 { font-size: 18px; }
+.world p { font-size: 14px; line-height: 1.45; color: var(--muted); }
+.world-shot { margin: 0; }
+.world-shot img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 3px; background: var(--stage); }
+.world-shot figcaption { font: 400 12px/1.4 var(--mono); color: var(--muted); margin-top: 8px; }
+footer { font: 400 13px/1.6 var(--mono); color: var(--muted); border-top: 1px solid var(--line); padding-top: 20px; }
+@media (max-width: 760px) {
+  .hero { grid-template-columns: minmax(0, 1fr); padding-top: 28px; gap: 28px; }
+  .fig { padding: 16px; }
+  main { gap: 56px; }
+}
+.keys { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 6px 24px; font-size: 15px; line-height: 1.45; margin: 0; padding: 0; list-style: none; }
+.keys li { padding: 6px 0; border-bottom: 1px solid var(--line); }
+.keys b { font: 600 13px/1 var(--mono); }
+</style>
+</head>
+<body>
+<main>
+  <header class="hero">
+    <div class="hero-text">
+      <div class="eyebrow"><a href="../">Codevember 2026</a> · <b>Day 29</b> · Portal</div>
+      <h1>How Portal <span class="glow">opens</span></h1>
+      <p class="lede">A flight that never stops, through a chain of nine worlds. Far ahead, a spark traces the outline of a portal; a molten membrane floods it and burns open from the centre, and through the hole is the next world, rendered live from where the camera will be. The camera flies straight through, and the world it was looking at is the world it is in. The whole chain runs to the soundtrack: every crossing lands on a section of the song.</p>
+      <a class="live" href="./">See it live <svg viewBox="0 0 12 12" width="11" height="11" aria-hidden="true"><path d="M3 1.8v8.4c0 .5.5.8.9.5l6.6-4.2a.6.6 0 0 0 0-1L3.9 1.3c-.4-.3-.9 0-.9.5z" fill="currentColor"/></svg></a>
+    </div>
+    <figure>
+      <img src="../screenshots/29.jpg" width="1080" height="1080" alt="A glowing ring portal among drifting asteroids and a nebula, framing a sunlit sea with standing stones inside." fetchpriority="high" decoding="async">
+      <figcaption>Space, with the portal to the water world open among the asteroids.</figcaption>
+    </figure>
+  </header>
+
+  <!-- 1. The idea -->
+  <section>
+    <div class="col prose">
+      <div class="eyebrow">The idea</div>
+      <h2>A flight in legs</h2>
+      <p>The camera never moves forward. It sits near the origin and every world scrolls toward it by a shared distance, <code>travelZ</code>, at 60 units a second. The flight is cut into <b>legs</b>: one leg is one world, from the portal you came through to the portal you leave by, 480 units long at the default cadence of 8 seconds. A single number, <code>cycleT</code>, says how far through the leg the camera is, from 0 just after a crossing to 1 at the next portal. Everything that happens on a leg (where the portal sits, how far open it is, how the camera steers, how the grade blends) is a function of it.</p>
+      <p>Three worlds are live at any time: the one the camera is in, the one inside the portal, and the one after that, already given its look and warmed up on the GPU so the next crossing does no work at all. When <code>cycleT</code> reaches 1 the pointers shift down by one and the leg starts over.</p>
+    </div>
+    <div class="facts">
+      <div class="fact"><b>9 worlds</b><span>Space, Water, Cloud Spires, Clouds, Mountain Peaks, Abstract Blocks, Desert Dunes, Volcanic Rift, Mirror Light Grid.</span></div>
+      <div class="fact"><b>16 sections</b><span>The 2:50 soundtrack at 126 BPM is cut into 16 sections; each one is a world, and a crossing lands on every boundary.</span></div>
+      <div class="fact"><b>3 worlds live</b><span>Current, next (inside the portal) and after-next (prepared and warmed up on a quiet frame).</span></div>
+      <div class="fact"><b>4 portal shapes</b><span>Circle, square, triangle and a tall monolith slit, traced by a spark along their arc length.</span></div>
+    </div>
+  </section>
+
+  <!-- 5. Portal -->
+  <section>
+    <figure class="world-shot"><img src="explainer/hero-portal.jpg" width="1600" height="900" alt="A ring portal open over a golden sea between standing stones, another world visible through it." loading="lazy" decoding="async"><figcaption>A portal open over the sea in Golden Swell, the next world already inside it.</figcaption></figure>
+    <div class="col prose">
+      <div class="eyebrow">The portal · <b>portal.js</b></div>
+      <h2>Traced, flooded, burnt open</h2>
+      <p>A portal's life is the leg's open progress, <code>(cycleT − 0.03) / 0.97</code>, cut into phases. A spark ignites (0 to 0.03), then traces the outline (0.02 to 0.36), closes it (0.36 to 0.44), a molten membrane floods inward from the rim (0.365 to 0.43), and a hole burns open from the centre (0.43 to 0.6). The portal is fixed in the world a full leg ahead, at <code>z = −0.65 − (1 − cycleT)·legDist</code>, so it opens far away and the camera flies up to it.</p>
+      <p>Each shape is a closed polyline (the circle is exact), its arc length precomputed so the spark moves at an even pace: the trace position is <code>0.5x + 0.5x²(3 − 2x)</code>, brisk in the middle and eased into its start and its closing point. One GLSL function, <code>outline(p)</code>, returns both the signed distance to the shape and the arc parameter of the nearest point, and every layer is drawn from it.</p>
+    </div>
+    <div class="fig">
+      <div class="fig-head"><h3>One portal opening</h3><div class="readout" id="portalRead"></div></div>
+      <canvas id="portalFig" aria-label="Left: the portal shape, with its outline traced up to the spark, the membrane flooding in from the rim and the hole burning open from the centre, and echo frames receding behind it. Right: the phase bars and the light the portal casts on the world over the open progress, with a cursor."></canvas>
+      <div class="controls">
+        <label>open <input type="range" id="portalT" min="0" max="1" step="0.001" value="0.3"><output id="portalTo"></output></label>
+        <label>shape <select id="portalShape"><option value="circle">circle</option><option value="square">square</option><option value="triangle">triangle</option><option value="monolith">monolith</option></select></label>
+        <button class="ghost" id="portalPlay">play</button>
+      </div>
+      <p class="fig-cap">The right panel is the light the portal casts on its world: a spark of 0.35, a flash peaking at 0.37 when the outline closes, and a steady glow rising to 0.85 as it opens. In the page it is also scaled by distance: nothing beyond 450 units, all of it from 150.</p>
+    </div>
+    <div class="col prose">
+      <h3>The layers</h3>
+      <p><b>The rim</b> is the traced outline: a Gaussian core at least three quarters of a pixel wide (by <code>fwidth</code>) and an exponential halo, both hot behind the spark and cooling with distance along the arc, <code>heat = exp(−1.3·cooled)</code>. The undrawn part gets round caps at the start and at the head. When the trace closes, heat is measured both ways from the closing point, so there is no seam, and a pulse runs from it along the outline. Once open, light flows round the rim in six bands, <code>pow(0.5 + 0.5 sin(2π(6s − 0.35t) + 3·flicker), 8)</code>, with fbm flames outside it.</p>
+      <p><b>Six echo frames</b> follow the closing, one every 0.022 of progress, each easing back 0.62 units and growing 3.5% further than the last at 0.78× the opacity, drawn with their own trace at 1.6× speed and a slow pulse running down them like runway lights. <b>A shockwave</b> ring expands to 2.1× over 0.12 from the closing, and <b>a flare</b> rides the drawing head: a screen-space quad with a core, a horizontal streak and a slowly turning four-point star, flashing at ignition and on the close.</p>
+      <p><b>Sparks</b>: up to 900, simulated on the CPU in a ring buffer with drag <code>exp(−1.6 dt)</code> and a little gravity, drawn as instanced screen-space streaks from position back along velocity, at least 0.85 px wide with brightness scaled down instead of thinner. They pour from the head at 260 a second spread along the stretch it covered that frame, burst from the closing point (380 candidates, the nearest ones kept most), drift off the burning hole's edge at 240 a second, and drip from the open rim at 45.</p>
+      <p><b>The aperture</b> is a plane that discards outside the outline. The membrane's front advances inward as <code>depthIn = −sd / inradius</code> passes <code>1.3·flood</code>, ragged by fbm; its colour is a vortex of filaments over a dim, warped view of the next world. The hole burns from the centre where <code>depthIn</code> passes <code>1 − 1.25·open</code>, with a burning line <code>exp(−55|d|)</code> and charred edge. Inside the hole the aperture samples the next world's image at the pixel's own screen position, so it is a window, not a texture; near the rim the lookup is pushed radially by different amounts for red, green and blue (×1.15, 1, 0.85), a chromatic refraction that fades out as the camera arrives.</p>
+      <p><b>An occluder</b>, a depth-only copy of the aperture drawn first, fills the open hole in the depth buffer, so the current world's pixels behind it fail the depth test and are never shaded. And because moving things in a world (streaks, rocks, blocks that fly faster than the camera) could appear to come out of the open portal, any object that is behind the portal plane, inside its outline and fast enough to cross it before the camera does fades out over the first 40 units of the open.</p>
+      <p>All glow layers add with One/One and leave the destination alpha alone, because the mirror worlds read alpha from their reflection targets as distance. Every layer also fades in over 0.8 s after a crossing, so a short leg's portal, which appears right at the crossing, doesn't pop.</p>
+    </div>
+  </section>
+
+  <!-- 6. Through the aperture -->
+  <section>
+    <figure class="world-shot"><img src="explainer/hero-aperture.jpg" width="1600" height="900" alt="A corridor of glowing ring arches over a black mirror floor, a portal at its end showing another world, mirrored below." loading="lazy" decoding="async"><figcaption>Obsidian Mirror Conduit: the portal and the world inside it, reflected again in the mirror floor.</figcaption></figure>
+    <div class="col prose">
+      <div class="eyebrow">Rendering · <b>post.js</b></div>
+      <h2>A window, not a texture</h2>
+      <p>Once the flood starts (0.36), the next world is rendered every frame, with the same camera, into its own target at full resolution, so the view through the portal is exactly the view after the crossing. It runs with its own state: its portal is placed a leg further on, it gets no portal light, and it is told it is a preview, so reflective worlds skip their own next-world passes inside it.</p>
+      <p>Only the pixels the portal covers are drawn. The portal's half-extent is projected analytically, <code>tan(fov/2)·distance</code> against the shape's radius times its scale of 40 (1.08 for the circle and triangle, 0.96 for the square, 0.34 × 1.09 for the slit), padded by 3.2% of the screen and turned into a scissor box. Over a mirror floor the box's bottom is raised to the projected floor line, since the portal's lower part is under the water there. The box is skipped once the portal fills 98% of the screen in both directions.</p>
+      <p>The next world is drawn before the current one, so the current world's update can use it: the water and the mirror grid render the next world a second time, from their mirror cameras, into a scissored reflection target, and swap it into the aperture for their reflection pass, so the portal is reflected showing what it shows.</p>
+    </div>
+    <div class="table-wrap"><table>
+      <thead><tr><th>target</th><th>format</th><th class="num">samples</th><th>holds</th></tr></thead>
+      <tbody>
+        <tr><td>rtMain</td><td>RGBA16F + depth texture</td><td class="num">4</td><td class="wrap">the current world, with the portal aperture inside it</td></tr>
+        <tr><td>rtNext</td><td>RGBA16F + depth texture</td><td class="num">4</td><td class="wrap">the next world, scissored to the portal, at full resolution</td></tr>
+        <tr><td>rtLate, rtLateNext</td><td>RGBA16F</td><td class="num">1</td><td class="wrap">volumes drawn against the opaque depth (comets, steam, haze, shafts)</td></tr>
+        <tr><td>bloom ×4</td><td>RGBA16F</td><td class="num">1</td><td class="wrap">½, ¼, ⅛, 1/16 of the screen, ping-ponged</td></tr>
+        <tr><td>half sky</td><td>RGBA16F</td><td class="num">1</td><td class="wrap">the expensive skies at half resolution (clouds, peaks, spires, volcanic)</td></tr>
+      </tbody>
+    </table></div>
+    <div class="col prose">
+      <h3>Late volumes</h3>
+      <p>Volumetric effects (the comets, the volcanic steam, the grid's haze, the light shafts) live in a world's <b>late scene</b>. It is drawn after the opaque pass into its own target, cleared to transparent, where each shader can read the opaque depth and turn it into a distance along its own ray, <code>sceneDistance(rd) = −viewZ(depth) / dot(rd, forward)</code>; a march then stops at the first solid surface. The result is composited premultiplied over the world. Depth is resolved from the multisampled target only when a late scene needs it, since that resolve is slow on ANGLE.</p>
+      <h3>Bloom and the final pass</h3>
+      <p>Bloom thresholds the Rec. 709 luma with <code>smoothstep(1.18, 2.13)</code>, clamped to 4, then blurs four levels, each a separable five-tap Gaussian (bilinear taps at 1.38 and 3.23 texels, stepped ×1.45) from the level above, and mixes them 0.40 / 0.30 / 0.20 / 0.15 times the bloom strength (0.36). The final pass adds a touch of chromatic aberration toward the edges, an eight-tap radial blur toward the portal's projected position (4% of the warp strength, eased to the centre near crossings), the bloom, then AgX tone mapping, a per-world grade (gain, lift, contrast round 0.42, saturation), a vignette that never darkens below 0.55, and ±0.006 of grain. While the portal fills the screen, from 0.84 to 0.99 of the leg, the grade blends from the current world's into the next's, so the colour is already the new world's when the camera crosses.</p>
+      <h3>Skies at half resolution</h3>
+      <p>The raymarched skies of the clouds, peaks, spires and volcanic worlds render into a half-resolution target; the dome in the scene projects its view direction into that target and filters it with a 3×3 tent, which also removes the march's dither. The spires' sky is accumulated over time instead: its alpha holds the distance to the clouds it hit, so each pixel is reprojected through last frame's view and the travel since, clamped to the current 3×3 neighbourhood and blended at 25%. A jump of the travel, a resize or a scissored preview resets the history.</p>
+    </div>
+  </section>
+
+  <!-- 7. Variations -->
+  <section>
+    <div class="col prose">
+      <div class="eyebrow">Looks · <b>themes.js</b></div>
+      <h2>Palettes and compositions</h2>
+      <p>A variation is a palette, a composition and a seed. There are eight palettes (Solar &amp; Midnight, Crimson Supernova, Bioluminescent Abyss, Rose Gold &amp; Glacier, Ultraviolet &amp; Amber, Arctic Cobalt, Jade Aurora &amp; Copper, Twilight Coral), each with HDR background, primary, accent, hot accent, secondary and two water colours; every world draws from its own subset of two to four. Each world also has three to six named compositions that switch its components on and off and set its ranges. The seed jitters every number inside those ranges (sun position, cloud cover, wave height, tower height, dune period…) and also shifts the world's own travel by <code>seed · 6000</code>, so even the same composition starts at a different point of every procedural loop.</p>
+    </div>
+  </section>
+
+  <!-- 8. Worlds -->
+  <section>
+    <div class="col prose">
+      <div class="eyebrow">The worlds</div>
+      <h2>Nine worlds, one loop each</h2>
+      <p>Every world is built around the same constraint: the camera flies forever down −z, so everything must either scroll with <code>travelZ</code> on a seamless loop or be a function of world position, and nothing may appear suddenly. Distant geometry never rises out of the horizon; it fades into the actual sky colour behind it before its loop wraps it round.</p>
+      <p>All thirty-eight compositions are in <a href="gallery/">the gallery</a>.</p>
+    </div>
+    <div class="worlds">
+      <article class="world"><img src="explainer/world-space.jpg" alt="Asteroids tumbling in front of a red and blue nebula, a portal starting to trace among them." loading="lazy"><div><h3>Space</h3><p>A fluid-simulated nebula, 650 asteroids, ancient rings, comets.</p></div></article>
+      <article class="world"><img src="explainer/world-water.jpg" alt="Dark standing stones with glowing runes in a calm sea at sunset, mountains on the horizon." loading="lazy"><div><h3>Water</h3><p>Sharp-crested ocean, planar reflections, ruins, icebergs, a waterspout.</p></div></article>
+      <article class="world"><img src="explainer/world-spires.jpg" alt="Dark towers with lit windows rising out of a cloud sea, bridges arching between them, a low sun behind." loading="lazy"><div><h3>Cloud Spires</h3><p>Two hundred towers buried in a raymarched cloud sea, bridges, traffic.</p></div></article>
+      <article class="world"><img src="explainer/world-clouds.jpg" alt="Green and pink aurora curtains over a purple cloud deck, concrete blocks hanging on tethers." loading="lazy"><div><h3>Clouds</h3><p>An aurora over a cloud deck, floating concrete on tethers.</p></div></article>
+      <article class="world"><img src="explainer/world-peaks.jpg" alt="A river valley between steep snowy mountains with green slopes." loading="lazy"><div><h3>Mountain Peaks</h3><p>A valley heightfield, a giant far range, valley mist, rivers.</p></div></article>
+      <article class="world"><img src="explainer/world-blocks.jpg" alt="A tunnel of floating rectangular blocks converging on a bright core." loading="lazy"><div><h3>Abstract Blocks</h3><p>560 blocks round a light core, soft shadows, light shafts.</p></div></article>
+      <article class="world"><img src="explainer/world-dunes.jpg" alt="Red sand dunes with tall standing stones casting long shadows under a blue sky." loading="lazy"><div><h3>Desert Dunes</h3><p>Wind-shaped dunes, marched shadows, standing stones and drifts.</p></div></article>
+      <article class="world"><img src="explainer/world-volcanic.jpg" alt="A glowing lava river in a dark rift, a steam column rising beside it." loading="lazy"><div><h3>Volcanic Rift</h3><p>A lava river with crust rafts, basalt columns, raymarched steam.</p></div></article>
+      <article class="world"><img src="explainer/world-grid.jpg" alt="A corridor of glowing ring arches over a black mirror floor, reflections receding into the distance." loading="lazy"><div><h3>Mirror Light Grid</h3><p>Arches of light over a mirror floor, analytic strip lighting.</p></div></article>
+    </div>
+  </section>
+
+  <!-- 8a. Space -->
+  <section>
+    <figure class="world-shot"><img src="explainer/hero-space.jpg" width="1600" height="900" alt="A broken ring of lit segments and tumbling asteroids against a blue and red nebula." loading="lazy" decoding="async"><figcaption>Ancient Ring Corridor: broken rings and an asteroid belt in front of a simulated nebula.</figcaption></figure>
+    <div class="col prose">
+      <div class="eyebrow">Space · <b>worlds.js, nebula.js</b></div>
+      <h2>A nebula grown in a fluid</h2>
+      <p>The nebula is not painted noise. At load, the shared <code>SmokeGrid</code> solver (stable fluids on a 40³ grid, stored as 40 z-slices tiled into a 320×200 atlas, spanning ±3.2) runs 33 to 38 steps of one recipe: advection with a MacCormack correction, vorticity confinement of 14 to 16, seven warm-started Jacobi iterations for the pressure, and three Gaussian stirrers plus two dust vortices that sweep, orbit or swirl in crescents depending on the recipe. Turbulence comes from a 64³ tileable smoke texture; density is emitted while the run is in its first 64%. A separate pair of 320×200 targets carries the dye, three colours mixed by the stirrers, and black ink in alpha where the dust vortices meet clumps of smoke. A back-advected offset field rides along, so the detail drawn later is carried by the flow.</p>
+      <p>The result is raymarched once, 96 jittered steps into an 896×504 image from the recipe's camera, with two point lights and two embedded stars inside it, a single-tap shadow toward each light, extinction <code>σ = density · (3.9 + 3.8·ink)</code>, then a 5×5 binomial blur. Six base recipes are named after real nebulae (Orion M42, Pleiades, Veil, Lagoon &amp; Trifid, Rosette, Cygnus); later ones cross-breed their colours and jitter seed, steps and forces. While no portal is showing the next world, the simulation keeps stepping in the background, one fluid step a frame (every third frame once four exist), until the pool holds 16 snapshots; each variation of space takes the next one.</p>
+      <p>The sky projects the snapshot onto the forward hemisphere and adds filament detail from domain-warped ridged noise. Its stars come from four cube-mapped layers (cells of 28 to 165 per face, two stars a cell, a sharp core and a soft halo, blackbody-ish tints), masked where the nebula's transmittance says there is dark dust, with extra star clusters in the dense gas and rare ionizing stars that brighten the gas around them.</p>
+      <h3>Asteroids</h3>
+      <p>Five rock archetypes are built on the CPU from a sphere: an ellipsoid stretch, twelve lobes, a peanut waist, five fracture planes that flatten facets, ridges, and twenty craters (three basins, five medium, twelve small), each a bowl with a raised rim, then a slight banana bend. Normals are finite differences over a tangent frame. Each archetype is an instanced mesh of 130: 22 heroes (radius 3.2 to 6.6, 72×52 segments) and 108 belt rocks (30×20), 650 in all, on a 684-unit loop with a far fade from −660 to −540. They roll toward the camera about a mostly sideways axis, and are pushed out of the flight corridor, a radius of <code>6.8 + 2.15·scale</code>, as they approach. The fragment shader adds domain-warped regolith, two layers of sparse craters faded by their pixel footprint, cavity AO and, on some heroes, glowing ember veins. A depth-only prepass of the near rocks keeps the expensive shading to visible pixels. Behind them, 1,500 billboard impostors with wobbly lit silhouettes fill the distance to −880.</p>
+      <h3>Rings and comets</h3>
+      <p>Ancient rings are bent in the vertex shader: one box segment, chamfered and V-seamed, is curved round its ring so neighbours meet exactly; each ring has two gaps where segments drift apart. Their lights are separate instanced meshes (chevrons, rails, halos) sharing the segment's placement, so MSAA smooths them, and each segment has a power state: 14% dead, 22% failing with bursts of a 15 Hz flicker, 16% blinking at 0.5 Hz. A comet is a volume in the late scene: a box raymarched in 40 steps up to the scene depth, so rocks occlude its gas, with an ion spine, a dust tail curving away by <code>0.42 s²</code>, warped billows, a coma and a nucleus drawn from the ray's closest approach. In a composition with no asteroid belt, two comets run half a cycle apart and each shows only for the middle of its crossing, so exactly one is in view.</p>
+    </div>
+    <div class="table-wrap"><table>
+      <thead><tr><th>composition</th><th>rings</th><th>asteroids</th><th>moonlets</th><th>comets</th><th>cracked</th></tr></thead>
+      <tbody>
+        <tr><td>Ancient Ring Corridor</td><td>✓</td><td>✓</td><td></td><td></td><td></td></tr>
+        <tr><td>Comet &amp; Ring Expanse</td><td>✓</td><td></td><td></td><td>✓</td><td></td></tr>
+        <tr><td>Molten Asteroid Belt</td><td></td><td>✓</td><td>✓</td><td></td><td>✓</td></tr>
+        <tr><td>Ecliptic Ring Plane</td><td></td><td>✓ flat</td><td>✓</td><td>✓</td><td></td></tr>
+        <tr><td>Comet Shower</td><td></td><td></td><td></td><td>✓</td><td></td></tr>
+        <tr><td>Shattered Citadel Belt</td><td>✓</td><td>✓</td><td>✓</td><td>✓</td><td>✓</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <!-- 8b. Water -->
+  <section>
+    <figure class="world-shot"><img src="explainer/hero-water.jpg" width="1600" height="900" alt="A choppy red sea at dusk with dark monoliths and a waterspout in the distance." loading="lazy" decoding="async"><figcaption>Crimson Dusk Chop: cross sea, a waterspout, and the ruins catching the low sun.</figcaption></figure>
+    <div class="col prose">
+      <div class="eyebrow">Water · <b>worlds.js</b></div>
+      <h2>Sharp crests from exp(sin)</h2>
+      <p>The ocean is a 920×620 plane of 220×180 cells that snaps to whole cells as it scrolls, with the waves evaluated at <code>(x, z − travelZ)</code>. Each wave is <code>exp(sin(x) − 1)</code>, which has narrow peaks and wide troughs like real swell, and each octave's position is pushed by the previous octave's slope, so crests lean and cluster. The vertex shader sums four of them (frequency ×1.38, weight ×0.68, direction turned 12.3 rad each time) plus a cross sea, and damps them between 240 and 560 units; the fragment shader sums fourteen for the normal, the fine ones fading with distance and under wind slicks, plus eight analytic micro-chop wavelets modulated by gusts.</p>
+      <p>Shading is Schlick Fresnel with F0 0.02. The reflection is a planar mirror pass at half resolution (4× MSAA), distorted by the normal, over a cheap six-step evaluation of the sky along the reflected ray; the refraction is a deep colour plus subsurface light through the crests where the sun is behind them. Whitecaps and Langmuir streaks come from the crest term, foam collars ring every standing stone within 320 units, and the cloud field is sampled along the sun direction for moving cloud shadows. The water is partly transparent, so what is below it shows through: fish in two pods beside the camera, manta rays, plankton, and jellyfish (custom geometry, a bell and fourteen tentacles, pulsing at 1.85 rad/s).</p>
+      <p>The sky is a curved cloud slab on a planet of radius 14,000, from 180 up to 660 units, raymarched in 22 steps with a dual-lobe Henyey-Greenstein phase, two shadow taps toward the sun, Beer-powder attenuation and a multiple-scattering term; storms add lightning cells. The ruins are fourteen tapered monoliths with broken crowns cut in the vertex shader, wet darkening near the waterline, glowing rune channels and caustics below it; the islands are ridged-noise heightfields with snow by slope; a waterspout is a 32-step raymarched twisting funnel.</p>
+    </div>
+  </section>
+
+  <!-- 8c. Spires -->
+  <section>
+    <figure class="world-shot"><img src="explainer/hero-spires.jpg" width="1600" height="900" alt="Dark towers full of lit windows rising from a pink cloud sea at twilight, bridges between them." loading="lazy" decoding="async"><figcaption>Twilight Megacity: lit windows, traffic lanes and bridges over the cloud sea.</figcaption></figure>
+    <div class="col prose">
+      <div class="eyebrow">Cloud Spires · <b>worlds_extra.js</b></div>
+      <h2>Towers buried in cloud</h2>
+      <p>Two hundred towers in six archetypes (ziggurat, twin blade, ruin, gothic, stepped block, open crown), each archetype a box displaced on the CPU into its silhouette and drawn as one instanced mesh, all wrapping on a 548-unit loop and fading in from −518 to −400. Their bases are pulled down 260 units so they disappear into the cloud sea, and the cloud is what hides them: below the cloud top, each tower pixel marches 14 jittered steps of the sea's density along the eye ray and outputs that transmittance as its alpha. The sky behind already contains the cloud sea, so a tower sinks into it with exactly the cloud it should be behind.</p>
+      <p>Windows are cells in object space with lit floors, seven-floor sections and hot HDR windows that twinkle; on 65% of faces, traffic lanes carry three streams of white lights going up and red ones going down, widening and dimming where they enter the fog, collapsing to a steady line when sub-pixel. Twenty bridges arch between paired towers, bent from a box, with pods riding over the crown; in ruined compositions three-quarters of them have a jagged gap. A 512² map stores, for each ground position, the height below which a tower shadows it, built every frame by marching the sun ray against every tower's analytic column, with the map's depth axis square-root warped so texels are densest near the camera. The cloud sea reads it, so the towers cast shadows across the clouds, and 24-step light shafts in the late scene rise through the gaps.</p>
+    </div>
+  </section>
+
+  <!-- 8d. Clouds -->
+  <section>
+    <figure class="world-shot"><img src="explainer/hero-clouds.jpg" width="1600" height="900" alt="Green and magenta aurora curtains over a lilac cloud deck, a concrete cylinder floating above it." loading="lazy" decoding="async"><figcaption>Magenta Storm Australis: aurora curtains over the deck, a concrete cylinder hanging on its tethers.</figcaption></figure>
+    <div class="col prose">
+      <div class="eyebrow">Clouds · <b>worlds.js</b></div>
+      <h2>An aurora over the deck</h2>
+      <p>The cloud deck is part of the sky: for every downward ray, 28 jittered steps between 16 above and 30 below the deck height, dome tops from 2D noise eroded by 3D puffs, two upward shadow taps and a powder term, drifting with the wind. The aurora is not raymarched: it is five ribbon meshes of 140×20, curved in S-shapes with three harmonics, waving at the bottom and leaning with height, drawn additively with folded pleats, fine rays and a sharp lower rim, brighter where a fold is seen edge-on, <code>0.55 + 1.35·(1 − |N·V|)^2.2</code>. A meteor crosses the sky every 2.9 s for a fifth of that.</p>
+      <p>Floating concrete hangs above the deck: up to four long cylinders and six rounded cubes, placed by rejection sampling so their footprints never overlap, even across the loop, with formwork panels, tie holes, cracks from two warped Voronoi layers, and a faked global illumination: aurora light from above, cloud bounce from below, the portal's accent bounce. Each is tethered by four ropes to an anchor below the deck, thickened with distance so they never shimmer, and their bases dissolve into the billow tops.</p>
+    </div>
+  </section>
+
+  <!-- 8e. Peaks -->
+  <section>
+    <figure class="world-shot"><img src="explainer/hero-peaks.jpg" width="1600" height="900" alt="A canyon of red and cream layered rock with terraced walls and a dry riverbed." loading="lazy" decoding="async"><figcaption>Arid Badlands: strata, terraces and a dry wash down the valley.</figcaption></figure>
+    <div class="col prose">
+      <div class="eyebrow">Mountain Peaks · <b>peaks.js</b></div>
+      <h2>A valley that reads huge</h2>
+      <p>The terrain is one heightfield function: a meandering river corridor (<code>sin(0.015z)·11.5 + cos(0.032z + 1.2)·4.2</code>), domain-warped ridged mountains (three octaves of soft-crease ridges, plus two finer), side gullies, plateaus, terraces for badlands, and a floor that is a braided river, a dry wash, a worn path or a sunken holloway. It is drawn twice. A coarse 940×660 plane of 240×190 cells, its columns packed toward the valley, snaps to whole rows as it scrolls; a fine 120×132 mesh at 0.75 m cells follows the camera, evaluating the extra metre-scale detail, and toward its edge each vertex <b>morphs</b> onto the coarse triangle beneath it (it rebuilds the coarse grid's columns, rows and diagonal and interpolates the three corners), so the two meet with no crack and no pop. Both meshes are drawn near-first, triangles reversed, so hidden slopes fail the depth test early.</p>
+      <p>Per vertex, the terrain marches seven steps toward the sun (starting at 5 m, ×1.85 each step) for its shadow, and projects a cloud shadow from the cloud deck. Per pixel it adds triplanar rock textures baked at load (256², from five periodic noises with cracks), eroded ridged relief faded by pixel footprint, jointed blocks, couloirs, ledges, strata, scree, conifer stands, snow held by the detailed normal, glacier ice and cornices on lee crests. Beyond the valley, a 2200×420 range follows the camera 820 units away with slow parallax, five octaves of massifs and ridges up to 330 units high.</p>
+      <p>The air is two closed-form integrals, no march: an exponential atmosphere averaged along the ray, and a valley mist in three stretches, each sampling a drifting bank at its near end and integrating a layer whose density falls off <code>exp(−y/26)</code> with an exponential tail above it. The terrain writes <code>1 − smoothstep(470, 600, distance)</code> to alpha, so it dissolves into the sky before its far edge. The river is a transparent plane with its own planar reflection (26% resolution), three flowing ripple scales, Snell path length through Beer absorption, and ice shelves in winter.</p>
+    </div>
+    <div class="table-wrap"><table>
+      <thead><tr><th>composition</th><th>character</th></tr></thead>
+      <tbody>
+        <tr><td>Alpine Summer</td><td class="wrap">snow line at 56% of the height, conifers, river or path floors</td></tr>
+        <tr><td>High Winter</td><td class="wrap">full snow cover, cornices, frozen river, spindrift</td></tr>
+        <tr><td>Arid Badlands</td><td class="wrap">strata, terraces, plateaus, terraced range, dry washes</td></tr>
+        <tr><td>Misty Himalaya</td><td class="wrap">heavy valley mist, ice, a range 1.4× higher</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <!-- 8f. Blocks -->
+  <section>
+    <figure class="world-shot"><img src="explainer/hero-blocks.jpg" width="1600" height="900" alt="A teal lattice of beams and columns converging on a bright core." loading="lazy" decoding="async"><figcaption>Orthogonal Vault: the lattice layout, lit from the core.</figcaption></figure>
+    <div class="col prose">
+      <div class="eyebrow">Abstract Blocks · <b>worlds.js</b></div>
+      <h2>A corridor round a light</h2>
+      <p>Five hundred and sixty boxes on a 476-unit loop, scrolling 12% faster than the camera so they slide past it, arranged in one of four layouts: radial round the axis, canyon walls left and right, a lattice of lintels and columns on an 8-unit grid, or horizontal strata. Each gets a few percent of size jitter so coplanar faces never z-fight, and is pushed out of a corridor of radius 9.2 round the line from camera to portal. Faces carry whole numbers of panels from baked 256² normal and detail maps, analytic chamfers, concrete or metal, and emissive slot strips (the Glow Lines slider).</p>
+      <p>All light comes from a core 320 units ahead. Every frame, a 120° camera at the core renders the radial distance to a 1024² map; the blocks look it up PCSS-style, a 5×5 blocker search sizing a 5×5 filter, for soft shadows that widen with distance from the caster. In the late scene, 28 screen-space taps from each pixel toward the projected core count how much open sky lies between, for light shafts.</p>
+    </div>
+  </section>
+
+  <!-- 8g. Dunes -->
+  <section>
+    <figure class="world-shot"><img src="explainer/hero-dunes.jpg" width="1600" height="900" alt="Red sand dunes under a blue sky with tall standing stones casting long shadows." loading="lazy" decoding="async"><figcaption>Namib Red: tall linear dunes, standing stones and their long shadows.</figcaption></figure>
+    <div class="col prose">
+      <div class="eyebrow">Desert Dunes · <b>dunes.js</b></div>
+      <h2>Wind, slip faces and long shadows</h2>
+      <p>The dunes are built in wind coordinates: a profile with a windward power curve and a slip face with a concave apron, its crest placed by the lee angle, its height varied by noise that also shifts the phase, so taller parts lag behind and dunes curve into crescents. Secondary transverse dunes ride the flanks, a corridor is lowered along the flight, and sand drifts pile up against every standing stone (a binary search over the stones sorted by z, then a downwind-trailing mound). Three world-locked grids of 1, 2.2 and 7 m cells reach 250, 600 and 930 units out; each coarser grid drops the quads under the finer one and sinks its vertices there by 3 m so the seam tucks under.</p>
+      <p>Shadows are marched per pixel: 16 steps spaced quadratically up to the distance the tallest crest could shade, four bisection steps only in the penumbra, and an analytic test for the knife-edge crests the steps would straddle. Near the camera, two sun-view depth maps (2048² each) add the stones' shadows and sharp dune edges, read with a blocker search and 12 Vogel taps. Wind ripples (two trains blended for Y-junctions, an asymmetric profile), grain flows on slip faces, quartz glints and blowing-sand veils finish the sand. 31 to 44 standing stones (pylons, obelisks, steles) wrap on a 960-unit loop, footed on the dune height, with carved bands, glyphs and gold inlays. Spindrift sheets stream off the crests downwind. Past 640 units the terrain sinks to the desert floor and its colour blends into the sky's own far floor, so it dissolves into exactly what the sky draws there.</p>
+    </div>
+  </section>
+
+  <!-- 8h. Volcanic -->
+  <section>
+    <figure class="world-shot"><img src="explainer/hero-volcanic.jpg" width="1600" height="900" alt="A glowing lava river in a dark valley at dusk, steam rising beside it and a wall of basalt columns." loading="lazy" decoding="async"><figcaption>Iceland Fissure: the lava river, a steam plume and the basalt cliff.</figcaption></figure>
+    <div class="col prose">
+      <div class="eyebrow">Volcanic Rift · <b>volcanic.js</b></div>
+      <h2>Lava, basalt and steam</h2>
+      <p>The rift is a valley along a meandering lava channel, with gullies, flow lobes, tumuli or ash dunes by style, and optional cliffs of columnar basalt: 4,880 hexagonal prisms (1.35 m pitch, five rows a side), some losing a corner to become pentagons, broken off in groups and stepping down at the front, with entablature, ball-and-socket joints and moss or ash draped on top. Three relief maps baked at load (512², aa clinker, pahoehoe lobes, ash ripples) give the ground its normals and cavities at four scales.</p>
+      <p>The lava river is shaded, not simulated: crust rafts in lanes sliding at a parabolic speed across the channel, so they shear apart and open tears of molten rock at the edges; a blackbody ramp <code>(2^(10t) − 1)·36/1023</code> from dull red to yellow-white; fine cracks fading to an average at distance so they never shimmer. The river is also a long strip light on everything round it. Steam plumes (eighteen in Iceland, eight in Hawaii) are raymarched in the late scene, up to the opaque depth: each has its own character (spread, lean, rise speed, noise scale), a density, sometimes pulsing puffs or a sulphur tint, an envelope pass of 24 steps that finds the bent axis, then 28 steps with the noise threshold averaged analytically over each step.</p>
+      <p>The far land never rises out of the horizon. The world's sky renders at half resolution, and every far surface (terrain, columns, plumes, snags) is blended between 470 and 600 units into exactly that sky, sampled in its direction from the sky's target: <code>mix(col, skyBehind(rd), smoothstep(470, 600, −z))</code>. Everything wraps on a 660-unit loop, so the dissolve finishes before anything wraps.</p>
+    </div>
+    <div class="table-wrap"><table>
+      <thead><tr><th>composition</th><th>character</th></tr></thead>
+      <tbody>
+        <tr><td>Iceland Fissure</td><td class="wrap">aa lava with levees and hot cracks, moss, snow, blue-hour dusk to overcast, fast crust, steam</td></tr>
+        <tr><td>Hawaii Pahoehoe</td><td class="wrap">daylight, glassy ropy lobes, incandescent breakout toes, slow crusted river</td></tr>
+        <tr><td>Ash Wasteland</td><td class="wrap">no lava, grey tephra drifts, dead snags, an eruption column on the horizon</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <!-- 8i. Grid -->
+  <section>
+    <figure class="world-shot"><img src="explainer/hero-grid.jpg" width="1600" height="900" alt="Violet vault-shaped light arches over a flooded tiled floor with mirror puddles." loading="lazy" decoding="async"><figcaption>Ultraviolet Synth Vault: vault arches, flooded tiles and light bars.</figcaption></figure>
+    <div class="col prose">
+      <div class="eyebrow">Mirror Light Grid · <b>grid.js</b></div>
+      <h2>Lit by its own lines</h2>
+      <p>Twenty or twenty-eight arches stand on a 476-unit loop over a floor at −7.5: halos, gates, vaults or diamonds, each a rounded rectangle swept with a profile that has a recessed channel for its light blade. Monoliths with a vertical light slit and floating bars lit from below join them in some compositions. Every light is described once per frame in a 64×8 float texture (arches in one row, line segments in three, monoliths and bars below), and its intensity ramps up over the first 110 units from the far end of the loop, so nothing switches on at the wrap.</p>
+      <p>Each light is a <b>strip</b>, and a surface's light from it is integrated over the angle the strip subtends. From the foot of the perpendicular at distance <code>d</code>, the strip spans angles <code>φa</code> to <code>φb</code>; five samples evenly spaced in angle, <code>S = foot + dir · d · tan(φ)</code>, each weighted by the cosine at the surface and at the emitter, times <code>width · |Δφ| / d</code>. Samples below the floor are skipped, so an arch that runs into the floor still lights the floor round its foot. An arch's light is the stretch of its outline closest to the point, found analytically on the rounded rectangle.</p>
+    </div>
+    <div class="fig">
+      <div class="fig-head"><h3>A strip light, integrated by angle</h3><div class="readout" id="stripRead"></div></div>
+      <canvas id="stripFig" aria-label="A side view of a light strip above a floor, with a point on the floor. Five rays from the point to the strip are spaced evenly in angle, crowded near the foot of the perpendicular and spread toward the ends. A plot below compares the light computed this way with the exact integral as the point moves."></canvas>
+      <div class="controls">
+        <label>point <input type="range" id="stripX" min="-1" max="1" step="0.005" value="0.3"><output id="stripXo"></output></label>
+        <label>height <input type="range" id="stripH" min="0.05" max="1" step="0.01" value="0.35"><output id="stripHo"></output></label>
+      </div>
+      <p class="fig-cap">Samples evenly spaced in angle, not along the strip, crowd where the strip is close and spread where it is far, which is where the light comes from. Five of them follow the exact integral (the thin line) closely even when the point is right under the strip.</p>
+    </div>
+    <div class="col prose">
+      <h3>The mirror</h3>
+      <p>The floor reflects through a planar mirror camera (the eye's position and orientation mirrored in the floor, its field of view 10% wider for headroom) into a 4× MSAA HalfFloat target the size of the canvas, with mipmaps. Its alpha holds <code>1/distance</code> from the floor to what it hit (1/900 for the sky), so when it is averaged down the mips, near objects dominate. The floor reads that distance from a coarse mip (3.5), then:</p>
+    </div>
+    <div class="formula"><span class="c">// glossy planar reflection, per floor pixel</span>
+uv    = project(P) + project(P + R(tilt) · min(dHit, 40)) − project(P + R(flat) · min(dHit, 40))
+blur  = rough² · 1.4 · dHit / ((camDist + dHit) · 2 tan(fov/2))
+lod   = max(log2(blur · height), log2(camDist / 45))
+refl  = 3 vertical taps, each a lerp of two mips read as cubic B-splines (4 bilinear fetches)
+refl  = mix(skyColor(reflect), refl, smoothstep(0, 0.03, distance to the target's edge))</div>
+    <div class="col prose">
+      <p>Tile tilts and ripples bend the lookup by how far away the reflected object is, capped at 40 units so a mix of distances never throws it onto an unrelated part of the mirror view; bevels and grooves shade the floor but don't bend the reflection, so it doesn't break into sparkles. The blur grows with roughness and with the reflected object's distance, the way a glossy floor blurs far reflections more, and is never sharper than the pixel's footprint. Four floors: rippled water, tiles, flooded tiles with mirror-smooth puddles, and brushed steel. The haze is a late pass that integrates each arch's and strip's glow analytically along the view ray in height fog (an <code>asinh</code> of the length over the distance), cut at the opaque depth, and fades as the portal arrives.</p>
+    </div>
+  </section>
+
+  <!-- 9. Fading -->
+  <section>
+    <div class="col prose">
+      <div class="eyebrow">The horizon</div>
+      <h2>Fade into what is behind</h2>
+      <p>Every loop has a far end where geometry wraps from behind the camera to the front. Nothing there may pop, and nothing may rise: things move up out of a horizon read as animation, not distance. So each world fades its far geometry into the colour that is really behind it, finished before the wrap.</p>
+    </div>
+    <div class="table-wrap"><table>
+      <thead><tr><th>world</th><th>loop</th><th>fade</th><th>into</th></tr></thead>
+      <tbody>
+        <tr><td>space</td><td class="num">684</td><td>−660 → −540</td><td class="wrap">transparent, over the sky (asteroids); −880 → −720 for impostors</td></tr>
+        <tr><td>water</td><td class="num">575</td><td>−538 → −425</td><td class="wrap">the atmosphere colour along the ray (ruins)</td></tr>
+        <tr><td>spires</td><td class="num">548</td><td>−518 → −400</td><td class="wrap">transparent, over the sky that already holds the cloud sea</td></tr>
+        <tr><td>clouds</td><td class="num">1120</td><td>−975 → −760</td><td class="wrap">transparent (floating concrete)</td></tr>
+        <tr><td>peaks</td><td class="num">660</td><td>470 → 600</td><td class="wrap">alpha over the sky, before the mesh's far edge</td></tr>
+        <tr><td>blocks</td><td class="num">476</td><td>−448 → −345</td><td class="wrap">the core-aligned haze</td></tr>
+        <tr><td>dunes</td><td class="num">960</td><td>640 → 880</td><td class="wrap">the sky's own far desert floor</td></tr>
+        <tr><td>volcanic</td><td class="num">660</td><td>470 → 600</td><td class="wrap">the half-resolution sky, sampled in that direction</td></tr>
+        <tr><td>grid</td><td class="num">476</td><td>250 → 440</td><td class="wrap"><code>skyColor(view direction)</code>, plus a 110-unit light ramp</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <!-- 2. The song -->
+  <section>
+    <div class="col prose">
+      <div class="eyebrow">Timing · <b>main.js</b></div>
+      <h2>The song drives the flight</h2>
+      <p>The soundtrack is 169.77 seconds of 8-bar phrases at 126 BPM, 15.24 s each, a few split in half on a bar line where the music turns. The schedule names the world for each section. Space runs from the fade-out at 2:40 through the loop back into the intro, so the first crossing, into water, is at 0:15.24.</p>
+      <p>The clock is the music's own: <code>ctx.currentTime</code> minus the moment the source started, minus the output latency the browser reports (less a frame), so the picture follows what is heard rather than what was scheduled. If the music can't play, a clock started at the end of loading stands in.</p>
+      <p>From that clock and the next boundary, the flight knows the leg progress the song wants:</p>
+    </div>
+    <div class="formula"><span class="c">// the leg ending at the next section boundary</span>
+legSecs    = legDist / (60 · speed)            <span class="c">// 8 s at the defaults</span>
+toBoundary = (boundary − clock) mod songLength
+cycleT     = 1 − toBoundary / legSecs</div>
+    <div class="col prose">
+      <p>A section longer than a leg (15.24 s against 8) would put <code>cycleT</code> below zero, and that is the <b>hold</b>: while the song's value is under the portal's start (0.03) the leg is pinned to it, the camera keeps flying through the world, and no portal is in sight. The moment the song's value passes 0.03 the portal appears a full leg ahead, fixed in the world, and from there the flight runs on its own and arrives exactly on the boundary. A short section (7.62 s) starts its leg partway, so the camera's steering spans only what is left of it.</p>
+      <p>Each frame's step is capped at 1/30 s, so one slow frame doesn't throw the camera forward; slow frames therefore leave the flight behind the song. While following the song, the flight <b>catches up</b>: if it is behind the song's value it adds <code>min(behind, 0.1) · min(1, 4·dt)</code>, never more, and never slows down. The catch-up runs before the crossing check, so the camera always crosses a portal the moment it reaches it.</p>
+    </div>
+    <div class="fig">
+      <div class="fig-head"><h3>The schedule, the leg and the beats</h3><div class="readout" id="songRead"></div></div>
+      <canvas id="songFig" aria-label="A horizontal strip of the song's sixteen sections, each coloured and labelled with its world, beat ticks above it, and below it the leg progress over time: flat while a long section holds, then rising to each crossing. A cursor marks the chosen time."></canvas>
+      <div class="controls">
+        <label>time <input type="range" id="songT" min="0" max="169.77" step="0.01" value="40"><output id="songTo"></output></label>
+        <label>mode <select id="songMode"><option value="song">Soundtrack</option><option value="beat" selected>On the beat</option></select></label>
+      </div>
+      <p class="fig-cap">The coloured strip is the schedule; the curve under it is <code>cycleT</code> as the song drives it at the default speed and cadence: held below zero while a long section waits for its portal, then rising to 1 at the boundary. In "On the beat", the ticks are the beats that give the current world a new look.</p>
+    </div>
+    <div class="table-wrap"><table>
+      <thead><tr><th>from</th><th>world</th><th>from</th><th>world</th><th>from</th><th>world</th><th>from</th><th>world</th></tr></thead>
+      <tbody>
+        <tr><td>0:15.24</td><td>water</td><td>0:45.71</td><td>grid</td><td>1:31.43</td><td>volcanic</td><td>2:17.14</td><td>grid</td></tr>
+        <tr><td>0:22.86</td><td>peaks</td><td>0:53.33</td><td>peaks</td><td>1:46.67</td><td>dunes</td><td>2:24.76</td><td>clouds</td></tr>
+        <tr><td>0:30.48</td><td>blocks</td><td>1:00.95</td><td>clouds</td><td>2:01.90</td><td>spires</td><td>2:32.38</td><td>water</td></tr>
+        <tr><td>0:38.10</td><td>water</td><td>1:16.19</td><td>blocks</td><td>2:09.52</td><td>water</td><td>2:40.00</td><td>space</td></tr>
+      </tbody>
+    </table></div>
+    <div class="col prose">
+      <h3>On the beat</h3>
+      <p>The start screen offers two modes. <b>Soundtrack</b> is the schedule above. <b>On the beat</b> keeps the schedule and adds a new look of the current world on every off-beat pair: beats 2 and 4 of each bar, <code>(2k + 1) · 60/126</code> seconds. In the slower stretches (grid and peaks from 0:45.71 to 1:00.95, dunes and spires from 1:46.67 to 2:09.52) only beat 2 is kept, one change a bar; space's intro and outro get none. Each frame walks a pointer up to the clock and fires on a beat only when the clock moved forward by less than a quarter second, so a seek or the loop back to 0 catches up silently instead of firing a burst. A change is the same as pressing N: a new palette and composition for the world on screen, 0.1 to 2 ms of uniform writes, and it carries on straight through crossings.</p>
+      <h3>Without the song</h3>
+      <p>Pressing R leaves the schedule. The sequence then alternates a realistic world (space, water, clouds, peaks, dunes, volcanic) with an abstract one (spires, blocks, grid), each drawn from its own shuffled bag so every world of a kind appears once before any repeats, a new round never starting with the world drawn last. Among the allowed worlds the draw prefers one whose shaders have already compiled.</p>
+    </div>
+  </section>
+
+  <!-- 3. Lookahead -->
+  <section>
+    <div class="col prose">
+      <div class="eyebrow">No work at a crossing · <b>main.js</b></div>
+      <h2>Three worlds deep</h2>
+      <p>Every world is built once at load and stays in memory; a "new" world is a new look applied to one of them. The flight keeps three indices, <b>current</b>, <b>next</b> and <b>after-next</b>, each with its variation. A crossing only moves them: current takes next, next takes after-next, the offsets of the camera path shift along, and the portal shape steps to the following one. Then the after-next slot is filled on a <b>quiet frame</b>: once the portal is less than 18% open, at least 0.04 into the leg and 0.6 s after the crossing, the world after next is chosen (from the schedule, or the bags), given a fresh variation and, one frame later, <b>warmed up</b>: updated once and drawn into a 1×1 scissor of the next-world target, which uploads its textures and binds its programs without costing a frame. If a leg is so short or so late that the quiet window never comes, the crossing itself picks the after-next world first, so the current and next slots can never hold the same world.</p>
+      <p>A world that comes back while it is still on screen or next keeps its look, so the portal never shows one version of a world and the crossing another. Variations are chained: each picks a palette different from the world before it, and a composition different from that world's last visit.</p>
+      <h3>Compiling everything first</h3>
+      <p>Behind the loading screen, each world is compiled with <code>renderer.compileAsync</code> on its scene and its extra scenes (late volumes, overlays, the half-resolution sky), with every hidden component switched on for the compile, then drawn once into a 1×1 scissor so the driver finishes the programs. The first two worlds hold the loader; the rest compile one after another in the background, the after-next world first. The music starts only once every world is ready, so no crossing ever waits for a shader.</p>
+    </div>
+  </section>
+
+  <!-- 4. Camera path -->
+  <section>
+    <div class="col prose">
+      <div class="eyebrow">Steering · <b>main.js</b></div>
+      <h2>A path that is straight at every portal</h2>
+      <p>Each portal sits at its own offset from the flight axis: <code>x = ±(2.6 + 3.8·r)</code>, alternating sides, and <code>y = 1.0 + 2.4·r</code>. The camera's base position eases from the previous portal's offset to the current one's with a smoothstep of the leg, <code>s = t²(3 − 2t)</code>, which has zero slope at both ends: the camera enters every leg flying straight out of one portal and leaves it flying straight into the next, so a crossing has no kink in position or direction. The next world is rendered with its own portal placed where it will be after the crossing, a leg further on.</p>
+      <p>On top of that comes sway, <code>sin(0.55t)·1.1</code> sideways and <code>cos(0.42t)·0.55</code> vertically, plus the pointer's parallax, all multiplied by an envelope that rises over 1.8 s after a crossing and falls to zero between 0.76 and 0.98 of the leg. The look target 60 units ahead leads the steering by 18% of the offset change, and the camera banks by 0.012 of it. The field of view is 68°.</p>
+    </div>
+    <div class="fig">
+      <div class="fig-head"><h3>Three legs from above</h3><div class="readout" id="pathRead"></div></div>
+      <canvas id="pathFig" aria-label="A top view of the flight: the camera's path weaving across three legs, from portal to portal, each portal drawn as a short bar across the path. The path is drawn plain or with the sway added."></canvas>
+      <div class="controls">
+        <label><input type="checkbox" id="pathSway" checked> sway</label>
+        <button class="ghost" id="pathNew">new offsets</button>
+      </div>
+      <p class="fig-cap">Each leg is 480 units. The base path (dashed) is the smoothstep between portal offsets; the solid line adds the sway, which fades out before every portal so the camera arrives centred and straight.</p>
+    </div>
+  </section>
+
+  <!-- 10. Sound -->
+  <section>
+    <div class="col prose">
+      <div class="eyebrow">Sound · <b>music.js, audio.js</b></div>
+      <h2>The soundtrack and the drones</h2>
+      <p>The soundtrack downloads as a load step, is decoded into an <code>AudioBuffer</code> and loops natively; it starts only once the first frame is up and every world has compiled, fading in over 0.6 s. Pausing suspends the audio context, so the track and the song clock hold together; M or the sound button fades it out and back without stopping it, so the flight stays in time.</p>
+      <p>A procedural soundscape is also there, off by default (Soundscape in the panel): a detuned saw and triangle through a resonant low-pass, a sine sub an octave down, and looped pink-ish noise through a band-pass, each world with its own base note (41 to 73 Hz), detune, cutoff and noise colour. As a portal opens, the cutoff rises by up to 90%; each crossing plays a sine boom sweeping from 115 to 30 Hz and a triangle shimmer from 520 to 180 Hz.</p>
+    </div>
+  </section>
+
+  <!-- 11. Tiers -->
+  <section>
+    <div class="col prose">
+      <div class="eyebrow">Quality and hooks</div>
+      <h2>Tiers</h2>
+      <p>The start screen sets the render scale on top of the device pixel ratio: <b>High</b> renders at full resolution, <b>Medium</b> (preselected) at half, <b>Low</b> at a quarter; the main targets, the mirror reflections and the half-resolution skies all scale with the canvas. Medium or Low is kept in the url, and the screen is skipped when the url already has a quality, or under <code>?capture</code>, which renders at full resolution. Separately, phones and coarse pointers take lighter paths inside the worlds: fewer shadow and cloud steps, smaller baked maps, fewer basalt columns and snags, coarser dune grids.</p>
+      <p><code>window.app</code> exposes the canvas, the params, <code>stepFrame</code>, <code>seekSong</code>, the music, a <code>preload()</code> that resolves once every world is compiled, and <code>setState</code> to place a scene, its next world, a shape and a leg position, for recordings. <code>?timeline</code> or T shows the song's sections as a scrubber, to jump straight to any of them.</p>
+    </div>
+  </section>
+
+  <!-- 12. Controls -->
+  <section>
+    <div class="col prose">
+      <div class="eyebrow">Controls</div>
+      <h2>Controls</h2>
+    </div>
+    <ul class="keys">
+      <li><b>Start</b> · quality and mode, then Go</li>
+      <li><b>Pointer</b> · parallax and banking</li>
+      <li><b>R</b> · a random world and sequence (leaves the song's order)</li>
+      <li><b>N</b> · a new look of the current world</li>
+      <li><b>M</b> · the soundtrack on or off</li>
+      <li><b>T</b> · the song timeline</li>
+      <li><b>Space</b> · pause, with the music</li>
+      <li><b>Panel</b> · scene, shape, speed, cadence, bloom, warp blur, glow lines, soundscape</li>
+    </ul>
+  </section>
+
+  <footer class="col">
+    <div class="meta">
+      <span><b>three.js</b> r187</span><span>WebGL2</span><span>own post pipeline</span><span>nine procedural worlds</span><span>stable-fluid nebula</span><span>planar mirrors</span><span>analytic strip lights</span><span>song-timed flight</span><span>started in <b>Antigravity</b> with Gemini 4 Neon, finished in <b>Claude Code</b> with Opus 5.5</span>
+    </div>
+    Day 29 of <a href="../">Codevember 2026</a> by Jaume Sanchez Elias. See it live at <a href="https://spite.github.io/codevember-2026/29/">spite.github.io/codevember-2026/29</a>; the source is in <a href="https://github.com/spite/codevember-2026/tree/main/29">29/ of the codevember-2026 repository</a>. The soundtrack was made by spite with Lyria 3.5.
+  </footer>
+</main>
+
+<script>
+(() => {
+  const css = (n) => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+  const $ = (id) => document.getElementById(id);
+  const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+  const clamp01 = (x) => clamp(x, 0, 1);
+  const smoothstep = (a, b, x) => { const t = clamp01((x - a) / (b - a)); return t * t * (3 - 2 * t); };
+  const font = (px, w = 400) => `${w} ${px}px ${css("--mono") || "monospace"}`;
+  const rgb = (hex) => { const c = document.createElement("canvas").getContext("2d"); c.fillStyle = hex; const s = c.fillStyle; if (s[0] === "#") return [1, 3, 5].map((i) => parseInt(s.slice(i, i + 2), 16)); return s.match(/\d+/g).slice(0, 3).map(Number); };
+  const rgba = (hex, a) => `rgba(${rgb(hex).join(",")},${a})`;
+  const mulberry32 = (a) => () => { a |= 0; a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+
+  function setup(canvas, aspect, draw) {
+    const ctx = canvas.getContext("2d");
+    let lastW = -1;
+    const fit = (force) => {
+      if (force !== true && canvas.clientWidth === lastW) return;
+      lastW = canvas.clientWidth;
+      const W = canvas.clientWidth || 600, H = Math.round(W * (typeof aspect === "function" ? aspect(W) : aspect));
+      const dpr = Math.min(2, devicePixelRatio || 1);
+      canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr); canvas.style.height = H + "px";
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      draw(ctx, W, H);
+    };
+    new ResizeObserver(() => requestAnimationFrame(fit)).observe(canvas);
+    matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => fit(true));
+    new MutationObserver(() => fit(true)).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+    return { redraw: () => fit(true) };
+  }
+  const bind = (id, out, fmt, fn) => { const el = $(id); const o = $(out); const show = () => { if (o) o.textContent = fmt(+el.value); }; el.addEventListener("input", () => { show(); fn(); }); show(); return el; };
+  const stage = (ctx, W, H) => { ctx.fillStyle = css("--stage"); ctx.fillRect(0, 0, W, H); };
+  const label = (ctx, text, x, y, color = css("--stage-ink"), size = 11, align = "left") => { ctx.fillStyle = color; ctx.font = font(size); ctx.textAlign = align; ctx.fillText(text, x, y); ctx.textAlign = "left"; };
+
+  // ---- 1. Song schedule, leg progress and beats (main.js) ----
+  const LEN = 169.77, BEAT = 60 / 126;
+  const SCHED = [[15.24, "water"], [22.86, "peaks"], [30.48, "blocks"], [38.1, "water"], [45.71, "grid"], [53.33, "peaks"], [60.95, "clouds"], [76.19, "blocks"], [91.43, "volcanic"], [106.67, "dunes"], [121.9, "spires"], [129.52, "water"], [137.14, "grid"], [144.76, "clouds"], [152.38, "water"], [160.0, "space"]];
+  const WCOL = { space: "#5a4fb0", water: "#2a8ca8", spires: "#c9874a", clouds: "#3fae8c", peaks: "#8aa1b8", blocks: "#c9a24a", dunes: "#d0703a", volcanic: "#c2401e", grid: "#7a5ad0" };
+  const SLOW = [[45.71, 60.95], [106.67, 121.9], [121.9, 129.52]], NONE = [[0, 15.24], [160, LEN]];
+  const beats = [];
+  for (let k = 1; k * BEAT < LEN; k += 2) {
+    const t = k * BEAT;
+    if (NONE.some(([a, b]) => t > a && t < b)) continue;
+    if (k % 4 !== 1 && SLOW.some(([a, b]) => t > a && t < b)) continue;
+    beats.push(t);
+  }
+  const segAt = (t) => { let s = SCHED.length - 1; for (let i = 0; i < SCHED.length; i++) if (SCHED[i][0] <= t) s = i; return s; };
+  // cycleT as the song drives it: held at the song's value until 0.03, then running at real speed to the boundary
+  function cycleAt(t) {
+    const s = segAt(t), b = SCHED[(s + 1) % SCHED.length][0];
+    const toB = (((b - t) % LEN) + LEN) % LEN;
+    return 1 - toB / 8;
+  }
+  const songFig = setup($("songFig"), (W) => (W < 560 ? 0.62 : 0.34), (ctx, W, H) => {
+    stage(ctx, W, H);
+    const pad = 14, x0 = pad, x1 = W - pad, tx = (t) => x0 + (t / LEN) * (x1 - x0);
+    const now = +$("songT").value, beatMode = $("songMode").value === "beat";
+    const barY = 34, barH = 26;
+    // sections (space wraps at both ends)
+    const spans = [[0, 15.24, "space"]];
+    for (let i = 0; i < SCHED.length; i++) spans.push([SCHED[i][0], i + 1 < SCHED.length ? SCHED[i + 1][0] : LEN, SCHED[i][1]]);
+    for (const [a, b, w] of spans) {
+      ctx.fillStyle = rgba(WCOL[w], 0.85); ctx.fillRect(tx(a) + 0.5, barY, tx(b) - tx(a) - 1, barH);
+      if (tx(b) - tx(a) > 34) label(ctx, w, tx(a) + 4, barY + 17, "#fff", 10);
+    }
+    // beats
+    if (beatMode) { ctx.fillStyle = css("--gold"); for (const t of beats) ctx.fillRect(tx(t) - 0.5, barY - 9, 1, 6); label(ctx, "beat changes", x0, barY - 14, css("--stage-ink"), 10); }
+    else label(ctx, "crossings on each boundary", x0, barY - 14, css("--stage-ink"), 10);
+    // cycleT curve
+    const gy0 = barY + barH + 22, gy1 = H - 22;
+    const ymap = (c) => gy1 - ((clamp(c, -0.2, 1) + 0.2) / 1.2) * (gy1 - gy0);
+    ctx.strokeStyle = css("--stage-line"); ctx.lineWidth = 1;
+    for (const c of [0, 0.03, 1]) { ctx.beginPath(); ctx.moveTo(x0, ymap(c)); ctx.lineTo(x1, ymap(c)); ctx.stroke(); }
+    label(ctx, "1", x1 - 2, ymap(1) - 4, css("--stage-ink"), 10, "right");
+    label(ctx, "0", x1 - 2, ymap(0) + 12, css("--stage-ink"), 10, "right");
+    ctx.strokeStyle = css("--ember"); ctx.lineWidth = 1.6; ctx.beginPath();
+    for (let i = 0; i <= 900; i++) { const t = (i / 900) * LEN, c = cycleAt(t), y = ymap(c < 0.03 ? Math.max(c, -0.2) : c); i ? ctx.lineTo(tx(t), y) : ctx.moveTo(tx(t), y); }
+    ctx.stroke();
+    label(ctx, "cycleT", x0, gy0 - 6, css("--stage-ink"), 10);
+    // cursor
+    ctx.strokeStyle = css("--hot"); ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(tx(now), barY - 4); ctx.lineTo(tx(now), gy1); ctx.stroke();
+    const s = segAt(now), cur = now < 15.24 ? "space" : SCHED[s][1], nxt = now < 15.24 ? "water" : SCHED[(s + 1) % SCHED.length][1];
+    const c = cycleAt(now);
+    const mm = (t) => `${Math.floor(t / 60)}:${(t % 60).toFixed(2).padStart(5, "0")}`;
+    const nextBeat = beats.find((b) => b > now);
+    $("songRead").innerHTML = `<span>world <b>${cur}</b> → <b>${nxt}</b></span><span>cycleT <b>${c < 0.03 ? "held" : c.toFixed(3)}</b></span>` + (beatMode ? `<span>next change <b>${nextBeat ? mm(nextBeat) : "—"}</b></span>` : "");
+  });
+  bind("songT", "songTo", (v) => `${Math.floor(v / 60)}:${(v % 60).toFixed(1).padStart(4, "0")}`, () => songFig.redraw());
+  $("songMode").addEventListener("change", () => songFig.redraw());
+
+  // ---- 2. Camera path from above ----
+  let pathSeed = 7;
+  const pathFig = setup($("pathFig"), (W) => (W < 560 ? 0.7 : 0.36), (ctx, W, H) => {
+    stage(ctx, W, H);
+    const rnd = mulberry32(pathSeed);
+    const offs = [0]; let side = 1;
+    for (let i = 0; i < 4; i++) { side = offs[i] >= 0 ? -1 : 1; offs.push(side * (2.6 + rnd() * 3.8)); }
+    const legs = 3, L = 480, pad = 18, xz = (z) => pad + (z / (legs * L)) * (W - 2 * pad), xy = (x) => H / 2 - x * (H / 2 - 18) / 9;
+    // axis
+    ctx.strokeStyle = css("--stage-line"); ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(pad, H / 2); ctx.lineTo(W - pad, H / 2); ctx.stroke();
+    const sway = $("pathSway").checked;
+    const draw = (withSway, color, dash) => {
+      ctx.strokeStyle = color; ctx.lineWidth = withSway ? 1.8 : 1.2; ctx.setLineDash(dash); ctx.beginPath();
+      for (let i = 0; i <= 900; i++) {
+        const z = (i / 900) * legs * L, leg = Math.min(legs - 1, Math.floor(z / L)), t = (z - leg * L) / L;
+        const s = t * t * (3 - 2 * t);
+        let x = offs[leg] + (offs[leg + 1] - offs[leg]) * s;
+        if (withSway) { const time = z / 60 + 3, env = smoothstep(0, 1.8, t * 8) * (1 - smoothstep(0.76, 0.98, t)); x += Math.sin(0.55 * time) * 1.1 * env; }
+        i ? ctx.lineTo(xz(z), xy(x)) : ctx.moveTo(xz(z), xy(x));
+      }
+      ctx.stroke(); ctx.setLineDash([]);
+    };
+    draw(false, css("--stage-ink"), [4, 4]);
+    if (sway) draw(true, css("--ember"), []);
+    for (let i = 0; i <= legs; i++) {
+      const x = xz(i * L), y = xy(offs[i]);
+      ctx.strokeStyle = css("--gold"); ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(x, y - 14); ctx.lineTo(x, y + 14); ctx.stroke();
+      label(ctx, i === 0 ? "came through" : i === legs ? `portal ${i}` : `portal ${i}`, x + (i === legs ? -4 : 5), y - 18, css("--stage-ink"), 10, i === legs ? "right" : "left");
+    }
+    $("pathRead").innerHTML = `<span>offsets <b>${offs.slice(0, legs + 1).map((v) => v.toFixed(1)).join(" → ")}</b></span>`;
+  });
+  $("pathSway").addEventListener("change", () => pathFig.redraw());
+  $("pathNew").addEventListener("click", () => { pathSeed = (pathSeed * 1103 + 17) % 99991; pathFig.redraw(); });
+
+  // ---- 3. Portal opening (portal.js) ----
+  const SH = {
+    circle: { pts: Array.from({ length: 97 }, (_, i) => { const a = (i / 96) * Math.PI * 2; return [Math.sin(a), Math.cos(a)]; }), inR: 1 },
+    square: { pts: [[0, 0.88], [0.88, 0.88], [0.88, -0.88], [-0.88, -0.88], [-0.88, 0.88], [0, 0.88]], inR: 0.88 },
+    triangle: { pts: [[0, 0.88], [0.866, -0.62], [-0.866, -0.62], [0, 0.88]], inR: 0.5, c: [0, -0.12] },
+    monolith: { pts: [[0, -1.05], [-0.3, -1.05], [-0.3, 1.05], [0.3, 1.05], [0.3, -1.05], [0, -1.05]], inR: 0.3 },
+  };
+  for (const s of Object.values(SH)) { s.cum = [0]; for (let i = 1; i < s.pts.length; i++) s.cum.push(s.cum[i - 1] + Math.hypot(s.pts[i][0] - s.pts[i - 1][0], s.pts[i][1] - s.pts[i - 1][1])); s.len = s.cum[s.cum.length - 1]; }
+  const pointAt = (s, u) => { const d = u * s.len; let i = 1; while (i < s.cum.length - 1 && s.cum[i] < d) i++; const f = (d - s.cum[i - 1]) / (s.cum[i] - s.cum[i - 1] || 1); const a = s.pts[i - 1], b = s.pts[i]; return [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f]; };
+  const T = { ignite: [0, 0.03], trace: [0.02, 0.36], close: [0.36, 0.44], flood: [0.365, 0.43], open: [0.43, 0.6] };
+  const traceP = (t) => { const x = clamp01((t - T.trace[0]) / (T.trace[1] - T.trace[0])); return 0.5 * x + 0.5 * x * x * (3 - 2 * x); };
+  const light = (t) => { const spark = smoothstep(0, 0.03, t) * 0.35, flash = Math.exp(-(((t - 0.37) / 0.03) ** 2)) * 1.9, steady = smoothstep(0.365, 0.6, t) * 0.85; return Math.max(spark, steady) + flash; };
+  const portalFig = setup($("portalFig"), (W) => (W < 560 ? 1.5 : 0.48), (ctx, W, H) => {
+    stage(ctx, W, H);
+    const t = +$("portalT").value, s = SH[$("portalShape").value];
+    const narrow = W < 560, pw = narrow ? W : W * 0.5, ph = narrow ? H * 0.55 : H;
+    const cx = pw / 2, cy = ph / 2, sc = Math.min(pw, ph) * 0.3 / (s === SH.monolith ? 1.05 : 1) * (s === SH.monolith ? 1.25 : 1);
+    const P = ([x, y], k = 1, o = [0, 0]) => [cx + (o[0] + (x - o[0]) * k) * sc, cy - (o[1] + (y - o[1]) * k) * sc];
+    const c0 = s.c || [0, 0];
+    const path = (k) => { ctx.beginPath(); s.pts.forEach((p, i) => { const q = P(p, k, c0); i ? ctx.lineTo(q[0], q[1]) : ctx.moveTo(q[0], q[1]); }); ctx.closePath(); };
+    // echo frames
+    for (let i = 1; i <= 6; i++) {
+      const e = clamp01((t - (0.36 + 0.015 + i * 0.022)) / 0.09); if (e <= 0) continue;
+      const ease = 1 - (1 - e) ** 3, k = (1 + i * 0.035 * ease) * (1 - i * 0.05 * ease);
+      ctx.strokeStyle = rgba(css("--gold"), 0.55 * 0.78 ** i * (1 - smoothstep(0.88, 0.98, t))); ctx.lineWidth = 1.2; path(k); ctx.stroke();
+    }
+    // membrane + hole
+    const flood = clamp01((t - T.flood[0]) / (T.flood[1] - T.flood[0])), openP = clamp01((t - T.open[0]) / (T.open[1] - T.open[0]));
+    if (flood > 0) {
+      ctx.save(); path(1); ctx.clip();
+      const inner = Math.max(0, 1 - flood * 1.3);
+      ctx.fillStyle = rgba(css("--ember"), 0.75); path(1); ctx.fill();
+      if (inner > 0) { ctx.globalCompositeOperation = "destination-out"; path(inner); ctx.fill(); ctx.globalCompositeOperation = "source-over"; }
+      if (openP > 0) {
+        const k = Math.min(1.05, openP * 1.25);
+        ctx.fillStyle = "#2a6f8f"; path(k); ctx.fill();
+        const g = ctx.createLinearGradient(0, cy - sc, 0, cy + sc); g.addColorStop(0, "#9fd0e8"); g.addColorStop(0.55, "#d8c8a0"); g.addColorStop(0.56, "#2a6f8f"); g.addColorStop(1, "#16465c");
+        ctx.fillStyle = g; path(k); ctx.fill();
+        if (openP < 0.95) { ctx.strokeStyle = css("--hot"); ctx.lineWidth = 2.2; path(k); ctx.stroke(); }
+      }
+      ctx.restore();
+    }
+    // rim: traced part, hot near the head
+    const tp = traceP(t), closed = t >= T.trace[1];
+    const N = 220;
+    for (let i = 0; i < N; i++) {
+      const u0 = i / N, u1 = (i + 1) / N; if (!closed && u0 > tp) break;
+      const behind = closed ? Math.min(u0, 1 - u0) * 2 : (tp - u0);
+      const heat = Math.exp(-behind * s.len * 1.3) * (1 - smoothstep(0.365, 0.6, t));
+      const a = P(pointAt(s, u0)), b = P(pointAt(s, Math.min(u1, closed ? 1 : tp)));
+      ctx.strokeStyle = heat > 0.5 ? css("--hot") : heat > 0.15 ? css("--gold") : css("--ember"); ctx.lineWidth = 1.6 + heat * 2.4;
+      ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke();
+    }
+    if (!closed && t > 0) { const h = P(pointAt(s, tp)); const g = ctx.createRadialGradient(h[0], h[1], 0, h[0], h[1], 26); g.addColorStop(0, rgba(css("--hot"), 0.95)); g.addColorStop(1, rgba(css("--ember"), 0)); ctx.fillStyle = g; ctx.fillRect(h[0] - 26, h[1] - 26, 52, 52); }
+    // phases + light graph
+    const gx0 = narrow ? 16 : pw + 16, gx1 = W - 14, gy0 = narrow ? ph + 16 : 24, gy1 = H - 22, gx = (u) => gx0 + u * (gx1 - gx0);
+    const rows = [["ignite", T.ignite], ["trace", T.trace], ["close", T.close], ["flood", T.flood], ["open", T.open]];
+    rows.forEach(([n, [a, b]], i) => { const y = gy0 + i * 14; ctx.fillStyle = rgba(css("--gold"), 0.5); ctx.fillRect(gx(a), y, Math.max(2, gx(b) - gx(a)), 8); label(ctx, n, gx(b) + 5, y + 8, css("--stage-ink"), 10); });
+    const ly0 = gy0 + 5 * 14 + 14, lyMax = 2.4, ly = (v) => gy1 - (v / lyMax) * (gy1 - ly0);
+    ctx.strokeStyle = css("--stage-line"); ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(gx0, gy1); ctx.lineTo(gx1, gy1); ctx.stroke();
+    ctx.strokeStyle = css("--ember"); ctx.lineWidth = 1.6; ctx.beginPath();
+    for (let i = 0; i <= 300; i++) { const u = i / 300, y = ly(light(u)); i ? ctx.lineTo(gx(u), y) : ctx.moveTo(gx(u), y); }
+    ctx.stroke(); label(ctx, "light on the world", gx0, ly0 - 2, css("--stage-ink"), 10);
+    ctx.strokeStyle = css("--hot"); ctx.beginPath(); ctx.moveTo(gx(t), gy0 - 4); ctx.lineTo(gx(t), gy1); ctx.stroke();
+    const phase = t < 0.02 ? "ignite" : t < 0.36 ? "trace" : t < 0.43 ? "close · flood" : t < 0.6 ? "burn open" : "open";
+    $("portalRead").innerHTML = `<span>phase <b>${phase}</b></span><span>trace <b>${(tp * 100).toFixed(0)}%</b></span><span>light <b>${light(t).toFixed(2)}</b></span>`;
+  });
+  bind("portalT", "portalTo", (v) => v.toFixed(3), () => portalFig.redraw());
+  $("portalShape").addEventListener("change", () => portalFig.redraw());
+  let playing = null;
+  $("portalPlay").addEventListener("click", () => {
+    if (playing) { cancelAnimationFrame(playing); playing = null; $("portalPlay").textContent = "play"; return; }
+    const el = $("portalT"); if (+el.value >= 0.99) el.value = 0; let last = performance.now();
+    $("portalPlay").textContent = "stop";
+    const step = (now) => { const v = Math.min(1, +el.value + (now - last) / 1000 / 7.76); last = now; el.value = v; el.dispatchEvent(new Event("input")); if (v < 1) playing = requestAnimationFrame(step); else { playing = null; $("portalPlay").textContent = "play"; } };
+    playing = requestAnimationFrame(step);
+  });
+
+  // ---- 4. Strip light integrated by angle (grid.js addStrip) ----
+  const stripFig = setup($("stripFig"), (W) => (W < 560 ? 0.9 : 0.46), (ctx, W, H) => {
+    stage(ctx, W, H);
+    const px = +$("stripX").value, h = +$("stripH").value;
+    const top = H * 0.62, x0 = 30, x1 = W - 30, X = (u) => x0 + (u + 1.4) / 2.8 * (x1 - x0), Y = (y) => top - y * top * 0.75;
+    const A = -0.7, B = 0.7;
+    // floor
+    ctx.strokeStyle = css("--stage-line"); ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(x0, Y(0)); ctx.lineTo(x1, Y(0)); ctx.stroke();
+    // strip (horizontal, facing down) at height h
+    ctx.strokeStyle = css("--gold"); ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(X(A), Y(h)); ctx.lineTo(X(B), Y(h)); ctx.stroke();
+    // point P on the floor, light from the strip: foot is (px, h), d = h
+    const d = h, pa = Math.atan((A - px) / d), pb = Math.atan((B - px) / d);
+    ctx.strokeStyle = rgba(css("--hot"), 0.8); ctx.lineWidth = 1;
+    const est = (p, n) => { const da = Math.atan((A - p) / d), db = Math.atan((B - p) / d); let s = 0; for (let i = 0; i < n; i++) { const f = da + (db - da) * (i + 0.5) / n, sx = p + d * Math.tan(f), Lx = sx - p, Ly = d, len = Math.hypot(Lx, Ly); s += (Ly / len) * (Ly / len) / (len * len) * (d / Math.cos(f) ** 2) * ((db - da) / n); } return s; };
+    for (let i = 0; i < 5; i++) { const f = pa + (pb - pa) * (i + 0.5) / 5, sx = px + d * Math.tan(f); ctx.beginPath(); ctx.moveTo(X(px), Y(0)); ctx.lineTo(X(sx), Y(h)); ctx.stroke(); ctx.fillStyle = css("--hot"); ctx.beginPath(); ctx.arc(X(sx), Y(h), 2.6, 0, 7); ctx.fill(); }
+    ctx.setLineDash([3, 3]); ctx.strokeStyle = css("--stage-ink"); ctx.beginPath(); ctx.moveTo(X(px), Y(0)); ctx.lineTo(X(px), Y(h)); ctx.stroke(); ctx.setLineDash([]);
+    ctx.fillStyle = css("--ember"); ctx.beginPath(); ctx.arc(X(px), Y(0), 4, 0, 7); ctx.fill();
+    label(ctx, "P", X(px) + 6, Y(0) + 14); label(ctx, "strip", X(B) + 6, Y(h) + 4);
+    // plot: 5-sample estimate vs exact along the floor
+    const gy0 = top + 22, gy1 = H - 12;
+    const exact = (p) => est(p, 400);
+    let m = 0; const xs = []; for (let i = 0; i <= 160; i++) { const u = -1.4 + (i / 160) * 2.8; const e = exact(u), f = est(u, 5); xs.push([u, e, f]); m = Math.max(m, e, f); }
+    const gy = (v) => gy1 - (v / m) * (gy1 - gy0);
+    ctx.strokeStyle = css("--stage-ink"); ctx.lineWidth = 1; ctx.beginPath(); xs.forEach(([u, e], i) => (i ? ctx.lineTo(X(u), gy(e)) : ctx.moveTo(X(u), gy(e)))); ctx.stroke();
+    ctx.strokeStyle = css("--ember"); ctx.lineWidth = 1.8; ctx.setLineDash([5, 4]); ctx.beginPath(); xs.forEach(([u, , f], i) => (i ? ctx.lineTo(X(u), gy(f)) : ctx.moveTo(X(u), gy(f)))); ctx.stroke(); ctx.setLineDash([]);
+    label(ctx, "irradiance along the floor", x0, gy0 - 6, css("--stage-ink"), 10);
+    const e = exact(px), f = est(px, 5);
+    $("stripRead").innerHTML = `<span>5 samples <b>${f.toFixed(3)}</b></span><span>exact <b>${e.toFixed(3)}</b></span><span>error <b>${(100 * Math.abs(f - e) / e).toFixed(1)}%</b></span>`;
+  });
+  bind("stripX", "stripXo", (v) => v.toFixed(2), () => stripFig.redraw());
+  bind("stripH", "stripHo", (v) => v.toFixed(2), () => stripFig.redraw());
+})();
+</script>
+</body>
+</html>

@@ -11,6 +11,7 @@ import {
   showHint,
   loadingStep,
   addActionButton,
+  addActionLink,
   showSoundHint,
   onPause,
   isRunning,
@@ -409,6 +410,7 @@ function randomizeCurrentWorldVariables() {
 // Hotkeys (must register before keysHelp())
 addKey("KeyN", "randomize current world variables", () => randomizeCurrentWorldVariables());
 const soundButton = addActionButton("../assets/sound.svg", "Sound", () => toggleMusic());
+addActionLink("../assets/gallery.svg", "Gallery: The Worlds Beyond the Portals", "gallery/");
 function toggleMusic() {
   music.setEnabled(!music.enabled);
   soundButton.querySelector("img").src = `../assets/${music.enabled ? "sound" : "sound-off"}.svg`;
