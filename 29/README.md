@@ -13,11 +13,11 @@ Nine worlds, each with several compositions and palettes, so a revisit looks new
 - **Water**: an open ocean of sharp-crested waves between islands and monoliths
 - **Cloud Spires**: towers and bridges standing out of a cloud sea
 - **Clouds**: an aurora over a cloud deck, with floating ruins
-- **Mountain Peaks**: alpine valleys, snow, mist
+- **Mountain Peaks**: eroded alpine valleys (a baked erosion heightfield, `tools/erode.mjs`), snow, marched valley mist, a badlands canyon
 - **Abstract Blocks**: a corridor of hanging slabs and light lines
 - **Desert Dunes**: dune fields with standing stones
 - **Volcanic Rift**: lava fissures, steam columns, ash
-- **Mirror Light Grid**: a mirror floor under arches of light
+- **Mirror Light Grid**: a mirror floor under arches of light, mirror walls, turning frames, towers and a hovering hero solid
 
 ## Controls
 
