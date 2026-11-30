@@ -145,7 +145,7 @@ footer { font: 400 13px/1.6 var(--mono); color: var(--muted); border-top: 1px so
       <p>The piece hovers 0.42 above the floor, its lowest point at <code>y = −0.64</code> over a floor at <code>−1.06</code>, so its shadow sits clear below it and the heap can grow underneath. The whole day is built to look like a photograph of a real object turning to dust: soft studio light, a near-black cyc, chalky dry surfaces, matte grains with their own shadows.</p>
     </div>
     <div class="facts">
-      <div class="fact"><b>7 shapes</b><span>Gyroid, knot, arch, vessel, toroid, coral and crystal, each a seeded distance function.</span></div>
+      <div class="fact"><b>8 shapes</b><span>Gyroid, knot, arch, vessel, toroid, coral, crystal and Suzanne, each a distance function.</span></div>
       <div class="fact"><b>6 materials</b><span>Alabaster, obsidian, terracotta, bronze, porcelain and basalt, each with its own dry crust and ash.</span></div>
       <div class="fact"><b>6 confetti sets</b><span>Fiesta, candy, marigold, riso, bauhaus and metallic foil, packed inside about one piece in two.</span></div>
       <div class="fact"><b>2 studios</b><span>A dark cyc with the key pooling on the floor and a light warm-grey paper cyc, eased between.</span></div>
@@ -156,7 +156,7 @@ footer { font: 400 13px/1.6 var(--mono); color: var(--muted); border-top: 1px so
   <section>
     <div class="col prose">
       <div class="eyebrow">The forms · <b>shapes.js</b></div>
-      <h2>Seven distance fields</h2>
+      <h2>Eight distance fields</h2>
       <p>Every shape is a plain JavaScript function <code>sdf(x, y, z)</code>, built from a seeded random stream (the same mulberry-style generator as <code>modules/random.js</code>, which can't load in a worker) keyed by the shape's name and the page seed. The seed also picks the piece's turn about the vertical and a <code>seedOffset</code> that shifts every noise the shaders use, so two pieces of the same shape never crack or vein alike.</p>
       <ul class="keys">
         <li><b>gyroid</b> · <code>sin x cos y + sin y cos z + sin z cos x</code> at a scale of about 4.3, thickened to a sheet <code>|g| − 0.66</code> and cut by an ovoid of radius 1.05 with a smooth max: a perforated shell of saddle walls.</li>
@@ -166,6 +166,7 @@ footer { font: 400 13px/1.6 var(--mono); color: var(--muted); border-top: 1px so
         <li><b>toroid</b> · a rounded band on a saddle that turns over once (70%) or three times as it goes round, swelling and thinning.</li>
         <li><b>coral</b> · a trunk forking three ways, then in pairs over four levels, each branch a round cone leaning up toward the light, blended with a smooth min, with shallow corallite ridges.</li>
         <li><b>crystal</b> · five to seven hexagonal quartz points with six-faced terminations about 52° off their axis, grown from a flattened, noisy matrix rock.</li>
+        <li><b>suzanne</b> · Blender's monkey, read from the shared half-float 96³ SDF over ±1.12 (trilinear, plus the distance to the grid outside it), tilted back 0.37 rad so she sits upright, scaled 1.18 and turned to face the camera.</li>
       </ul>
       <p>To place a shape, the worker first probes it on a 48³ grid over ±1.5, finds the bounds of its zero crossings and shifts it so its lowest point sits at the hover height. Then it fits a cube around it with two voxels of margin, so no boundary node is ever inside the solid, and samples the real grid. Crumbs that the grid cuts off the main body (any connected part under a fifth of the largest) are cleared and remembered, so the exact bake skips them too and nothing floats free from the first frame.</p>
     </div>

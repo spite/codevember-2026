@@ -1,6 +1,45 @@
 // Seeded SDF sculptures, sampled into a grid with ash particle origins. Runs in volumeWorker.js, so no imports.
 
-const SHAPE_NAMES = ["gyroid", "knot", "arch", "vessel", "toroid", "coral", "crystal"];
+const SHAPE_NAMES = ["gyroid", "knot", "arch", "vessel", "toroid", "coral", "crystal", "suzanne"];
+
+// Blender's Suzanne as a baked 96³ half-float SDF over ±1.12 (assets/suzanne-sdf-96.bin, x fastest), loaded on first use.
+const SUZ_N = 96;
+const SUZ_EXTENT = 1.12;
+const SUZ_CELL = (2 * SUZ_EXTENT) / SUZ_N;
+let suzanneGrid = null;
+function halfToFloat(u) {
+  const sg = u & 0x8000 ? -1 : 1, e = (u >> 10) & 31, m = u & 1023;
+  if (e === 0) return sg * m * 5.960464477539063e-8;
+  if (e === 31) return sg * 1e3;
+  return sg * (1 + m / 1024) * 2 ** (e - 15);
+}
+function loadSuzanne() {
+  if (suzanneGrid) return suzanneGrid;
+  const xhr = new XMLHttpRequest();
+  xhr.open("GET", new URL("../assets/suzanne-sdf-96.bin", import.meta.url), false);
+  xhr.overrideMimeType("text/plain; charset=x-user-defined");
+  xhr.send();
+  if (xhr.status !== 200 && xhr.status !== 0) throw new Error(`suzanne-sdf-96.bin: ${xhr.status}`);
+  const t = xhr.responseText;
+  suzanneGrid = new Float32Array(SUZ_N ** 3);
+  for (let i = 0; i < suzanneGrid.length; i++) suzanneGrid[i] = halfToFloat((t.charCodeAt(2 * i) & 255) | ((t.charCodeAt(2 * i + 1) & 255) << 8));
+  return suzanneGrid;
+}
+function sampleSuzanne(g, x, y, z) {
+  const fx = (x + SUZ_EXTENT) / SUZ_CELL - 0.5, fy = (y + SUZ_EXTENT) / SUZ_CELL - 0.5, fz = (z + SUZ_EXTENT) / SUZ_CELL - 0.5;
+  const cx = Math.min(Math.max(fx, 0), SUZ_N - 1.001), cy = Math.min(Math.max(fy, 0), SUZ_N - 1.001), cz = Math.min(Math.max(fz, 0), SUZ_N - 1.001);
+  const ix = cx | 0, iy = cy | 0, iz = cz | 0;
+  const tx = cx - ix, ty = cy - iy, tz = cz - iz;
+  const o = ix + SUZ_N * (iy + SUZ_N * iz), N = SUZ_N, NN = SUZ_N * SUZ_N;
+  const a = g[o] + (g[o + 1] - g[o]) * tx;
+  const b = g[o + N] + (g[o + N + 1] - g[o + N]) * tx;
+  const c = g[o + NN] + (g[o + NN + 1] - g[o + NN]) * tx;
+  const d = g[o + NN + N] + (g[o + NN + N + 1] - g[o + NN + N]) * tx;
+  const ab = a + (b - a) * ty, cd = c + (d - c) * ty;
+  // Outside the grid, add the distance to it so the field keeps growing.
+  const out = Math.hypot(fx - cx, fy - cy, fz - cz) * SUZ_CELL;
+  return ab + (cd - ab) * tz + out;
+}
 
 function smin(a, b, k) {
   const h = Math.max(k - Math.abs(a - b), 0) / k;
@@ -42,6 +81,16 @@ function makeShapeSDF(name, seedRng) {
   const twistVar = 0.85 + seedRng() * 0.35;
   const phase = seedRng() * Math.PI * 2;
   const freqVar = 0.9 + seedRng() * 0.25;
+
+  if (name === "suzanne") {
+    // Tilted back -0.37 about x (the grid has her nose down), scaled up to the other pieces' size.
+    const g = loadSuzanne();
+    const S = 1.18, c = Math.cos(-0.37), sn = Math.sin(-0.37);
+    return (x, y, z) => {
+      const px = x / S, py = y / S, pz = z / S;
+      return sampleSuzanne(g, px, py * c + pz * sn, -py * sn + pz * c) * S;
+    };
+  }
 
   if (name === "gyroid") {
     // Gyroid sheet cut by an ovoid: a perforated shell of saddle walls around open labyrinth channels.

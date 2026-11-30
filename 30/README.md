@@ -21,10 +21,11 @@ the heap becomes a drift of paper chips. Then a gust sweeps the heap away and th
 
 ## Pieces
 
-- **Shapes**: seven seeded SDF sculptures: `gyroid` (a perforated gyroid shell), `knot` (a trefoil that swells on its
+- **Shapes**: eight SDF sculptures: `gyroid` (a perforated gyroid shell), `knot` (a trefoil that swells on its
   lobes), `arch` (a groin-vaulted pavilion with an oculus), `vessel` (a fluted amphora), `toroid` (a twisted ribbon on
   a saddle), `coral` (a branching colony) and `crystal` (quartz points on a matrix rock, which always crumbles from the
-  top down so its flakes cascade over it).
+  top down so its flakes cascade over it), and `suzanne` (Blender's monkey from the shared baked 96³ SDF, turned to
+  face the camera).
 - **Materials**: `alabaster`, `obsidian`, `terracotta`, `bronze`, `porcelain`, `basalt`, each with its own veins, its
   own dry crust (chalk that keeps the hue, tarnish on bronze, frost on obsidian) and its own ash colour.
 - **Color layers**: `none`, `strata` (sandstone bands by depth, about one piece in ten) or `confetti` (about one in

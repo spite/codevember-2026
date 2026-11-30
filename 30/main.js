@@ -441,7 +441,9 @@ async function rebuildShape(force = false, change = true, progress = null) {
   traits = SHAPE_TRAITS[name] ?? NO_TRAITS;
   sculptureMat.userData.uniforms.tOrigHi.value = volume.origTexture;
   seedOffset = built.seedOffset;
-  sculptureMesh.rotation.set(0, built.rotationY, 0);
+  // Suzanne faces the camera in a slight 3/4 view by mid-dissolve; the other pieces keep their seeded turn.
+  const toCamera = Math.atan2(camera.position.x - sculptureMesh.position.x, camera.position.z - sculptureMesh.position.z);
+  sculptureMesh.rotation.set(0, name === "suzanne" ? toCamera + 0.35 - params.spin() * 4 : built.rotationY, 0);
   sculptureMesh.updateMatrixWorld(true);
   sculptureMat.userData.uniforms.uSeedOffset.value = seedOffset;
   ash.uniforms.uSeedOffset.value = seedOffset;
