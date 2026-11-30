@@ -5608,7 +5608,9 @@ function createCloudsWorld() {
     geo.setAttribute("aAttach", new InstancedBufferAttribute(L, 4));
     mesh.material = new ShaderMaterial({
       transparent: true,
-      depthWrite: true,
+      // A far rope is mostly see-through: its depth would cut it out of the haze and cirrus drawn after it, leaving a
+      // pale line where those layers are missing
+      depthWrite: false,
       defines: { ROPE_CUBE: kind === "cube" ? 1 : 0 },
       uniforms: {
         uTime: cylMat.uniforms.uTime,

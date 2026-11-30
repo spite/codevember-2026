@@ -12,6 +12,12 @@ import {
   Color,
   Matrix4,
   BackSide,
+  DoubleSide,
+  InstancedBufferAttribute,
+  IcosahedronGeometry,
+  OctahedronGeometry,
+  TetrahedronGeometry,
+  TorusGeometry,
   BufferGeometry,
   Float32BufferAttribute,
   DataTexture,
@@ -38,6 +44,9 @@ const MAX_ARCH = 28;
 const MAX_MONO = 32;
 const MAX_BAR = 16;
 const MAX_SEG = MAX_MONO + MAX_BAR;
+// Mirror walls are built from panels that each wrap on their own, so a long wall never jumps as the loop wraps
+const PANEL_LEN = 12;
+const MAX_PANEL = 64;
 const TEX_W = 64;
 
 // Outline half-size, corner radius, centre height, rotation; the camera flies at y ≈ 1–3.5, |x| < 10
@@ -182,6 +191,21 @@ const COMMON_GLSL = /* glsl */ `
 
   vec3 emitterColor(float m) { return mix(uLightPrimary, uLightAccent, m); }
 
+  // Arch i is scaled about the floor (so its foot stays under it): its scale and the height of its centre
+  vec2 archScale(vec4 a) {
+    float s = a.w > 0.0 ? a.w : 1.0;
+    return vec2(s, FLOOR_Y + (uArchShape.w - FLOOR_Y) * s);
+  }
+  float archTurn(int i) { return texelFetch(uEmitTex, ivec2(i, 9), 0).x; }
+  // Closest point on arch i's inner outline to the world point xy, and the outward normal there
+  vec2 archClosestAt(vec2 xy, vec4 a, int i, out vec2 n) {
+    vec2 sc = archScale(a);
+    float turn = archTurn(i);
+    vec2 c = archClosest(rot2((xy - vec2(0.0, sc.y)) / sc.x, -turn), n);
+    n = rot2(n, turn);
+    return rot2(c, turn) * sc.x + vec2(0.0, sc.y);
+  }
+
   vec3 finite(vec3 c) { return any(isnan(c)) || any(isinf(c)) ? vec3(0.0) : clamp(c, vec3(0.0), vec3(6e4)); }
 
   // Light from an emitting strip C0 + dir * t, t in [t0, t1], integrated over the angle it spans from P, so a strip
@@ -213,20 +237,24 @@ const COMMON_GLSL = /* glsl */ `
     for (int i = 0; i < ${MAX_ARCH}; i++) {
       if (i >= uNA) break;
       vec4 a = texelFetch(uEmitTex, ivec2(i, 0), 0);
-      if (i == skipArch || abs(P.z - a.x) > 90.0 || a.y <= 0.0) continue;
+      float sA = a.w > 0.0 ? a.w : 1.0;
+      if (i == skipArch || abs(P.z - a.x) > 90.0 * max(sA, 1.0) || a.y <= 0.0) continue;
       vec3 rad = emitterColor(a.z) * a.y;
       vec2 n;
-      vec2 c = archClosest(P.xy - vec2(0.0, uArchShape.w), n);
-      vec3 C = vec3(c.x, c.y + uArchShape.w, a.x);
+      vec2 c = archClosestAt(P.xy, a, i, n);
+      vec3 C = vec3(c, a.x);
       if (C.y < FLOOR_Y + 0.05) {
+        // A turning frame's foot moves: its light from under the water line is left out
+        if (archTurn(i) != 0.0) continue;
         // The nearest stretch is under the floor: the blade rises out of it on either side
         vec2 wn = normalize(uArchWater.yz);
         vec2 up = vec2(-wn.y, wn.x);
         up *= sign(up.y + 1e-4);
-        addStrip(diff, spec, P, N, V, shin, vec3(uArchWater.x, FLOOR_Y, a.x), vec3(up, 0.0), 0.0, 10.0, -vec3(wn, 0.0), rad, 0.72);
-        addStrip(diff, spec, P, N, V, shin, vec3(-uArchWater.x, FLOOR_Y, a.x), vec3(-up.x, up.y, 0.0), 0.0, 10.0, -vec3(-wn.x, wn.y, 0.0), rad, 0.72);
+        float wx = uArchWater.x * sA;
+        addStrip(diff, spec, P, N, V, shin, vec3(wx, FLOOR_Y, a.x), vec3(up, 0.0), 0.0, 10.0 * sA, -vec3(wn, 0.0), rad, 0.72);
+        addStrip(diff, spec, P, N, V, shin, vec3(-wx, FLOOR_Y, a.x), vec3(-up.x, up.y, 0.0), 0.0, 10.0 * sA, -vec3(-wn.x, wn.y, 0.0), rad, 0.72);
       } else {
-        addStrip(diff, spec, P, N, V, shin, C, vec3(-n.y, n.x, 0.0), -8.0, 8.0, -vec3(n, 0.0), rad, 0.72);
+        addStrip(diff, spec, P, N, V, shin, C, vec3(-n.y, n.x, 0.0), -8.0 * sA, 8.0 * sA, -vec3(n, 0.0), rad, 0.72);
       }
     }
     for (int i = 0; i < ${MAX_SEG}; i++) {
@@ -327,9 +355,10 @@ export function createMirrorGridWorld(createStreakField) {
   const scene = new Scene();
   const lateScene = new Scene();
 
-  // Per-frame emitter table: row 0 arches, rows 1–3 line lights, rows 4–5 monoliths, rows 6–7 bars
-  const emitData = new Float32Array(TEX_W * 8 * 4);
-  const emitTex = new DataTexture(emitData, TEX_W, 8, RGBAFormat, FloatType);
+  // Per-frame emitter table: row 0 arches (z, intensity, colour mix, scale), rows 1–3 line lights, rows 4–5 monoliths,
+  // rows 6–7 bars, row 8 mirror walls, row 9 arch turn (radians about the corridor axis)
+  const emitData = new Float32Array(TEX_W * 10 * 4);
+  const emitTex = new DataTexture(emitData, TEX_W, 10, RGBAFormat, FloatType);
   emitTex.minFilter = emitTex.magFilter = NearestFilter;
   emitTex.generateMipmaps = false;
   emitTex.needsUpdate = true;
@@ -367,6 +396,7 @@ export function createMirrorGridWorld(createStreakField) {
     uniforms: {
       ...U,
       uStars: { value: 1 },
+      uSun: { value: 0 },
     },
     vertexShader: /* glsl */ `
       varying vec3 vDir;
@@ -380,11 +410,19 @@ export function createMirrorGridWorld(createStreakField) {
       ${COMMON_GLSL}
       uniform float uTime;
       uniform float uStars;
+      uniform float uSun;
       varying vec3 vDir;
       void main() {
         vec3 d = normalize(vDir);
         float e = max(d.y, 0.0);
         vec3 col = skyColor(d);
+        if (uSun > 0.0) {
+          // A big low sun (or moon) in the afterglow, softened by the haze it sits in
+          vec3 sd = normalize(uGlowDir + vec3(0.0, 0.085, 0.0));
+          float mu = dot(d, sd);
+          float disc = smoothstep(0.99935, 0.99965, mu) * smoothstep(-0.004, 0.012, d.y);
+          col += uSkyGlow * uSun * (disc * 9.0 + pow(max(mu, 0.0), 200.0) * 2.0 + pow(max(mu, 0.0), 24.0) * 0.5);
+        }
         vec2 suv = vec2(atan(d.x, -d.z), asin(clamp(e, 0.0, 1.0))) * 160.0;
         vec2 sc = floor(suv);
         float sh = gHash(sc);
@@ -423,9 +461,14 @@ export function createMirrorGridWorld(createStreakField) {
       flat varying int vId;
       void main() {
         vec4 a = texelFetch(uEmitTex, ivec2(gl_InstanceID, 0), 0);
-        vec3 wp = vec3(position.x, position.y + uArchShape.w, position.z + a.x);
+        float s = a.w > 0.0 ? a.w : 1.0;
+        float turn = texelFetch(uEmitTex, ivec2(gl_InstanceID, 9), 0).x;
+        float cyS = ${FLOOR_Y.toFixed(2)} + (uArchShape.w - (${FLOOR_Y.toFixed(2)})) * s;
+        float tc = cos(turn), ts = sin(turn);
+        vec2 pr = vec2(tc * position.x - ts * position.y, ts * position.x + tc * position.y) * s;
+        vec3 wp = vec3(pr.x, cyS + pr.y, position.z + a.x);
         vWorldPos = wp;
-        vNormal = normal;
+        vNormal = vec3(tc * normal.x - ts * normal.y, ts * normal.x + tc * normal.y, normal.z);
         vEmit = aEmit;
         vProf = aProf;
         vArch = a;
@@ -578,6 +621,428 @@ export function createMirrorGridWorld(createStreakField) {
   barMesh.renderOrder = 3;
   scene.add(barMesh);
 
+  // 4b. Mirror walls: polished panels flanking the corridor in some stretches. Their faces show the corridor's arches
+  // reflected back and forth between the two walls, into the distance: the ray is unfolded through the mirrors (it
+  // carries on straight while the corridor repeats, flipped, every wall gap) and folded back onto the real arches
+  const panelGeo = new BoxGeometry(1, 1, 1);
+  panelGeo.translate(0, 0.5, 0);
+  const wallMat = new ShaderMaterial({
+    uniforms: { ...U },
+    vertexShader: /* glsl */ `
+      uniform sampler2D uEmitTex;
+      varying vec3 vWorldPos;
+      varying vec3 vLocal;
+      varying vec3 vNormal;
+      varying vec4 vA;
+      void main() {
+        vec4 a = texelFetch(uEmitTex, ivec2(gl_InstanceID, 8), 0);
+        // x: inner face (sign = side), y: z centre, z: height, w: shown (0..1)
+        float side = sign(a.x);
+        vec3 wp = vec3(a.x + side * (position.x + 0.5) * 0.8, ${FLOOR_Y.toFixed(2)} + position.y * a.z, a.y + position.z * ${PANEL_LEN.toFixed(1)});
+        vWorldPos = wp;
+        vLocal = position;
+        vNormal = normal * vec3(side, 1.0, 1.0);
+        vA = a;
+        gl_Position = a.w > 0.0 ? projectionMatrix * viewMatrix * vec4(wp, 1.0) : vec4(2.0, 2.0, 2.0, 1.0);
+      }
+    `,
+    fragmentShader: /* glsl */ `
+      ${COMMON_GLSL}
+      ${CASING_GLSL}
+      varying vec3 vWorldPos;
+      varying vec3 vLocal;
+      varying vec3 vNormal;
+      varying vec4 vA;
+      void main() {
+        if (vWorldPos.y < FLOOR_Y) discard;
+        // Near an open portal the panels dissolve, so its frame never cuts into them
+        if (vA.w < 0.999 && vA.w <= fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715))))) discard;
+        vec3 P = vWorldPos;
+        vec3 N = normalize(vNormal);
+        float W = abs(vA.x);
+        float inner = step(0.5, -N.x * sign(vA.x));
+        float camD = length(P - cameraPosition);
+        vec3 d = (P - cameraPosition) / camD;
+        // Panel joints and the top edge read as a thin frame
+        float zl = (vLocal.z + 0.5) * ${PANEL_LEN.toFixed(1)};
+        float joint = 1.0 - smoothstep(0.04, 0.08 + fwidth(zl), min(zl, ${PANEL_LEN.toFixed(1)} - zl));
+        float topEdge = 1.0 - smoothstep(0.1, 0.2 + fwidth(vWorldPos.y), vA.z + FLOOR_Y - vWorldPos.y);
+        vec3 col;
+        if (inner > 0.5) {
+          vec3 acc = vec3(0.0);
+          if (abs(d.z) > 0.01) {
+            for (int i = 0; i < ${MAX_ARCH}; i++) {
+              if (i >= uNA) break;
+              vec4 a = texelFetch(uEmitTex, ivec2(i, 0), 0);
+              if (a.y <= 0.0) continue;
+              float t = (a.x - P.z) / d.z;
+              if (t <= 0.0 || t > 600.0) continue;
+              vec3 X = P + d * t;
+              if (X.y < FLOOR_Y) continue;
+              // Fold the unfolded point back into the corridor: |x| <= W, mirrored on every other copy
+              float m = mod(X.x + W, 4.0 * W);
+              float xf = (m < 2.0 * W ? m : 4.0 * W - m) - W;
+              vec2 n;
+              vec2 c = archClosestAt(vec2(xf, X.y), a, i, n);
+              float h = length(vec2(xf, X.y) - c);
+              float path = camD + t;
+              // Blade width grows with the path, so far reflections stay smooth lines instead of breaking up
+              float lw = 0.11 + path * 0.0016;
+              float line = exp(-h * h / (lw * lw)) * (0.11 / lw);
+              float halo = exp(-h / 1.6) * 0.035;
+              float T = exp(-fogOptical(P, X)) * (1.0 - smoothstep(250.0, 440.0, path));
+              acc += emitterColor(a.z) * a.y * (line + halo) * T;
+            }
+          }
+          // What else the mirrors show: the sky above, the dark mirror floor below
+          vec3 env = d.y > 0.0 ? skyColor(d) : uFogCol * 0.35;
+          col = (env * 0.8 + acc) * mix(vec3(1.0), uCasingCol * 12.0, 0.15);
+          col *= 1.0 - 0.85 * max(joint, topEdge);
+        } else {
+          col = shadeCasing(P, N, uCasingCol, 1.0, -1);
+        }
+        gl_FragColor = vec4(finite(applyFog(col, P)), reflAlpha(P));
+      }
+    `,
+  });
+  // Mirrored in x for the left wall, which flips the winding
+  wallMat.side = DoubleSide;
+  const wallMesh = new InstancedMesh(panelGeo, wallMat, MAX_PANEL);
+  wallMesh.frustumCulled = false;
+  wallMesh.renderOrder = 3;
+  wallMesh.count = 0;
+  wallMesh.visible = false;
+  scene.add(wallMesh);
+
+  // 4c. Beyond the corridor: giant frames of the arch's own shape standing half sunk in the plain, turned at an angle,
+  // and towers with light seams, far out on both sides. Their own haze; they dissolve into the sky before the loop
+  // wraps, so none ever appears or vanishes in view
+  const MAX_RING = 5, MAX_TOWER = 12;
+  const MEGA_GLSL = /* glsl */ `
+    uniform float uMegaEmit;
+    float megaFade(vec3 P) { return 1.0 - smoothstep(320.0, 450.0, length(P.xz - cameraPosition.xz)); }
+    vec3 megaFinish(vec3 col, vec3 P) {
+      vec3 o = cameraPosition;
+      if (o.y < FLOOR_Y) o = mix(o, P, clamp((FLOOR_Y - o.y) / max(P.y - o.y, 1e-3), 0.0, 1.0));
+      vec3 fogged = mix(uFogCol, col, exp(-fogOptical(o, P) * 1.8));
+      return mix(skyColor(normalize(P - cameraPosition)), fogged, megaFade(P));
+    }
+  `;
+  const ringAttr = new InstancedBufferAttribute(new Float32Array(MAX_RING * 4), 4);
+  const ringAttr2 = new InstancedBufferAttribute(new Float32Array(MAX_RING * 4), 4);
+  const ringMat = new ShaderMaterial({
+    uniforms: { ...U, uMegaEmit: { value: 1 } },
+    vertexShader: /* glsl */ `
+      attribute float aEmit;
+      attribute float aProf;
+      attribute vec4 aRing;
+      attribute vec4 aRing2;
+      uniform vec4 uArchShape;
+      varying vec3 vWorldPos;
+      varying vec3 vNormal;
+      varying float vEmit;
+      varying float vProf;
+      varying vec4 vR2;
+      void main() {
+        // x, z, scale, turn about the vertical
+        float k = aRing.z;
+        vec3 lp = vec3(position.x * k, ${FLOOR_Y.toFixed(2)} + (position.y + uArchShape.w - (${FLOOR_Y.toFixed(2)})) * k, position.z * k * 0.6);
+        float c = cos(aRing.w), s = sin(aRing.w);
+        vec3 wp = vec3(c * lp.x + s * lp.z + aRing.x, lp.y, -s * lp.x + c * lp.z + aRing.y);
+        vWorldPos = wp;
+        vNormal = vec3(c * normal.x + s * normal.z, normal.y, -s * normal.x + c * normal.z);
+        vEmit = aEmit;
+        vProf = aProf;
+        vR2 = aRing2;
+        gl_Position = aRing2.y > 0.0 ? projectionMatrix * viewMatrix * vec4(wp, 1.0) : vec4(2.0, 2.0, 2.0, 1.0);
+      }
+    `,
+    fragmentShader: /* glsl */ `
+      ${COMMON_GLSL}
+      ${MEGA_GLSL}
+      uniform vec3 uCasingCol;
+      varying vec3 vWorldPos;
+      varying vec3 vNormal;
+      varying float vEmit;
+      varying float vProf;
+      varying vec4 vR2;
+      void main() {
+        if (vWorldPos.y < FLOOR_Y) discard;
+        vec3 N = normalize(vNormal);
+        vec3 P = vWorldPos;
+        vec3 amb = mix(uAmbGround, uAmbSky, N.y * 0.5 + 0.5);
+        vec3 col = uCasingCol * amb * 1.4;
+        float diffuser = vEmit > 0.99 ? 1.0 - 0.35 * min(vProf * vProf, 1.0) : clamp(vEmit, 0.0, 1.0);
+        col += emitterColor(vR2.x) * vR2.y * uMegaEmit * diffuser;
+        gl_FragColor = vec4(finite(megaFinish(col, P)), reflAlpha(P));
+      }
+    `,
+  });
+  const ringMesh = new InstancedMesh(archGeos.halo.geo, ringMat, MAX_RING);
+  ringMesh.frustumCulled = false;
+  ringMesh.renderOrder = 3;
+  ringMesh.visible = false;
+  scene.add(ringMesh);
+
+  // Stepped tower in unit space: three setbacks and a mast; aStep carries each part's half-width and its top
+  const towerGeo = (() => {
+    const tiers = [
+      [1.0, 0.0, 0.52],
+      [0.7, 0.52, 0.8],
+      [0.42, 0.8, 0.97],
+      [0.07, 0.97, 1.12],
+    ];
+    const pos = [], nrm = [], step = [], idx = [];
+    for (const [w, y0, y1] of tiers) {
+      const b = new BoxGeometry(w, y1 - y0, w);
+      b.translate(0, (y0 + y1) / 2, 0);
+      const base = pos.length / 3;
+      pos.push(...b.attributes.position.array);
+      nrm.push(...b.attributes.normal.array);
+      for (let i = 0; i < b.attributes.position.count; i++) step.push(w / 2, y1, y0);
+      for (const k of b.index.array) idx.push(base + k);
+    }
+    const g = new BufferGeometry();
+    g.setAttribute("position", new Float32BufferAttribute(pos, 3));
+    g.setAttribute("normal", new Float32BufferAttribute(nrm, 3));
+    g.setAttribute("aStep", new Float32BufferAttribute(step, 3));
+    g.setIndex(idx);
+    return g;
+  })();
+  const towerAttr = new InstancedBufferAttribute(new Float32Array(MAX_TOWER * 4), 4);
+  const towerAttr2 = new InstancedBufferAttribute(new Float32Array(MAX_TOWER * 4), 4);
+  towerGeo.setAttribute("aTower", towerAttr);
+  towerGeo.setAttribute("aTower2", towerAttr2);
+  const towerMat = new ShaderMaterial({
+    uniforms: { ...U, uMegaEmit: { value: 1 } },
+    vertexShader: /* glsl */ `
+      attribute vec4 aTower;
+      attribute vec4 aTower2;
+      attribute vec3 aStep;
+      varying vec3 vStep;
+      varying vec3 vWorldPos;
+      varying vec3 vLocal;
+      varying vec3 vNormal;
+      varying vec4 vT;
+      varying vec4 vT2;
+      void main() {
+        // x, z, width, height; depth, colour mix, seed, shown
+        vec3 wp = vec3(aTower.x + position.x * aTower.z, ${FLOOR_Y.toFixed(2)} + position.y * aTower.w, aTower.y + position.z * aTower2.x);
+        vStep = aStep;
+        vWorldPos = wp;
+        vLocal = position;
+        vNormal = normal;
+        vT = aTower;
+        vT2 = aTower2;
+        gl_Position = aTower2.w > 0.0 ? projectionMatrix * viewMatrix * vec4(wp, 1.0) : vec4(2.0, 2.0, 2.0, 1.0);
+      }
+    `,
+    fragmentShader: /* glsl */ `
+      ${COMMON_GLSL}
+      ${MEGA_GLSL}
+      uniform vec3 uCasingCol;
+      uniform float uTime;
+      varying vec3 vWorldPos;
+      varying vec3 vLocal;
+      varying vec3 vNormal;
+      varying vec4 vT;
+      varying vec4 vT2;
+      varying vec3 vStep;
+      void main() {
+        if (vWorldPos.y < FLOOR_Y) discard;
+        vec3 N = normalize(vNormal);
+        vec3 P = vWorldPos;
+        vec3 amb = mix(uAmbGround, uAmbSky, N.y * 0.5 + 0.5);
+        vec3 col = uCasingCol * amb * 1.4;
+        // Dark stepped silhouettes far off, drawn in light: blades up the corners of each setback, a line along each
+        // ledge, a lit mast, and a red beacon blinking at the top
+        float side = step(abs(N.y), 0.5);
+        vec2 xz = vLocal.xz;
+        float hw = vStep.x;
+        // Distance (in metres) to the nearest vertical edge of this setback, on its side faces
+        vec2 dm = (hw - abs(xz)) * vec2(vT.z, vT2.x);
+        float edgeD = abs(N.x) > 0.5 ? dm.y : dm.x;
+        float yM = vLocal.y * vT.w;
+        float topD = (vStep.y - vLocal.y) * vT.w;
+        float aw = fwidth(edgeD) + 0.15;
+        float corner = (1.0 - smoothstep(0.35, 0.35 + aw, edgeD)) * side;
+        float ledge = (1.0 - smoothstep(0.3, 0.3 + fwidth(yM) + 0.15, topD)) * side;
+        float mast = step(hw, 0.05);
+        // Some towers light only their crown, others every setback
+        float allLit = step(0.45, vT2.z);
+        float lit = mix(step(0.8, vStep.z), 1.0, allLit);
+        float emitAmt = max(corner * (0.4 + 0.6 * smoothstep(0.0, 0.9, vLocal.y)), ledge) * lit + mast * 0.8;
+        col += emitterColor(vT2.y) * uMegaEmit * emitAmt * 0.8;
+        float beacon = step(1.11, vLocal.y) * step(0.6, fract(uTime * 0.5 + vT2.z));
+        col += vec3(3.0, 0.15, 0.08) * beacon;
+        gl_FragColor = vec4(finite(megaFinish(col, P)), reflAlpha(P));
+      }
+    `,
+  });
+  const towerMesh = new InstancedMesh(towerGeo, towerMat, MAX_TOWER);
+  towerMesh.frustumCulled = false;
+  towerMesh.renderOrder = 3;
+  towerMesh.visible = false;
+  scene.add(towerMesh);
+
+  // 4e. Middle ground: low brutalist plinths and stepped blocks on the plain between the corridor and the towers, a
+  // line of light along their top edges
+  const MAX_PLINTH = 28;
+  const plGeo = new BoxGeometry(1, 1, 1);
+  plGeo.translate(0, 0.5, 0);
+  const plAttr = new InstancedBufferAttribute(new Float32Array(MAX_PLINTH * 4), 4);
+  const plAttr2 = new InstancedBufferAttribute(new Float32Array(MAX_PLINTH * 4), 4);
+  plGeo.setAttribute("aPl", plAttr);
+  plGeo.setAttribute("aPl2", plAttr2);
+  const plMat = new ShaderMaterial({
+    uniforms: { ...U },
+    vertexShader: /* glsl */ `
+      attribute vec4 aPl;
+      attribute vec4 aPl2;
+      varying vec3 vWorldPos;
+      varying vec3 vLocal;
+      varying vec3 vNormal;
+      varying vec4 vP;
+      varying vec4 vP2;
+      void main() {
+        // x, z, width, height; depth, colour mix, base height, light (0 = none)
+        vec3 wp = vec3(aPl.x + position.x * aPl.z, ${FLOOR_Y.toFixed(2)} + aPl2.z + position.y * aPl.w, aPl.y + position.z * aPl2.x);
+        vWorldPos = wp;
+        vLocal = position;
+        vNormal = normal;
+        vP = aPl;
+        vP2 = aPl2;
+        gl_Position = aPl.z > 0.0 ? projectionMatrix * viewMatrix * vec4(wp, 1.0) : vec4(2.0, 2.0, 2.0, 1.0);
+      }
+    `,
+    fragmentShader: /* glsl */ `
+      ${COMMON_GLSL}
+      uniform vec3 uCasingCol;
+      varying vec3 vWorldPos;
+      varying vec3 vLocal;
+      varying vec3 vNormal;
+      varying vec4 vP;
+      varying vec4 vP2;
+      void main() {
+        if (vWorldPos.y < FLOOR_Y) discard;
+        vec3 N = normalize(vNormal);
+        vec3 P = vWorldPos;
+        vec3 V = normalize(cameraPosition - P);
+        vec3 amb = mix(uAmbGround, uAmbSky, N.y * 0.5 + 0.5);
+        // Board-marked concrete: faint horizontal lifts
+        float yM = vLocal.y * vP.w;
+        float lift = 0.9 + 0.1 * step(0.5, fract(yM / 0.9));
+        vec3 col = uCasingCol * amb * 1.6 * lift;
+        vec3 diff = vec3(0.0), spec = vec3(0.0);
+        addPortalLight(diff, spec, P, N, V, 0.0);
+        col += uCasingCol * diff * 0.3183;
+        float topD = (1.0 - vLocal.y) * vP.w;
+        float line = (1.0 - smoothstep(0.08, 0.08 + fwidth(topD) + 0.03, topD)) * step(abs(N.y), 0.5);
+        col += emitterColor(vP2.y) * vP2.w * line;
+        gl_FragColor = vec4(finite(applyFog(col, P)), reflAlpha(P));
+      }
+    `,
+  });
+  const plMesh = new InstancedMesh(plGeo, plMat, MAX_PLINTH);
+  plMesh.frustumCulled = false;
+  plMesh.renderOrder = 3;
+  plMesh.visible = false;
+  scene.add(plMesh);
+  const plinths = [];
+  function layoutPlinths(use) {
+    plinths.length = 0;
+    if (!use) return;
+    const n = 9 + Math.floor(Math.random() * 6);
+    const lit = Math.random() < 0.7;
+    for (let i = 0; i < n && plinths.length < MAX_PLINTH - 1; i++) {
+      const side = Math.random() < 0.5 ? 1 : -1;
+      const w = 6 + Math.random() * 18, dpt = 6 + Math.random() * 18, h = 1.2 + Math.pow(Math.random(), 1.6) * 8;
+      const x = side * (36 + w / 2 + Math.random() * 110);
+      const z = Z_MIN + Math.random() * SPAN;
+      const mix = Math.random() < 0.3 ? 1 : 0;
+      plinths.push({ x, z, w, h, d: dpt, base: 0, mix, lit: lit ? 1 : 0 });
+      // Some step up: a smaller block set on top
+      if (Math.random() < 0.4) plinths.push({ x: x + (Math.random() - 0.5) * w * 0.3, z: z + (Math.random() - 0.5) * dpt * 0.3, w: w * 0.55, h: h * (0.6 + Math.random() * 0.8), d: dpt * 0.55, base: h, mix, lit: lit ? 1 : 0 });
+    }
+  }
+  function writePlinths(travelZ) {
+    const a = plAttr.array, b = plAttr2.array;
+    for (let i = 0; i < plinths.length; i++) {
+      const p = plinths[i];
+      const z = wrapZ(p.z + travelZ);
+      a[i * 4] = p.x; a[i * 4 + 1] = z; a[i * 4 + 2] = p.w; a[i * 4 + 3] = p.h;
+      b[i * 4] = p.d; b[i * 4 + 1] = p.mix; b[i * 4 + 2] = p.base; b[i * 4 + 3] = p.lit * emit * 0.8 * farRamp(z);
+    }
+    plAttr.needsUpdate = true;
+    plAttr2.needsUpdate = true;
+  }
+
+  // 4d. Hero: one huge object hovering over the far end of the plain, always ahead like a moon: a slowly turning
+  // faceted mirror solid with light along its edges, or a giant ring of light
+  const withBary = (geo) => {
+    const g = geo.index ? geo.toNonIndexed() : geo;
+    const n = g.attributes.position.count;
+    const b = new Float32Array(n * 3);
+    for (let i = 0; i < n; i++) b[i * 3 + (i % 3)] = 1;
+    g.setAttribute("aBary", new Float32BufferAttribute(b, 3));
+    return g;
+  };
+  const heroGeos = {
+    icosa: withBary(new IcosahedronGeometry(1, 0)),
+    octa: withBary(new OctahedronGeometry(1, 0)),
+    tetra: withBary(new TetrahedronGeometry(1, 0)),
+    ring: withBary(new TorusGeometry(1, 0.018, 10, 220)),
+  };
+  const heroMat = new ShaderMaterial({
+    uniforms: { ...U, uHeroEmit: { value: 1 }, uHeroRing: { value: 0 } },
+    vertexShader: /* glsl */ `
+      attribute vec3 aBary;
+      varying vec3 vWorldPos;
+      varying vec3 vBary;
+      void main() {
+        vec4 wp = modelMatrix * vec4(position, 1.0);
+        vWorldPos = wp.xyz;
+        vBary = aBary;
+        gl_Position = projectionMatrix * viewMatrix * wp;
+      }
+    `,
+    fragmentShader: /* glsl */ `
+      ${COMMON_GLSL}
+      uniform float uHeroEmit;
+      uniform float uHeroRing;
+      varying vec3 vWorldPos;
+      varying vec3 vBary;
+      void main() {
+        if (vWorldPos.y < FLOOR_Y) discard;
+        vec3 P = vWorldPos;
+        vec3 d = normalize(P - cameraPosition);
+        vec3 col;
+        if (uHeroRing > 0.5) {
+          col = emitterColor(0.0) * uHeroEmit * 1.6;
+        } else {
+          // Flat facets, each a mirror of the sky, with light along the edges
+          vec3 N = normalize(cross(dFdx(P), dFdy(P)));
+          if (dot(N, d) > 0.0) N = -N;
+          float e = min(vBary.x, min(vBary.y, vBary.z));
+          float edge = 1.0 - smoothstep(0.0, fwidth(e) * 1.5 + 0.006, e);
+          float fres = pow(1.0 - max(dot(-d, N), 0.0), 4.0);
+          vec3 R = reflect(d, N);
+          col = skyColor(R) * (0.35 + 0.65 * fres) * 1.4 + uFogCol * 0.15;
+          col += emitterColor(1.0) * uHeroEmit * 0.04 * smoothstep(0.0, 0.4, R.y);
+          col += emitterColor(0.0) * uHeroEmit * edge * 1.3;
+        }
+        // Far off: most of the way into the sky behind it
+        col = mix(skyColor(d), col, 0.72);
+        gl_FragColor = vec4(finite(col), reflAlpha(P));
+      }
+    `,
+  });
+  const heroMesh = new Mesh(heroGeos.icosa, heroMat);
+  heroMesh.frustumCulled = false;
+  heroMesh.renderOrder = 4;
+  scene.add(heroMesh);
+  const hero = { kind: "icosa", r: 60, y: 90, spin: 0.05, tilt: 0.3, phase: 0 };
+
   // 5. Floor with a planar reflection blurred by roughness and distance to what it reflects
   const makeReflTarget = () => new WebGLRenderTarget(640, 360, {
     type: HalfFloatType,
@@ -616,6 +1081,9 @@ export function createMirrorGridWorld(createStreakField) {
       uAlbedo: { value: new Color(0.02, 0.02, 0.025) },
       uTileSize: { value: 4 },
       uRipple: { value: 1 },
+      // Light inlays: intensity, runway line offset from the axis, dash length
+      uInlay: { value: new Vector3(0, 8, 6) },
+      uInlayTex: { value: null },
     },
     vertexShader: /* glsl */ `
       varying vec3 vWorldPos;
@@ -642,6 +1110,8 @@ export function createMirrorGridWorld(createStreakField) {
       uniform vec3 uAlbedo;
       uniform float uTileSize;
       uniform float uRipple;
+      uniform vec3 uInlay;
+      uniform sampler2D uInlayTex;
       varying vec3 vWorldPos;
 
       // Slow swells on still water
@@ -773,6 +1243,24 @@ export function createMirrorGridWorld(createStreakField) {
         gatherLights(P, N, V, 0.0, -1, diff, spec);
         addPortalLight(diff, spec, P, N, V, 0.0);
         vec3 col = albedo * (1.0 - F) * (diff * 0.3183 + uAmbSky) * cavity + refl * F * cavity;
+        if (uInlay.x > 0.0) {
+          // Light inlaid in the floor: a strip across under each arch, between its feet, and dashed runway lines
+          float aw = fwidth(P.z) + 0.02;
+          vec3 inlay = vec3(0.0);
+          // The arch nearest this stretch of floor, from a lookup along z (one fetch instead of a loop over arches)
+          int zi = clamp(int((P.z - ${Z_MIN.toFixed(1)}) / ${SPAN.toFixed(1)} * 1024.0), 0, 1023);
+          vec4 a = texelFetch(uInlayTex, ivec2(zi, 0), 0);
+          if (a.y > 0.0) {
+            float dz = abs(P.z - a.x);
+            float halfW = uArchWater.x * a.w - 0.6;
+            float across = (1.0 - smoothstep(0.1, 0.1 + aw, dz)) * (1.0 - smoothstep(halfW - 0.5, halfW, abs(P.x)));
+            inlay += emitterColor(a.z) * a.y * across * 0.7;
+          }
+          float ax = fwidth(P.x) + 0.02;
+          float run = (1.0 - smoothstep(0.07, 0.07 + ax, abs(abs(P.x) - uInlay.y))) * step(0.42, fract(w.y / uInlay.z));
+          inlay += uLightPrimary * uInlay.x * run * (1.0 - smoothstep(0.5, 1.5, ax / 0.07));
+          col += inlay * cavity;
+        }
         gl_FragColor = vec4(finite(applyFog(col, P)), reflAlpha(P));
       }
     `,
@@ -814,9 +1302,8 @@ export function createMirrorGridWorld(createStreakField) {
             vec3 X = ro + rd * t;
             if (X.y < FLOOR_Y) continue;
             vec2 n;
-            vec2 q = X.xy - vec2(0.0, uArchShape.w);
-            vec2 c = archClosest(q, n);
-            vec2 dv = q - c;
+            vec2 c = archClosestAt(X.xy, a, i, n);
+            vec2 dv = X.xy - c;
             float h = length(dv) + 0.15;
             float side = dot(dv, n) < 0.0 ? 1.0 : 0.3;
             float T = exp(-fogOptical(ro, X)) * farFade(X);
@@ -876,17 +1363,209 @@ export function createMirrorGridWorld(createStreakField) {
   const monos = [];
   const bars = [];
   let shape = ARCH_SHAPES.halo;
+  let shapeName = "halo";
   let emit = 7;
   let sequence = 0;
 
+  // The giant frames share the arch's geometry, with their own per-instance attributes
+  const ringGeos = {};
+  for (const name of SHAPE_NAMES) {
+    const g = archGeos[name].geo.clone();
+    g.setAttribute("aRing", ringAttr);
+    g.setAttribute("aRing2", ringAttr2);
+    ringGeos[name] = g;
+  }
   function setShape(name) {
+    shapeName = name;
     shape = ARCH_SHAPES[name];
     const g = archGeos[name];
     archMesh.geometry = g.geo;
+    ringMesh.geometry = ringGeos[name];
     U.uArchShape.value.set(shape.bx, shape.by, shape.r, shape.cy);
     U.uArchWater.value.set(g.water.x, g.water.nx, g.water.ny, shape.rot);
   }
 
+  // The corridor changes along the loop: runs of evenly spaced arches, tight clusters with open gaps between, a grand
+  // arch standing alone, nested pairs; mirror wall sections only where nothing is wider than a normal arch
+  const minScale = { halo: 0.8, gate: 0.92, vault: 0.82, diamond: 0.8 };
+  const spinShapes = new Set(["vault", "diamond"]);
+  // Mirror wall stretches (start and end along the loop) and their panels
+  const wallSpans = [];
+  const panels = [];
+  let wallX = 26, wallH = 24;
+  const inWall = (z) => wallSpans.some(([a, b]) => z > a - 30 && z < b + 30);
+  function layoutWalls(use) {
+    wallSpans.length = 0;
+    panels.length = 0;
+    if (!use) return;
+    // Clear of the arches (widest point above the floor, plus the casing) and as tall as they are
+    let ext = 0, top = 0;
+    for (const p of sampleOutline(shape)) {
+      if (p.y + shape.cy > FLOOR_Y) ext = Math.max(ext, Math.abs(p.x));
+      top = Math.max(top, p.y + shape.cy);
+    }
+    wallX = ext + 1.35 + 3.5;
+    wallH = top - FLOOR_Y + 2.5;
+    const n = Math.random() < 0.5 ? 1 : 2;
+    let z = 20 + Math.random() * 60;
+    for (let i = 0; i < n; i++) {
+      const len = Math.round((90 + Math.random() * 90) / PANEL_LEN) * PANEL_LEN;
+      if (z + len > SPAN - 30) break;
+      wallSpans.push([z, z + len]);
+      for (let pz = z + PANEL_LEN / 2; pz < z + len; pz += PANEL_LEN) {
+        panels.push({ z: Z_MIN + pz, side: 1 }, { z: Z_MIN + pz, side: -1 });
+      }
+      z += len + 60 + Math.random() * 80;
+    }
+  }
+
+  function layoutArches(accentEvery) {
+    const sMin = minScale[shapeName] ?? 0.85;
+    let z = 0;
+    let k = 0;
+    const phase0 = Math.floor(Math.random() * 8);
+    const push = (zz, sc) => {
+      if (arches.length >= MAX_ARCH || zz >= SPAN - 6) return;
+      arches.push({ z: Z_MIN + zz, s: sc, phase: Math.random() * 6.28, mix: accentEvery && (k + phase0) % accentEvery === 0 ? 1 : 0 });
+      k++;
+    };
+    while (z < SPAN - 6 && arches.length < MAX_ARCH) {
+      const pick = Math.random();
+      if (pick < 0.34) {
+        // A run at even spacing
+        const n = 3 + Math.floor(Math.random() * 4), gap = 13 + Math.random() * 10;
+        for (let i = 0; i < n; i++) push(z + i * gap, 1);
+        z += n * gap + 6 + Math.random() * 10;
+      } else if (pick < 0.62) {
+        // A tight cluster, then an open stretch
+        const n = 3 + Math.floor(Math.random() * 3), gap = 5.5 + Math.random() * 3;
+        for (let i = 0; i < n; i++) push(z + i * gap, 1);
+        z += (n - 1) * gap + 34 + Math.random() * 36;
+      } else if (pick < 0.8 && !inWall(z + 16)) {
+        // A grand arch alone, with room around it
+        z += 16;
+        push(z, 1.55 + Math.random() * 0.4);
+        z += 40 + Math.random() * 20;
+      } else {
+        // Nested pairs: a smaller frame just inside a normal one
+        const n = 2 + Math.floor(Math.random() * 2), gap = 16 + Math.random() * 8;
+        for (let i = 0; i < n; i++) {
+          push(z + i * gap, 1);
+          push(z + i * gap + 2.6, sMin);
+        }
+        z += n * gap + 10;
+      }
+    }
+    // Kinetic frames: in shapes whose opening stays clear of the flight path at every angle, some frames turn slowly
+    // about the corridor axis, and the smaller frame of a nested pair turns the other way
+    if (spinShapes.has(shapeName) && Math.random() < 0.75) {
+      const rate = (0.05 + Math.random() * 0.08) * (Math.random() < 0.5 ? -1 : 1);
+      const every = 2 + Math.floor(Math.random() * 3);
+      arches.forEach((a, i) => {
+        a.ang0 = Math.random() * 6.28;
+        if (a.s < 0.99) a.spin = -rate * 1.6;
+        else if (i % every === 0) a.spin = rate;
+      });
+    }
+    arches.sort((a, b) => a.z - b.z);
+  }
+
+  const rings = [];
+  const towers = [];
+  // The giant structures loop over a longer stretch than the corridor, so every part of them is past the haze (or
+  // behind the camera) when they wrap
+  const MEGA_Z0 = -720, MEGA_SPAN = 1040;
+  const wrapMega = (z) => ((((z - MEGA_Z0) % MEGA_SPAN) + MEGA_SPAN) % MEGA_SPAN) + MEGA_Z0;
+  function layoutMegas(dist) {
+    rings.length = 0;
+    towers.length = 0;
+    if (Math.random() < (dist.megaRings ?? 0.6)) {
+      const n = 2 + Math.floor(Math.random() * 3);
+      for (let i = 0; i < n; i++) {
+        const side = i % 2 === 0 ? 1 : -1;
+        const k = 3.6 + Math.random() * 2.6;
+        // Far enough out that a revolving frame never sweeps into the corridor
+        const reach = Math.max(shape.bx, shape.by) * k * 0.6 + 50;
+        rings.push({
+          x: side * (reach + Math.random() * 60),
+          z: MEGA_Z0 + ((i + 0.3 + Math.random() * 0.4) / n) * MEGA_SPAN,
+          k,
+          ang: side * (0.9 + Math.random() * 0.6),
+          spin: (Math.random() < 0.6 ? 1 : 0) * (0.03 + Math.random() * 0.05) * (Math.random() < 0.5 ? -1 : 1),
+          mix: Math.random() < 0.4 ? 1 : 0,
+        });
+      }
+    }
+    if (Math.random() < (dist.towers ?? 0.75)) {
+      const colonnade = Math.random() < 0.45;
+      const n = colonnade ? 10 + Math.floor(Math.random() * 3) : 6 + Math.floor(Math.random() * 6);
+      const xRow = 190 + Math.random() * 70;
+      const hRow = 130 + Math.random() * 90;
+      for (let i = 0; i < Math.min(n, MAX_TOWER); i++) {
+        const side = i % 2 === 0 ? 1 : -1;
+        towers.push({
+          x: side * (colonnade ? xRow : 180 + Math.random() * 130),
+          z: MEGA_Z0 + (colonnade ? Math.floor(i / 2) / Math.ceil(n / 2) : Math.random()) * MEGA_SPAN,
+          w: colonnade ? 16 : 12 + Math.random() * 22,
+          h: colonnade ? hRow : 110 + Math.pow(Math.random(), 1.3) * 220,
+          depth: colonnade ? 16 : 12 + Math.random() * 22,
+          mix: Math.random() < 0.3 ? 1 : 0,
+          seed: Math.random(),
+        });
+      }
+    }
+    ringMesh.count = rings.length;
+    ringMesh.visible = rings.length > 0;
+    towerMesh.count = towers.length;
+    towerMesh.visible = towers.length > 0;
+  }
+  function writeMegas(travelZ, time) {
+    const ra = ringAttr.array, rb = ringAttr2.array;
+    for (let i = 0; i < rings.length; i++) {
+      const g = rings[i];
+      ra[i * 4] = g.x; ra[i * 4 + 1] = wrapMega(g.z + travelZ); ra[i * 4 + 2] = g.k; ra[i * 4 + 3] = g.ang + g.spin * time;
+      rb[i * 4] = g.mix; rb[i * 4 + 1] = emit * 1.1; rb[i * 4 + 2] = 0; rb[i * 4 + 3] = 0;
+    }
+    ringAttr.needsUpdate = true;
+    ringAttr2.needsUpdate = true;
+    const ta = towerAttr.array, tb = towerAttr2.array;
+    for (let i = 0; i < towers.length; i++) {
+      const t = towers[i];
+      ta[i * 4] = t.x; ta[i * 4 + 1] = wrapMega(t.z + travelZ); ta[i * 4 + 2] = t.w; ta[i * 4 + 3] = t.h;
+      tb[i * 4] = t.depth; tb[i * 4 + 1] = t.mix; tb[i * 4 + 2] = t.seed; tb[i * 4 + 3] = 1;
+    }
+    towerAttr.needsUpdate = true;
+    towerAttr2.needsUpdate = true;
+    towerMat.uniforms.uMegaEmit.value = emit * 0.9;
+  }
+
+  // Inlay lookup: for each of 1024 cells along the loop, the arch whose foot strip is nearest (z, intensity, mix, scale)
+  const inlayData = new Float32Array(1024 * 4);
+  const inlayTex = new DataTexture(inlayData, 1024, 1, RGBAFormat, FloatType);
+  inlayTex.minFilter = inlayTex.magFilter = NearestFilter;
+  inlayTex.generateMipmaps = false;
+  inlayTex.needsUpdate = true;
+  floorMat.uniforms.uInlayTex.value = inlayTex;
+  function writeInlay() {
+    inlayData.fill(0);
+    if (floorMat.uniforms.uInlay.value.x <= 0) return;
+    const cell = SPAN / 1024;
+    for (let i = 0; i < arches.length; i++) {
+      const o = texel(i, 0);
+      const z = emitData[o], I = emitData[o + 1];
+      if (I <= 0) continue;
+      const c0 = Math.max(0, Math.floor((z - 1.5 - Z_MIN) / cell)), c1 = Math.min(1023, Math.floor((z + 1.5 - Z_MIN) / cell));
+      for (let c = c0; c <= c1; c++) {
+        const k = c * 4;
+        const cz = Z_MIN + (c + 0.5) * cell;
+        if (inlayData[k + 1] > 0 && Math.abs(inlayData[k] - cz) < Math.abs(z - cz)) continue;
+        inlayData[k] = z; inlayData[k + 1] = I; inlayData[k + 2] = emitData[o + 2]; inlayData[k + 3] = emitData[o + 3] || 1;
+      }
+    }
+    inlayTex.needsUpdate = true;
+  }
+
+  let portalZ = -300, portalOpen = 0;
   function writeEmitters(time, travelZ) {
     const d = emitData;
     const seqZ = Z_MIN + ((time * 34) % 900);
@@ -898,7 +1577,8 @@ export function createMirrorGridWorld(createStreakField) {
       d[o] = z;
       d[o + 1] = emit * (0.9 + 0.1 * Math.sin(time * 0.4 + a.phase)) * (1 + 0.9 * seq) * farRamp(z);
       d[o + 2] = a.mix;
-      d[o + 3] = 0;
+      d[o + 3] = a.s;
+      d[texel(i, 9)] = a.spin ? a.spin * time + a.ang0 : 0;
     }
     let s = 0;
     for (let i = 0; i < monos.length; i++, s++) {
@@ -934,6 +1614,15 @@ export function createMirrorGridWorld(createStreakField) {
     }
     U.uNA.value = arches.length;
     U.uNS.value = s;
+    for (let i = 0; i < panels.length; i++) {
+      const pn = panels[i];
+      const z = wrapZ(pn.z + travelZ);
+      // Dissolved around an open portal (its frame is wider than the corridor) and at the far end of the loop
+      const dp = Math.abs(z - portalZ);
+      const nearPortal = portalOpen > 0.01 ? Math.min(1, Math.max(0, (dp - 34) / 18)) : 1;
+      const o = texel(i, 8);
+      d[o] = pn.side * wallX; d[o + 1] = z; d[o + 2] = wallH; d[o + 3] = farRamp(z) * nearPortal;
+    }
     emitTex.needsUpdate = true;
   }
 
@@ -952,6 +1641,7 @@ export function createMirrorGridWorld(createStreakField) {
       const ga = (Math.random() - 0.5) * 1.6;
       U.uGlowDir.value.set(Math.sin(ga), 0, -Math.cos(ga));
       skyMat.uniforms.uStars.value = dist.stars ?? 1;
+      skyMat.uniforms.uSun.value = dist.sun ?? 0;
       U.uLightPrimary.value.copy(col(dist.lightPrimary, palette.secondary.clone()));
       U.uLightAccent.value.copy(col(dist.lightAccent, palette.accent.clone()));
       U.uCasingCol.value.copy(col(dist.metalCol, new Color(0.05, 0.055, 0.065)));
@@ -971,6 +1661,7 @@ export function createMirrorGridWorld(createStreakField) {
       floorMat.uniforms.uAlbedo.value.copy(col(dist.floorTint, new Color(0.012, 0.014, 0.018)));
       floorMat.uniforms.uTileSize.value = (dist.tile ?? 4) * (0.8 + Math.random() * 0.4);
       floorMat.uniforms.uRipple.value = 0.6 + Math.random() * 0.8;
+      floorMat.uniforms.uInlay.value.set(Math.random() < (dist.inlay ?? 0.7) ? emit * 0.55 : 0, 5 + Math.random() * 4, 4 + Math.random() * 6);
 
       // The arches always stand (they make the corridor); monoliths and bars join with the variation's odds
       const useArch = true;
@@ -980,13 +1671,22 @@ export function createMirrorGridWorld(createStreakField) {
 
       const accentEvery = [0, 2, 4, 7][Math.floor(Math.random() * 4)];
       arches.length = 0;
-      if (useArch) {
-        const n = Math.random() < 0.5 ? MAX_ARCH : 20;
-        const phase0 = Math.floor(Math.random() * 8);
-        for (let i = 0; i < n; i++) {
-          arches.push({ z: Z_MIN + (i / n) * SPAN, phase: Math.random() * 6.28, mix: accentEvery && (i + phase0) % accentEvery === 0 ? 1 : 0 });
-        }
-      }
+      layoutWalls(Math.random() < (dist.walls ?? 0.6));
+      layoutMegas(dist);
+      layoutPlinths(Math.random() < (dist.plinths ?? 0.75));
+      plMesh.count = plinths.length;
+      plMesh.visible = plinths.length > 0;
+      const kinds = ["icosa", "octa", "tetra", "ring"];
+      hero.kind = dist.hero ?? kinds[Math.floor(Math.random() * kinds.length)];
+      heroMesh.geometry = heroGeos[hero.kind];
+      heroMat.uniforms.uHeroRing.value = hero.kind === "ring" ? 1 : 0;
+      hero.r = hero.kind === "ring" ? 140 + Math.random() * 50 : 85 + Math.random() * 30;
+      hero.y = hero.kind === "ring" ? hero.r * (0.7 + Math.random() * 0.25) : 140 + Math.random() * 40;
+      hero.spin = (0.03 + Math.random() * 0.05) * (Math.random() < 0.5 ? -1 : 1);
+      hero.tilt = hero.kind === "ring" ? (Math.random() - 0.5) * 0.7 : 0.2 + Math.random() * 0.6;
+      hero.phase = Math.random() * 6.28;
+      heroMat.uniforms.uHeroEmit.value = emit;
+      if (useArch) layoutArches(accentEvery);
       monos.length = 0;
       if (useMono) {
         const n = Math.random() < 0.5 ? MAX_MONO : 18;
@@ -1025,6 +1725,8 @@ export function createMirrorGridWorld(createStreakField) {
       monoMesh.visible = monos.length > 0;
       barMesh.count = bars.length;
       barMesh.visible = bars.length > 0;
+      wallMesh.count = panels.length;
+      wallMesh.visible = panels.length > 0;
 
       motes.material.uniforms.uWarmColor.value.copy(U.uLightAccent.value).multiplyScalar(0.25);
       motes.material.uniforms.uCoolColor.value.copy(U.uLightPrimary.value).multiplyScalar(0.25);
@@ -1036,7 +1738,18 @@ export function createMirrorGridWorld(createStreakField) {
       U.uPortalPos.value.copy(ctx.portalPos);
       U.uPortalOpen.value = ctx.portalOpen;
       if (ctx.portalColor) U.uPortalCol.value.copy(ctx.portalColor);
+      portalZ = ctx.portalPos.z;
+      portalOpen = ctx.portalOpen;
       writeEmitters(ctx.time, ctx.travelZ);
+      writeMegas(ctx.travelZ, ctx.time);
+      writePlinths(ctx.travelZ);
+      writeInlay();
+      // Kept far ahead of the camera, drifting a little across with it
+      heroMesh.position.set(ctx.camPos.x * 0.4, FLOOR_Y + hero.y, ctx.camPos.z - 440);
+      heroMesh.scale.setScalar(hero.r);
+      if (hero.kind === "ring") heroMesh.rotation.set(hero.tilt, hero.spin * ctx.time + hero.phase, 0, "YXZ");
+      else heroMesh.rotation.set(hero.tilt + ctx.time * hero.spin * 0.4, hero.spin * ctx.time + hero.phase, 0.2, "YXZ");
+      heroMesh.updateMatrixWorld();
       sky.position.copy(ctx.camPos);
       hazeMesh.position.copy(ctx.camPos);
       floorMat.uniforms.uTravelZ.value = ctx.travelZ % 24000;

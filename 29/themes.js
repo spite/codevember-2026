@@ -354,7 +354,7 @@ export const WORLD_DISTRIBUTIONS = {
       skyZenith: [0.01, 0.008, 0.009], skyHorizon: [0.11, 0.06, 0.035], skyGlow: [0.35, 0.14, 0.05], stars: 0.2,
       lightPrimary: [1.5, 0.85, 0.4], lightAccent: [1.6, 1.4, 1.15],
       metalCol: [0.09, 0.085, 0.08], casingSpec: 0.06, casingShin: 10, floorTint: [0.05, 0.045, 0.04],
-      arch: "gate", monoliths: 0.85, bars: 0.25, floor: 1, floorRough: 0.3, floorF0: 0.04, tile: 6,
+      arch: "gate", monoliths: 0.85, bars: 0.25, floor: 1, floorRough: 0.3, floorF0: 0.04, tile: 6, sun: 1, plinths: 1, inlay: 0.9,
       haze: 1.3, emit: 6, sequence: 0.3,
     },
     {
@@ -370,7 +370,7 @@ export const WORLD_DISTRIBUTIONS = {
       skyZenith: [0.006, 0.008, 0.011], skyHorizon: [0.07, 0.08, 0.1], skyGlow: [0.12, 0.13, 0.16], stars: 0.3,
       lightPrimary: [1.4, 1.45, 1.55], lightAccent: [0.65, 0.95, 1.4],
       metalCol: [0.06, 0.065, 0.07], casingSpec: 0.45, casingShin: 60, floorTint: [0.01, 0.011, 0.013],
-      arch: "diamond", monoliths: 0.7, bars: 0.5, floor: 3, floorRough: 0.1, floorF0: 0.5, tile: 8,
+      arch: "diamond", monoliths: 0.7, bars: 0.5, floor: 3, floorRough: 0.1, floorF0: 0.5, tile: 8, sun: 0.35,
       haze: 0.6, emit: 6, sequence: 0.4,
     },
   ],
