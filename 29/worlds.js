@@ -2288,6 +2288,31 @@ function createSpaceWorld(nebula) {
 // ---------------------------------------------------------------------------
 // WORLD 2: WATER (Volumetric Cumulus Sky + Multi-Mood 14-Octave Ocean)
 // ---------------------------------------------------------------------------
+// Sky colour near the horizon along a view ray (the clear sky's gradient, horizon band and sun aureole):
+// what far props fade into, so they dissolve into the sky behind them instead of a flat horizon colour
+const WATER_HAZE_GLSL = /* glsl */ `
+vec3 waterHaze(vec3 rd, vec3 sunDir, vec3 sunCol, vec3 skyHorizon, vec3 skyZenith) {
+  vec3 d = normalize(vec3(rd.x, clamp(rd.y, 0.018, 0.06), rd.z));
+  vec3 col = mix(skyHorizon, skyZenith, pow(clamp(d.y * 1.95, 0.0, 1.0), 0.55));
+  float sunAlign = max(dot(d, sunDir), 0.0);
+  col += mix(skyHorizon, sunCol * 0.48, 0.45 * pow(sunAlign, 2.5)) * exp(-d.y * 12.0) * 0.34;
+  return col + sunCol * (0.11 * pow(sunAlign, 8.0) + 0.52 * pow(sunAlign, 64.0));
+}
+`;
+
+// The sky as drawn behind a direction (a small render of the water sky), read just above the horizon at the lowest
+const SKY_BEHIND_GLSL = /* glsl */ `
+uniform sampler2D uSkyTex;
+uniform mat4 uSkyVP;
+uniform float uSkyOn;
+vec3 skyBehind(vec3 rd, vec3 fallback) {
+  if (uSkyOn < 0.5) return fallback;
+  vec4 c = uSkyVP * vec4(normalize(vec3(rd.x, max(rd.y, 0.02), rd.z)), 0.0);
+  vec2 uv = c.w > 1e-4 ? clamp(c.xy / c.w * 0.5 + 0.5, 0.0, 1.0) : vec2(0.5);
+  return texture2D(uSkyTex, uv).rgb;
+}
+`;
+
 const WATER_SKY_EVAL_GLSL = /* glsl */ `
 float hgPhase(float cosTheta, float g) {
   float g2 = g * g;
@@ -2574,6 +2599,20 @@ function createWaterWorld() {
   const sky = new Mesh(skyGeo, skyMat);
   sky.renderOrder = 0;
   scene.add(sky);
+
+  // The sky rendered small each frame, so far props fade into exactly the sky behind them, clouds included
+  // (built with the unseeded random: three's ids would otherwise shift the seeded layout)
+  const seededRandom = Math.random;
+  Math.random = nativeRandom;
+  const skyProbe = {
+    target: new WebGLRenderTarget(160, 90, { type: HalfFloatType, minFilter: LinearFilter, magFilter: LinearFilter, depthBuffer: false }),
+    scene: new Scene(),
+    mesh: new Mesh(skyGeo, skyMat),
+  };
+  Math.random = seededRandom;
+  skyProbe.mesh.frustumCulled = false;
+  skyProbe.scene.add(skyProbe.mesh);
+  const skyBehindU = { uSkyTex: { value: skyProbe.target.texture }, uSkyVP: { value: new Matrix4() }, uSkyOn: { value: 0 } };
 
   // Photorealistic open-ocean surface extending far to the horizon (semi-translucent at steep angles so submerged keels & pylons show through)
   const oceanGeo = new PlaneGeometry(920, 620, 220, 180);
@@ -3159,6 +3198,7 @@ function createWaterWorld() {
         uPortalOpen: { value: 0 },
         uPortalCol: { value: new Color(1.45, 0.72, 0.16) },
         uClipBelow: { value: 0.0 },
+        ...skyBehindU,
       },
       vertexShader: /* glsl */ `
         attribute vec4 aPos;
@@ -3230,10 +3270,14 @@ function createWaterWorld() {
         varying float vDist;
         varying float vZ;
         ${NOISE_GLSL}
+        ${WATER_HAZE_GLSL}
+        ${SKY_BEHIND_GLSL}
         void main() {
           if (uClipBelow > 0.5 && vWorldPos.y < uSeaLevel - 0.35) discard;
           float farAlpha = smoothstep(-538.0, -425.0, vZ);
           if (farAlpha < 0.005) discard;
+          // Fully hazed while fading in, so a monolith appears out of the haze instead of as a see-through ghost
+          float farHaze = smoothstep(-440.0, -320.0, vZ);
           vec3 baseN = normalize(vNormal);
           vec3 V = normalize(cameraPosition - vWorldPos);
           float aboveWater = vWorldPos.y - uSeaLevel;
@@ -3309,8 +3353,8 @@ function createWaterWorld() {
           vec3 subCol = mix(uWaterDeep * 0.65, uWaterDeep + subLit * 0.18, atten);
           col = mix(col, subCol, subBlend);
 
-          float fog = smoothstep(170.0, 520.0, vDist) * (1.0 - subBlend);
-          col = mix(col, uSkyHorizon, fog);
+          float fog = max(smoothstep(170.0, 520.0, vDist), 1.0 - farHaze) * (1.0 - subBlend);
+          col = mix(col, skyBehind(-V, waterHaze(-V, uSunDir, uSunCol, uSkyHorizon, uSkyZenith)), fog);
           float subFade = mix(1.0, smoothstep(9.0, 0.5, depth), subBlend);
           gl_FragColor = vec4(col, farAlpha * subFade);
         }
@@ -3368,7 +3412,7 @@ function createWaterWorld() {
           vUv = uv;
           vSeed = aGRot.w;
           float z = mod(aGPos.z + uTravelZ + 540.0, 575.0) - 540.0;
-          float appear = smoothstep(-540.0, -440.0, z) * (1.0 - smoothstep(-18.0, 10.0, z));
+          float appear = smoothstep(-440.0, -320.0, z) * (1.0 - smoothstep(-18.0, 10.0, z));
           mat3 R = rotZ(aGRot.x * uPylonTilt) * rotX(aGRot.y * uPylonTilt) * rotY(aGRot.z * (0.35 + 0.65 * uPylonScatter));
           float xPos = aGPos.x + aGLocal.w * uPylonScatter;
           if (abs(xPos) < 24.0) xPos = sign(aGPos.x) * 24.0;
@@ -3378,7 +3422,8 @@ function createWaterWorld() {
           vec3 camRight = vec3(viewMatrix[0][0], viewMatrix[1][0], viewMatrix[2][0]);
           vec3 camUp = vec3(viewMatrix[0][1], viewMatrix[1][1], viewMatrix[2][1]);
           vec3 wp = center + (camRight * position.x + camUp * position.y) * aGPos.w;
-          vFade = appear;
+          // Dimmed by the same distance haze as the monolith's glyphs
+          vFade = appear * (1.0 - smoothstep(170.0, 520.0, length(center.xz - cameraPosition.xz)) * 0.85);
           gl_Position = projectionMatrix * viewMatrix * vec4(wp, 1.0);
         }
       `,
@@ -3454,6 +3499,8 @@ function createWaterWorld() {
         uSunDir: { value: new Vector3(-0.45, 0.28, -0.84).normalize() },
         uSunCol: { value: new Color(1.15, 1.26, 1.40) },
         uSkyHorizon: { value: new Color(0.18, 0.23, 0.28) },
+        uSkyZenith: { value: new Color(0.05, 0.15, 0.34) },
+        ...skyBehindU,
         uCloudDark: { value: new Color(0.045, 0.065, 0.095) },
       },
       vertexShader: /* glsl */ `
@@ -3486,12 +3533,16 @@ function createWaterWorld() {
         uniform vec3 uSunDir;
         uniform vec3 uSunCol;
         uniform vec3 uSkyHorizon;
+        uniform vec3 uSkyZenith;
         uniform vec3 uCloudDark;
+        uniform mat4 projectionMatrix;
         varying vec3 vWorldPos;
         varying vec3 vBasePos;
         varying vec3 vDims;
         varying float vFade;
         ${NOISE_GLSL}
+        ${WATER_HAZE_GLSL}
+        ${SKY_BEHIND_GLSL}
         void main() {
           if (vFade < 0.005) discard;
           float halfW = vDims.x;
@@ -3513,6 +3564,9 @@ function createWaterWorld() {
           float jitter = hash12(gl_FragCoord.xy);
           vec3 accum = vec3(0.0);
           float trans = 1.0;
+          float tau = 0.0;
+          // Where the column becomes half opaque: its depth, so monoliths behind it don't punch through
+          float tSurf = tb;
 
           for (int i = 0; i < STEPS; i++) {
             float t = ta + (float(i) + jitter) * dt;
@@ -3559,9 +3613,10 @@ function createWaterWorld() {
                 float stepA = 1.0 - exp(-dens * dt * 16.0);
                 vec2 outDir = r > 0.001 ? relXZ / r : vec2(1.0, 0.0);
                 float sideLit = clamp(dot(normalize(vec3(outDir.x, 0.18, outDir.y)), uSunDir) * 0.5 + 0.5, 0.0, 1.0);
-                vec3 mistCol = mix(uCloudDark * 0.8, uSkyHorizon * 0.6 + uSunCol * 0.2, sideLit * 0.5 + baseSpray * 0.55);
-                mistCol = mix(mistCol, uSkyHorizon, 0.15);
+                vec3 mistCol = mix(uCloudDark * 0.55, uSkyHorizon * 0.42 + uSunCol * 0.14, sideLit * 0.5 + baseSpray * 0.55);
                 accum += trans * stepA * mistCol;
+                tau += core * 0.92 * topBlend * dt * 16.0;
+                if (trans >= 0.5 && trans * (1.0 - stepA) < 0.5) tSurf = t;
                 trans *= (1.0 - stepA);
                 if (trans < 0.04) break;
               }
@@ -3573,10 +3628,16 @@ function createWaterWorld() {
           float alpha = clamp(opacity / 0.96, 0.0, 1.0) * vFade;
           if (alpha < 0.005) discard;
           vec3 finalCol = accum / max(opacity, 0.001);
+          // Darker where the column is thickest, so the core reads against the sky
+          finalCol *= mix(1.0, 0.62, smoothstep(0.8, 3.2, tau));
           // Same distance haze as the mountains, so the spout sits in the scene at its real depth
           float haze = smoothstep(175.0, 530.0, length(vBasePos.xz - cameraPosition.xz));
-          finalCol = mix(finalCol, uSkyHorizon, haze * 0.85);
+          vec3 rdS = normalize(vBasePos - cameraPosition);
+          finalCol = mix(finalCol, skyBehind(rdS, waterHaze(rdS, uSunDir, uSunCol, uSkyHorizon, uSkyZenith)), haze * 0.6);
           gl_FragColor = vec4(finalCol, alpha);
+          // The box is drawn from its far side; test against the scene at the column itself instead
+          vec4 clipS = projectionMatrix * viewMatrix * vec4(cameraPosition + rdW * tSurf, 1.0);
+          gl_FragDepth = clamp(clipS.z / clipS.w * 0.5 + 0.5, 0.0, 1.0);
         }
       `,
     });
@@ -3584,10 +3645,11 @@ function createWaterWorld() {
     mesh.frustumCulled = false;
     return {
       mesh,
-      applyMood(sunDir, sunCol, skyHorizon, cloudDark, seaLevel) {
+      applyMood(sunDir, sunCol, skyHorizon, skyZenith, cloudDark, seaLevel) {
         mat.uniforms.uSunDir.value.copy(sunDir);
         mat.uniforms.uSunCol.value.copy(sunCol);
         mat.uniforms.uSkyHorizon.value.copy(skyHorizon);
+        mat.uniforms.uSkyZenith.value.copy(skyZenith);
         mat.uniforms.uCloudDark.value.copy(cloudDark);
         mat.uniforms.uSeaLevel.value = seaLevel;
       },
@@ -3690,6 +3752,7 @@ function createWaterWorld() {
         uPortalOpen: { value: 0 },
         uPortalCol: { value: new Color(1.45, 0.72, 0.16) },
         uClipBelow: { value: 0.0 },
+        ...skyBehindU,
         uSnow: { value: 1.0 },
         uRangeOffset: { value: 0.0 },
       },
@@ -3753,6 +3816,8 @@ function createWaterWorld() {
         varying float vEdge;
         varying float vZ;
         ${NOISE_GLSL}
+        ${WATER_HAZE_GLSL}
+        ${SKY_BEHIND_GLSL}
 
         float rockErosion(vec3 p) {
           float f1 = 1.0 - abs(fbm3(p * 0.95) * 2.0 - 1.0);
@@ -3765,6 +3830,7 @@ function createWaterWorld() {
           if (uClipBelow > 0.5 && vWorldPos.y < uSeaLevel - 0.35) discard;
           float farAlpha = smoothstep(-558.0, -440.0, vZ);
           if (farAlpha < 0.005) discard;
+          float farHaze = smoothstep(-460.0, -340.0, vZ);
           float aboveWater = vWorldPos.y - uSeaLevel;
 
           // Object-locked 3D normal-mapped basalt strata & wind-carved snowdrifts (zero swimming!)
@@ -3820,8 +3886,9 @@ function createWaterWorld() {
           float atten = exp(-depth * 0.32) * vEdge;
           vec3 subCol = mix(uWaterDeep, (col * 0.55 + uWaterSSS * 0.35), atten);
           // Horizon aerial fog applies only above water; underwater shelf stays merged in abyssal uWaterDeep
-          float fog = smoothstep(175.0, 530.0, vDist) * (1.0 - subMask);
-          col = mix(col, uSkyHorizon, fog);
+          float fog = max(smoothstep(175.0, 530.0, vDist), 1.0 - farHaze) * (1.0 - subMask);
+          vec3 rdH = normalize(vWorldPos - cameraPosition);
+          col = mix(col, skyBehind(rdH, waterHaze(rdH, uSunDir, uSunCol, uSkyHorizon, uSkyZenith)), fog);
           col = mix(col, subCol, subMask);
           gl_FragColor = vec4(col, farAlpha);
         }
@@ -4398,7 +4465,7 @@ function createWaterWorld() {
       );
 
       waterspout.mesh.visible = dist.waterspout === true;
-      waterspout.applyMood(sunDir, sunCol, skyHorizon, cloudDark, seaLevel);
+      waterspout.applyMood(sunDir, sunCol, skyHorizon, skyZenith, cloudDark, seaLevel);
 
       icebergs.mesh.visible = dist.icebergs === true;
       icebergs.applyMood(sunDir, sunCol, skyHorizon, skyZenith, seaLevel, waterDeep, waterSSS, dist.mountainSnow ?? 1.0, dist.mountainOffset ?? 0.0);
@@ -4421,6 +4488,15 @@ function createWaterWorld() {
       skyMat.uniforms.uTravelZ.value = ctx.travelZ;
       skyMat.uniforms.uPortalPos.value.copy(ctx.portalPos);
       skyMat.uniforms.uPortalOpen.value = ctx.portalOpen;
+      if (ctx.renderer && ctx.camera) {
+        skyProbe.mesh.position.copy(sky.position);
+        const prev = ctx.renderer.getRenderTarget();
+        ctx.renderer.setRenderTarget(skyProbe.target);
+        ctx.renderer.render(skyProbe.scene, ctx.camera);
+        ctx.renderer.setRenderTarget(prev);
+        skyBehindU.uSkyVP.value.multiplyMatrices(ctx.camera.projectionMatrix, ctx.camera.matrixWorldInverse);
+        skyBehindU.uSkyOn.value = 1;
+      }
 
       oceanMat.uniforms.uTime.value = ctx.time;
       oceanMat.uniforms.uTravelZ.value = ctx.travelZ;

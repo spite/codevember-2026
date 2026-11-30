@@ -673,6 +673,7 @@ function createCloudSpiresWorld(NOISE_GLSL, createStreakField, helpers = {}) {
       flat varying float vStyle;
       varying float vArch;
       varying float vFarAlpha;
+      varying float vFarHaze;
       varying float vTowerH;
 
       mat3 rotY(float a) { float c = cos(a), s = sin(a); return mat3(c,0,-s, 0,1,0, s,0,c); }
@@ -681,6 +682,8 @@ function createCloudSpiresWorld(NOISE_GLSL, createStreakField, helpers = {}) {
       void main() {
         float z = mod(aSpirePos.z + uTravelZ + 520.0, 548.0) - 520.0;
         vFarAlpha = smoothstep(-518.0, -400.0, z);
+        // Fully hazed while fading in, so a tower appears as haze instead of a see-through ghost
+        vFarHaze = smoothstep(-420.0, -300.0, z);
 
         float x = aSpirePos.x * uSpireSpread;
         float tLine = clamp(-z / max(-uPortalPos.z, 40.0), 0.0, 1.0);
@@ -742,6 +745,7 @@ function createCloudSpiresWorld(NOISE_GLSL, createStreakField, helpers = {}) {
       flat varying float vStyle;
       varying float vArch;
       varying float vFarAlpha;
+      varying float vFarHaze;
       varying float vTowerH;
       ${NOISE_GLSL}
       ${SEA_CLOUD_GLSL}
@@ -752,6 +756,7 @@ function createCloudSpiresWorld(NOISE_GLSL, createStreakField, helpers = {}) {
         float aaY = fwidth(vObjPos.y) + 1e-3;
         // Transmittance of the cloud sea in front of this fragment, with the same density as the sky's cloud sea
         float cloudT = 1.0;
+        vec3 inC = vec3(0.0);
         float yTop = uCloudY + 12.0;
         float yBot = uCloudY - 34.0;
         // Below the deck there is nothing but cloud
@@ -779,17 +784,25 @@ function createCloudSpiresWorld(NOISE_GLSL, createStreakField, helpers = {}) {
               float dens = sampleSeaCloud(cp, yBot, yTop, uTime, uTravelZ, cdt < 30.0);
               if (dens > 0.004) {
                 float a = 1.0 - exp(-dens * CLOUD_SIGMA * cdt);
+                // Unshadowed version of the sky's sea shading, for where the sky behind holds no cloud
+                float hN = clamp((cp.y - yBot) / (yTop - yBot), 0.0, 1.0);
+                vec3 cAmb = mix(uCloudDark * 0.25, uSkyHorizon * 0.36 + uSkyZenith * 0.3, pow(hN, 1.35));
+                vec3 cCol = mix(cAmb + uSunCol * 0.42 * 0.45 * (0.6 + 0.8 * hN), uSkyHorizon, smoothstep(140.0, 500.0, t0 + (float(i) + jit) * cdt));
+                inC += cloudT * a * cCol;
                 cloudT *= 1.0 - a;
               }
             }
           }
         }
+        inC += cloudT * (1.0 - deckT) * mix(uCloudDark * 0.34, uSkyHorizon * 0.88, smoothstep(160.0, 480.0, length(vWorldPos - cameraPosition)));
         cloudT *= deckT;
+        // The sky draws the cloud sea only below the horizon (same band as its blend); above it the tower shades its own
+        float skyHasSea = smoothstep(-0.002, -0.04, normalize(vWorldPos - cameraPosition).y);
         // The sky behind already holds the cloud sea, so the cloud in front is shown by letting it through
         // (alpha = transmittance); lane lights glow through more than the tower, like warning lights in fog
         float lightT = pow(cloudT, 0.45);
         float a = cloudT * vFarAlpha;
-        if (a < 0.003 && lightT < 0.01) discard;
+        if (mix(vFarAlpha, a, skyHasSea) < 0.003 && lightT < 0.01) discard;
         vec3 baseN = normalize(vNormal);
         vec3 V = normalize(cameraPosition - vWorldPos);
         bool isRuin = (vArch > 1.5 && vArch < 2.5);
@@ -943,12 +956,15 @@ function createCloudSpiresWorld(NOISE_GLSL, createStreakField, helpers = {}) {
         hazeCol += uSunCol * 0.12 * pow(max(dot(rdF, uSunDir), 0.0), 8.0);
         // Distant towers keep a little form in the haze: a sunlit side and a soft rim against the sky
         float hazeShade = mix(0.82, 1.18, max(dot(baseN, uSunDir), 0.0)) * (1.0 + 0.25 * pow(1.0 - max(dot(baseN, V), 0.0), 3.0));
-        col = mix(col, hazeCol * hazeShade, fog * 0.92);
+        col = mix(col, hazeCol * mix(1.0, hazeShade, vFarHaze), max(fog * 0.92, 1.0 - vFarHaze));
         // Traffic lights glow through the mist and haze instead of being washed out with the tower
-        vec3 lanes = laneGlow * 1.8 * (1.0 - fog * 0.6);
+        vec3 lanes = laneGlow * 1.8 * (1.0 - fog * 0.6) * vFarHaze;
 
         vec3 premul = col * a + lanes * lightT * vFarAlpha;
-        gl_FragColor = vec4(premul / max(a, 1e-3), a);
+        vec3 ownPremul = (col * cloudT + inC + lanes * lightT) * vFarAlpha;
+        premul = mix(ownPremul, premul, skyHasSea);
+        float outA = mix(vFarAlpha, a, skyHasSea);
+        gl_FragColor = vec4(premul / max(outA, 1e-3), outA);
       }
     `,
   });
@@ -1545,7 +1561,7 @@ function createCloudSpiresWorld(NOISE_GLSL, createStreakField, helpers = {}) {
         }
         float t = aBMeta.x;
         float arch = cos((t - 0.5) * 3.14159);
-        float farAppear = smoothstep(-518.0, -400.0, min(pA.z, pB.z));
+        float farAppear = smoothstep(-420.0, -300.0, min(pA.z, pB.z));
         vec3 center = mix(pA, pB, t) + vec3(0.0, arch * 3.8 * aEndB.w, 0.0);
         vec3 camRight = vec3(viewMatrix[0][0], viewMatrix[1][0], viewMatrix[2][0]);
         vec3 camUp = vec3(viewMatrix[0][1], viewMatrix[1][1], viewMatrix[2][1]);
@@ -1621,7 +1637,7 @@ function createCloudSpiresWorld(NOISE_GLSL, createStreakField, helpers = {}) {
         vUv = uv;
         vPhase = aHMeta.x;
         float z = mod(aHPos.z + uTravelZ + 520.0, 548.0) - 520.0;
-        float appear = smoothstep(-518.0, -400.0, z) * (1.0 - smoothstep(-15.0, 12.0, z));
+        float appear = smoothstep(-420.0, -300.0, z) * (1.0 - smoothstep(-15.0, 12.0, z));
         float hY = -28.0 + (aHPos.y + 28.0) * uSpireHeight;
         vec3 center = vec3(aHPos.x * uSpireSpread, hY, z);
         vec3 camRight = vec3(viewMatrix[0][0], viewMatrix[1][0], viewMatrix[2][0]);

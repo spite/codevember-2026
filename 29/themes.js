@@ -131,7 +131,7 @@ export const WORLD_DISTRIBUTIONS = {
       foamLevel: 0.75, seaLevel: -6.3, windAngle: -0.75,
       waterDeep: [0.004, 0.015, 0.022], waterSSS: [0.05, 0.19, 0.20],
       biolum: 0.0, slickStrength: 0.10,
-      fish: 0.0, jellyfish: 0.0, ruins: true, waterspout: true, icebergs: true, mountainSnow: 0.0, mountainOffset: 80,
+      fish: 0.0, jellyfish: 0.0, ruins: true, waterspout: false, icebergs: true, mountainSnow: 0.0, mountainOffset: 80,
       pylonTilt: 0.36, pylonScatter: 1.0, fogAmt: 0.88,
     },
     {
@@ -170,7 +170,7 @@ export const WORLD_DISTRIBUTIONS = {
       foamLevel: 0.74, seaLevel: -5.8, windAngle: 2.25,
       waterDeep: [0.003, 0.005, 0.012], waterSSS: [0.06, 0.05, 0.08],
       biolum: 0.0, slickStrength: 0.18,
-      fish: 0.0, jellyfish: 0.0, ruins: true, waterspout: true, icebergs: true, mountainSnow: 0.0, mountainOffset: 75,
+      fish: 0.0, jellyfish: 0.0, ruins: true, waterspout: false, icebergs: true, mountainSnow: 0.0, mountainOffset: 75,
       pylonTilt: 0.28, pylonScatter: 0.85, fogAmt: 0.72,
     },
     {

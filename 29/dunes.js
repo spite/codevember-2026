@@ -50,7 +50,7 @@ const SM_HALFX = 210;
 const SM_FAR = 520;
 const SMN_HALFX = 70;
 const SMN_FAR = 150;
-// Terrain fades into the sky's flat far floor over this distance range
+// Terrain fades into the sky behind it over this distance range
 const FAR0 = 640;
 const FAR1 = 880;
 
@@ -243,8 +243,22 @@ const SKY_GLSL = /* glsl */ `
     float t = (cameraPosition.y - ${FLOOR_Y.toFixed(1)}) / max(-d.y, 1e-4);
     return applyAir(uSand * (uSunCol * max(uSunDir.y, 0.0) * 0.9 + uZenith * 0.8), d, t);
   }
+  // Distant mountain range, mostly lost in the air; rounded ridges whose lower slopes dissolve into the haze
+  vec3 addRange(vec3 col, vec3 d) {
+    if (uSky.y > 0.0 && d.y > -0.01 && d.y < 0.05) {
+      float az = atan(d.x, -d.z);
+      float ridge = fbm2(vec2(az * 2.6, 3.1));
+      float rh = uSky.y * (0.003 + 0.03 * ridge * ridge + 0.003 * vnoise2(vec2(az * 40.0, 0.5)));
+      float m = smoothstep(rh + 0.0006, rh - 0.0006, d.y);
+      float face = vnoise2(vec2(az * 90.0, d.y * 900.0));
+      vec3 rock = vec3(0.3, 0.26, 0.24) * (uZenith * 2.2 + uSunCol * 0.18 * (0.6 + 0.6 * face));
+      float body = smoothstep(rh * 0.2, rh * 0.9, d.y);
+      col = mix(col, mix(hazeColor(d), rock, 0.22 * body), m);
+    }
+    return col;
+  }
   vec3 backdrop(vec3 d) {
-    return mix(skyColor(d), floorColor(d), smoothstep(0.0, -0.002, d.y));
+    return mix(addRange(skyColor(d), d), floorColor(d), smoothstep(0.0, -0.002, d.y));
   }
 `;
 
@@ -494,16 +508,7 @@ export function createDesertDunesWorld(NOISE_GLSL) {
         // Small clipped disc plus a tight core glow, so bloom (round on screen) sets its look rather than the wide-angle stretch
         col += uSunCol * (smoothstep(0.999955, 0.999975, mu) * 80.0 + pow(max(mu, 0.0), 6000.0) * 3.0);
 
-        // Distant mountain range, mostly lost in the air
-        if (uSky.y > 0.0 && d.y > -0.01 && d.y < 0.05) {
-          float az = atan(d.x, -d.z);
-          float ridge = fbm2(vec2(az * 2.6, 3.1));
-          float rh = uSky.y * (0.004 + 0.034 * smoothstep(0.25, 0.85, ridge) + 0.004 * vnoise2(vec2(az * 40.0, 0.5)));
-          float m = smoothstep(rh + 0.0006, rh - 0.0006, d.y);
-          float face = vnoise2(vec2(az * 90.0, d.y * 900.0));
-          vec3 rock = vec3(0.3, 0.26, 0.24) * (uZenith * 2.2 + uSunCol * 0.18 * (0.6 + 0.6 * face));
-          col = mix(col, mix(hazeColor(d), rock, 0.32 - 0.12 * smoothstep(0.0, 0.03, rh - d.y)), m);
-        }
+        col = addRange(col, d);
         // Far desert floor below the horizon, fogged like the terrain
         if (d.y < 0.0) col = mix(col, floorColor(d), smoothstep(0.0, -0.002, d.y));
 
@@ -601,10 +606,8 @@ export function createDesertDunesWorld(NOISE_GLSL) {
           else hS += h * 0.25;
           if (i == 0) { vBrink = vec2(gBrink.x, cell); h0 = h; }
         }
-        // The far edge sinks onto the flat desert floor the sky draws beyond it
-        float sink = smoothstep(${FAR0.toFixed(1)}, ${FAR1.toFixed(1)}, dist);
-        vShadowY = mix(h0 * 0.5 + hS, ${FLOOR_Y.toFixed(1)}, sink);
-        p.y = mix(hs, ${FLOOR_Y.toFixed(1)}, sink);
+        vShadowY = h0 * 0.5 + hS;
+        p.y = hs;
         if (aGrid.y > 0.0) {
           float inside = min(aGrid.y - abs(p.x), min(p.z - aGrid.z, aGrid.w - p.z));
           p.y -= 3.0 * smoothstep(cell, cell * 2.0, inside);
@@ -620,7 +623,6 @@ export function createDesertDunesWorld(NOISE_GLSL) {
       uniform vec3 uPortalPos;
       uniform float uPortalOpen;
       uniform vec3 uAccent;
-      uniform vec3 uSand;
       uniform vec3 uPan;
       uniform vec4 uSurf;
       uniform vec2 uRipDir;
@@ -635,6 +637,7 @@ export function createDesertDunesWorld(NOISE_GLSL) {
       ${NOISE_GLSL}
       ${DUNE_GLSL}
       ${ATMOS_GLSL}
+      ${SKY_GLSL}
       ${PYSHADOW_GLSL}
 
       // Occlusion by a brink at signed distance db across its ridge (direction cosine su with the sun), seen from tap ti
@@ -824,10 +827,9 @@ export function createDesertDunesWorld(NOISE_GLSL) {
           col += alb * uAccent * 3.0 * max(dot(N, toPo / max(pd, 0.001)), 0.0) / (1.0 + pd * pd * 0.0011) * uPortalOpen;
         }
 
-        // Matches the sky's flat far floor where the terrain has sunk onto it
+        // The far edge dissolves into what the sky draws behind it, so dunes never rise out of the horizon
         float farK = smoothstep(${FAR0.toFixed(1)}, ${FAR1.toFixed(1)}, length(vWorldPos.xz - cameraPosition.xz));
-        col = mix(col, uSand * (uSunCol * max(L.y, 0.0) * 0.9 + uZenith * 0.8), farK);
-        gl_FragColor = vec4(applyAir(col, rd, tHit), 1.0);
+        gl_FragColor = vec4(mix(applyAir(col, rd, tHit), backdrop(rd), farK), 1.0);
       }
     `,
   });

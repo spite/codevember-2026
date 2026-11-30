@@ -43,7 +43,7 @@ const STYLES = [
     rockDark: [0.045, 0.045, 0.05], rockLight: [0.22, 0.22, 0.23], scree: [0.26, 0.26, 0.27],
     grass: [0.1, 0.09, 0.06], grass2: [0.16, 0.14, 0.1], vegLine: 0.2,
     snowLine: 0.0, snowCover: 1, snowSlope: 0.4, wet: 0, strata: 0, terrace: 0, plateau: 0, rockFine: 1, relief: 0.9, ice: 0,
-    joint: 0.7, macro: 1, ledges: 0.55, turfSlope: 0.15, cornice: 1, treeAmt: 0.3, mist: 0.35, haze: 0.0012, skyAmb: 0.9, bounce: [0.07, 0.075, 0.08], peakHeight: 1.15,
+    joint: 0.7, macro: 1, ledges: 0.55, turfSlope: 0.15, cornice: 1, treeAmt: 0.3, mist: 0.35, haze: 0.0012, hazeH: 260, hazeFloor: 0.25, mistStart: 40, mistTail: 14, skyAmb: 0.9, bounce: [0.07, 0.075, 0.08], peakHeight: 1.15,
     rangeHeight: 1.05, rangeSnow: 0.7, rangeSnowSlope: 0.65, rangeRock: [0.08, 0.08, 0.085], rangeTerrace: 0,
     floors: [0, 0, 2], waterShallow: [0.02, 0.07, 0.09], waterDeep: [0.004, 0.02, 0.035], frozen: 0.85, flakes: true,
   },
@@ -65,7 +65,7 @@ const STYLES = [
     rockDark: [0.03, 0.029, 0.03], rockLight: [0.19, 0.182, 0.172], scree: [0.25, 0.225, 0.19],
     grass: [0.16, 0.145, 0.12], grass2: [0.25, 0.22, 0.17], vegLine: -0.1,
     snowLine: 0.46, snowCover: 0, snowSlope: 0.38, wet: 0.4, strata: 0, terrace: 0, plateau: 0, rockFine: 1, relief: 1, ice: 1,
-    joint: 0.8, macro: 1, ledges: 0.4, turfSlope: 0.15, treeAmt: 0, mist: 0.95, haze: 0.0015, skyAmb: 0.95, bounce: [0.03, 0.03, 0.034], peakHeight: 1.05,
+    joint: 0.8, macro: 1, ledges: 0.4, turfSlope: 0.15, treeAmt: 0, mist: 0.95, haze: 0.0015, hazeH: 300, hazeFloor: 0.3, mistStart: 40, mistTail: 20, skyAmb: 0.95, bounce: [0.03, 0.03, 0.034], peakHeight: 1.05,
     rangeHeight: 1.4, rangeScale: 0.6, rangeSnow: 0.85, rangeSnowSlope: 0.8, rangeRock: [0.05, 0.05, 0.055], rangeTerrace: 0,
     floors: [0, 1], waterShallow: [0.05, 0.1, 0.1], waterDeep: [0.02, 0.045, 0.05], frozen: 0, flakes: false,
   },
@@ -91,12 +91,18 @@ export function createMountainPeaksWorld(NOISE_GLSL, createStreakField) {
     uCloudCover: { value: 0.46 },
     uValleyMist: { value: 1.05 },
     uHaze: { value: 0.002 },
+    uHazeH: { value: 90 },
+    uHazeFloor: { value: 0.12 },
+    uMistStart: { value: 0 },
+    uMistTail: { value: 0 },
     uSnowLine: { value: 0.42 },
   };
 
   // Sky colour along a view ray without clouds, and aerial perspective of an exponential atmosphere
   const AERIAL_GLSL = /* glsl */ `
     uniform float uHaze;
+    uniform float uHazeH;
+    uniform float uHazeFloor;
     vec3 hazeColor(vec3 rd) {
       float sunAlign = max(dot(rd, uSunDir), 0.0);
       vec3 c = mix(uSkyHorizon, uSkyZenith, pow(clamp(max(rd.y, 0.0) * 2.0, 0.0, 1.0), 0.56));
@@ -104,19 +110,21 @@ export function createMountainPeaksWorld(NOISE_GLSL, createStreakField) {
       c += uSunCol * 0.16 * pow(sunAlign, 3.0) * exp(-abs(rd.y) * 5.0) * smoothstep(0.3, 0.08, uSunDir.y);
       return c + uSunCol * 0.12 * pow(sunAlign, 8.0);
     }
-    // Density averaged along the ray, scale height 90 m above the valley floor
+    // Density averaged along the ray, scale height uHazeH above the valley floor, plus a height-independent part
     float aerialFog(vec3 p) {
       float d = length(p - cameraPosition);
-      float a = max(cameraPosition.y + 12.0, 0.0) / 90.0;
-      float b = max(p.y + 12.0, 0.0) / 90.0;
+      float a = max(cameraPosition.y + 12.0, 0.0) / uHazeH;
+      float b = max(p.y + 12.0, 0.0) / uHazeH;
       float avg = abs(b - a) > 1e-3 ? (exp(-a) - exp(-b)) / (b - a) : exp(-a);
-      return 1.0 - exp(-d * uHaze * (avg + 0.12));
+      return 1.0 - exp(-d * uHaze * (avg + uHazeFloor));
     }
   `;
 
   // Valley mist: a layer that fills the valley to a drifting top, thins fast above it and is denser low down,
   // integrated in closed form over three stretches of the ray (each with its own bank) instead of marched
   const MIST_GLSL = /* glsl */ `
+    uniform float uMistStart;
+    uniform float uMistTail;
     // Integral over a stretch of length len of exp(-(y - c) / h), y going linearly from ya to yb
     float mistExpInt(float ya, float yb, float len, float c, float h) {
       float dy = yb - ya;
@@ -128,13 +136,14 @@ export function createMountainPeaksWorld(NOISE_GLSL, createStreakField) {
       vec4 res = vec4(0.0, 0.0, 0.0, 1.0);
       if (amt < 0.02) return res;
       float topMax = 12.5 * amt;
-      float hTop = 1.2 + 2.2 * amt;
+      float hTop = 1.2 + 2.2 * amt + uMistTail;
       float sunFwd = pow(max(dot(rd, uSunDir), 0.0), 4.0);
       vec3 shadeC = mix(uCloudDark * 0.85, uSkyHorizon * 0.62, 0.5);
       vec3 litC = mix(uSkyHorizon * 0.85, uSunCol * 0.42 + uSkyHorizon * 0.5, 0.3 + 0.6 * sunFwd);
-      float t0 = 0.0;
+      // The mist starts some way ahead of the camera, so it thickens with distance instead of veiling the foreground
+      float t0 = min(uMistStart, tHit);
       for (int i = 0; i < 3; i++) {
-        float t1 = tHit * (i == 0 ? 0.22 : (i == 1 ? 0.55 : 1.0));
+        float t1 = max(tHit * (i == 0 ? 0.22 : (i == 1 ? 0.55 : 1.0)), t0);
         float len = t1 - t0;
         float ya = ro.y + rd.y * t0 + 12.0, yb = ro.y + rd.y * t1 + 12.0;
         // The bank is read where most of this stretch's mist is: its low end
@@ -1953,6 +1962,10 @@ export function createMountainPeaksWorld(NOISE_GLSL, createStreakField) {
       T.uLedges.value = S.ledges ?? 0;
       T.uBounceCol.value.setRGB(...S.bounce);
       U.uHaze.value = S.haze;
+      U.uHazeH.value = S.hazeH ?? 90;
+      U.uHazeFloor.value = S.hazeFloor ?? 0.12;
+      U.uMistStart.value = S.mistStart ?? 0;
+      U.uMistTail.value = S.mistTail ?? 0;
       rangeMat.uniforms.uRangeHeight.value = S.rangeHeight * (rnd ? 0.8 + Math.random() * 0.4 : 1.0);
       rangeMat.uniforms.uRangeScale.value = S.rangeScale ?? 1.0;
       rangeMat.uniforms.uRangeTerrace.value = S.rangeTerrace;
