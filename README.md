@@ -3,6 +3,8 @@
 One real-time three.js sketch per day of November 2026, each answering that day's
 prompt. Live at **https://spite.github.io/codevember-2026/**.
 
+![All 30 days of Codevember 2026](screenshots/poster.jpg)
+
 The aim is a photographic look across every day: PBR materials, soft shadows,
 ambient occlusion and a bounce of global illumination, studio or HDR lighting and
 AgX tonemapping, with physical motion. Every day randomizes (R, or by itself after a
@@ -38,13 +40,19 @@ walks through how it's made.
 | [22](22/) | Echo | An endless back-rooms labyrinth you can only see by calling out |
 | [23](23/) | Magma | A rock of cooling crust over molten magma |
 | [24](24/) | Nest | Infinite nested matryoshka dolls |
-| [25](25/) | Veil | A skull that follows your head through the webcam, under a simulated veil (in progress) |
+| [25](25/) | Veil | A skull that follows your head through the webcam, under a simulated veil |
+| [26](26/) | Anamorph | Impossible figures as real sculptures that only weld together from one viewpoint |
+| [27](27/) | Burrow | Metal poured into a burrow, cast inside a frosted resin block |
+| [28](28/) | Hive | Honeycomb grown by bees inside a geometric form |
+| [29](29/) | Portal | A continuous flight through a chain of worlds, each reached through a portal |
+| [30](30/) | Dissolve | A carved sculpture drying out and crumbling into ash and confetti on the wind |
 
 ## What's in the repo
 
 - `N/`: one folder per day: `index.html`, `main.js` and its own modules, assets and
   sounds, a `README.md` and an `explainer.html`.
-- `index.html`: the gallery, with thumbnails from `screenshots/`.
+- `index.html`: the gallery, with thumbnails from `screenshots/` (and `screenshots/poster.jpg`,
+  all 30 on one page).
 - `modules/`: code shared by the days.
   - `common.js`: renderer, camera, controls, the render loop, keys, seeded
     randomness, url state, loading progress and hints.
@@ -98,10 +106,11 @@ README, and add the day to `published` there when it's ready. The day number is 
 The GUI is [guspira](https://github.com/spite/guspira) 0.2.0, vendored as
 `third_party/guspira.js` (import from `"guspira"`) with its stylesheet in `css/gui.css`.
 
-Keys: Space pause, R randomize, Tab hide UI, P screenshot (Shift+P at 2x).
+Keys: Space pause, R randomize, F fullscreen, Tab hide UI, P screenshot (Shift+P at 2x).
 
 Url parameters: `seed`, `dpr` (max pixel ratio, default 2), `w`/`h` (fixed
-canvas size), `capture` (hides the UI).
+canvas size), `size` (a fixed N×N canvas), `capture` (hides the UI and renders at
+capture quality), `quality=low|medium|high|capture`.
 
 three.js r187.
 
@@ -117,7 +126,7 @@ and edited by the author:
   and finished in Claude Code; each day's explainer (or README, for days without one)
   says which.
 - Day 22's voices were generated with Gemini Flash 3.8 TTS, and the soundtracks of days
-  13 and 23 with Lyria 3.5.
+  13, 23, 24 and 29 with Lyria 3.5.
 
 Third-party libraries in `third_party/` (three.js, guspira, Ammo, ...) and assets
 (sounds, models, HDRIs) keep their own licenses, credited in each day's README. Some
