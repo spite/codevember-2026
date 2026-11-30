@@ -580,7 +580,7 @@ function compileWorld(w) {
   const pending = scenes.map((sc) => renderer.compileAsync(sc, camera));
   renderer.setRenderTarget(prevT);
   for (const o of hidden) o.visible = false;
-  return Promise.all(pending).then(() => {
+  return Promise.all([...pending, w.assetsReady]).then(() => {
     const prev = renderer.getRenderTarget();
     post.rtNext.scissor.set(0, 0, 1, 1);
     post.rtNext.scissorTest = true;
@@ -589,18 +589,69 @@ function compileWorld(w) {
     for (const sc of scenes) if (sc !== w.lateScene) renderer.render(sc, camera);
     post.rtNext.scissorTest = false;
     renderer.setRenderTarget(prev);
-    readyWorlds.add(w.name);
-  });
+    return warmWorldPasses(w);
+  }).then(() => readyWorlds.add(w.name));
+}
+
+// The passes a world draws from inside update() (shadow maps, mirrors, its half-res sky) use its own scenes, which the
+// compile above never sees: run its updates (as the current world, and as the one shown through the portal) with
+// drawing captured instead, compile what they would draw in parallel, then run them for real once, so their first
+// frame on screen neither compiles a shader nor allocates a target
+async function warmWorldPasses(w) {
+  const ctxs = [false, true].map((isPreview) => ({
+    time: 10,
+    dt: 0,
+    travelZ: 0,
+    speed: 1,
+    boost: 0,
+    portalPos: new Vector3(0, 0, -300),
+    portalOpen: 0.5,
+    portalColor: currentVariation.palette.accent,
+    camPos: camera.position,
+    camera,
+    renderer,
+    portalSystem: isPreview ? null : portalSystem,
+    portalScale: PORTAL_SCALE,
+    portalShape: "circle",
+    nextScene: isPreview ? null : worlds.list.find((o) => o !== w)?.scene ?? null,
+    isPreview,
+    previewOpen: isPreview ? 0.5 : 0,
+    target: isPreview
+      ? { width: post.rtNext.width, height: post.rtNext.height, scissor: null }
+      : { width: post.rtMain.width, height: post.rtMain.height, scissor: null },
+  }));
+  const drawn = [];
+  const realRender = renderer.render;
+  renderer.render = (scene, cam) => drawn.push([scene, cam, renderer.getRenderTarget()]);
+  const prevT = renderer.getRenderTarget();
+  try {
+    for (const ctx of ctxs) w.update(ctx);
+  } catch (e) {
+    console.warn(`warm-up of ${w.name}:`, e);
+  } finally {
+    renderer.render = realRender;
+  }
+  const jobs = [];
+  for (const [scene, cam, rt] of drawn) {
+    renderer.setRenderTarget(rt);
+    jobs.push(renderer.compileAsync(scene, cam));
+  }
+  renderer.setRenderTarget(prevT);
+  await Promise.all(jobs);
+  try {
+    for (const ctx of ctxs) w.update(ctx);
+  } catch (e) {
+    console.warn(`warm-up of ${w.name}:`, e);
+  }
+  renderer.setRenderTarget(prevT);
 }
 
 {
-  // The first two worlds hold the loader; the rest compile in the background, the one after next first
-  const firstNames = [resolveCurrentWorldName(), resolveNextWorldName()];
-  const restNames = [ACTIVE_WORLDS[afterNextWorldIdx], ...ACTIVE_WORLDS].filter((n, i, a) => a.indexOf(n) === i && !firstNames.includes(n));
-  portalSystem.attachTo(worlds.byName[firstNames[0]].scene);
+  // Every world compiles and warms up behind the loader (in parallel), so no crossing ever compiles or allocates
+  portalSystem.attachTo(worlds.byName[resolveCurrentWorldName()].scene);
   let done = 0;
-  await Promise.all(firstNames.map((n) => compileWorld(worlds.byName[n]).then(() => load.compile.set(++done / firstNames.length))));
-  restNames.reduce((chain, n) => chain.then(() => compileWorld(worlds.byName[n])), Promise.resolve()).catch(() => {}).then(() => (worldsCompiled = true));
+  await Promise.all(ACTIVE_WORLDS.map((n) => compileWorld(worlds.byName[n]).then(() => load.compile.set(++done / ACTIVE_WORLDS.length))));
+  worldsCompiled = true;
 }
 load.compile.done();
 

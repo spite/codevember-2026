@@ -5,6 +5,7 @@ import {
   SphereGeometry,
   PlaneGeometry,
   Vector3,
+  Vector4,
   Matrix4,
   PerspectiveCamera,
   WebGLRenderTarget,
@@ -17,7 +18,10 @@ import {
   RepeatWrapping,
   LinearMipmapLinearFilter,
   LinearFilter,
+  RGFormat,
+  DataUtils,
 } from "three";
+import { depthLayerUniforms, sceneDistanceGLSL } from "./depthLayer.js";
 
 const LOW_END =
   typeof navigator !== "undefined" &&
@@ -26,18 +30,19 @@ const LOW_END =
 // Styles: light, materials and landforms of each look. Picked per variation (dist.style or seeded random).
 const STYLES = [
   {
-    name: "alpine summer",
-    sunDir: [0.85, 0.15, 0.35], sunY: [0.15, 0.3], sunCol: [3.4, 2.55, 1.7],
-    skyZenith: [0.035, 0.11, 0.33], skyHorizon: [0.56, 0.63, 0.72], cloudDark: [0.24, 0.26, 0.33], cloudCover: 0.36,
+    name: "alpine summer", baked: true,
+    // Midsummer midday: a high sun from the side, so the valley floor and its meadows are in full light
+    sunDir: [0.8, 0.15, 0.2], sunY: [0.52, 0.66], sunCol: [3.7, 3.25, 2.65],
+    skyZenith: [0.04, 0.15, 0.42], skyHorizon: [0.6, 0.7, 0.84], cloudDark: [0.3, 0.33, 0.4], cloudCover: 0.3,
     rockDark: [0.06, 0.064, 0.07], rockLight: [0.36, 0.365, 0.375], scree: [0.44, 0.44, 0.435],
-    grass: [0.075, 0.16, 0.03], grass2: [0.26, 0.29, 0.07], vegLine: 0.52, turfSlope: 0.24,
-    snowLine: 0.56, snowCover: 0, snowSlope: 0.46, wet: 0.1, strata: 0, terrace: 0, plateau: 0, rockFine: 1, relief: 1, ice: 0.15,
-    joint: 1, macro: 1, ledges: 0.5, treeAmt: 0.8, mist: 0.0, haze: 0.00075, skyAmb: 0.8, bounce: [0.035, 0.035, 0.028], peakHeight: 1.2,
+    grass: [0.07, 0.15, 0.035], grass2: [0.15, 0.19, 0.06], vegLine: 0.6, turfSlope: 0.26,
+    snowLine: 0.78, snowCover: 0, snowSlope: 0.46, wet: 0.1, strata: 0, terrace: 0, plateau: 0, rockFine: 1, relief: 1, ice: 0.15,
+    joint: 1, macro: 1, ledges: 0.5, treeAmt: 1.0, mist: 0.0, haze: 0.0006, skyAmb: 0.8, bounce: [0.035, 0.035, 0.028], peakHeight: 1.2,
     rangeHeight: 1.0, rangeSnow: 0.0, rangeSnowSlope: 0.42, rangeRock: [0.115, 0.108, 0.1], rangeTerrace: 0,
     floors: [0, 0, 2], waterShallow: [0.035, 0.11, 0.1], waterDeep: [0.008, 0.035, 0.045], frozen: 0, flakes: false,
   },
   {
-    name: "high winter",
+    name: "high winter", baked: true,
     sunDir: [0.8, 0.1, -0.35], sunY: [0.07, 0.15], sunCol: [2.8, 2.3, 1.9],
     skyZenith: [0.02, 0.075, 0.28], skyHorizon: [0.56, 0.64, 0.78], cloudDark: [0.3, 0.34, 0.44], cloudCover: 0.28,
     rockDark: [0.045, 0.045, 0.05], rockLight: [0.22, 0.22, 0.23], scree: [0.26, 0.26, 0.27],
@@ -59,7 +64,7 @@ const STYLES = [
     floors: [1, 1, 2], waterShallow: [0.05, 0.08, 0.06], waterDeep: [0.02, 0.03, 0.03], frozen: 0, flakes: false,
   },
   {
-    name: "misty himalaya",
+    name: "misty himalaya", baked: true,
     sunDir: [-0.85, 0.09, 0.3], sunY: [0.08, 0.17], sunCol: [2.8, 2.3, 1.85],
     skyZenith: [0.018, 0.04, 0.11], skyHorizon: [0.42, 0.47, 0.56], cloudDark: [0.11, 0.12, 0.15], cloudCover: 0.3,
     rockDark: [0.03, 0.029, 0.03], rockLight: [0.19, 0.182, 0.172], scree: [0.25, 0.225, 0.19],
@@ -90,13 +95,43 @@ export function createMountainPeaksWorld(NOISE_GLSL, createStreakField) {
     uCloudDark: { value: new Color(0.16, 0.18, 0.3) },
     uCloudCover: { value: 0.46 },
     uValleyMist: { value: 1.05 },
+    // 1 while the marched mist volume draws the valley mist (the surfaces then skip their closed-form version)
+    uMistVol: { value: 0 },
     uHaze: { value: 0.002 },
     uHazeH: { value: 90 },
     uHazeFloor: { value: 0.12 },
     uMistStart: { value: 0 },
     uMistTail: { value: 0 },
     uSnowLine: { value: 0.42 },
+    // Eroded heightfield baked by tools/erode.mjs (R height 0..1, G water flow), tiling
+    uTerrTex: { value: new DataTexture(new Uint16Array([0, 0]), 1, 1, RGFormat, HalfFloatType) },
+    // x: on, y: tile size, z: relief, w: tile offset
+    uTerr: { value: new Vector4(0, 1400, 130, 0) },
   };
+  U.uTerrTex.value.needsUpdate = true;
+  const assetsReady = fetch(new URL("./assets/peaks_terrain.bin.gz", import.meta.url))
+    .then((r) => new Response(r.body.pipeThrough(new DecompressionStream("gzip"))).arrayBuffer())
+    .then((buf) => {
+      const n = Math.round(Math.sqrt(buf.byteLength / 3));
+      const h = new Uint16Array(buf, 0, n * n);
+      const f = new Uint8Array(buf, n * n * 2, n * n);
+      // Height split over R and B (B holds R's half-float rounding error x256), so it keeps ~16 bits and stays filterable
+      const data = new Uint16Array(n * n * 4);
+      for (let i = 0; i < n * n; i++) {
+        const v = h[i] / 65535;
+        const hi = DataUtils.toHalfFloat(v);
+        data[i * 4] = hi;
+        data[i * 4 + 1] = DataUtils.toHalfFloat(f[i] / 255);
+        data[i * 4 + 2] = DataUtils.toHalfFloat((v - DataUtils.fromHalfFloat(hi)) * 256);
+        data[i * 4 + 3] = DataUtils.toHalfFloat(1);
+      }
+      const tex = new DataTexture(data, n, n, RGBAFormat, HalfFloatType);
+      tex.wrapS = tex.wrapT = RepeatWrapping;
+      tex.minFilter = tex.magFilter = LinearFilter;
+      tex.needsUpdate = true;
+      U.uTerrTex.value = tex;
+    })
+    .catch(() => {});
 
   // Sky colour along a view ray without clouds, and aerial perspective of an exponential atmosphere
   const AERIAL_GLSL = /* glsl */ `
@@ -123,6 +158,7 @@ export function createMountainPeaksWorld(NOISE_GLSL, createStreakField) {
   // Valley mist: a layer that fills the valley to a drifting top, thins fast above it and is denser low down,
   // integrated in closed form over three stretches of the ray (each with its own bank) instead of marched
   const MIST_GLSL = /* glsl */ `
+    uniform float uMistVol;
     uniform float uMistStart;
     uniform float uMistTail;
     // Integral over a stretch of length len of exp(-(y - c) / h), y going linearly from ya to yb
@@ -132,7 +168,7 @@ export function createMountainPeaksWorld(NOISE_GLSL, createStreakField) {
       return len * h * (exp(-(ya - c) / h) - exp(-(yb - c) / h)) / dy;
     }
     vec4 valleyMist(vec3 ro, vec3 rd, float tHit, float time, float travelZ) {
-      float amt = uValleyMist;
+      float amt = uValleyMist * (1.0 - uMistVol);
       vec4 res = vec4(0.0, 0.0, 0.0, 1.0);
       if (amt < 0.02) return res;
       float topMax = 12.5 * amt;
@@ -359,6 +395,11 @@ export function createMountainPeaksWorld(NOISE_GLSL, createStreakField) {
   // 2. Valley terrain: a coarse world-locked heightfield mesh plus a fine near mesh around the camera
   // Path / river / holloway footprint along the winding valley centre; also evaluated per fragment for crisp edges
   const CORRIDOR_GLSL = /* glsl */ `
+    // Sedimentary beds in "bed height": height above the floor shifted so beds thicken and thin (6-8 m on average,
+    // 3.5-10.5 m each) and undulate gently across the land, instead of all lying exactly 7 m apart
+    float bedWarp(float h, vec2 wuv) {
+      return h + 7.0 * (vnoise2(vec2(h * 0.032, 1.3)) - 0.5) + 6.0 * (vnoise2(wuv * 0.0035 + 4.2) - 0.5);
+    }
     float corridorCenter(float wz) { return sin(wz * 0.015) * 11.5 + cos(wz * 0.032 + 1.2) * 4.2; }
     float riverHalfW(vec2 wuv, float riverAmt) { return (6.2 + vnoise2(wuv * 0.022) * 7.2) * max(riverAmt, 0.65); }
     // 0 at the water's edge, 1 where the gravel beach meets the valley floor (its width wanders between 4 and 18 m)
@@ -405,6 +446,26 @@ export function createMountainPeaksWorld(NOISE_GLSL, createStreakField) {
     uniform float uTerrace;
     uniform float uPlateau;
     uniform float uRockFine;
+    uniform sampler2D uTerrTex;
+    uniform vec4 uTerr;
+    // Baked eroded relief (0..1) and water flow at a valley point
+    vec2 bakedTerr(vec2 wuv) {
+      vec4 t = textureLod(uTerrTex, wuv / uTerr.y + vec2(uTerr.w, uTerr.w * 0.618), 0.0);
+      return vec2(t.r + t.b / 256.0, t.g);
+    }
+    // Cubic B-spline filtered (4 bilinear taps): smooth slopes for the fine near mesh instead of texel facets
+    vec2 bakedTerrB(vec2 wuv) {
+      vec2 sz = vec2(textureSize(uTerrTex, 0));
+      vec2 p = (wuv / uTerr.y + vec2(uTerr.w, uTerr.w * 0.618)) * sz - 0.5;
+      vec2 i = floor(p), f = p - i;
+      vec2 w0 = (1.0 - f) * (1.0 - f) * (1.0 - f) / 6.0, w1 = (4.0 - 6.0 * f * f + 3.0 * f * f * f) / 6.0;
+      vec2 w3 = f * f * f / 6.0, w2 = 1.0 - w0 - w1 - w3;
+      vec2 s0 = w0 + w1, s1 = w2 + w3;
+      vec2 c0 = (i - 0.5 + w1 / s0) / sz, c1 = (i + 1.5 + w3 / s1) / sz;
+      vec4 t = (textureLod(uTerrTex, c0, 0.0) * s0.x + textureLod(uTerrTex, vec2(c1.x, c0.y), 0.0) * s1.x) * s0.y
+             + (textureLod(uTerrTex, vec2(c0.x, c1.y), 0.0) * s0.x + textureLod(uTerrTex, c1, 0.0) * s1.x) * s1.y;
+      return vec2(t.r + t.b / 256.0, t.g);
+    }
     float ridgedMtn(vec2 p) {
       float v = 0.0;
       float a = 0.54;
@@ -448,13 +509,34 @@ export function createMountainPeaksWorld(NOISE_GLSL, createStreakField) {
       float safeCorridor = smoothstep(11.0, 26.0, abs(wuv.x));
 
       float mtn = 0.0;
-      if (canyonMask > 0.001 || outerRange > 0.001) {
+      bool baked = uTerr.x > 0.5;
+      if (baked || canyonMask > 0.001 || outerRange > 0.001) {
         vec2 warp = (vec2(vnoise2(wuv * 0.010 + vec2(3.1, 1.7)), vnoise2(wuv * 0.010 + vec2(7.4, 5.2))) - 0.5) * 56.0;
-        float primary = ridgedMtn((wuv + warp) * 0.012);
-        float secondary = ridgedMtn2(wuv * 0.028 + vec2(12.3, -4.7)) * 0.38;
-        // A slow tilt across each massif: summits lean, with one steep face and one long shoulder
-        float skew = 0.5 + vnoise2(wuv * 0.017 + vec2(2.7, 8.3));
-        mtn = (primary * 68.0 * skew + secondary * 26.0) * peakHeight * (canyonMask * 0.85 + outerRange * 0.52) * (0.18 + 0.82 * safeCorridor);
+        if (baked) {
+          // Wide trough: a flat floor to the slope foot, then eroded slopes up to a crest 150-380 m out; each side wanders
+          float dxM = abs(wuv.x - riverCenter);
+          float side = sign(wuv.x - riverCenter);
+          float nF = vnoise2(vec2(wuv.y * 0.0042, side * 2.3 + 0.7));
+          float nR = vnoise2(vec2(wuv.y * 0.0027, side * 4.1 + 5.2));
+          float nH = vnoise2(vec2(wuv.y * 0.0031, side * 6.7 + 1.9));
+          float rB = (fine > 0.0 ? bakedTerrB(wuv) : bakedTerr(wuv)).r;
+          float foot = (42.0 + 30.0 * nF) * clamp(canyonWidth, 1.0, 1.25);
+          float ridge = 150.0 + 230.0 * nR;
+          // High ground in the bake pushes spurs toward the river, never closer than 30 m
+          float e = clamp((dxM + clamp((rB - 0.28) * 60.0, -30.0, 12.0) - foot) / (ridge - foot), 0.0, 1.0);
+          // Gentle toe, steep mid-slope; falls away behind the crest so the crest is the skyline, not the tile edge
+          float P = mix(e, e * e * (3.0 - 2.0 * e), 0.6) * (1.0 - 0.5 * smoothstep(ridge, max(ridge + 60.0, 455.0), dxM));
+          mtn = P * (110.0 + 70.0 * nH) * peakHeight * (0.65 + 0.6 * min(rB / 0.55, 1.3)) * (0.18 + 0.82 * safeCorridor);
+          // The floor isn't flat: it rises toward the slope foot and rolls in moraine hummocks, clear of the corridor
+          float hum = vnoise2(wuv * 0.016 + 2.3) * 0.6 + vnoise2(wuv * 0.047 + 6.1) * 0.4 - 0.32;
+          mtn += (pow(smoothstep(12.0, foot + 20.0, dxM), 1.5) * (7.0 + 9.0 * rB) + hum * 8.0 * smoothstep(10.0, 34.0, dxM)) * peakHeight;
+        } else {
+          float primary = ridgedMtn((wuv + warp) * 0.012);
+          float secondary = ridgedMtn2(wuv * 0.028 + vec2(12.3, -4.7)) * 0.38;
+          // A slow tilt across each massif: summits lean, with one steep face and one long shoulder
+          float skew = 0.5 + vnoise2(wuv * 0.017 + vec2(2.7, 8.3));
+          mtn = (primary * 68.0 * skew + secondary * 26.0) * peakHeight * (canyonMask * 0.85 + outerRange * 0.52) * (0.18 + 0.82 * safeCorridor);
+        }
 
         float wall = smoothstep(2.0, 24.0, mtn);
         if (wall > 0.0) {
@@ -462,7 +544,7 @@ export function createMountainPeaksWorld(NOISE_GLSL, createStreakField) {
           float gN = vnoise2(vec2(wuv.x * 0.035, wuv.y * 0.07) + warp * 0.04);
           float g = 1.0 - abs(gN * 2.0 - 1.0);
           float gDepth = 0.35 + 1.3 * vnoise2(wuv * 0.021 + 9.0);
-          mtn -= g * g * g * 6.0 * wall * peakHeight * gDepth;
+          if (!baked) mtn -= g * g * g * 6.0 * wall * peakHeight * gDepth;
           if (uPlateau > 0.0) {
             // Mesa caps: the walls end on flat tablelands at a few levels
             float cap = (24.0 + 26.0 * vnoise2(wuv * 0.006 + 5.3)) * peakHeight;
@@ -493,11 +575,13 @@ export function createMountainPeaksWorld(NOISE_GLSL, createStreakField) {
 
       if (uTerrace > 0.0) {
         // Sedimentary steps every 7 m: soft slope, then a caprock cliff, then a flat bench
-        float u = (y + 11.8) / 7.0;
+        float hB = bedWarp(y + 11.8, wuv);
+        float u = hB / 7.0;
         float fl = floor(u);
         float fr = u - fl;
         float g = 0.4 * min(fr / 0.6, 1.0) + 0.6 * smoothstep(0.6, 0.8, fr);
-        y = mix(y, -11.8 + (fl + g) * 7.0, uTerrace * smoothstep(6.0, 18.0, mtn));
+        // Stepped in bed height, then shifted back by the same offset
+        y = mix(y, y + (fl + g) * 7.0 - hB, uTerrace * smoothstep(6.0, 18.0, mtn));
       }
 
       if (floorMode < 0.5) {
@@ -763,7 +847,8 @@ export function createMountainPeaksWorld(NOISE_GLSL, createStreakField) {
         else {
           // Biased by 0.6 m so metre-scale grooves don't self-shadow along the vertex grid
           shadow = min(shadow, smoothstep(-0.03, 0.08, (h0 + 0.6 + tanSun * t - hk) / t));
-          t *= ${LOW_END ? "2.1" : "1.85"};
+          // Baked styles' ridges are far and tall: the same taps reach ~650 m
+          t *= uTerr.x > 0.5 ? ${LOW_END ? "3.2" : "2.25"} : ${LOW_END ? "2.1" : "1.85"};
         }
       }
       if (taps == 3) {
@@ -866,6 +951,8 @@ export function createMountainPeaksWorld(NOISE_GLSL, createStreakField) {
       uniform vec3 uBounceCol;
       uniform sampler2D uRockNormal;
       uniform sampler2D uRockDetail;
+      uniform vec4 uTerr;
+      uniform sampler2D uTerrTex;
       uniform float uClipBelow;
       varying vec3 vWorldPos;
       varying vec2 vWuv;
@@ -978,19 +1065,46 @@ export function createMountainPeaksWorld(NOISE_GLSL, createStreakField) {
         float corridor = clamp(corridorMask(vWuv, uCanyonWidth, uRiverAmt, uFloorMode) + edgeJit, 0.0, 1.0);
 
         float hA = vWorldPos.y + 11.8;
-        float relH = clamp(hA / max(62.0 * uPeakHeight, 1.0), 0.0, 1.0);
+        float relH = clamp(hA / max(mix(62.0, 175.0, uTerr.x) * uPeakHeight, 1.0), 0.0, 1.0);
         float slope = 1.0 - baseN.y;
+
+        // Baked styles: curvature, water flow and the rock face uphill, read from the eroded heightfield
+        bool bakedS = uTerr.x > 0.5;
+        float flow = 0.0, conv = 0.0, rib = 0.0, gully = 0.0, cliffAbove = 0.0;
+        vec2 sunAzB = normalize(uSunDir.xz + 1e-4);
+        if (bakedS) {
+          float Sm = uTerr.z * uPeakHeight * smoothstep(1.0, 20.0, hA);
+          const float D = 3.0;
+          vec2 tOff = vec2(uTerr.w, uTerr.w * 0.618);
+          vec2 c = textureLod(uTerrTex, vWuv / uTerr.y + tOff, 0.0).rg;
+          vec2 ex = textureLod(uTerrTex, (vWuv + vec2(D, 0.0)) / uTerr.y + tOff, 0.0).rg;
+          vec2 wx = textureLod(uTerrTex, (vWuv - vec2(D, 0.0)) / uTerr.y + tOff, 0.0).rg;
+          vec2 nz = textureLod(uTerrTex, (vWuv + vec2(0.0, D)) / uTerr.y + tOff, 0.0).rg;
+          vec2 sz = textureLod(uTerrTex, (vWuv - vec2(0.0, D)) / uTerr.y + tOff, 0.0).rg;
+          vec2 grad = vec2(ex.x - wx.x, nz.x - sz.x) / (2.0 * D);
+          // Metres, positive in hollows
+          float lap = (ex.x + wx.x + nz.x + sz.x - 4.0 * c.x) * Sm;
+          rib = smoothstep(0.15, 1.2, -lap);
+          gully = smoothstep(0.15, 1.2, lap);
+          flow = c.y;
+          conv = clamp(smoothstep(0.02, 0.12, c.y - 0.25 * (ex.y + wx.y + nz.y + sz.y)) + smoothstep(0.78, 0.93, c.y) * 0.6, 0.0, 1.0);
+          // Steep rock straight uphill: the rise over the next 14 m
+          vec2 up = grad / max(length(grad), 1e-6);
+          cliffAbove = smoothstep(0.75, 1.3, (textureLod(uTerrTex, (vWuv + up * 14.0) / uTerr.y + tOff, 0.0).r - c.x) * Sm / 14.0);
+        }
 
         vec3 tp = vec3(vWuv.x, vWorldPos.y, vWuv.y);
         vec4 detMacro = sampleTriplanarDetail(tp, baseN, 0.024);
         vec3 nMacro = sampleTriplanarNormal(tp, baseN, 0.024);
         vec4 detFine = detMacro;
         vec3 nFine = nMacro;
-        if (fullDetail && dist < 165.0) {
+        // Fades in over a band rather than switching on at a distance, which drew a line sweeping toward the camera
+        float fineW = fullDetail ? 1.0 - smoothstep(120.0, 165.0, dist) : 0.0;
+        if (fineW > 0.0) {
           // Two differently scaled and offset copies blended by a slow noise, so the tile never repeats visibly
           float tileMix = smoothstep(0.3, 0.7, vnoise2(vWuv * 0.035));
-          detFine = mix(sampleTriplanarDetail(tp, baseN, 0.095), sampleTriplanarDetail(tp + 37.0, baseN, 0.071), tileMix);
-          nFine = normalize(mix(sampleTriplanarNormal(tp, baseN, 0.095), sampleTriplanarNormal(tp + 37.0, baseN, 0.071), tileMix));
+          detFine = mix(detMacro, mix(sampleTriplanarDetail(tp, baseN, 0.095), sampleTriplanarDetail(tp + 37.0, baseN, 0.071), tileMix), fineW);
+          nFine = normalize(mix(nMacro, mix(sampleTriplanarNormal(tp, baseN, 0.095), sampleTriplanarNormal(tp + 37.0, baseN, 0.071), tileMix), fineW));
         }
         float rockyN = smoothstep(0.08, 0.3, slope);
         vec3 N = normalize(mix(baseN, normalize(nMacro * 0.3 + nFine * 0.7), (0.18 + 0.5 * rockyN) * uRelief));
@@ -1011,6 +1125,16 @@ export function createMountainPeaksWorld(NOISE_GLSL, createStreakField) {
         float cliff = smoothstep(0.14, 0.36, slope + (mid - 0.5) * 0.1);
         float tone = clamp(0.5 + (big - 0.5) * 0.9 + (detMacro.b - 0.5) * 0.6 + (detailCav - 0.5) * 0.7, 0.0, 1.0);
         vec3 rock = mix(uRockDark, uRockLight, tone);
+        if (bakedS) {
+          // Dark exposed ribs, paler weathered hollows, warped beds about 2 m thick, lichen on lit rock below the snow
+          float steepR = smoothstep(0.25, 0.55, slope);
+          tone = clamp(tone - 0.3 * rib * steepR + 0.2 * gully * (1.0 - steepR), 0.0, 1.0);
+          rock = mix(uRockDark, uRockLight, tone * tone);
+          float bedU = (hA + dot(vWuv, vec2(0.21, -0.13)) + (vnoise2(vWuv * 0.018) - 0.5) * 9.0) * 0.45;
+          rock *= mix(1.0, 0.82 + 0.34 * vnoise2(vec2(bedU, 7.3)), steepR * AF(0.45));
+          float lichen = smoothstep(0.62, 0.78, vnoise2(vWuv * 0.4) * 0.6 + detailCav * 0.4) * (1.0 - steepR * 0.6) * (1.0 - smoothstep(uSnowLine - 0.1, uSnowLine, relH));
+          rock = mix(rock, vec3(0.16, 0.14, 0.085) * (0.8 + 0.4 * fineGrit), lichen * 0.35 * AF(0.4));
+        }
         // Jointed blocks: 3D cells of a warped, tilted lattice cut the faces into planes, each leaning its own way
         if (uJoint > 0.0 && fullDetail && cliff > 0.01) {
           vec3 wq = vec3(vWuv.x, hA, vWuv.y);
@@ -1048,7 +1172,8 @@ export function createMountainPeaksWorld(NOISE_GLSL, createStreakField) {
           float iA = floor(sA);
           float wA = smoothstep(0.25, 0.75, sA - iA);
           // Couloirs widen toward their foot
-          float cLo = 0.86 - 0.1 * (1.0 - relH);
+          // (baked styles: wide, soft grooves; their relief already carries the real gullies, so thin creases read as drawn lines)
+          float cLo = (bakedS ? 0.62 : 0.86) - 0.1 * (1.0 - relH);
           vec3 dN = vec3(0.0);
           float hR = 0.0;
           for (int k = 0; k < 2; k++) {
@@ -1079,19 +1204,35 @@ export function createMountainPeaksWorld(NOISE_GLSL, createStreakField) {
           float riser = smoothstep(0.82, 0.96, l1) * (1.0 - ledge) * lFade;
           N = normalize(N + vec3(0.0, 1.4, 0.0) * ledge);
           float band = vnoise2(vec2(vWuv.x + vWuv.y, hA * 2.5) * 0.02 + 1.9);
-          rock *= (1.0 - 0.4 * couloir) * (1.0 - 0.45 * riser) * mix(1.0, 0.7 + 0.6 * band, fadeM);
+          rock *= (1.0 - (bakedS ? 0.12 : 0.4) * couloir) * (1.0 - 0.45 * riser) * mix(1.0, 0.7 + 0.6 * band, fadeM);
         }
         vec3 strata = vec3(0.0);
         if (uStrata > 0.001) {
           // Runoff washes each band's colour down the slope in streaks
-          float bleed = smoothstep(0.45, 0.85, vnoise2(vec2((vWuv.y + vWuv.x * 0.3) * 0.45, hA * 0.06))) * 1.6 * smoothstep(0.06, 0.2, slope);
-          strata = strataCol(hA + bleed, fwidth(hA)) * (0.8 + 0.35 * tone);
+          // Runoff washes each band's colour down over the one below in soft streaks (a blend, not a shifted edge)
+          float bleed = smoothstep(0.35, 0.9, vnoise2(vec2((vWuv.y + vWuv.x * 0.3) * 0.3, hA * 0.04))) * smoothstep(0.06, 0.2, slope);
+          float hBed = bedWarp(hA, vWuv);
+          strata = mix(strataCol(hBed, fwidth(hBed)), strataCol(hBed + 1.8, fwidth(hBed)), bleed * 0.55) * (0.8 + 0.35 * tone);
+          // Each bed mottles in tone along its length
+          strata *= 0.86 + 0.28 * vnoise2(vec2((vWuv.x + vWuv.y) * 0.045, hBed * 0.12 + 3.7));
+          float steepS = smoothstep(0.2, 0.5, slope);
+          // Fine laminations inside each bed, wavy and broken
+          float lam = vnoise2(vec2(hBed * 2.6 + vnoise2(vWuv * 0.05) * 2.0, (vWuv.x + vWuv.y) * 0.08));
+          strata *= mix(1.0, 0.86 + 0.26 * lam, AF(2.6) * steepS);
+          // Cross-bedding in the sandstone: fine slanted sets
+          float xb = vnoise2(vec2((vWuv.x - vWuv.y) * 0.9 + hBed * 1.7, hBed * 0.35));
+          strata *= mix(1.0, 0.9 + 0.2 * xb, AF(1.7) * steepS);
+          // Desert varnish: dark streaks run down the cliffs from their rims
+          float varn = smoothstep(0.55, 0.85, vnoise2(vec2((vWuv.x + vWuv.y) * 0.32, hBed * 0.025))) * smoothstep(0.3, 0.6, slope);
+          strata *= 1.0 - 0.38 * varn * (0.6 + 0.4 * vnoise2(vec2((vWuv.x + vWuv.y) * 1.4, hBed * 0.1)));
+          // Grain: pits and grit of the rock texture, so the faces don't read as smooth paint
+          strata *= 0.78 + 0.32 * detailCav + 0.15 * (fineGrit - 0.5);
           rock = mix(rock, strata, uStrata * (1.0 - corridor));
         }
         float blockTop = 0.0, blockSh = 0.0, blockAO = 0.0;
         if (uStrata > 0.001 && fullDetail) {
           // Rills: runnels down the soft clay slopes between the caprocks, a fine set and a coarse set that holds at distance
-          float soft = 1.0 - smoothstep(0.3, 0.4, fract(hA / 7.0 - 0.03));
+          float soft = 1.0 - smoothstep(0.3, 0.4, fract(bedWarp(hA, vWuv) / 7.0 - 0.03));
           vec3 rDir = normalize(vec3(0.3, 0.0, 1.0));
           for (int k = 0; k < 2; k++) {
             float rf = k == 0 ? 0.55 : 0.17;
@@ -1105,7 +1246,7 @@ export function createMountainPeaksWorld(NOISE_GLSL, createStreakField) {
           // Fallen caprock: angular blocks strewn on the gentler slopes below the walls, a lit top over a cast shadow
           float bArea = smoothstep(0.03, 0.1, slope) * (1.0 - smoothstep(0.22, 0.32, slope)) * smoothstep(30.0, 3.0, hA) * uStrata * (1.0 - corridor);
           if (bArea > 0.01) {
-            vec2 bq = vWuv / 1.5;
+            vec2 bq = vWuv / 3.5;
             vec2 bc = floor(bq);
             vec3 bh = hash33(vec3(bc, 9.1));
             float rad = mix(0.1, 0.32, bh.z * bh.z);
@@ -1114,7 +1255,7 @@ export function createMountainPeaksWorld(NOISE_GLSL, createStreakField) {
             vec2 c0 = 0.3 + bh.xy * 0.4;
             vec2 asp = vec2(mix(0.75, 1.35, fract(bh.x * 7.0)), 1.0);
             vec2 d = rot * (fract(bq) - c0) / rad * asp;
-            float present = step(bh.y, bArea * 0.35) * AF(1.0 / 1.5 / 0.3) * smoothstep(25.0, 40.0, dist);
+            float present = step(bh.y, bArea * 0.22) * AF(1.0 / 3.5 / 0.3) * smoothstep(25.0, 40.0, dist);
             vec2 ad = abs(d);
             float box = max(ad.x * 0.8 + ad.y * 0.35, ad.y * 0.9 + ad.x * 0.3);
             float inB = (1.0 - smoothstep(0.9, 1.0, box)) * present;
@@ -1148,7 +1289,19 @@ export function createMountainPeaksWorld(NOISE_GLSL, createStreakField) {
         vec3 turf = mix(uGrassCol, uGrassCol2, smoothstep(0.25, 0.8, big * 0.55 + mid * 0.45)) * (0.75 + 0.5 * turfN);
         float vegZone = smoothstep(uVegLine + 0.06, uVegLine - 0.06, relH + (big - 0.5) * 0.18);
         vec3 ground = mix(scree * 0.85, turf, vegZone);
-        float outcrop = smoothstep(0.64, 0.78, mid * 0.6 + detailCav * 0.4) * (1.0 - uStrata);
+        float grassCov = 0.0;
+        if (bakedS) {
+          // Meadows: lusher where water collects and on shaded slopes, breaking into turf islands among soil and stones higher up
+          float moist = clamp(0.5 + 0.7 * (flow - 0.62) + 0.35 * gully - 0.4 * rib - 0.18 * dot(baseN.xz, sunAzB), 0.0, 1.0);
+          float patchN = vnoise2(vWuv * 0.13) * 0.6 + vnoise2(vWuv * 0.5) * 0.4 * AF(0.5);
+          vec3 g = mix(uGrassCol2, uGrassCol, smoothstep(0.3, 0.75, moist + (patchN - 0.5) * 0.45)) * (0.8 + 0.4 * turfN);
+          g = mix(g, vec3(dot(g, vec3(0.3, 0.55, 0.15))), 0.25);
+          float thin = smoothstep(uVegLine - 0.22, uVegLine + 0.02, relH + (big - 0.5) * 0.12 + 0.08 * rib - 0.06 * moist);
+          grassCov = smoothstep(0.35, 0.65, (1.0 - thin) + (patchN - 0.5) * 0.6 + (fineGrit - 0.5) * 0.3 * AF(2.0));
+          vec3 bare = mix(vec3(0.1, 0.085, 0.065) * (0.8 + 0.4 * pebble), scree * 0.85, 0.4 + 0.6 * thin);
+          ground = mix(bare, g, grassCov);
+        }
+        float outcrop = smoothstep(0.64, 0.78, mid * 0.6 + detailCav * 0.4 + (bakedS ? 0.25 * rib : 0.0)) * (1.0 - uStrata);
         ground = mix(ground, rock, outcrop * 0.8);
         if (uStrata > 0.001) ground = mix(ground, mix(strata, ground, 0.35), uStrata * (1.0 - corridor) * smoothstep(3.0, 9.0, hA));
         albedo = mix(albedo, ground, flatG * (1.0 - blockTop)) * (1.0 - 0.2 * blockAO * flatG);
@@ -1157,15 +1310,24 @@ export function createMountainPeaksWorld(NOISE_GLSL, createStreakField) {
         float fanN = vnoise2(vec2((vWuv.y + vWuv.x * 0.3) * 0.075 + big * 2.0, hA * 0.01));
         float talus = smoothstep(0.06, 0.14, slope) * (1.0 - smoothstep(0.3, 0.42, slope)) * smoothstep(0.42, 0.12, relH);
         talus *= smoothstep(0.18 + relH * 1.6, 0.36 + relH * 1.6, 1.0 - abs(fanN * 2.0 - 1.0) + (mid - 0.5) * 0.3) * (1.0 - uStrata * 0.4);
+        if (bakedS) {
+          // Scree at its angle of repose below steep rock, thickest where rockfall and water converge
+          float repose = smoothstep(0.05, 0.12, slope) * (1.0 - smoothstep(0.24, 0.34, slope));
+          float apron = repose * max(cliffAbove, smoothstep(0.6, 0.88, flow) * 0.5) * (0.6 + 0.6 * conv);
+          talus = smoothstep(0.25, 0.6, apron + (mid - 0.5) * 0.25 + (pebble - 0.5) * 0.15) * (1.0 - corridor);
+          scree *= mix(1.05, 0.8, cliffAbove);
+        }
         albedo = mix(albedo, scree, talus);
 
         // Conifer stands seen from far: dark stippled patches with ragged edges, never single shapes
         float treeZone = smoothstep(0.36, 0.10, relH) * smoothstep(0.44, 0.18, slope) * smoothstep(0.16, 0.0, corridor) * uTreeAmt;
+        // Baked styles: forest climbs the lower slopes and leaves the valley meadows open
+        if (bakedS) treeZone *= smoothstep(0.05, 0.12, slope) * smoothstep(0.02, 0.07, relH);
         if (treeZone > 0.001) {
           float stands = vnoise2(vWuv * 0.09) * 0.6 + vnoise2(vWuv * 0.31) * 0.4;
           float stipple = 0.5 + (vnoise2(vWuv * 4.5) * 0.5 + vnoise2(vWuv * 11.0) * 0.5 - 0.5) * AF(4.5);
           float canopy = smoothstep(0.42, 0.62, stands + (stipple - 0.5) * 0.25);
-          vec3 pineCol = mix(vec3(0.008, 0.016, 0.012), vec3(0.03, 0.05, 0.035), stipple);
+          vec3 pineCol = bakedS ? mix(vec3(0.016, 0.036, 0.018), vec3(0.045, 0.08, 0.035), stipple) : mix(vec3(0.008, 0.016, 0.012), vec3(0.03, 0.05, 0.035), stipple);
           albedo = mix(albedo, pineCol, treeZone * canopy);
         }
 
@@ -1254,8 +1416,22 @@ export function createMountainPeaksWorld(NOISE_GLSL, createStreakField) {
         float ny = mix(baseN.y, N.y, 0.2);
         float snowMask = snowAlt * smoothstep(0.93 - uSnowSlope, 1.05 - uSnowSlope, ny + (detailCav - 0.5) * 0.12 + (0.35 - relief.w) * 0.4 + (big - 0.5) * 0.06);
         snowMask = max(snowMask, snowAlt * clamp(ledge * 0.8 + couloir * 1.3 * smoothstep(0.8, 0.45, slope) - 0.15, 0.0, 1.0));
+        if (bakedS) {
+          float sN = (vnoise2(vWuv * 0.045) - 0.5) * 0.10 + (vnoise2(vWuv * 0.21) - 0.5) * 0.05 * AF(0.21) + (vnoise2(vWuv * 0.9) - 0.5) * 0.03 * AF(0.9);
+          float alt = relH + sN - 0.06 * dot(baseN.xz, sunAzB) + 0.05 * gully + 0.04 * flow - 0.06 * rib;
+          snowAlt = max(smoothstep(uSnowLine - 0.05, uSnowLine + 0.07, alt), uSnowCover);
+          // Holds below about 37 degrees, steeper in packed gullies; wind strips the ribs and crests
+          float hold = 0.22 + 0.16 * gully + 0.10 * conv - 0.10 * rib - 0.08 * vTerr.y * (1.0 - uCornice);
+          float sl = 1.0 - mix(baseN.y, N.y, 0.35);
+          float cover = (1.0 - smoothstep(hold - 0.09, hold + 0.05, sl + sN * 0.8)) * snowAlt;
+          // Thin snow fills the cavities first and leaves the bumps poking through
+          snowMask = smoothstep(0.15, 0.65, cover + (0.5 - detailCav) * 0.35 + (0.4 - relief.w) * 0.3);
+          snowMask = max(snowMask, snowAlt * clamp(ledge * 0.8 + couloir * 1.3 * smoothstep(0.8, 0.45, slope) - 0.15, 0.0, 1.0));
+        }
         // Hanging glaciers on high benches
         float iceMask = uIceAmt * smoothstep(uSnowLine + 0.04, uSnowLine + 0.26, relH) * smoothstep(0.2, 0.36, slope) * smoothstep(0.75, 0.5, slope) * smoothstep(0.42, 0.62, big);
+        // Glaciers sit in the hollows
+        if (bakedS) iceMask *= smoothstep(0.3, 0.7, conv + gully * 0.5);
         // Transverse crevasses: short dark-blue clefts across the fall line, broken into segments
         vec3 iceCol = vec3(0.62, 0.74, 0.82);
         if (iceMask > 0.001) {
@@ -1267,6 +1443,8 @@ export function createMountainPeaksWorld(NOISE_GLSL, createStreakField) {
         // A trodden path through the snow
         float trodden = uSnowCover * step(1.5, uFloorMode) * step(uFloorMode, 2.5) * smoothstep(0.3, 0.75, corridor);
         vec3 snowCol = vec3(0.86, 0.885, 0.92) * (0.94 + 0.06 * fineGrit) * (1.0 - trodden * 0.12);
+        // Thin snow at the edges reads greyer instead of ending on a hard white cut
+        if (bakedS) snowCol *= 1.0 - 0.1 * (1.0 - smoothstep(0.35, 0.9, snowMask));
 
         // Snow surface: smoothed relief plus wind ripples (sastrugi) near the camera
         vec3 Nsnow = normalize(mix(baseN, N, 0.3 + 0.5 * clamp(couloir + ledge, 0.0, 1.0)));
@@ -1295,7 +1473,9 @@ export function createMountainPeaksWorld(NOISE_GLSL, createStreakField) {
         float wrapS = 0.25 * snowMask;
         float diff = clamp((ndl + wrapS) / (1.0 + wrapS), 0.0, 1.0);
 
-        float skyVis = (0.5 + 0.5 * smoothstep(-3.0, 45.0, hA)) * (0.55 + 0.45 * detailAO) * hollowayAO * (1.0 - 0.35 * couloir * (1.0 - 0.5 * snowMask));
+        float skyVis = (0.5 + 0.5 * smoothstep(-3.0, 45.0, hA)) * (0.55 + 0.45 * detailAO) * hollowayAO * (1.0 - (bakedS ? 0.12 : 0.35) * couloir * (1.0 - 0.5 * snowMask));
+        // Gullies see less sky, ribs a little more
+        if (bakedS) skyVis *= (1.0 - 0.3 * gully * (1.0 - 0.5 * snowMask)) * (1.0 + 0.08 * rib);
         vec3 skyIrr = mix(uSkyHorizon * 0.5 + uCloudDark * 0.2, uSkyZenith * 1.6 + uSkyHorizon * 0.22, N.y * 0.5 + 0.5) * uSkyAmb;
         // The sky is brighter toward the sun's azimuth, so shaded faces keep their form
         vec2 sunAz = normalize(uSunDir.xz + 1e-4);
@@ -1304,6 +1484,8 @@ export function createMountainPeaksWorld(NOISE_GLSL, createStreakField) {
 
         float wetC = uWet * cliff * (1.0 - snowMask);
         float rough = mix(mix(0.8, 0.55, wetC), 0.55, snowMask);
+        float grassTerm = bakedS ? flatG * grassCov * (1.0 - snowMask) * (1.0 - talus) : 0.0;
+        rough = mix(rough, 0.95, grassTerm);
         rough = mix(rough, 0.22, iceMask * (1.0 - snowMask));
         vec3 H = normalize(V + uSunDir);
         float ndh = max(dot(N, H), 0.0);
@@ -1338,7 +1520,8 @@ export function createMountainPeaksWorld(NOISE_GLSL, createStreakField) {
         col = mix(col, hazeColor(rd), aerialFog(vWorldPos));
 
         // The far edge of the tile fades out over the giant ranges rather than ending on a hard silhouette
-        float edgeFade = 1.0 - smoothstep(470.0, 600.0, tHit);
+        // Baked styles fade on forward distance: their side ridges sit far out in 3D but well inside the tile
+        float edgeFade = 1.0 - (uTerr.x > 0.5 ? smoothstep(520.0, 620.0, -vWorldPos.z) : smoothstep(470.0, 600.0, tHit));
         if (edgeFade < 0.003) discard;
         gl_FragColor = vec4(col, edgeFade);
       }
@@ -1483,7 +1666,7 @@ export function createMountainPeaksWorld(NOISE_GLSL, createStreakField) {
           if (k >= steps) break;
           float hk = evalPeakHeight(wuv + sunH * t, uPeakHeight, uCanyonWidth, uRiverAmt, uFloorMode, 0.0);
           vis = min(vis, smoothstep(-0.03, 0.08, (${RIVER_Y.toFixed(2)} + 0.6 + tanSun * t - hk) / t));
-          t *= 1.7;
+          t *= uTerr.x > 0.5 ? ${LOW_END ? "2.9" : "1.95"} : 1.7;
         }
         float cl = 1.0;
         if (uCloudCover > 0.06) {
@@ -1685,9 +1868,22 @@ export function createMountainPeaksWorld(NOISE_GLSL, createStreakField) {
       uRangeRock: { value: new Color(0.13, 0.13, 0.14) },
       uSkyAmb: terrMat.uniforms.uSkyAmb,
       uWet: terrMat.uniforms.uWet,
+      // Baked styles draw the valley's own heightfield here, as its far level of detail
+      uPeakHeight: terrMat.uniforms.uPeakHeight,
+      uCanyonWidth: terrMat.uniforms.uCanyonWidth,
+      uRiverAmt: terrMat.uniforms.uRiverAmt,
+      uFloorMode: terrMat.uniforms.uFloorMode,
+      uTerrace: terrMat.uniforms.uTerrace,
+      uPlateau: terrMat.uniforms.uPlateau,
+      uRockFine: terrMat.uniforms.uRockFine,
+      uSnowCover: terrMat.uniforms.uSnowCover,
     },
     vertexShader: /* glsl */ `
       uniform float uTravelZ;
+      uniform float uPeakHeight;
+      uniform float uCanyonWidth;
+      uniform float uRiverAmt;
+      uniform float uFloorMode;
       uniform float uRangeHeight;
       uniform float uRangeScale;
       uniform float uRangeTerrace;
@@ -1701,8 +1897,15 @@ export function createMountainPeaksWorld(NOISE_GLSL, createStreakField) {
       ${NOISE_GLSL}
       ${LOD_NOISE_GLSL}
       ${RANGE_DETAIL_GLSL}
+      ${MOUNTAIN_HEIGHT_GLSL}
       float rangeH(vec2 q) {
         float h = 0.0, a = 1.0;
+        // Baked styles: the eroded relief at four times the valley's scale, as broad massifs
+        if (uTerr.x > 0.5) {
+          vec4 tR = textureLod(uTerrTex, q * uRangeScale / (uTerr.y * 4.0) + vec2(0.37 + uTerr.w, 0.21), 0.0);
+          float bandB = smoothstep(-210.0, -60.0, q.y) * smoothstep(210.0, 40.0, q.y);
+          return (tR.r + tR.b / 256.0) * 1.3 * bandB * 330.0 * uRangeHeight - 60.0;
+        }
         vec2 p = q * 0.003 * uRangeScale;
         mat2 r = mat2(0.8, -0.6, 0.6, 0.8);
         float wgt = 1.0;
@@ -1731,6 +1934,41 @@ export function createMountainPeaksWorld(NOISE_GLSL, createStreakField) {
         return h - 60.0;
       }
       void main() {
+        #ifdef LOD_TERRAIN
+        {
+          // Baked styles: the valley's heightfield from where the near tile fades out to the far plane, on a grid
+          // snapped to the world so it holds still as the flight moves through it
+          const vec2 CELL = vec2(2200.0 / ${LOW_END ? "220.0" : "360.0"}, 420.0 / ${LOW_END ? "60.0" : "90.0"});
+          vec3 wp = vec3(position.x + floor(cameraPosition.x / CELL.x) * CELL.x, 0.0, cameraPosition.z - 720.0 + position.z + mod(uTravelZ, CELL.y));
+          vec2 wuv = vec2(wp.x, wp.z - uTravelZ);
+          float hl = max(length(uSunDir.xz), 1e-3);
+          float tanSun = uSunDir.y / hl;
+          float h = 0.0, hx = 0.0, hz = 0.0, sh = 1.0;
+          float e = 6.0, t = 18.0;
+          for (int k = 0; k < 7; k++) {
+            if (k == 3 && uRangeLite > 0.5) break;
+            vec2 o = k == 0 ? vec2(0.0) : (k == 1 ? vec2(e, 0.0) : (k == 2 ? vec2(0.0, e) : uSunDir.xz / hl * t));
+            float hk = evalPeakHeight(wuv + o, uPeakHeight, uCanyonWidth, uRiverAmt, uFloorMode, 0.0);
+            if (k == 0) h = hk;
+            else if (k == 1) hx = hk;
+            else if (k == 2) hz = hk;
+            else {
+              sh = min(sh, smoothstep(-0.03, 0.08, (h + tanSun * t - hk) / t));
+              t *= 2.2;
+            }
+          }
+          wp.y = h;
+          vWorldPos = wp;
+          vNormal = normalize(vec3(h - hx, e, h - hz));
+          // In the range's height units (its foot at -60, full height 330 * uRangeHeight), so its snow line reads the same
+          vH = (h + 11.8) * 1.6 - 60.0;
+          vXZ = wuv;
+          vShadow = sh;
+          // Pushed a few metres back along the view ray: where it overlaps the near tile it stays behind it, no z-fighting
+          gl_Position = projectionMatrix * viewMatrix * vec4(wp + normalize(wp - cameraPosition) * 3.0, 1.0);
+          return;
+        }
+        #endif
         // Slow parallax: the range drifts a little with the flight, far less than the valley
         vec2 q = vec2(position.x + cameraPosition.x * 0.85 + uTravelZ * 0.03, position.z);
         float hl = max(length(uSunDir.xz), 1e-3);
@@ -1758,7 +1996,15 @@ export function createMountainPeaksWorld(NOISE_GLSL, createStreakField) {
         vH = h;
         vXZ = q;
         vShadow = sh;
-        gl_Position = projectionMatrix * viewMatrix * vec4(wp, 1.0);
+        vec3 wpDraw = wp;
+        if (uTerr.x > 0.5) {
+          // Baked styles: the valley runs out to the far plane, so the range is drawn on a thin shell just inside it,
+          // in the same directions (it looks just as large and far, and stays behind every slope of the valley)
+          vec3 rel = wp - cameraPosition;
+          float r = length(rel);
+          wpDraw = cameraPosition + rel / r * (933.0 + 13.0 * clamp((r - 560.0) / 560.0, 0.0, 1.0));
+        }
+        gl_Position = projectionMatrix * viewMatrix * vec4(wpDraw, 1.0);
       }
     `,
     fragmentShader: /* glsl */ `
@@ -1777,6 +2023,9 @@ export function createMountainPeaksWorld(NOISE_GLSL, createStreakField) {
       uniform float uRangeHeight;
       uniform vec3 uRangeRock;
       uniform float uRangeLite;
+      uniform vec4 uTerr;
+      uniform float uPeakHeight;
+      uniform float uSnowCover;
       uniform float uSkyAmb;
       uniform float uWet;
       varying vec3 vWorldPos;
@@ -1835,6 +2084,15 @@ export function createMountainPeaksWorld(NOISE_GLSL, createStreakField) {
         float ledge = smoothstep(0.62, 0.8, vnoise2(vec2(vH * 0.08 + vnoise2(vXZ * 0.015) * 2.0, (vXZ.x + vXZ.y) * 0.012)));
         float stick = (1.0 - Nm.y) * 0.45 + (1.0 - Nr.y) * 0.55 - (0.45 - Dn) * 0.45 - ledge * 0.18 + (big - 0.5) * 0.12;
         float snow = snowAlt * smoothstep(uRangeSnowSlope + 0.03, uRangeSnowSlope - 0.03, stick);
+        #ifdef LOD_TERRAIN
+        {
+          // The valley's own snow rules (line by height, held below ~37 degrees), so it matches the near tile it continues
+          float relHL = clamp((vWorldPos.y + 11.8) / max(175.0 * uPeakHeight, 1.0), 0.0, 1.2);
+          float sAlt = max(smoothstep(uSnowLine - 0.05, uSnowLine + 0.07, relHL + (big - 0.5) * 0.1), uSnowCover);
+          float slL = 1.0 - mix(N0.y, Nr.y, 0.35);
+          snow = sAlt * (1.0 - smoothstep(0.13, 0.27, slL + (big - 0.5) * 0.08 - (0.45 - Dn) * 0.1));
+        }
+        #endif
         vec3 N = normalize(mix(Nr, tiltN(N0, gC * 0.7 + gF * 0.15), snow));
         float steep = smoothstep(0.35, 0.65, 1.0 - Nm.y);
         // Rock: horizontal beds, mottling and runoff streaks down the faces, darker in the gullies
@@ -1861,6 +2119,11 @@ export function createMountainPeaksWorld(NOISE_GLSL, createStreakField) {
         vec4 mist = valleyMist(cameraPosition, rd, length(vWorldPos - cameraPosition), uTime, uTravelZ);
         col = col * mist.a + mist.rgb;
         gl_FragColor = vec4(col, 1.0);
+        #ifdef LOD_TERRAIN
+        // The valley's far edge fades into the range drawn behind it, well before the far plane
+        gl_FragColor.a = 1.0 - smoothstep(820.0, 925.0, cameraPosition.z - vWorldPos.z);
+        if (gl_FragColor.a < 0.003) discard;
+        #endif
       }
     `,
   });
@@ -1868,6 +2131,19 @@ export function createMountainPeaksWorld(NOISE_GLSL, createStreakField) {
   rangeMesh.frustumCulled = false;
   rangeMesh.renderOrder = 0.5;
   scene.add(rangeMesh);
+  // Baked styles: the valley's far level of detail (same shaders, LOD_TERRAIN branch), between the near tile and the range
+  const lodMat = new ShaderMaterial({
+    uniforms: rangeMat.uniforms,
+    defines: { LOD_TERRAIN: 1 },
+    vertexShader: rangeMat.vertexShader,
+    fragmentShader: rangeMat.fragmentShader,
+    transparent: true,
+  });
+  const lodMesh = new Mesh(rangeGeo, lodMat);
+  lodMesh.frustumCulled = false;
+  lodMesh.renderOrder = 0.6;
+  lodMesh.visible = false;
+  scene.add(lodMesh);
 
   // 3. Wind-blown spindrift (snowy styles only)
   const snow = createStreakField({
@@ -1884,6 +2160,95 @@ export function createMountainPeaksWorld(NOISE_GLSL, createStreakField) {
   snow.mesh.renderOrder = 3;
   scene.add(snow.mesh);
 
+  // Valley mist as a marched volume: the same layer as valleyMist() (denser low, a drifting top), broken up by
+  // drifting 3D noise into banks and wisps; drawn as a late layer that stops at the scene's depth
+  const MIST_STEPS = LOW_END ? 10 : 20;
+  const mistMat = new ShaderMaterial({
+    uniforms: { ...U, ...depthLayerUniforms },
+    vertexShader: /* glsl */ `
+      varying vec3 vWorldPos;
+      void main() {
+        vec4 wp = modelMatrix * vec4(position, 1.0);
+        vWorldPos = wp.xyz;
+        gl_Position = projectionMatrix * viewMatrix * wp;
+      }
+    `,
+    fragmentShader: /* glsl */ `
+      uniform float uTime;
+      uniform float uTravelZ;
+      uniform vec3 uSunDir;
+      uniform vec3 uSunCol;
+      uniform vec3 uSkyHorizon;
+      uniform vec3 uSkyZenith;
+      uniform vec3 uCloudDark;
+      uniform float uValleyMist;
+      uniform float uMistStart;
+      uniform float uMistTail;
+      varying vec3 vWorldPos;
+      ${NOISE_GLSL}
+      ${LOD_NOISE_GLSL}
+      ${AERIAL_GLSL}
+      ${sceneDistanceGLSL}
+      void main() {
+        vec3 rd = normalize(vWorldPos - cameraPosition);
+        vec3 ro = cameraPosition;
+        float amt = uValleyMist;
+        float topMax = 12.5 * amt;
+        float hTop = 1.2 + 2.2 * amt + uMistTail;
+        float yLo = -12.0, yHi = -12.0 + topMax + 4.0 * hTop;
+        // The stretch of the ray inside the layer, from the mist's start to the scene
+        float t0 = uMistStart, t1 = min(sceneDistance(rd), 900.0);
+        if (abs(rd.y) > 1e-4) {
+          float ta = (yLo - ro.y) / rd.y, tb = (yHi - ro.y) / rd.y;
+          t0 = max(t0, min(ta, tb));
+          t1 = min(t1, max(ta, tb));
+        } else if (ro.y > yHi || ro.y < yLo) {
+          t1 = -1.0;
+        }
+        if (t1 <= t0) discard;
+        float sunFwd = pow(max(dot(rd, uSunDir), 0.0), 4.0);
+        vec3 shadeC = mix(uCloudDark * 0.85, uSkyHorizon * 0.62, 0.5);
+        vec3 litC = mix(uSkyHorizon * 0.85, uSunCol * 0.42 + uSkyHorizon * 0.5, 0.3 + 0.6 * sunFwd);
+        float jit = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715))));
+        vec3 acc = vec3(0.0);
+        float T = 1.0;
+        float prevT = t0;
+        for (int i = 0; i < ${MIST_STEPS}; i++) {
+          // Denser steps near the camera, where the wisps are large on screen
+          float u = (float(i) + jit) / float(${MIST_STEPS});
+          float t = t0 + (t1 - t0) * u * u;
+          float dt = t - prevT + (t1 - t0) * (2.0 * u + 1.0 / float(${MIST_STEPS})) / float(${MIST_STEPS}) * 0.5;
+          prevT = t;
+          vec3 p = ro + rd * t;
+          float yA = p.y + 12.0;
+          vec2 q = vec2(p.x, p.z - travelZOf());
+          float bank = vnoise2(q * 0.0055 + vec2(uTime * 0.006, 3.1)) * 0.62 + vnoise2(q * 0.019 + vec2(uTime * 0.011, 7.7)) * 0.38;
+          bank = smoothstep(0.22, 0.72, bank);
+          float top = topMax * (0.35 + 0.65 * bank);
+          float prof = yA <= top ? exp(-yA / 26.0) : exp(-top / 26.0) * exp(-(yA - top) / hTop);
+          // Drifting billows: the layer gathers into banks and wisps rather than an even sheet
+          vec3 w = vec3(q.x * 0.028 + uTime * 0.04, yA * 0.09 - uTime * 0.02, q.y * 0.028);
+          float n = vnoise3(w) * 0.62 + vnoise3(w * 2.7 + 5.1) * 0.38;
+          float wisp = smoothstep(0.28, 0.78, n + (bank - 0.5) * 0.3);
+          float sigma = 0.01 * amt * (0.3 + 0.7 * bank) * prof * (0.2 + 1.9 * wisp);
+          float a = 1.0 - exp(-sigma * dt);
+          float lit = clamp(yA / max(top, 1.0), 0.0, 1.0);
+          acc += T * a * mix(shadeC, litC, 0.2 + 0.7 * lit + 0.15 * (wisp - 0.5));
+          T *= 1.0 - a;
+          if (T < 0.02) break;
+        }
+        gl_FragColor = vec4(acc, 1.0 - T);
+      }
+    `.replace("travelZOf()", "uTravelZ"),
+    side: BackSide,
+    depthTest: false,
+    depthWrite: false,
+  });
+  const mistMesh = new Mesh(new SphereGeometry(30, 16, 12), mistMat);
+  mistMesh.frustumCulled = false;
+  const mistScene = new Scene();
+  mistScene.add(mistMesh);
+
   const reflCamera = new PerspectiveCamera(55, 1, 0.1, 1400);
   const reflFwd = new Vector3();
   const reflUp = new Vector3();
@@ -1891,10 +2256,13 @@ export function createMountainPeaksWorld(NOISE_GLSL, createStreakField) {
   const prevClearCol = new Color();
   const tmpCol = new Color();
 
-  return {
+  const world = {
     name: "peaks",
     label: "Mountain Peaks",
+    assetsReady,
     scene,
+    // Set per variation: only looks with valley mist have the late mist layer
+    lateScene: mistScene,
     skyMesh: sky,
     setFloorMode(mode) {
       terrMat.uniforms.uFloorMode.value = mode;
@@ -1962,6 +2330,8 @@ export function createMountainPeaksWorld(NOISE_GLSL, createStreakField) {
       T.uLedges.value = S.ledges ?? 0;
       T.uBounceCol.value.setRGB(...S.bounce);
       U.uHaze.value = S.haze;
+      U.uTerr.value.set(S.baked ? 1 : 0, 800, 150, S.baked && rnd ? Math.random() : 0);
+      lodMesh.visible = !!S.baked;
       U.uHazeH.value = S.hazeH ?? 90;
       U.uHazeFloor.value = S.hazeFloor ?? 0.12;
       U.uMistStart.value = S.mistStart ?? 0;
@@ -1974,6 +2344,9 @@ export function createMountainPeaksWorld(NOISE_GLSL, createStreakField) {
       rangeMat.uniforms.uRangeRock.value.setRGB(...S.rangeRock);
       U.uSnowLine.value = S.snowLine + (rnd ? (Math.random() - 0.5) * 0.16 : 0.0);
       U.uValleyMist.value = S.mist * (rnd ? 0.7 + Math.random() * 0.6 : 1.0);
+      const mistVol = U.uValleyMist.value > 0.02;
+      U.uMistVol.value = mistVol ? 1 : 0;
+      world.lateScene = mistVol ? mistScene : null;
       T.uTreeAmt.value = S.treeAmt * (rnd ? 0.6 + Math.random() * 0.8 : 1.0);
 
       riverMesh.visible = floorMode === 0 && riverAmt > 0.05;
@@ -1986,6 +2359,7 @@ export function createMountainPeaksWorld(NOISE_GLSL, createStreakField) {
       snow.material.uniforms.uCoolColor.value.setRGB(...S.skyHorizon).multiplyScalar(0.18);
     },
     update(ctx) {
+      mistMesh.position.copy(ctx.camPos);
       sky.position.copy(ctx.camPos);
       U.uTime.value = ctx.time;
       U.uTravelZ.value = ctx.travelZ;
@@ -2047,7 +2421,11 @@ export function createMountainPeaksWorld(NOISE_GLSL, createStreakField) {
         renderer.setRenderTarget(rtRefl);
         renderer.setClearColor(0x000000, 1);
         renderer.clear(true, true, false);
+        // No late layer in the mirror: the surfaces draw the mist themselves there
+        const mistVolWas = U.uMistVol.value;
+        U.uMistVol.value = 0;
         renderer.render(scene, reflCamera);
+        U.uMistVol.value = mistVolWas;
 
         renderer.setRenderTarget(prevTarget);
         renderer.setClearColor(prevClearCol, prevClearAlpha);
@@ -2067,6 +2445,7 @@ export function createMountainPeaksWorld(NOISE_GLSL, createStreakField) {
       }
     },
   };
+  return world;
 }
 
 // ---------------------------------------------------------------------------
