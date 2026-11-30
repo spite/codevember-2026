@@ -26,6 +26,7 @@ Nine worlds, each with several compositions and palettes, so a revisit looks new
   - **On the beat**: the same worlds, plus a new look of the current world every two beats (every four in the slower
     stretches, none in the intro and outro)
   - **Free mode**: no music and no portals: the flight stays in one world; R picks another world, N a new look of it
+  - **Infinite**: the other days' auto change, with no music: every change (each "Change every" seconds) opens a portal into the next world; R and N still pick a new world or a new look at once. Worlds come from a shuffled bag of all nine, so every world shows before any repeats, and the next world is always a different one
 - **Pointer**: parallax and banking
 - **R**: a random world and sequence (leaves the song's order)
 - **N**: a new look of the current world

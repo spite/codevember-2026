@@ -28,6 +28,7 @@ import { createPostPipeline } from "./post.js";
 import { createAudioEngine } from "./audio.js";
 import { createMusic } from "./music.js";
 import { createTimeline } from "./timeline.js";
+import { createAutoChange } from "modules/autoChange.js";
 import { PALETTES, WORLD_DISTRIBUTIONS, WORLD_GRADES, paletteToColors, pickVariation } from "./themes.js";
 
 const defaults = {
@@ -42,6 +43,8 @@ const defaults = {
   radialBlur: 0.1,
   glowLines: 1.0,
   sound: false,
+  auto: true,
+  autoTime: 6,
 };
 
 // Worlds in the auto-cycle (crystal cavern disabled)
@@ -62,22 +65,12 @@ const startPicked = new Promise((resolve) => {
   }
   const pick = {
     quality: ["high", "medium", "low"].includes(q.get("_quality")) ? q.get("_quality") : "medium",
-    mode: ["beat", "free"].includes(q.get("mode")) ? q.get("mode") : "song",
+    mode: ["beat", "free", "infinite"].includes(q.get("mode")) ? q.get("mode") : "song",
   };
-  const notes = {
-    high: "Full device resolution",
-    medium: "Standard resolution",
-    low: "Half resolution",
-    song: "Worlds and crossings follow the soundtrack",
-    beat: "The demo experience",
-    free: "No music, no portals: R for a new world, N for a new look",
-  };
-  const note = el.querySelector("#pick-note");
   const sync = () => {
     for (const row of el.querySelectorAll(".row")) {
       for (const b of row.querySelectorAll("button")) b.classList.toggle("on", b.dataset.v === pick[row.dataset.group]);
     }
-    note.textContent = `${notes[pick.quality]} · ${notes[pick.mode]}`;
   };
   for (const row of el.querySelectorAll(".row")) {
     for (const b of row.querySelectorAll("button")) {
@@ -224,8 +217,11 @@ const readyWorlds = new Set();
 // a kind shows up once before any of them repeats
 const ABSTRACT_WORLDS = new Set(["spires", "blocks", "grid"]);
 const isAbstract = (i) => ABSTRACT_WORLDS.has(ACTIVE_WORLDS[i]);
-const worldBags = { abstract: [], real: [] };
-const lastDrawn = { abstract: -1, real: -1 };
+const worldBags = { abstract: [], real: [], all: [] };
+const lastDrawn = { abstract: -1, real: -1, all: -1 };
+// Infinite mode draws from one bag of every world instead of alternating kinds, and a change opens the next portal
+let infiniteMode = false;
+let portalRequested = false;
 
 const worldPool = (abstract) => ACTIVE_WORLDS.map((_, i) => i).filter((i) => isAbstract(i) === abstract);
 
@@ -243,8 +239,8 @@ function refillBag(kind, pool) {
 }
 
 function drawWorldIdx(abstract, exclude) {
-  const kind = abstract ? "abstract" : "real";
-  const pool = worldPool(abstract);
+  const kind = infiniteMode ? "all" : abstract ? "abstract" : "real";
+  const pool = infiniteMode ? ACTIVE_WORLDS.map((_, i) => i) : worldPool(abstract);
   if (pool.length === 0) return drawWorldIdx(!abstract, exclude);
   const bag = worldBags[kind];
   if (!bag.some((i) => !exclude.includes(i))) refillBag(kind, pool);
@@ -459,13 +455,11 @@ gui.addSlider("Warp Blur", params.radialBlur, 0.0, 0.8, 0.02);
 gui.addSlider("Glow Lines (Blocks)", params.glowLines, 0.0, 3.0, 0.05);
 gui.addCheckbox("Soundscape (drones)", params.sound, { randomizable: false });
 gui.addButton("Open Next Portal", () => triggerNextPortalNow());
-gui.addSeparator();
-gui.addText(keysHelp());
 showHint(
   "R random world · N new variation · M sound",
   "Tap {randomize} for a new world",
 );
-showSoundHint(() => !music.running && params.mode() !== "free");
+showSoundHint(() => !music.running && params.mode() !== "free" && params.mode() !== "infinite");
 gui.show();
 
 onResize((w, h, dpr) => {
@@ -524,6 +518,8 @@ timeline.setVisible(new URLSearchParams(location.search).has("timeline"));
 addKey("KeyT", "song timeline (debug)", () => timeline.setVisible(!timeline.visible));
 
 onRandomize(() => {
+  // R cuts to a new world as in the other modes; in Infinite it then holds there until the next change's portal
+  portalRequested = false;
   songMode = false;
   const curIdxBefore = ACTIVE_WORLDS.indexOf(resolveCurrentWorldName());
   const prevIdx = curIdxBefore >= 0 ? curIdxBefore : currentWorldIdx;
@@ -661,6 +657,9 @@ function stepFrame(time, dt) {
     beatClock = clock;
   }
 
+  // Infinite mode: the flight stays in the world, the portal not yet open, until a change asks for it
+  if (infiniteMode && !portalRequested && portalsEnabled) cycleT = Math.min(cycleT, OPEN_START - 0.001);
+
   // Trigger 100% seamless swap when portal reaches the camera plane (cycleT >= 1.0)
   let crossed = false;
   if (portalsEnabled && cycleT >= 1.0) {
@@ -673,6 +672,10 @@ function stepFrame(time, dt) {
   // the flight runs as usual. It applies on the crossing frame too, so the new leg starts where it will stay.
   if (following && (cycleT < OPEN_START || crossed)) cycleT = songCycle(1, legDist, speedParam, time);
   if (crossed) legStartCycle = Maf.clamp(cycleT, 0, 0.9);
+  if (crossed && infiniteMode) {
+    portalRequested = false;
+    autoChange?.restart();
+  }
 
   const openStart = OPEN_START;
   const openProgress = portalsEnabled && cycleT >= openStart ? Maf.clamp((cycleT - openStart) / (1.0 - openStart), 0, 1) : 0;
@@ -681,7 +684,7 @@ function stepFrame(time, dt) {
   // prepare the "after-next" world (2 steps ahead) and do a 1x1-scissored GPU warmup so crossing has ZERO hitch!
   if (openProgress < 0.18) {
     // Not right at a crossing: a hitch there reads as the flight surging forward
-    if (pendingPrepareAfterNext && cycleT > 0.04 && time - lastCrossTime > 0.6) {
+    if (pendingPrepareAfterNext && (cycleT > 0.04 || (infiniteMode && !portalRequested)) && time - lastCrossTime > 0.6) {
       prepareAfterNext();
     } else if (pendingWarmupWorld) {
       // Spread GPU texture/uniform warmup onto the next quiet frame with a 1x1 pixel scissor (<0.2ms!)
@@ -940,14 +943,43 @@ if (params.mode() === "free") {
   music.setEnabled(false);
   soundButton.querySelector("img").src = "../assets/sound-off.svg";
 }
+// Infinite mode: the other days' auto change, where every change is a portal into the next world from a shuffled bag
+// of every world; no music
+let autoChange = null;
+if (params.mode() === "infinite") {
+  songMode = false;
+  infiniteMode = true;
+  // Free mode or the panel may have left portals off or a world pinned in the url; neither works here
+  params.portals.set(true);
+  params.scene.set("auto");
+  autoChange = createAutoChange({
+    enabled: params.auto,
+    every: params.autoTime,
+    gui,
+    ready: () => !portalRequested,
+    onChange: () => (portalRequested = true),
+  });
+  music.setEnabled(false);
+  soundButton.querySelector("img").src = "../assets/sound-off.svg";
+  // The opening world counts as drawn from the bag
+  refillBag("all", ACTIVE_WORLDS.map((_, i) => i).filter((i) => i !== currentWorldIdx));
+  lastDrawn.all = currentWorldIdx;
+  nextWorldIdx = nextWorldAfter(currentWorldIdx);
+  afterNextWorldIdx = nextWorldAfter(nextWorldIdx, [currentWorldIdx]);
+  applySequenceVariations();
+}
+// Closes the panel after the mode's own controls (Infinite adds the auto change ones), as on the other days
+gui.addSeparator();
+gui.addText(keysHelp());
 
 render(({ time, dt }) => {
   lastFrameTime = time;
   if (!musicStarted && worldsCompiled) {
     musicStarted = true;
     compiledAt = time;
-    if (params.mode() !== "free") music.play();
+    if (params.mode() !== "free" && params.mode() !== "infinite") music.play();
   }
+  autoChange?.update(dt);
   stepFrame(time, dt);
   timeline.update(songClock(time), resolveCurrentWorldName(), resolveNextWorldName(), music.duration, isRunning());
 });
