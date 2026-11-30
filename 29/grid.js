@@ -234,11 +234,13 @@ const COMMON_GLSL = /* glsl */ `
   }
 
   void gatherLights(vec3 P, vec3 N, vec3 V, float shin, int skipArch, inout vec3 diff, inout vec3 spec) {
+    // The mirror pass is blurred and dimmed by the floor: only the nearer lights count there
+    float reach = cameraPosition.y < FLOOR_Y ? 45.0 : 90.0;
     for (int i = 0; i < ${MAX_ARCH}; i++) {
       if (i >= uNA) break;
       vec4 a = texelFetch(uEmitTex, ivec2(i, 0), 0);
       float sA = a.w > 0.0 ? a.w : 1.0;
-      if (i == skipArch || abs(P.z - a.x) > 90.0 * max(sA, 1.0) || a.y <= 0.0) continue;
+      if (i == skipArch || abs(P.z - a.x) > reach * max(sA, 1.0) || a.y <= 0.0) continue;
       vec3 rad = emitterColor(a.z) * a.y;
       vec2 n;
       vec2 c = archClosestAt(P.xy, a, i, n);
@@ -260,7 +262,7 @@ const COMMON_GLSL = /* glsl */ `
     for (int i = 0; i < ${MAX_SEG}; i++) {
       if (i >= uNS) break;
       vec4 A = texelFetch(uEmitTex, ivec2(i, 1), 0);
-      if (A.w <= 0.0 || abs(P.z - A.z) > 90.0) continue;
+      if (A.w <= 0.0 || abs(P.z - A.z) > reach) continue;
       vec4 B = texelFetch(uEmitTex, ivec2(i, 2), 0);
       vec4 M = texelFetch(uEmitTex, ivec2(i, 3), 0);
       vec3 ab = B.xyz - A.xyz;
@@ -670,13 +672,15 @@ export function createMirrorGridWorld(createStreakField) {
         vec3 col;
         if (inner > 0.5) {
           vec3 acc = vec3(0.0);
+          float pathMax = cameraPosition.y < FLOOR_Y ? 160.0 : 440.0;
           if (abs(d.z) > 0.01) {
             for (int i = 0; i < ${MAX_ARCH}; i++) {
               if (i >= uNA) break;
               vec4 a = texelFetch(uEmitTex, ivec2(i, 0), 0);
               if (a.y <= 0.0) continue;
               float t = (a.x - P.z) / d.z;
-              if (t <= 0.0 || t > 600.0) continue;
+              // Past the fade (or, in the blurred mirror pass, past a short reach) an arch adds nothing
+              if (t <= 0.0 || camD + t > pathMax) continue;
               vec3 X = P + d * t;
               if (X.y < FLOOR_Y) continue;
               // Fold the unfolded point back into the corridor: |x| <= W, mirrored on every other copy
@@ -1305,6 +1309,8 @@ export function createMirrorGridWorld(createStreakField) {
             vec2 c = archClosestAt(X.xy, a, i, n);
             vec2 dv = X.xy - c;
             float h = length(dv) + 0.15;
+            // Far from the blade the scattered glow is negligible: skip the fog integral
+            if (h > 45.0) continue;
             float side = dot(dv, n) < 0.0 ? 1.0 : 0.3;
             float T = exp(-fogOptical(ro, X)) * farFade(X);
             acc += emitterColor(a.z) * a.y * (density(X.y) * T * side * 0.18 * asinh(14.0 / h));
@@ -1327,6 +1333,7 @@ export function createMirrorGridWorld(createStreakField) {
           vec3 X = ro + rd * t;
           vec3 C = A.xyz + u * clamp(dot(X - A.xyz, u) / uu, 0.0, 1.0);
           float h = length(X - C) + 0.15;
+          if (h > 45.0) continue;
           float T = exp(-fogOptical(ro, X)) * farFade(X);
           // Share of the glow along the ray in front of the opaque depth; as a portal plane closes in, only the
           // stretch between the camera and the plane counts, so the haze is gone by the crossing
