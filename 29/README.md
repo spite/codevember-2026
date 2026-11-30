@@ -21,10 +21,11 @@ Nine worlds, each with several compositions and palettes, so a revisit looks new
 
 ## Controls
 
-- **Start screen**: pick the quality (High, Medium or Low: full, half or quarter resolution) and the mode, then Go
+- **Start screen**: pick the quality (High: the device pixel ratio; Medium: at most 1; Low: at most 0.5) and the mode, then Go
   - **Soundtrack**: worlds and crossings follow the song
   - **On the beat**: the same worlds, plus a new look of the current world every two beats (every four in the slower
     stretches, none in the intro and outro)
+  - **Free mode**: no music and no portals: the flight stays in one world; R picks another world, N a new look of it
 - **Pointer**: parallax and banking
 - **R**: a random world and sequence (leaves the song's order)
 - **N**: a new look of the current world

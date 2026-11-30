@@ -61,14 +61,15 @@ const startPicked = new Promise((resolve) => {
   }
   const pick = {
     quality: "medium",
-    mode: q.get("mode") === "beat" ? "beat" : "song",
+    mode: ["beat", "free"].includes(q.get("mode")) ? q.get("mode") : "song",
   };
   const notes = {
-    high: "Full resolution",
-    medium: "Half resolution",
-    low: "Quarter resolution",
+    high: "Full device resolution",
+    medium: "Standard resolution",
+    low: "Half resolution",
     song: "Worlds and crossings follow the soundtrack",
-    beat: "The soundtrack's worlds, a new variation every two beats",
+    beat: "The demo experience",
+    free: "No music, no portals: R for a new world, N for a new look",
   };
   const note = el.querySelector("#pick-note");
   const sync = () => {
@@ -278,8 +279,12 @@ lastDistByWorld[ACTIVE_WORLDS[currentWorldIdx]] = currentVariation.distIdx;
 lastDistByWorld[ACTIVE_WORLDS[nextWorldIdx]] = nextVariation.distIdx;
 lastDistByWorld[ACTIVE_WORLDS[afterNextWorldIdx]] = afterNextVariation.distIdx;
 effect(() => worlds.byName.blocks?.setGlowLines(params.glowLines()));
-// Scale of the device pixel ratio: 1, 1/2 or 1/4
-effect(() => setPixelRatioScale({ high: 1, medium: 0.5, low: 0.25 }[params.quality()] ?? 1));
+// Pixel ratio: the device's on high, at most 1 on medium, at most 0.5 on low (as a scale of common's ratio, capped by ?dpr)
+effect(() => {
+  const base = Math.min(window.devicePixelRatio, parseFloat(new URLSearchParams(location.search).get("dpr")) || 2);
+  const ratio = { high: base, medium: Math.min(base, 1), low: Math.min(base, 1) * 0.5 }[params.quality()] ?? base;
+  setPixelRatioScale(ratio / base);
+});
 worlds.byName[ACTIVE_WORLDS[currentWorldIdx]].applyVariation(currentVariation);
 worlds.byName[ACTIVE_WORLDS[nextWorldIdx]].applyVariation(nextVariation);
 worlds.byName[ACTIVE_WORLDS[afterNextWorldIdx]].applyVariation(afterNextVariation);
@@ -413,6 +418,8 @@ const soundButton = addActionButton("../assets/sound.svg", "Sound", () => toggle
 addActionLink("../assets/gallery.svg", "Gallery: The Worlds Beyond the Portals", "gallery/");
 function toggleMusic() {
   music.setEnabled(!music.enabled);
+  // Free mode starts silent: turning the sound on starts the track
+  if (music.enabled && musicStarted) music.play();
   soundButton.querySelector("img").src = `../assets/${music.enabled ? "sound" : "sound-off"}.svg`;
 }
 addKey("KeyM", "toggle sound", toggleMusic);
@@ -453,7 +460,7 @@ showHint(
   "R random world · N new variation · M sound",
   "Tap {randomize} for a new world",
 );
-showSoundHint(() => !music.running);
+showSoundHint(() => !music.running && params.mode() !== "free");
 gui.show();
 
 onResize((w, h, dpr) => {
@@ -921,13 +928,20 @@ window.app = {
 };
 
 await startPicked;
+// Free mode: no music and no portals; R and N change the world
+if (params.mode() === "free") {
+  songMode = false;
+  params.portals.set(false);
+  music.setEnabled(false);
+  soundButton.querySelector("img").src = "../assets/sound-off.svg";
+}
 
 render(({ time, dt }) => {
   lastFrameTime = time;
   if (!musicStarted && worldsCompiled) {
     musicStarted = true;
     compiledAt = time;
-    music.play();
+    if (params.mode() !== "free") music.play();
   }
   stepFrame(time, dt);
   timeline.update(songClock(time), resolveCurrentWorldName(), resolveNextWorldName(), music.duration, isRunning());
