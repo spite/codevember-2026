@@ -607,7 +607,8 @@ void main() {
         float rr = length(sp.yz) / max(uRodRadius, 1e-3);
         float a = atan(sp.z, sp.y);
         float spiral = cos(6.0 * a - sp.x / max(uRodRadius, 1e-3) * 1.6 + uPieceSeed);
-        float threads = exp(-pow((rr - 0.55) / 0.16, 2.0)) * smoothstep(0.75, 0.97, spiral);
+        float rBand = (rr - 0.55) / 0.16;
+        float threads = exp(-(rBand * rBand)) * smoothstep(0.75, 0.97, spiral);
         float alpha = 1.0 - exp(-threads * 6.0 * stepLen / max(uRodRadius, 1e-3));
         swirlScatter += swirlTrans * alpha * vec3(0.96, 0.97, 0.99) * exp(-sigmaV * t);
         swirlTrans *= (1.0 - alpha * 0.7);
@@ -625,8 +626,10 @@ void main() {
         float sheet1 = sin(w.y * 6.5 + sin(w.z * 4.0 + w.x * 2.5) * 1.1);
         float sheet2 = cos(w.z * 5.5 + sin(w.x * 4.5 - w.y * 3.0) * 1.1);
         float falloff = exp(-dot(sp, sp) * 2.2);
-        float ribW = exp(-pow(sheet1 * 2.8, 2.0)) * falloff;
-        float ribD = exp(-pow(sheet2 * 3.0, 2.0)) * falloff;
+        float s1 = sheet1 * 2.8;
+        float s2 = sheet2 * 3.0;
+        float ribW = exp(-(s1 * s1)) * falloff;
+        float ribD = exp(-(s2 * s2)) * falloff;
         float dens = (ribW * 2.5 + ribD * 1.9) * stepLen;
         vec3 ribCol = mix(uColor * 0.32, vec3(0.96, 0.97, 0.99), ribW / max(ribW + ribD, 1e-4));
         vec3 localAbs = exp(-sigmaV * t);
@@ -1120,7 +1123,6 @@ export class GlassCompositeRenderer {
   }
 
   render(renderer, hdrTexture, { camera, width, height }, pieces) {
-    if (!pieces.length) return hdrTexture;
     this.ensureSize(width, height);
     const key = this.stateKey(hdrTexture, camera, width, height, pieces);
     const last = this._lastKey;
