@@ -306,9 +306,9 @@ function createSculptureMaterial({ steps = 96, field = fieldUniforms() } = {}) {
       ${sculptureFieldGLSL}
 
       // Hit state for surface().
-      vec3 hitP;
-      vec3 hitInfo;
-      float hitAlpha;
+      vec3 hitP = vec3(0.0);
+      vec3 hitInfo = vec3(0.0);
+      float hitAlpha = 0.0;
       int marchSteps = 0;
 
       void pipelineFragHit(out vec3 hitWorld, out vec3 hitLocal, out vec3 hitNormal) {
@@ -321,6 +321,7 @@ function createSculptureMaterial({ steps = 96, field = fieldUniforms() } = {}) {
         vec3 tmin = min(ta, tb), tmax = max(ta, tb);
         float tN = max(max(tmin.x, tmin.y), max(tmin.z, 0.0));
         float tF = min(min(tmax.x, tmax.y), tmax.z);
+        hitP = ro + rd * tN;
         if (tN >= tF || uGone > 0.5) discard;
 
         float hiVox = uVolDims.w / (uVolDims.y - 1.0);
@@ -419,7 +420,10 @@ function createSculptureMaterial({ steps = 96, field = fieldUniforms() } = {}) {
             t = tBest;
           }
         }
-        if (!hit && mode != 2) discard;
+        if (!hit && mode != 2) {
+          hitP = ro + rd * tBest;
+          discard;
+        }
         // Edge pixels the surface only grazes cover part of the pixel.
         hitAlpha = hit ? 1.0 : 0.5 * (1.0 - bestRatio);
 
