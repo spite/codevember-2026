@@ -62,6 +62,8 @@ const pipeline = new Pipeline(renderer, {
   giOptions: { thickness: 0.6 },
   depthOfField: { aperture: 0 },
   composite: (hdr, opts) => fog.render(hdr, opts),
+  // High-DPR screens render at most 1.25 pixels per CSS pixel and upscale temporally.
+  upscale: { maxDpr: 1.25 },
 });
 const lite = ["low", "medium"].includes(pipeline.quality);
 if (lite) pipeline.lensSamples = 64;
