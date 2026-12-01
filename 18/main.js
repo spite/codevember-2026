@@ -10,6 +10,7 @@ import { createBackdrop } from "./backdrop.js";
 import { Contraption, Cutter, FLOOR_Y } from "./contraption.js";
 import { designContraption, pick, LAYOUTS } from "./design.js";
 import { LOOKS, FINISHES, materialsFor, dress, blendStudio } from "./looks.js";
+import { glazes } from "./materials.js";
 import { Stage } from "./stage.js";
 import { Director } from "./director.js";
 import { createSound } from "./sound.js";
@@ -34,6 +35,7 @@ const defaults = {
   look: "any",
   clearance: 4,
   speed: 1,
+  glazeCoat: true,
   auto: true,
   autoTime: 15,
 };
@@ -105,6 +107,7 @@ gui.addSelect("Hero", params.hero, HEROES, { randomizable: false });
 gui.addSelect("Crossing", params.crossing, ["any", "on", "off"], { randomizable: false });
 gui.addSelect("Bob", params.bob, BOBS, { randomizable: false });
 gui.addSelect("Finish", params.finish, ["any", ...FINISHES], { randomizable: false });
+gui.addCheckbox("Glaze clearcoat", params.glazeCoat, { randomizable: false });
 gui.addSelect("Look", params.look, LOOK_NAMES, { randomizable: false });
 gui.addSlider("Clearance (mm)", params.clearance, 1, 20, 0.5, { randomizable: false });
 gui.addSlider("Speed", params.speed, 0, 2, 0.01, { randomizable: false });
@@ -385,6 +388,8 @@ function slowAt(c, t) {
 let stageState = stage.state;
 render(({ time, dt }) => {
   autoChange.update(dt);
+  const coat = params.glazeCoat() ? 1 : 0;
+  for (const m of glazes) m.clearcoat = coat;
   if (key() !== builtKey) {
     builtKey = key();
     swapTo(makeEntry());

@@ -4,10 +4,14 @@ import { shader as simplex } from "shaders/perlinSimplex3D.js";
 
 // Cast plaster or clay: a faint cloudy mottle in colour and roughness, and a fine grain in the normal, fixed to the
 // object so turning parts carry it with them.
-function plasterMaterial({ color, roughness = 0.75, mottle = 0.035, grain = 0.25, scale = 1, sheen = 0 }) {
+// Glazes, so the panel can lay a clear coat over them.
+const glazes = [];
+
+function plasterMaterial({ color, roughness = 0.75, mottle = 0.035, grain = 0.25, scale = 1, sheen = 0, coat = false }) {
   return new PipelineMaterial({
     color,
     roughness,
+    ...(coat && { clearcoat: 0 }),
     sheen,
     sheenColor: color,
     sheenRoughness: 0.6,
@@ -36,6 +40,12 @@ void surface(inout Surface s) {
   s.roughness = clamp(s.roughness + 0.06 * snoise(p * 7.0 + 3.1), 0.05, 1.0);
   float h = snoise(p * 47.0) * 0.00016;
   s.normal = normalize(mix(s.normal, bumpNormal(s.normal, h), grain));
+#ifdef PIPELINE_CLEARCOAT
+  // The glaze as glass over a softer coloured body.
+  s.clearcoat = clearcoat;
+  s.clearcoatRoughness = 0.04;
+  s.roughness = mix(s.roughness, max(s.roughness, 0.4), clearcoat);
+#endif
 }
 `,
   });
@@ -101,11 +111,13 @@ void surface(inout Surface s) {
 }
 
 function glazeMaterial({ color, roughness = 0.18 }) {
-  return plasterMaterial({ color, roughness, mottle: 0.015, grain: 0.1 });
+  const m = plasterMaterial({ color, roughness, mottle: 0.015, grain: 0.1, coat: true });
+  glazes.push(m);
+  return m;
 }
 
 function metalMaterial({ color, roughness = 0.3 }) {
   return new PipelineMaterial({ color, roughness, metalness: 1 });
 }
 
-export { plasterMaterial, glazeMaterial, metalMaterial, stoneMaterial, brassMaterial };
+export { plasterMaterial, glazeMaterial, metalMaterial, stoneMaterial, brassMaterial, glazes };
