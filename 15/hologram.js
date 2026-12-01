@@ -1033,7 +1033,10 @@ void surface(inout Surface s) {
     }
 
     // ---- 3. Outer Dark Smoked Optical Glass + Glass Wear + Optional Brushed White-Silver Frame ----
-    vec3 wT = normalize(vWorldFaceT - worldN * dot(worldN, vWorldFaceT));
+    // On a cut edge facing along the face's tangent that projection vanishes (normalize(0) is NaN): use the other one.
+    vec3 wTRaw = vWorldFaceT - worldN * dot(worldN, vWorldFaceT);
+    if (dot(wTRaw, wTRaw) < 1e-8) wTRaw = vWorldFaceB - worldN * dot(worldN, vWorldFaceB);
+    vec3 wT = normalize(wTRaw);
     vec3 wB = normalize(cross(worldN, wT));
 
     vec2 wearUv = vUv;

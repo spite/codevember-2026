@@ -54,6 +54,8 @@ const BLOOM = 0.12;
 const DEBUG_CAUSTICS = new URLSearchParams(location.search).get("debug") === "caustics";
 const glass = new Glass();
 const pipeline = new Pipeline(renderer, {
+  // High-DPR screens render at most 1.25 pixels per CSS pixel and upscale temporally.
+  upscale: { maxDpr: 1.25 },
   background: BACKGROUND,
   exposure: 1,
   bloomStrength: BLOOM,

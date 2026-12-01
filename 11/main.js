@@ -85,6 +85,8 @@ const rustTextures = load.rust.track(
 );
 
 const pipeline = new Pipeline(renderer, {
+  // High-DPR screens render at most 1.25 pixels per CSS pixel and upscale temporally.
+  upscale: { maxDpr: 1.25 },
   background: STUDIOS.bone.background,
   // Much of the geometry hides behind itself: shade only the frontmost surface.
   depthPrepass: true,

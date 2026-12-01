@@ -62,6 +62,8 @@ const capture = new URLSearchParams(location.search).has("capture");
 const load = { studio: loadingStep(1, "Lighting the studio…"), sound: loadingStep(2, "Loading sounds…"), compile: loadingStep(4, "Compiling shaders…") };
 
 const pipeline = new Pipeline(renderer, {
+  // High-DPR screens render at most 1.25 pixels per CSS pixel and upscale temporally.
+  upscale: { maxDpr: 1.25 },
   quality: lowEnd ? "low" : "auto",
   // Much of the geometry hides behind itself: shade only the frontmost surface.
   depthPrepass: true,

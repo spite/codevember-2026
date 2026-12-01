@@ -34,6 +34,8 @@ const load = { figure: loadingStep(2, "Fetching the figure…"), studio: loading
 
 const initialStyle = styleOf(defaults.style);
 const pipeline = new Pipeline(renderer, {
+  // High-DPR screens render at most 1.25 pixels per CSS pixel and upscale temporally.
+  upscale: { maxDpr: 1.25 },
   background: initialStyle.background,
   exposure: initialStyle.exposure,
   bloomStrength: 0.1,

@@ -18,6 +18,8 @@ import { Easings } from "easings";
 const load = { studio: loadingStep(1, "Lighting the studio…"), compile: loadingStep(2, "Compiling shaders…"), sculpture: loadingStep(5, "Sculpting the porcelain…") };
 
 const pipeline = new Pipeline(renderer, {
+  // High-DPR screens render at most 1.25 pixels per CSS pixel and upscale temporally.
+  upscale: { maxDpr: 1.25 },
   background: 0xd6d3cd,
   // Much of the geometry hides behind itself: shade only the frontmost surface.
   depthPrepass: true,

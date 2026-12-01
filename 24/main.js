@@ -78,6 +78,8 @@ const load = {
 
 const initBackdrop = BACKDROPS[params.backdrop()] || BACKDROPS["Warm plaster"];
 const pipeline = new Pipeline(renderer, {
+  // High-DPR screens render at most 1.25 pixels per CSS pixel and upscale temporally.
+  upscale: { maxDpr: 1.25 },
   background: initBackdrop.bg,
   exposure: 1.06,
   bloomStrength: 0.025,

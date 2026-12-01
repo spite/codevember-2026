@@ -54,6 +54,8 @@ const load = { studio: loadingStep(1, "Lighting the studio…"), sound: loadingS
 
 let volume;
 const pipeline = new Pipeline(renderer, {
+  // High-DPR screens render at most 1.25 pixels per CSS pixel and upscale temporally.
+  upscale: { maxDpr: 1.25 },
   background: 0xcdc8c3,
   exposure: 1,
   bloomStrength: 0.03,

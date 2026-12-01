@@ -64,6 +64,8 @@ const load = {
 const glassCase = new GlassCasePass();
 
 const pipeline = new Pipeline(renderer, {
+  // High-DPR screens render at most 1.25 pixels per CSS pixel and upscale temporally.
+  upscale: { maxDpr: 1.25 },
   background: "#000000",
   exposure: 1.0,
   contrast: 1.08,

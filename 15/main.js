@@ -68,6 +68,8 @@ const load = {
 };
 
 const pipeline = new Pipeline(renderer, {
+  // High-DPR screens render at most 1.25 pixels per CSS pixel and upscale temporally.
+  upscale: { maxDpr: 1.25 },
   background: BACKGROUND,
   exposure: 1,
   bloomStrength: 0.3,
@@ -856,6 +858,8 @@ render(({ time, dt }) => {
   u.uPortalSpan.value = 3.2;
   // Screen units per unit of distance across the view, at unit depth.
   const tanHalf = Math.tan(MathUtils.degToRad(camera.fov) / 2);
+  // Upscaled, the card draws at the pipeline's render size, not the canvas's.
+  if (pipeline.upscale) u.uScreen.value.set(pipeline.width, pipeline.height);
   u.uProj.value.set(1 / (2 * tanHalf * camera.aspect), 1 / (2 * tanHalf));
   u.tunnelPixelAngle.value = (2 * tanHalf) / u.uScreen.value.y;
   u.uLambda0.value = params.colour();

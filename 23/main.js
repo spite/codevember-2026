@@ -104,6 +104,8 @@ const load = {
 };
 
 const pipeline = new Pipeline(renderer, {
+  // High-DPR screens render at most 1.25 pixels per CSS pixel and upscale temporally.
+  upscale: { maxDpr: 1.25 },
   background: BACKDROPS[params.backdrop()],
   exposure: 1.0,
   bloomStrength: 0.30,

@@ -55,6 +55,8 @@ const OCCLUDER_BODY = 0.75;
 const touch = matchMedia("(pointer: coarse)").matches;
 
 const pipeline = new Pipeline(renderer, {
+  // High-DPR screens render at most 1.25 pixels per CSS pixel and upscale temporally.
+  upscale: { maxDpr: 1.25 },
   background: SETS.Light.color,
   exposure: SETS.Light.exposure,
   bloomStrength: 0.015,

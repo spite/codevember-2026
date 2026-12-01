@@ -117,6 +117,8 @@ const touch = matchMedia("(pointer: coarse)").matches;
 const load = { studio: loadingStep(1, "Lighting the studio…"), compile: loadingStep(3, "Compiling shaders…"), trace: loadingStep(5, "Compiling the mirrors…") };
 
 const pipeline = new Pipeline(renderer, {
+  // High-DPR screens render at most 1.25 pixels per CSS pixel and upscale temporally.
+  upscale: { maxDpr: 1.25 },
   background: 0x070808,
   exposure: 1.0,
   bloomStrength: 0.07,
