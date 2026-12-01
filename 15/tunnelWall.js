@@ -298,10 +298,11 @@ vec3 tunnelWall(float style, float a, float s, float d, float blur, float da, fl
     col = tint * lines * (1.6 + 2.4 * sweep) * major + vec3(0.012, 0.0, 0.025) + tint * sweep * 0.05;
   }
   // Pulses of light racing toward the card, faster than the wall (on their own beat, without music).
-  float wave = fract(s / 60.0 + tunnelTime * 0.45);
-  float pulse = exp(-pow((wave - 0.5) * 20.0, 2.0)) * tunnelAutoPulse;
+  float wave = (fract(s / 60.0 + tunnelTime * 0.45) - 0.5) * 20.0;
+  float pulse = exp(-(wave * wave)) * tunnelAutoPulse;
   // With music: each kick flashes the walls and sends a ring of light away down the tunnel.
-  float ring = exp(-pow((s - tunnelWaveS) / 2.5, 2.0)) * tunnelWaveAmp;
+  float ringD = (s - tunnelWaveS) / 2.5;
+  float ring = exp(-(ringD * ringD)) * tunnelWaveAmp;
   col *= (1.0 + 1.6 * pulse + 2.2 * ring + 0.7 * tunnelKick) * tunnelGain;
   // Down the tunnel (and back up it, behind the card) it fades into a coloured haze.
   vec3 haze = style == 0.0 ? vec3(0.5, 0.08, 0.2) : style == 1.0 ? vec3(0.15, 0.08, 0.5) : style == 2.0 ? vec3(0.25, 0.08, 0.45) : style == 4.0 ? vec3(0.4, 0.05, 0.15) : style == 5.0 ? vec3(0.4, 0.15, 0.35) : style == 6.0 ? vec3(0.1, 0.15, 0.5) : vec3(0.45, 0.06, 0.35);
