@@ -458,8 +458,8 @@ function trilinear(vals, N, fx, fy, fz, g) {
   return xy0 + (xy1 - xy0) * tz;
 }
 
-// Ash origins (x, y, z, depth) and props (size, buoyancy, spinSeed, rand): a third on the crust, the rest inside.
-// Fine dust is packed after the other grains (from bigCount on), so it can draw as a lighter mesh.
+// Ash origins (x, y, z, depth) and props (size, buoyancy, spinSeed, rand): an eighth on the crust, the rest through the volume.
+// Packed by mesh: crumbs and chunks, then small grains (from crumbCount on), then fine dust (from bigCount on).
 function sampleVolumeParticles(vals, G, o, step, count, rng) {
   const insideCells = [];
   const surfaceCells = [];
@@ -487,10 +487,12 @@ function sampleVolumeParticles(vals, G, o, step, count, rng) {
   const props = new Float32Array(count * 4);
   const hasInside = insideCells.length > 0;
   const hasSurface = surfaceCells.length > 0;
-  const surfaceShare = hasInside ? 0.32 : 1.0;
+  // Few on the crust, so the loose dust doesn't hold the piece's outline as a shell.
+  const surfaceShare = hasInside ? 0.12 : 1.0;
   const inv = 1 / step;
   const g = [0, 0, 0];
-  const dust = new Uint8Array(count);
+  // 0 crumb or chunk, 1 small grain, 2 fine dust.
+  const kind = new Uint8Array(count);
 
   for (let i = 0; i < count; i++) {
     const wantSurface = hasSurface && (rng() < surfaceShare || !hasInside);
@@ -528,17 +530,18 @@ function sampleVolumeParticles(vals, G, o, step, count, rng) {
     origins[i4 + 2] = o[2] + fz * step;
     origins[i4 + 3] = Math.min(1.0, depth * 3.5);
 
-    // 58% fine dust, 30% small grains, 10% crumbs, 2% chunks; sizes skewed toward the fine end of each class.
+    // 72% fine dust, 21% small grains, 6% crumbs, 1% chunks; sizes skewed toward the fine end of each class.
     const rClass = rng();
     let size, buoyancy;
-    if (rClass < 0.58) {
-      dust[i] = 1;
+    if (rClass < 0.72) {
+      kind[i] = 2;
       size = 0.08 + Math.pow(rng(), 1.4) * 0.18;
       buoyancy = 0.95 + rng() * 0.4;
-    } else if (rClass < 0.88) {
+    } else if (rClass < 0.93) {
+      kind[i] = 1;
       size = 0.24 + Math.pow(rng(), 1.3) * 0.27;
       buoyancy = 0.6 + rng() * 0.35;
-    } else if (rClass < 0.98) {
+    } else if (rClass < 0.99) {
       size = 0.5 + Math.pow(rng(), 1.4) * 0.5;
       buoyancy = 0.3 + rng() * 0.3;
     } else {
@@ -552,14 +555,17 @@ function sampleVolumeParticles(vals, G, o, step, count, rng) {
   }
   const sortedOrigins = new Float32Array(count * 4);
   const sortedProps = new Float32Array(count * 4);
-  let bigCount = 0;
-  for (let i = 0; i < count; i++) bigCount += 1 - dust[i];
-  for (let i = 0, big = 0, fine = bigCount; i < count; i++) {
-    const to = (dust[i] ? fine++ : big++) * 4;
+  const counts = [0, 0, 0];
+  for (let i = 0; i < count; i++) counts[kind[i]]++;
+  const crumbCount = counts[0];
+  const bigCount = counts[0] + counts[1];
+  const next = [0, crumbCount, bigCount];
+  for (let i = 0; i < count; i++) {
+    const to = next[kind[i]]++ * 4;
     sortedOrigins.set(origins.subarray(i * 4, i * 4 + 4), to);
     sortedProps.set(props.subarray(i * 4, i * 4 + 4), to);
   }
-  return { origins: sortedOrigins, props: sortedProps, bigCount };
+  return { origins: sortedOrigins, props: sortedProps, crumbCount, bigCount };
 }
 
 // Lowest point of a piece: it hovers 0.42 over the floor (sculpture.js FLOOR_Y = -1.06).
@@ -593,10 +599,10 @@ function buildShapeData({ name, key, G, count, probeRes = 48 }, progress = () =>
   const boundaryInside = probeInside + countBoundaryInside(vals, G);
   progress(0.75);
 
-  const { origins, props, bigCount } = sampleVolumeParticles(vals, G, o, step, count, rng);
+  const { origins, props, crumbCount, bigCount } = sampleVolumeParticles(vals, G, o, step, count, rng);
   progress(0.85);
   const surface = (x, y, z) => sdf(x, y - yOffset, z);
-  return { vals, surface, dropped, o, center, bound, seedOffset, rotationY, origins, props, bigCount, boundaryInside };
+  return { vals, surface, dropped, o, center, bound, seedOffset, rotationY, origins, props, crumbCount, bigCount, boundaryInside };
 }
 
 export { SHAPE_NAMES, makeShapeSDF, buildShapeData };

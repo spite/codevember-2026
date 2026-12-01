@@ -2,16 +2,16 @@
 
 November 30, 2026 · Prompt: *Dissolve*
 
-A carved sculpture floats over a studio floor, dries out and crumbles into dry ash. A front moves through its volume:
-ahead of it the surface bleaches, goes chalky and opens into fine craquelure; behind it the piece breaks into grains
-and dust that the wind carries downwind, where they settle into a heap on the floor. About every other piece is
+A carved sculpture floats over a studio floor and burns away into fluffy ash. A burn spreads through its volume in
+ragged fingers: a narrow dry ring runs ahead of it, and behind it the surface recedes steadily into soft ash that comes
+off as fine dust. The wind carries the dust downwind, where the heavier crumbs settle into a heap on the floor. About every other piece is
 confetti: plain outside, but behind a thin shell it is packed with coloured paper, so the cut face turns colourful and
 the heap becomes a drift of paper chips. Then a gust sweeps the heap away and the next piece fades in.
 
 ## Controls
 
-- **Move the mouse over the shape** (desktop): dissolve it under the cursor; over the floor, stir up the settled ash
-- **Drag your finger across the shape** (touch): dissolve it; a drag that starts off the shape orbits
+- **Move the mouse over the shape** (desktop): light it under the cursor; the burn spreads from there until the piece is gone. Over the floor, stir up the settled ash
+- **Drag your finger across the shape** (touch): light it; a drag that starts off the shape orbits
 - **Drag** / **scroll**: orbit and zoom
 - **G**: a gust of wind
 - **D**: replay the dissolve (an intact piece starts at once; otherwise the heap is swept and the same piece comes back)
@@ -23,7 +23,7 @@ the heap becomes a drift of paper chips. Then a gust sweeps the heap away and th
 
 - **Shapes**: eight SDF sculptures: `gyroid` (a perforated gyroid shell), `knot` (a trefoil that swells on its
   lobes), `arch` (a groin-vaulted pavilion with an oculus), `vessel` (a fluted amphora), `toroid` (a twisted ribbon on
-  a saddle), `coral` (a branching colony) and `crystal` (quartz points on a matrix rock, which always crumbles from the
+  a saddle), `coral` (a branching colony) and `crystal` (quartz points on a matrix rock, which always burns from the
   top down so its flakes cascade over it), and `suzanne` (Blender's monkey from the shared baked 96³ SDF, turned to
   face the camera).
 - **Materials**: `alabaster`, `obsidian`, `terracotta`, `bronze`, `porcelain`, `basalt`, each with its own veins, its
@@ -48,19 +48,19 @@ drying. Panel edits apply at once.
 
 ## Notable
 
-- The erosion runs in a worker on a coarse 48³ signed distance grid (the same on every tier, so a piece dissolves
-  alike everywhere), uploaded as a 3D texture that the sculpture, the grains and the wind all read. There is no mesh:
-  the piece is raymarched inside its bounding box. The untouched shape is its exact SDF baked once per piece into an
-  R16F 3D texture (64³, 96³, 128³ or 160³ by tier, exact in a band round the surface); the erosion carves it chip by
-  chip, each chip breaking out whole to a scooped floor once the erosion at its centre passes its own threshold, so
-  broken faces meet the intact surface and each other in sharp stepped edges, with no seam between two surfaces. The
-  march refines its hit by bisection and a secant step, uses alpha to coverage on silhouettes, starts from the prepass
-  depth in the main pass, and writes its depth in every pipeline pass (`fragmentHit`), so shadows, AO/GI and velocity
-  see the true surface.
-- The front's timing per voxel mixes the dissolve mode, noise and a support bias (tips before what holds them up),
-  normalised by the solid's mass so the piece is eaten at an even rate, and broken into chunks a few voxels across.
-  Pieces it cuts loose dry at once and crumble from their open faces inward, and walls thinner than about two voxels
-  crumble once the erosion reaches them, so nothing floats free and no paper-thin shell is left standing.
+- The burn runs in a worker on a coarse 48³ signed distance grid (the same on every tier, so a piece dissolves alike
+  everywhere), uploaded as a 3D texture that the sculpture, the grains and the wind all read. There is no mesh: the
+  piece is raymarched inside its bounding box. The untouched shape is its exact SDF baked once per piece into an R16F
+  3D texture (64³, 96³, 128³ or 160³ by tier, exact in a band round the surface); the burn depth from the coarse grid
+  is added to it, held back by a two-octave noise so the edge is ragged. The march refines its hit by bisection and a
+  secant step, uses alpha to coverage on silhouettes, starts from the prepass depth in the main pass, and writes its
+  depth in every pipeline pass (`fragmentHit`), so shadows, AO/GI and velocity see the true surface.
+- Every node has the time the burn reaches it. Lit nodes pass it on to their 18 neighbours as a shortest-path
+  relaxation over 8³ bricks, at a speed set by noise, so the burn grows in fingers rather than as a sphere. The cursor
+  lights a spot round its hit; the dissolve mode's front (its direction, noise and a support bias so tips go before
+  what holds them up, normalised by the solid's mass) lights whatever the spread hasn't reached by its turn, so a piece
+  always finishes in about ten seconds. Once lit, a node dries over a third of a second and then burns inward at a
+  steady, noise-varied rate. Pieces the burn cuts loose are lit from their open faces inward, so nothing floats free.
 - The wind is the shared `SmokeGrid` solver on a grid over the floor, with the spinning live volume as its
   obstacle: advection, a prevailing wind with a boundary layer and unsteady shear at the inflow, vorticity
   confinement, and a Jacobi pressure solve, so the air wraps around the piece and pours through its holes.
@@ -68,8 +68,11 @@ drying. Panel edits apply at once.
   splat into a 128² deposit map on the floor; grains on the heap slide down slopes past the angle of repose, so the
   heap grows as a real drift.
 - A half-resolution haze marches the wind grid's dust density along each ray and is composited by depth.
-- The fine dust is drawn as its own light mesh of octahedra without shadows, and no grain is simulated or drawn until
-  the piece starts to erode.
+- A grain is drawn only once it comes loose, growing in as it leaves the surface, so no grain marks where the surface
+  was; most start through the volume rather than at the crust, so the loose dust doesn't keep the piece's outline.
+  Fine dust puffs up, rolls in eddies and streams off downwind. Crumbs and chunks are icosahedra; the small grains and
+  fine dust, a pixel or two across, are octahedra, the dust without shadows. No grain is simulated or drawn until the
+  piece starts to burn.
 - Render scale is capped per tier (1.5 device pixels per CSS pixel on high, 1.25 medium, 1 low) and steps down further
   while frames run slower than about 45 fps; `?capture`, `?size`, `?w` and `?dpr` keep a fixed resolution.
 - Sound is driven by the simulation: how many grains come loose and land each second is counted on the GPU and read

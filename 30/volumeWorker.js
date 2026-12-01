@@ -21,9 +21,17 @@ let noiseChunk = null;
 let noiseJit = null;
 let restLabel = null;
 let restCoreLabel = null;
-// Scene-speed time at which each cut-off node starts to crumble (Infinity: not cut off).
+// Scene-speed time at which each cut-off node is lit (Infinity: not cut off).
 let doomAt = null;
 let doomDist = null;
+// Scene-speed time at which each node catches (Infinity: not reached yet); the front spreads from every lit node.
+let igniteAt = null;
+// Time the front takes to cross one node, by its noise, so the burn grows in fingers rather than a sphere.
+let spreadCost = null;
+// Per brick: whether its ignition times need relaxing, and the earliest of them.
+let relaxDirty = null;
+let relaxNext = null;
+let brickMinT = null;
 let clock = 0;
 // Distance through the original solid from its piece's core, 0 (core) .. 1 (farthest tip).
 let reach = null;
@@ -250,6 +258,8 @@ function initVolume(msg, data, progress) {
   queue = new Int32Array(N3);
   doomAt = new Float32Array(N3).fill(Infinity);
   doomDist = new Int32Array(N3);
+  igniteAt = new Float32Array(N3).fill(Infinity);
+  spreadCost = new Float32Array(N3);
   clock = 0;
   restLabel = new Int32Array(N3);
   const rest = labelSolid(origSdf);
@@ -281,6 +291,12 @@ function initVolume(msg, data, progress) {
     if ((z & 7) === 7) progress((z + 1) / G);
   }
   measureSolid(step);
+  neighbourTable();
+  const nInv = 1 / (noiseRange[1] - noiseRange[0]);
+  for (let i = 0; i < N3; i++) {
+    const m = clamp((noiseMed[i] - noiseRange[0]) * nInv, 0, 1);
+    spreadCost[i] = step / (SPREAD * (0.35 + 1.3 * m * m) * (0.8 + 0.4 * noiseChunk[i]));
+  }
   initBricks();
   progress(1);
   return bakeOrig(data.surface, msg.hiRes, data.dropped);
@@ -386,6 +402,9 @@ function initBricks() {
   brickLo = new Int32Array(NB3 * 3);
   // nMed min, nJit min, reach max
   brickStat = new Float32Array(NB3 * 3);
+  relaxDirty = new Uint8Array(NB3);
+  relaxNext = new Uint8Array(NB3);
+  brickMinT = new Float32Array(NB3).fill(Infinity);
   touchedCount = -1;
   thrKey.mode = -1;
   packOrig = true;
@@ -445,9 +464,88 @@ function brickFrontMax(b, dissolve, step) {
   return dissolve - (0.08 + 0.87 * thrMin);
 }
 
-function markBrick(i) {
+// Spread speed of the burn in local units per second at speed 1, before its noise (0.35 .. 1.65).
+const SPREAD = 0.12;
+// Nodes the burn can reach: the solid and the first layer outside it.
+const spreadBand = () => (2 * bound) / (G - 1);
+
+function brickOf(i) {
   const x = i % G, y = ((i / G) | 0) % G, z = (i / (G * G)) | 0;
-  const b = ((x / BRICK) | 0) + NB * (((y / BRICK) | 0) + NB * ((z / BRICK) | 0));
+  return ((x / BRICK) | 0) + NB * (((y / BRICK) | 0) + NB * ((z / BRICK) | 0));
+}
+
+// Lights node i at time t (if that is sooner) and queues its brick for the spread.
+function ignite(i, t) {
+  if (t >= igniteAt[i]) return;
+  igniteAt[i] = t;
+  const b = brickOf(i);
+  relaxDirty[b] = 1;
+  if (t < brickMinT[b]) brickMinT[b] = t;
+  brickActive[b] = 1;
+}
+
+// The 18 face and edge neighbours, with their distances in nodes.
+const NB_OFF = [];
+const NB_W = [];
+function neighbourTable() {
+  NB_OFF.length = NB_W.length = 0;
+  for (let dz = -1; dz <= 1; dz++)
+    for (let dy = -1; dy <= 1; dy++)
+      for (let dx = -1; dx <= 1; dx++) {
+        const n = Math.abs(dx) + Math.abs(dy) + Math.abs(dz);
+        if (n === 0 || n === 3) continue;
+        NB_OFF.push(dx + G * (dy + G * dz));
+        NB_W.push(n === 1 ? 1 : Math.SQRT2);
+      }
+}
+
+// Spreads ignition times (a shortest-path relaxation over the queued bricks); each pass reaches at least one brick on.
+function relaxSpread(passes) {
+  const band = spreadBand();
+  const nOff = NB_OFF.length;
+  for (let pass = 0; pass < passes; pass++) {
+    let any = false;
+    for (let b = 0; b < relaxDirty.length; b++) {
+      if (!relaxDirty[b]) continue;
+      relaxDirty[b] = 0;
+      any = true;
+      const bx0 = Math.max(1, brickLo[b * 3]), by0 = Math.max(1, brickLo[b * 3 + 1]), bz0 = Math.max(1, brickLo[b * 3 + 2]);
+      const bx1 = Math.min(G - 1, brickLo[b * 3] + BRICK), by1 = Math.min(G - 1, brickLo[b * 3 + 1] + BRICK), bz1 = Math.min(G - 1, brickLo[b * 3 + 2] + BRICK);
+      let lowered = false;
+      let minT = brickMinT[b];
+      for (let z = bz0; z < bz1; z++)
+        for (let y = by0; y < by1; y++)
+          for (let x = bx0, i = bx0 + G * (y + G * z); x < bx1; x++, i++) {
+            if (origSdf[i] >= band) continue;
+            const t0 = igniteAt[i];
+            if (t0 <= clock) continue;
+            const c = spreadCost[i];
+            let t = t0;
+            for (let k = 0; k < nOff; k++) {
+              const v = igniteAt[i + NB_OFF[k]] + NB_W[k] * c;
+              if (v < t) t = v;
+            }
+            if (t < t0 - 1e-5) {
+              igniteAt[i] = t;
+              lowered = true;
+              if (t < minT) minT = t;
+            }
+          }
+      brickMinT[b] = minT;
+      if (!lowered) continue;
+      const cx = (brickLo[b * 3] / BRICK) | 0, cy = (brickLo[b * 3 + 1] / BRICK) | 0, cz = (brickLo[b * 3 + 2] / BRICK) | 0;
+      for (let dz = -1; dz <= 1; dz++) for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
+        const X = cx + dx, Y = cy + dy, Z = cz + dz;
+        if (X >= 0 && X < NB && Y >= 0 && Y < NB && Z >= 0 && Z < NB) relaxNext[X + NB * (Y + NB * Z)] = 1;
+      }
+    }
+    for (let b = 0; b < relaxNext.length; b++) if (relaxNext[b]) { relaxDirty[b] = 1; relaxNext[b] = 0; }
+    if (!any) break;
+  }
+}
+
+function markBrick(i) {
+  const b = brickOf(i);
   brickActive[b] = 1;
   brickDirty[b] = 1;
 }
@@ -515,6 +613,9 @@ function resetVolume() {
   ashAmt.fill(0);
   dustBurst.fill(0);
   doomAt.fill(Infinity);
+  igniteAt.fill(Infinity);
+  relaxDirty.fill(0);
+  brickMinT.fill(Infinity);
   clock = 0;
   nextDoom = 0;
   brickActive.fill(0);
@@ -599,11 +700,11 @@ function labelSolid(field, thr = 0) {
   return { sizes, seeds };
 }
 
-// Pieces the front cuts loose crumble at once; the largest live part of each original piece is kept.
+// Pieces the front cuts loose burn away from their open faces; the largest live part of each original piece is kept.
 function doomIslands() {
   const { sizes, seeds } = labelSolid(liveSdf);
   const N3 = G * G * G;
-  // The last of the piece goes all at once, so no remnant is left hanging on its own (main.js SOLID_GONE).
+  // The last scraps go together, so no remnant is left hanging on its own (main.js SOLID_GONE).
   if (sizes.reduce((a, b) => a + b, 0) < origSolid * FINAL_SHARE) {
     const list = [];
     // With the nodes just outside it, which carry the fine bake's features thinner than the grid.
@@ -630,7 +731,7 @@ function doomIslands() {
 // Reach below which a node belongs to its piece's core, and the share of the solid a coreless remnant can keep.
 const CORE_REACH = 0.12;
 const REMNANT = 0.15;
-const FINAL_SHARE = 0.3;
+const FINAL_SHARE = 0.04;
 const OUTSIDE_FEATURE = 0.2;
 
 const coreThreshold = () => (-0.3 * (2 * bound)) / (G - 1);
@@ -678,10 +779,10 @@ function doomSliverIslands() {
 }
 
 // Seconds (at speed 1) over which a cut-off piece starts crumbling, plus up to DOOM_SPREAD_BIG for a large one.
-const DOOM_SPREAD = 0.3;
-const DOOM_SPREAD_BIG = 0.2;
+const DOOM_SPREAD = 0.8;
+const DOOM_SPREAD_BIG = 0.8;
 
-// Schedules cut-off nodes to crumble from their open surface inwards and in the front's own order.
+// Schedules cut-off nodes to burn from their open surface inwards and in the front's own order.
 function staggerDoom(list) {
   const n = list.length;
   if (n === 0) return;
@@ -738,8 +839,10 @@ function staggerDoom(list) {
   for (let k = 0; k < n; k++) {
     const d = doomDist[list[k]];
     const depth = hi > 0 && d > 0 ? d / hi : 0;
-    doomAt[list[k]] = clock + spread * ((1 - alongShare) * depth + alongShare * (along[k] - aLo) * invA);
+    const alongT = invA > 0 ? (along[k] - aLo) * invA : 0;
+    doomAt[list[k]] = clock + spread * ((1 - alongShare) * depth + alongShare * alongT);
     markBrick(list[k]);
+    ignite(list[k], doomAt[list[k]]);
   }
   // The open nodes around them go too, so a piece thinner than a voxel goes with them.
   for (let k = 0; k < n; k++) {
@@ -752,7 +855,10 @@ function staggerDoom(list) {
         for (let dx = -1; dx <= 1; dx++) {
           if (x + dx < 0 || x + dx >= G) continue;
           const j = i + dx + dy * sY + dz * sZ;
-          if (liveSdf[j] >= 0 && doomAt[j] === Infinity) doomAt[j] = doomAt[i];
+          if (liveSdf[j] >= 0 && doomAt[j] === Infinity) {
+            doomAt[j] = doomAt[i];
+            if (origSdf[j] < spreadBand()) ignite(j, doomAt[i]);
+          }
         }
       }
     }
@@ -763,16 +869,19 @@ function staggerDoom(list) {
 const MAX_SUB_DT = 0.04;
 let lastSubSteps = 1;
 const DOOM_EVERY = 0.1;
-// Depth in local units a wall's thickest node must reach to hold (0.8 voxel at G = 48), and the crumble speed of one that doesn't.
-const THIN_WALL = 0.048;
-const THIN_RATE = 0.35;
 // Dissolve units by which drying runs ahead of carving (about 3 s at speed 1).
 const DRY_LEAD = 0.3;
 // Ash level the dry band reaches before the front arrives.
 const DRY_ASH = 0.34;
-// Carve speed of the front in local units per second at speed 1.
-const CARVE_RATE = 0.3;
 const MAX_SUBSTEPS = 12;
+// Seconds (at speed 1) the dry halo runs ahead of the burn, and over which a lit node turns fully to ash.
+const ASH_LEAD = 0.35;
+const ASH_BURN = 0.35;
+// Burn speed into the solid once lit, local units per second at speed 1 (times its carve noise).
+const BURN_RATE = 0.45;
+// Radius of the brush's spot as a share of the brush size, and its delay per unit from the hit.
+const BRUSH_SPOT = 0.4;
+const BRUSH_DELAY = 0.6;
 
 // Sub-steps the dt accumulated since the last step; returns whether anything changed.
 function stepAccumulated(p) {
@@ -799,6 +908,7 @@ function stepErosion(p, subDt, dissolve) {
   const eikonalBlend = clamp(dt * 9.0, 0, 0.32);
   const ashBlend = clamp(dt * 6.5, 0, 1.0);
   const finishPush = p.autoErode ? smoothstep(0.94, 1.0, dissolve) : 0;
+  const band = spreadBand();
 
   const wLen = Math.hypot(p.bwX, p.bwY, p.bwZ) || 1;
   const wx = p.bwX / wLen;
@@ -824,6 +934,8 @@ function stepErosion(p, subDt, dissolve) {
     fillThresholdCache(step);
   }
 
+  relaxSpread(3);
+
   // Cursor ray hit on the live surface.
   let hit = null;
   if (p.rayActive && p.brushSpeed > 0.005 && dt > 0) {
@@ -839,7 +951,7 @@ function stepErosion(p, subDt, dissolve) {
   for (let bIdx = 0; bIdx < NB3; bIdx++) {
     const bx0 = brickLo[bIdx * 3], by0 = brickLo[bIdx * 3 + 1], bz0 = brickLo[bIdx * 3 + 2];
     const bx1 = Math.min(G, bx0 + BRICK), by1 = Math.min(G, by0 + BRICK), bz1 = Math.min(G, bz0 + BRICK);
-    if (mayskip && brickFrontMax(bIdx, dissolve, step) < -DRY_LEAD - 0.005) {
+    if (mayskip && brickMinT[bIdx] > clock + ASH_LEAD && brickFrontMax(bIdx, dissolve, step) < -DRY_LEAD - 0.005) {
       // Dormant unless it or a neighbour has been touched (thin walls look across brick faces).
       let near = false;
       const cx = bx0 / BRICK, cy = by0 / BRICK, cz = bz0 / BRICK;
@@ -900,34 +1012,13 @@ function stepErosion(p, subDt, dissolve) {
         // Dissolve level past this voxel's turn: the front reaches it between dissolve 0.08 and 0.95.
         const b = dissolve - (0.08 + 0.87 * threshold);
 
-        // Damped Eikonal re-distancing, only near the front or a brushed spot so the untouched piece holds its shape.
-        const eikTarget = maxNb - step * 1.02;
-        if (eikTarget > d && dt > 0 && (b > 0 || a > 0.5 || burst > 0.01)) {
-          d += (eikTarget - d) * eikonalBlend;
-        }
-
-        const exposed = smoothstep(-0.28, 0.04, Math.max(d, maxNb));
-
-        if (p.autoErode && dt > 0) {
-          if (b > -DRY_LEAD) {
-            const dry = DRY_ASH * smoothstep(-DRY_LEAD, 0, b) * smoothstep(0, 0.04, dissolve) * exposed;
-            if (dry > a) a += (dry - a) * ashBlend;
-          }
-          if (b > 0 && exposed > 0.005) {
-            const crumble = smoothstep(0, 0.03, b) * exposed;
-            a += (1 - a) * clamp(dt * 2.2 * crumble, 0, 1);
-            if (b > 0.012) {
-              const frontDrive = smoothstep(0.012, 0.2, b);
-              const rate = CARVE_RATE * (0.55 + 0.9 * frontDrive) * p.speed * carveNoise * exposed;
-              d += rate * dt;
-              a = Math.min(1.0, a + rate * dt * 2.0);
-            }
-          }
-          if (finishPush > 0) {
-            d += finishPush * 0.55 * p.speed * dt;
-            a = Math.min(1.0, a + finishPush * 1.8 * dt);
-          }
-        } else if (!p.autoErode) {
+        if (p.autoErode) {
+          // The global front lights whatever the spread hasn't reached by its turn, so every piece finishes in time.
+          if (b > 0 && igniteAt[i] > clock && o < band) ignite(i, clock);
+        } else {
+          // Manual dissolve: the slider's cut, re-distanced near it.
+          const eikTarget = maxNb - step * 1.02;
+          if (eikTarget > d && dt > 0 && (b > 0 || a > 0.5 || burst > 0.01)) d += (eikTarget - d) * eikonalBlend;
           const targetCut = o + Math.max(0, b - 0.012) * 3.6 + smoothstep(0.94, 1.0, dissolve) * 0.6;
           if (targetCut > d) d = targetCut;
           const surf = smoothstep(-0.28, 0.02, Math.max(d, maxNb));
@@ -935,28 +1026,25 @@ function stepErosion(p, subDt, dissolve) {
           if (dryManual > a) a = dryManual;
         }
 
-        // A wall with no thick material around it (a sheet about two voxels thin or less) crumbles away once eroded,
-        // or once erosion reaches it from beside or below (an intact shell over a hollow).
-        if (
-          d < 0 && dt > 0 && Math.min(n0, n1, n2, n3, n4, n5) > -THIN_WALL &&
-          (d > o + 1e-4 || n0 > origSdf[i + xLo] + 1e-4 || n1 > origSdf[i + xHi] + 1e-4 || n2 > origSdf[i + yLo] + 1e-4 ||
-            n3 > origSdf[i + yHi] + 1e-4 || n4 > origSdf[i + zLo] + 1e-4 || n5 > origSdf[i + zHi] + 1e-4)
-        ) {
-          d += THIN_RATE * (0.6 + 0.8 * chunk) * p.speed * dt;
-          a = Math.min(1, a + 3 * dt);
-        }
-
-        const doom = doomAt[i];
-        if (doom !== Infinity && dt > 0) {
-          // A cut-off piece dries at once, then crumbles quickly from its surface in.
-          if (a < DRY_ASH) a += (DRY_ASH - a) * ashBlend;
-          if (doom <= clock && d < 0.3) {
-            d += (1.3 + 3.5 * Math.max(0, -d)) * p.speed * dt;
-            a = Math.min(1, a + 4 * dt);
+        // Lit nodes: a dry halo ahead of the burn, then the surface recedes steadily into ash.
+        const lit = igniteAt[i];
+        if (lit !== Infinity && dt > 0) {
+          const since = clock - lit;
+          if (since > -ASH_LEAD) {
+            const target = DRY_ASH * smoothstep(-ASH_LEAD, 0, since) + (1 - DRY_ASH) * smoothstep(0, ASH_BURN, since);
+            if (target > a) a += (target - a) * ashBlend;
+          }
+          if (since > 0) {
+            const cut = Math.min(0.46, o + since * BURN_RATE * carveNoise);
+            if (cut > d) d = cut;
           }
         }
+        if (p.autoErode && finishPush > 0 && dt > 0) {
+          d += finishPush * 0.55 * p.speed * dt;
+          a = Math.min(1.0, a + finishPush * 1.8 * dt);
+        }
 
-        // Cursor dusting around the surface hit.
+        // The brush lights a spot round its hit, which then spreads; it also throws the grains there.
         if (hit) {
           const dx = px - hit[0];
           const dy = py - hit[1];
@@ -964,12 +1052,10 @@ function stepErosion(p, subDt, dissolve) {
           const dist2 = dx * dx + dy * dy + dz * dz;
           if (dist2 < brushLim2) {
             const dist = Math.sqrt(dist2);
+            const spot = p.brushRadius * BRUSH_SPOT;
+            if (dist < spot && o < band) ignite(i, clock + dist * BRUSH_DELAY);
             const falloff = smoothstep(p.brushRadius * 1.35, 0, dist);
-            const brushSurface = smoothstep(-0.34, 0.04, Math.max(d, maxNb));
-            const brushPower = falloff * brushSurface * (0.5 + 0.95 * nMed) * Math.min(2.2, p.brushSpeed);
-            d += brushPower * 0.9 * dt;
-            a = Math.min(1.0, a + falloff * 3.5 * dt);
-            const bImp = falloff * Math.min(1.5, p.brushSpeed);
+            const bImp = falloff * Math.min(1.5, p.brushSpeed) * smoothstep(-0.12, 0.02, Math.max(d, maxNb));
             if (bImp > burst) burst = bImp;
           }
         }
@@ -1110,8 +1196,8 @@ function handle(msg) {
     const t0 = performance.now();
     const orig = initVolume(msg, data, (f) => progress(0.85 + f * 0.05));
     const bakeMs = performance.now() - t0;
-    const { seedOffset: so, rotationY, origins, props, bigCount, boundaryInside } = data;
-    reply(msg, { build: { seedOffset: so, rotationY, origins, props, bigCount, boundaryInside, orig, bakeMs } }, [
+    const { seedOffset: so, rotationY, origins, props, crumbCount, bigCount, boundaryInside } = data;
+    reply(msg, { build: { seedOffset: so, rotationY, origins, props, crumbCount, bigCount, boundaryInside, orig, bakeMs } }, [
       origins.buffer,
       props.buffer,
       orig.data.buffer,

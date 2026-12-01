@@ -230,7 +230,7 @@ void main() {
   if (state < 1.0) {
     vec3 wDir = normalize(uWindDir + vec3(1e-4, 0.0, 0.0));
     vec3 launchVel = fluidVel * (0.65 + 0.45 * buoyancy) + wDir * (0.14 + 0.28 * uWindSpeed);
-    launchVel += (hash33(ivec3(gl_FragCoord.xy, int(uTime * 12.0))) - 0.5) * 0.30;
+    launchVel += (hash33(ivec3(gl_FragCoord.xy, int(uTime * 12.0))) - 0.5) * 0.6;
     launchVel.y += 0.09 * buoyancy;
     // Off the surface first, so flakes from the windward face don't blow back into the solid.
     vec4 lf = liveField(pos);
@@ -283,13 +283,18 @@ void main() {
     }
   } else {
     // Airborne: drag toward the air plus a settling speed by size, so crumbs drop near the base and dust drifts.
-    float terminal = uGravity * mix(0.35, 1.9, heavy * heavy) * (0.5 + rand);
+    float terminal = uGravity * mix(0.1, 1.9, heavy * heavy) * (0.5 + rand);
     float rate = mix(7.0, 2.0, heavy);
     // The grid cells hugging the solid carry only its spin, so dust there feels the open wind instead.
     vec3 air = mix(farWindAt(pos) * 0.85, fluidVel, smoothstep(0.0, 3.0 * uAirCell, lf.w));
     // Updrafts carry less near the floor, so eddies there don't hold dust up for good.
     float updraft = 0.4 * smoothstep(0.0, 0.6, pos.y - floorH);
     vec3 target = air * mix(1.0, 0.7, heavy) * vec3(1.0, updraft, 1.0) - vec3(0.0, terminal, 0.0);
+    // Fresh ash puffs up off the surface before it drifts away (age runs at 0.3 a second).
+    float light = (1.0 - heavy) * (1.0 - heavy);
+    target.y += 0.45 * light * exp(-(state - 1.0) * 4.0) * (0.6 + 0.8 * rand);
+    // Fine dust streams off downwind, thinning as it goes, instead of dropping by the piece.
+    target += farWindAt(pos) * 0.7 * light * (0.6 + 0.8 * fract(rand * 5.7));
     // Each grain rides the gust at its own speed, faster higher up, so the heap lifts as a thinning plume.
     float gr = fract(rand * 3.7 + props.z * 0.13);
     float high = smoothstep(0.0, 1.4, pos.y - floorH);
@@ -301,7 +306,9 @@ void main() {
     target += (eddy * 1.3 + vec3(sin(props.z * 2.3 + uTime * 3.1), 0.6 * sin(props.z * 1.1 + uTime * 2.3), cos(props.z * 3.7 + uTime * 2.7)) * 0.5) * uSweep * (1.0 - 0.7 * heavy);
     rate += 1.5 * uSweep;
     // Per-flake wander, so a falling sheet of dust breaks up.
-    target.xz += vec2(sin(props.z + uTime * (0.6 + 0.8 * rand)), cos(props.z * 1.7 + uTime * (0.5 + 0.7 * rand))) * 0.15 * (1.0 - heavy);
+    target.xz += vec2(sin(props.z + uTime * (0.6 + 0.8 * rand)), cos(props.z * 1.7 + uTime * (0.5 + 0.7 * rand))) * 0.3 * (1.0 - heavy);
+    // Light dust always rolls in the eddies, so a cloud never keeps the shape it came off.
+    target += eddy * 0.5 * light;
     vel += (target - vel) * clamp(rate * dt, 0.0, 1.0);
   }
 
@@ -378,8 +385,8 @@ void main() {
     for (int x = 0; x < ${COUNT_BLOCK}; x++) {
       ivec2 c = b + ivec2(x, y);
       vec4 p = texelFetch(tPos, c, 0);
-      if (p.w <= 0.04) continue;
-      if (p.w >= 1.0) sum.w += 1.0;
+      if (p.w < 1.0) continue;
+      sum.w += 1.0;
       float age = max(0.0, p.w - 1.0);
       float size = (1.0 - smoothstep(4.2, 8.8, length(p.xyz))) * (1.0 - smoothstep(5.5, 10.5, age)) * (1.0 - uFade);
       if (size <= 0.01) continue;
@@ -388,8 +395,8 @@ void main() {
       // Margin for the grain's own size.
       if (any(greaterThan(abs(clip.xy / clip.w), vec2(1.04)))) continue;
       sum.x += 1.0;
-      if (p.w >= 1.0 && texelFetch(tVel, c, 0).w > 0.0) sum.z += 1.0;
-      else if (p.w >= 1.0) sum.y += 1.0;
+      if (texelFetch(tVel, c, 0).w > 0.0) sum.z += 1.0;
+      else sum.y += 1.0;
     }
   }
   outColor = sum;
@@ -446,17 +453,10 @@ void main() {
   vec3 volUvw = clamp(volumeUvw(orig.xyz, uVolMin, uVolSize, uVolG), vec3(0.0), vec3(1.0));
   vec4 vol = sampleVolume(tVolume, volUvw);
   float liveSdf = vol.r;
-  float ashAmt = vol.g;
   float dustBurst = vol.b;
 
   if (state < 1.0) {
     pos = restWorld;
-
-    // Flakes fade in on the freshly carved crust.
-    float targetCrust = smoothstep(-0.14, 0.015, liveSdf) * smoothstep(0.4, 0.7, ashAmt) * 0.92;
-    if (targetCrust > state) {
-      state = min(targetCrust, state + dt * 2.8);
-    }
 
     float localFluidSpeed = length(fluidVelocity(tFluidVel, pos));
     float shear = max(localFluidSpeed, uGust * 1.8);
@@ -468,8 +468,8 @@ void main() {
     bool carvedAway = eroded && liveSdf > 0.05 + rand * 0.03;
     // Its chip of the sculpture has broken off, leaving it in the air: it goes too, rather than hover.
     if (liveSdf - vol.a > 0.0 && !carvedAway) {
-      vec3 fi, cg, wn;
-      carvedAway = sculptureField(orig.xyz, fi, cg, wn) > 0.004 + rand * 0.006;
+      vec3 fi;
+      carvedAway = sculptureField(orig.xyz, fi) > 0.004 + rand * 0.006;
     }
     if (mouseDusted || carvedAway || (carvedOut && (shear > 0.04 || dustBurst > 0.01))) {
       state = 1.0;
@@ -732,9 +732,12 @@ function createAshSystem(renderer, fluid, volume, { texW = 512, texH = 256, fiel
     }
   }
 
-  // bigCount: grains before the fine dust (shapes.js packs the dust last).
-  function uploadShape(origins, props, bigCount, sculptureMatrix) {
+  // Ranges packed by shapes.js: crumbs and chunks up to crumbCount, small grains up to bigCount, then the fine dust.
+  function uploadShape(origins, props, crumbCount, bigCount, sculptureMatrix) {
     split = Math.min(count, Math.max(0, bigCount ?? count));
+    crumbSplit = Math.min(split, Math.max(0, crumbCount ?? split));
+    smallTexCoord.array.set(texCoords.subarray(crumbSplit * 2, split * 2));
+    smallTexCoord.needsUpdate = true;
     dustTexCoord.array.set(texCoords.subarray(split * 2));
     dustTexCoord.needsUpdate = true;
     tOrigin.image.data.set(origins);
@@ -762,9 +765,11 @@ function createAshSystem(renderer, fluid, volume, { texW = 512, texH = 256, fiel
   // Until the piece first erodes or is dusted no grain can show: the sim and the grain draws are skipped.
   let live = true;
   let split = count;
+  let crumbSplit = count;
   function setLive(v) {
     live = v;
-    instGeo.instanceCount = v ? split : 0;
+    instGeo.instanceCount = v ? crumbSplit : 0;
+    smallGeo.instanceCount = v ? split - crumbSplit : 0;
     dustGeo.instanceCount = v ? count - split : 0;
   }
 
@@ -813,8 +818,8 @@ function createAshSystem(renderer, fluid, volume, { texW = 512, texH = 256, fiel
     deposit();
   }
 
-  // One irregular grain per instance, its corners and normals jittered per grain in displace(): an icosahedron, or an
-  // octahedron for the fine dust, which is a pixel or two across.
+  // One irregular grain per instance, its corners and normals jittered per grain in displace(): an icosahedron for
+  // crumbs and chunks, an octahedron for the small grains and fine dust, which are a pixel or two across.
   const grainGeometry = (solid) => {
     const geo = new InstancedBufferGeometry();
     const merged = mergeVertices(solid.deleteAttribute("normal").deleteAttribute("uv"));
@@ -827,6 +832,7 @@ function createAshSystem(renderer, fluid, volume, { texW = 512, texH = 256, fiel
     return geo;
   };
   const instGeo = grainGeometry(new IcosahedronGeometry(1, 0));
+  const smallGeo = grainGeometry(new OctahedronGeometry(1, 0));
   const dustGeo = grainGeometry(new OctahedronGeometry(1, 0));
 
   const texCoords = new Float32Array(count * 2);
@@ -839,12 +845,16 @@ function createAshSystem(renderer, fluid, volume, { texW = 512, texH = 256, fiel
     }
   }
   instGeo.setAttribute("aTexCoord", new InstancedBufferAttribute(texCoords, 2));
+  const smallTexCoord = new InstancedBufferAttribute(new Float32Array(count * 2), 2);
+  smallGeo.setAttribute("aTexCoord", smallTexCoord);
   const dustTexCoord = new InstancedBufferAttribute(new Float32Array(count * 2), 2);
   dustGeo.setAttribute("aTexCoord", dustTexCoord);
   instGeo.instanceCount = count;
+  smallGeo.instanceCount = 0;
   dustGeo.instanceCount = 0;
   // Only sizes the shadow fit (the mesh is never culled): the piece and the floor downwind of it.
   instGeo.boundingSphere = new Sphere(new Vector3(1, -0.1, 0.3), 2.2);
+  smallGeo.boundingSphere = instGeo.boundingSphere;
   dustGeo.boundingSphere = instGeo.boundingSphere;
 
   const renderUniforms = {
@@ -905,8 +915,8 @@ function createAshSystem(renderer, fluid, volume, { texW = 512, texH = 256, fiel
         vec3 center = ps.xyz;
         float state = ps.w;
         vState = state;
-        // Most grains are still hidden: skip their other fetches.
-        if (state <= 0.04) return vec3(0.0);
+        // Grains show only once loose: one still attached would mark where the surface was. Skip their other fetches.
+        if (state < 1.0) return vec3(0.0);
         vec4 pr = texture(tProps, aTexCoord);
         float sizeMul = pr.x;
         #ifdef PIPELINE_SHADOW
@@ -924,11 +934,9 @@ function createAshSystem(renderer, fluid, volume, { texW = 512, texH = 256, fiel
         vOrigPos = orig.xyz;
         vDepth = orig.w;
 
-        // Scales in on the crust and again right after detaching.
-        float age = max(0.0, state - 1.0);
-        float appear = state < 1.0
-          ? smoothstep(0.04, 0.65, state) * 0.85
-          : mix(0.55, 1.0, smoothstep(0.0, 0.12, age));
+        // Grows in as it comes off the surface.
+        float age = state - 1.0;
+        float appear = mix(0.2, 1.0, smoothstep(0.0, 0.08, age));
         float distFade = 1.0 - smoothstep(4.2, 8.8, length(center));
         float ageFade = 1.0 - smoothstep(5.5, 10.5, age);
         float radius = uAshSize * sizeMul * appear * distFade * ageFade * (1.0 - uFade);
@@ -949,20 +957,17 @@ function createAshSystem(renderer, fluid, volume, { texW = 512, texH = 256, fiel
         // Random fixed pose; airborne grains tumble (age runs at 0.3 per second), the small ones faster.
         vec3 axis = normalize(vec3(sin(spinSeed * 3.1), cos(spinSeed * 1.7 + rand * 4.0), sin(rand * 9.0 + 1.0)) + vec3(1e-3));
         float spinRate = (10.0 + 22.0 * fract(rand * 3.7)) / (0.7 + 0.6 * sizeMul);
-        mat3 R = axisAngle(axis, spinSeed * 2.3 + (state >= 1.0 ? age * spinRate : 0.0));
+        mat3 R = axisAngle(axis, spinSeed * 2.3 + age * spinRate);
         vec3 offset = R * local * radius;
         n = R * normalize(p / shape + wobble * 0.9);
 
-        if (state >= 1.0) {
-          float spd = length(vh.xyz);
-          if (spd > 0.4) {
-            vec3 vDir = vh.xyz / spd;
-            offset += vDir * dot(offset, vDir) * min(1.0, spd * 0.12);
-          }
-          // Settled grains slump onto the floor.
-          float lie = smoothstep(0.0, 1.0, vh.w);
-          offset.y *= mix(1.0, 0.45, lie);
+        float spd = length(vh.xyz);
+        if (spd > 0.4) {
+          vec3 vDir = vh.xyz / spd;
+          offset += vDir * dot(offset, vDir) * min(1.0, spd * 0.12);
         }
+        // Settled grains slump onto the floor.
+        offset.y *= mix(1.0, 0.45, smoothstep(0.0, 1.0, vh.w));
 
         return center + offset;
       }
@@ -977,7 +982,7 @@ function createAshSystem(renderer, fluid, volume, { texW = 512, texH = 256, fiel
     `,
     surface: /* glsl */ `
       void surface(inout Surface s) {
-        if (vState <= 0.04) {
+        if (vState < 1.0) {
           s.alpha = 0.0;
           return;
         }
@@ -1022,6 +1027,11 @@ function createAshSystem(renderer, fluid, volume, { texW = 512, texH = 256, fiel
   mesh.frustumCulled = false;
   mesh.castShadow = true;
   mesh.receiveShadow = true;
+  const smallMesh = new Mesh(smallGeo, material);
+  smallMesh.frustumCulled = false;
+  smallMesh.castShadow = true;
+  smallMesh.receiveShadow = true;
+  mesh.add(smallMesh);
   // The dust casts no shadow (displace() drops it there anyway).
   const dustMesh = new Mesh(dustGeo, material);
   dustMesh.frustumCulled = false;

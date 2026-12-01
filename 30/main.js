@@ -450,7 +450,7 @@ async function rebuildShape(force = false, change = true, progress = null) {
 
   const rad = (params.windAngle() * Math.PI) / 180;
   fluid.reset(new Vector3(Math.cos(rad), 0, Math.sin(rad)).normalize(), params.wind() * traits.wind);
-  ash.uploadShape(built.origins, built.props, built.bigCount, sculptureMesh.matrixWorld);
+  ash.uploadShape(built.origins, built.props, built.crumbCount, built.bigCount, sculptureMesh.matrixWorld);
 
   dissolveLevel = 0;
   gustPulse = 0;
@@ -817,6 +817,12 @@ window.app = {
     studioMix,
     grains,
   }),
+  // tools/perf times these as their own segments.
+  perfSegments: (wrap) => {
+    wrap(fluid, "step", "fluid");
+    wrap(ash, "step", "ash.sim");
+    wrap(haze, "render", "haze");
+  },
 };
 
 function setPhase(phase) {

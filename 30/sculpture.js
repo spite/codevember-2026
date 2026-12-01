@@ -153,7 +153,7 @@ void chipCells(vec3 q, out vec3 r1, out vec3 r2, out float h1, out float h2) {
   h2 = 0.0;
   for (int i = 0; i < 8; i++) {
     vec3 c = b + vec3(float(i & 1), float((i >> 1) & 1), float(i >> 2));
-    // A cheap hash: these run per march sample.
+    // A cheap hash: these run per pixel.
     uvec3 u = uvec3(ivec3(c)) * uvec3(1597334673u, 3812015801u, 2798796415u);
     uint n = (u.x ^ u.y ^ u.z) * 1597334673u;
     vec3 hc = vec3(uvec3(n, n * 16807u, n * 48271u) >> 8u) * (1.0 / 16777216.0);
@@ -175,56 +175,50 @@ void chipCells(vec3 q, out vec3 r1, out vec3 r2, out float h1, out float h2) {
   }
 }
 
-// The live solid: the untouched shape with the coarse erosion carved into it chip by chip. Each chip (a cell
-// round a jittered point) breaks out whole once the erosion passes its own threshold, to a scooped floor, so
-// broken faces meet the intact surface and each other in steps. info: original SDF, depth carved, coarse live SDF.
-float sculptureField(vec3 p, out vec3 info, out vec3 chipGrad, out vec3 wallN) {
+// Two octaves of value noise on the cheap hash, for the ragged edge of the burn.
+float ragNoise(vec3 p) {
+  vec3 q = p;
+  float s = 0.0;
+  for (int o = 0; o < 2; o++) {
+    vec3 i = floor(q);
+    vec3 f = q - i;
+    f = f * f * (3.0 - 2.0 * f);
+    float c[8];
+    for (int k = 0; k < 8; k++) {
+      uvec3 u = uvec3(ivec3(i) + ivec3(k & 1, (k >> 1) & 1, k >> 2)) * uvec3(1597334673u, 3812015801u, 2798796415u);
+      c[k] = float(((u.x ^ u.y ^ u.z) * 1597334673u) >> 8u) * (1.0 / 16777216.0);
+    }
+    float v = mix(mix(mix(c[0], c[1], f.x), mix(c[2], c[3], f.x), f.y), mix(mix(c[4], c[5], f.x), mix(c[6], c[7], f.x), f.y), f.z);
+    s += o == 0 ? 0.65 * v : 0.35 * v;
+    q = q * 2.7 + 11.3;
+  }
+  return s;
+}
+
+// The live solid: the untouched shape, receding where the coarse erosion has burned into it, with a ragged edge.
+// info: original SDF, depth burned, coarse live SDF.
+float sculptureField(vec3 p, out vec3 info) {
   float o = texture(tOrigHi, hiUvw(p)).r;
-  chipGrad = vec3(0.0);
-  wallN = vec3(0.0);
-  // Outside the untouched shape the carving can only add distance: no need to look it up.
+  // Outside the untouched shape the burn can only add distance: no need to look it up.
   if (o > uOutside) {
     info = vec3(o, 0.0, o);
     return o;
   }
-  // Far from the erosion (its reach dilated past a chip) nothing is carved either.
+  // Far from the erosion nothing is burned either.
   if (texture(tNear, loUvw(p)).r == 0.0) {
     info = vec3(o, 0.0, o);
     return o;
   }
   vec4 v = texture(tVolume, loUvw(p));
-  float g = v.r - v.a - uChip.z;
-  float off = 0.0;
-  {
-    vec3 r1, r2;
-    float h1, h2;
-    chipCells(p / uChip.x + vec3(uSeedOffset * 1.3), r1, r2, h1, h2);
-    vec4 vc = texture(tVolume, loUvw(p + r1 * uChip.x));
-    float lead = uChip.w * (h1 - 0.5);
-    // Outward normal of the side between this chip and its neighbour: toward the one carved deeper.
-    wallN = normalize(r2 - r1) * (h2 > h1 ? 1.0 : -1.0);
-    float gate = vc.r - vc.a - uChip.z + lead;
-    if (gate > 0.0) {
-      // A chip sinks in over a little more erosion (about a tenth of a second) instead of popping out in one frame.
-      float sink = min(gate / (0.5 * uChip.w), 1.0);
-      float k = 1.0 - 2.0 * dot(r1, r1);
-      off = (max(g + lead, 0.25 * uChip.y) + uChip.y * max(k, 0.0)) * sink;
-      if (k > 0.0) chipGrad = r1 * (4.0 * uChip.y / uChip.x) * sink;
-    }
-  }
-  // No chip lags the erosion by more than its own depth, so none is left standing as a sliver.
-  float lag = g - 0.5 * uChip.w - uChip.y;
-  if (lag > off) {
-    off = lag;
-    chipGrad = vec3(0.0);
-  }
+  float g = v.r - v.a;
+  float off = g > 0.0 ? max(0.0, g - uChip.y * ragNoise(p * uChip.x + vec3(uSeedOffset * 1.3))) : 0.0;
   info = vec3(o, off, v.r);
   return o + off;
 }
 
 `;
 
-// Uniforms of sculptureFieldGLSL: volume textures and box (volume.js), and the chips of the broken faces.
+// Uniforms of sculptureFieldGLSL: volume textures and box (volume.js), and the ragged edge of the burn.
 function fieldUniforms() {
   return {
     tVolume: { value: null },
@@ -233,8 +227,8 @@ function fieldUniforms() {
     uBoxMin: { value: new Vector3() },
     // x: coarse nodes per edge, y: hi-res nodes per edge, w: box edge length.
     uVolDims: { value: new Vector4(48, 128, 0, 2.84) },
-    // Chips of the broken faces: x cell size, y scoop depth, z erosion depth at which they break, w its spread over chips.
-    uChip: { value: new Vector4(0.075, 0.02, 0.03, 0.04) },
+    // Ragged edge of the burn: x noise frequency, y depth it holds the edge back by.
+    uChip: { value: new Vector4(16, 0.07, 0, 0) },
     // Original SDF above which a sample skips the erosion lookups (a fraction of a hi-res voxel).
     uOutside: { value: 0.001 },
     uSeedOffset: { value: 0 },
@@ -343,7 +337,7 @@ function createSculptureMaterial({ steps = 96, field = fieldUniforms() } = {}) {
         const int REFINE = 5;
         #endif
         // The coarse live SDF bounds the solid from below up to this, which lets empty cavities go in big steps.
-        float liveMargin = uChip.z + 0.5 * uChip.w + uChip.x + 0.6 * loVox;
+        float liveMargin = uChip.y + 0.03 + 0.6 * loVox;
         #ifdef PIPELINE_COLOR
         float pixelAngle = uPixelAngle;
         #else
@@ -378,11 +372,9 @@ function createSculptureMaterial({ steps = 96, field = fieldUniforms() } = {}) {
         int refine = 0;
         bool hit = false;
         vec3 info = vec3(0.0);
-        vec3 chipGrad = vec3(0.0);
-        vec3 wallN = vec3(0.0);
         for (int i = 0; i < MARCH_STEPS; i++) {
           marchSteps = i;
-          float d = sculptureField(ro + rd * t, info, chipGrad, wallN);
+          float d = sculptureField(ro + rd * t, info);
           if (mode == 2) break;
           if (mode == 1) {
             if (d < 0.0) {
@@ -412,7 +404,8 @@ function createSculptureMaterial({ steps = 96, field = fieldUniforms() } = {}) {
             break;
           }
           float ratio = d / max(pixelAngle * t, 1e-7);
-          if (ratio < bestRatio) {
+          // Outside the untouched shape near the erosion d only bounds the burned solid, so it can't mark a grazed edge.
+          if (ratio < bestRatio && (info.x <= uOutside || texture(tNear, loUvw(ro + rd * t)).r == 0.0)) {
             bestRatio = ratio;
             tBest = t;
           }
@@ -431,7 +424,7 @@ function createSculptureMaterial({ steps = 96, field = fieldUniforms() } = {}) {
         hitAlpha = hit ? 1.0 : 0.5 * (1.0 - bestRatio);
 
         vec3 p = ro + rd * t;
-        // Gradient: the hi-res shape over a voxel, the coarse erosion over most of a coarse voxel, the chips exactly.
+        // Gradient: the hi-res shape over a voxel, the coarse erosion over most of a coarse voxel, the ragged edge exactly.
         vec3 go = vec3(0.0);
         vec3 ge = vec3(0.0);
         bool carved = info.y > 0.0;
@@ -444,50 +437,20 @@ function createSculptureMaterial({ steps = 96, field = fieldUniforms() } = {}) {
           }
         }
         vec3 n = go / (4.0 * hiVox);
-        if (info.y > 0.0) n += ge / (3.0 * loVox) + chipGrad;
-        // A crossing the field jumps across is a chip's broken side: the plane between it and its neighbour.
-        if (hit && mode == 1 && tHi > tLo && dLo > 0.0 && dot(wallN, wallN) > 0.0 && abs(dLo - dHi) > 4.0 * (tHi - tLo) + 0.25 * uChip.y) {
-          n = wallN * length(n) + 0.15 * n;
+        if (info.y > 0.0) {
+          float hr = 0.3 / uChip.x;
+          vec3 gr = vec3(0.0);
+          for (int i = 0; i < 4; i++) {
+            vec3 e = vec3(i == 0 || i == 3 ? 1.0 : -1.0, i == 2 || i == 3 ? 1.0 : -1.0, i == 1 || i == 3 ? 1.0 : -1.0);
+            gr += e * ragNoise((p + e * hr) * uChip.x + vec3(uSeedOffset * 1.3));
+          }
+          n += ge / (3.0 * loVox) - uChip.y * gr / (4.0 * hr);
         }
         hitP = p;
         hitInfo = info;
         hitLocal = p;
         hitWorld = (modelMatrix * vec4(p, 1.0)).xyz;
         hitNormal = normalize(mat3(modelMatrix) * n);
-      }
-
-      // Crackle (F2 - F1, gradient in grad) and a random value per cell, so crust plates lift off one at a time.
-      vec2 crackleCell(vec3 p, out vec3 grad) {
-        ivec3 ip = ivec3(floor(p));
-        vec3 fp = fract(p);
-        float d1 = 8.0;
-        float d2 = 8.0;
-        vec3 r1 = vec3(1.0);
-        vec3 r2 = vec3(1.0);
-        ivec3 c1 = ip;
-        for (int z = -1; z <= 1; z++) {
-          for (int y = -1; y <= 1; y++) {
-            for (int x = -1; x <= 1; x++) {
-              ivec3 o = ivec3(x, y, z);
-              vec3 r = vec3(o) + hash33(ip + o) - fp;
-              float d = dot(r, r);
-              if (d < d1) {
-                d2 = d1;
-                r2 = r1;
-                d1 = d;
-                r1 = r;
-                c1 = ip + o;
-              } else if (d < d2) {
-                d2 = d;
-                r2 = r;
-              }
-            }
-          }
-        }
-        float l1 = sqrt(d1);
-        float l2 = sqrt(d2);
-        grad = r1 / max(l1, 1e-5) - r2 / max(l2, 1e-5);
-        return vec2(l2 - l1, hash31(c1 + ivec3(7, 13, 29)));
       }
 
       // Value noise (as valueNoise3) with its analytic gradient in yzw.
@@ -556,8 +519,6 @@ function createSculptureMaterial({ steps = 96, field = fieldUniforms() } = {}) {
         }
         float pore = 0.5;
         vec3 poreGrad = vec3(0.0);
-        vec2 cc = vec2(1.0, 0.5);
-        vec3 crackGrad = vec3(0.0);
         float grain = 0.5;
         vec3 grainGrad = vec3(0.0);
         float blotch = 0.5;
@@ -565,8 +526,6 @@ function createSculptureMaterial({ steps = 96, field = fieldUniforms() } = {}) {
           vec4 pn = nz0;
           pore = pn.x;
           poreGrad = pn.yzw * 26.0;
-          cc = crackleCell(p * 21.0 + vec3(uSeedOffset), crackGrad);
-          crackGrad *= 21.0;
           blotch = valueNoise3(p * 6.0 + vec3(uSeedOffset * 0.7 + 3.0)) * 0.6 + valueNoise3(p * 17.0 - vec3(uSeedOffset * 0.4)) * 0.4;
           // Sandy grain of the broken material: two octaves, each faded out near pixel size.
           if (effectiveAsh > 0.2 || carvedDepth > 0.1) {
@@ -578,22 +537,11 @@ function createSculptureMaterial({ steps = 96, field = fieldUniforms() } = {}) {
             grainGrad = (g1.yzw * 0.6 * f1 + g2.yzw * 0.84 * f2) * 85.0;
           }
         }
-        float crack = cc.x;
 
         // Patchy drying across the band ahead of the front: bleached, chalky and dull.
         float dryT = smoothstep(0.0, 0.2, effectiveAsh * (0.55 + 0.9 * blotch));
-        // Fine craquelure in the later half of the band, antialiased.
-        float crackT = smoothstep(0.1, 0.3, effectiveAsh);
-        float crackW = (0.08 + 0.08 * effectiveAsh) * (0.55 + 0.9 * pore);
-        float crackFw = max(length(crackGrad) * pw, 1e-4);
-        float crackMask = (1.0 - smoothstep(crackW - crackFw, crackW + crackFw, crack)) * crackT * clamp(crackW / crackFw - 0.5, 0.0, 1.0);
-        // Crust plates lift off cell by cell once the front arrives; broken faces are all broken material.
-        float popAt = 0.36 + 0.5 * cc.y;
-        float popW = max(fwidth(effectiveAsh), 0.04);
-        float popped = max(max(smoothstep(popAt - popW, popAt + popW, effectiveAsh), smoothstep(0.12, 0.35, carvedDepth)), lip);
-        // Craquelure only on the intact crust, never on broken or carved faces.
-        float crustOnly = (1.0 - popped) * (1.0 - smoothstep(0.0, 0.04, carvedDepth));
-        crackMask *= crustOnly;
+        // The burn turns the surface to soft ash as it goes; burned faces are all ash.
+        float popped = max(max(smoothstep(0.35, 0.85, effectiveAsh), smoothstep(0.12, 0.35, carvedDepth)), lip);
 
         vec3 albedo;
         // Confetti behind the shell: how much shows, and its foil.
@@ -603,7 +551,7 @@ function createSculptureMaterial({ steps = 96, field = fieldUniforms() } = {}) {
           vec3 layerCol = evalLayerColor(p, carvedDepth, uSeedOffset);
           vec3 intactCol = layerCol * (0.86 + 0.24 * fineVein);
           vec3 dryCol = mix(intactCol, vec3(dot(intactCol, vec3(0.299, 0.587, 0.114))), 0.35) * 1.08;
-          vec3 crust = mix(intactCol, dryCol, dryT) * (1.0 - crackMask * 0.6);
+          vec3 crust = mix(intactCol, dryCol, dryT);
           albedo = mix(crust, layerCol * (0.85 + 0.3 * grain), popped);
         } else {
           vec3 intactCol = mix(uBaseColor, uVeinColor, veinMask);
@@ -612,7 +560,7 @@ function createSculptureMaterial({ steps = 96, field = fieldUniforms() } = {}) {
           // Dry crust: the material's own chalk, tarnish or frost, with a ghost of its veins.
           float baseLuma = dot(uBaseColor, vec3(0.299, 0.587, 0.114));
           vec3 dryCol = uDryColor * mix(1.0, luma / max(baseLuma, 1e-3), 0.3) * (0.92 + 0.16 * pore);
-          vec3 crust = mix(intactCol, dryCol, dryT) * (1.0 - crackMask * 0.6);
+          vec3 crust = mix(intactCol, dryCol, dryT);
           vec3 broken = uAshColor * (0.9 + 0.25 * grain) * mix(1.0, 0.94, carvedDepth);
           albedo = mix(crust, broken, popped);
           if (uLayerMode == 2) {
@@ -653,17 +601,12 @@ function createSculptureMaterial({ steps = 96, field = fieldUniforms() } = {}) {
         // Pits between the grains.
         s.occlusion = mix(1.0, 0.86 + 0.14 * grain, popped);
 
-        // Relief from analytic gradients (screen derivatives shade in 2x2 blocks): pores and cracks on the crust, grain once broken.
-        float cw = (crack - (crackW - 0.04)) / 0.08;
-        float cs = clamp(cw, 0.0, 1.0);
-        float crackFade = crackT * smoothstep(1.5, 4.0, crackW / crackFw) * crustOnly;
-        vec3 gCrack = -crackGrad * (6.0 * cs * (1.0 - cs) / 0.08) * crackFade;
+        // Relief from analytic gradients (screen derivatives shade in 2x2 blocks): pores on the dry crust, a soft grain on ash.
         float poreFade = 1.0 - smoothstep(0.12, 0.3, pw * 26.0);
         float popBump = max(max(smoothstep(0.36, 0.86, effectiveAsh), smoothstep(0.12, 0.35, carvedDepth)), lip);
-        vec3 gCrust = poreGrad * 0.0016 * poreFade - gCrack * 0.0008;
-        // Fracture faces: grain plus a broader uneven relief, so chip sides don't shade as clean planes.
+        vec3 gCrust = poreGrad * 0.0016 * poreFade;
         float reliefFade = 1.0 - smoothstep(0.15, 0.4, pw * 31.0);
-        vec3 gBroken = grainGrad * 0.0011 + nz3.yzw * (31.0 * 0.0022 * reliefFade * lip);
+        vec3 gBroken = grainGrad * 0.0005 + nz3.yzw * (31.0 * 0.0008 * reliefFade * lip);
         vec3 g = uRot * (mix(gCrust, gBroken, popBump) * max(dryT, popBump));
         s.normal = normalize(s.normal - (g - s.normal * dot(g, s.normal)));
         if (uDebugSteps > 0.0) {
