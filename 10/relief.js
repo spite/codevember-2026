@@ -759,7 +759,8 @@ void ornEval(vec4 t0, vec4 t1, vec4 t2, vec4 t3, vec3 q, vec3 n, float lw, inout
     d = max(d, -x);
     // Cut back a gap from the rims of the scales over it (offsets of their tip circles, packed 12 bits each), so the
     // ground shows in crescents between them.
-    int codes[3] = int[3](kindCode >> 2, int(t2.w + 0.5) & 4095, int(t2.w + 0.5) >> 12);
+    int nbPacked = int(t2.w);
+    int codes[3] = int[3](kindCode >> 2, nbPacked & 4095, nbPacked >> 12);
     float dc = 1e3;
     for (int k = 0; k < 3; k++) {
       int c = codes[k];
