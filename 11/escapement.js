@@ -155,7 +155,7 @@ export function motion(time, { period = 2, dt = 1 / 60, dropTime = 0.05, layout,
     return { wheel: base + off, anchor, beat, pallet: pl.name, phase, landing: beat * half + sLand };
   };
   const st = state(time);
-  st.tick = [st, state(time - dt)].some((x) => x.landing > time - dt && x.landing <= time);
+  st.tick = dt > 0 && [st, state(time - dt)].some((x) => x.landing > time - dt && x.landing <= time);
   return st;
 }
 

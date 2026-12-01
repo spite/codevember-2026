@@ -218,7 +218,8 @@ function updateStudioFade(dt) {
 }
 
 camera.userData.baseFov = 30;
-camera.fov = 30;
+camera.fov = camera.aspect < 1 ? (2 * Math.atan(Math.tan((30 * Math.PI) / 360) / camera.aspect) * 180) / Math.PI : 30;
+camera.updateProjectionMatrix();
 camera.position.set(1.6, 0.9, 3.4);
 controls.target.set(0, 0, 0);
 controls.minDistance = 1.2;
@@ -502,8 +503,8 @@ function buildScene(m, keepFrame = false, viewDir = null) {
 const motionState = { time: 0, q: 0, v: 0, stuck: true, threshold: 0, offset: 0, anchor: 0, dragging: false, dragTarget: 0, lifted: 0, ticks: 0 };
 const frictionRand = mulberry32(99);
 
-function escapement(time) {
-  return escLib.motion(time, { period: params.period(), layout: machine.escapement.layout });
+function escapement(time, dt = 0) {
+  return escLib.motion(time, { period: params.period(), dt, layout: machine.escapement.layout });
 }
 
 function newThreshold(rust) {
@@ -557,8 +558,9 @@ function stepMotion(dt) {
   const s = motionState;
   // Stickiness follows the rust actually grown, so a new machine runs clean.
   const rust = params.rust() * params.age();
-  if (!s.dragging && s.lifted <= 0) s.time += dt * params.speed();
-  const esc = escapement(s.time);
+  const stepDt = !s.dragging && s.lifted <= 0 ? dt * params.speed() : 0;
+  s.time += stepDt;
+  const esc = escapement(s.time, stepDt);
   s.anchor = esc.anchor;
   if (esc.tick) {
     s.ticks++;
