@@ -159,6 +159,10 @@ uniform float sheenRoughness;
 uniform vec3 emissive;
 uniform float opacity;
 uniform vec3 transmission;
+#ifdef PIPELINE_CLEARCOAT
+uniform float clearcoat;
+uniform float clearcoatRoughness;
+#endif
 
 in vec3 vObjectPosition;
 in vec3 vObjectNormal;
@@ -194,6 +198,9 @@ struct Surface {
   float fiber; // thinSheet only: 0..1, how much the key lights the sheet as round fibres along fiberAxis (edge-on vanes)
   vec3 fiberAxis; // thinSheet only: world-space fibre direction
   float shadow; // opt-in key visibility, 0..1, used instead of the per-pixel shadow lookup (< 0: look it up, the default)
+  float clearcoat; // clearcoat only: 0..1, strength of a glossy dielectric layer over the surface (lacquer, glaze)
+  float clearcoatRoughness; // clearcoat only
+  vec3 clearcoatNormal; // clearcoat only: world space, the geometric normal by default (smooth over a bumpy base)
 };
 
 #ifdef PIPELINE_FRAG_HIT
@@ -286,6 +293,14 @@ void main() {
   s.fiber = 0.0;
   s.fiberAxis = vec3(1.0, 0.0, 0.0);
   s.shadow = -1.0;
+#ifdef PIPELINE_CLEARCOAT
+  s.clearcoat = clearcoat;
+  s.clearcoatRoughness = clearcoatRoughness;
+#else
+  s.clearcoat = 0.0;
+  s.clearcoatRoughness = 0.0;
+#endif
+  s.clearcoatNormal = N;
 #ifdef PIPELINE_SURFACE
   surface(s);
 #endif
@@ -507,8 +522,40 @@ void main() {
   // how open the far side is.
   directTransmission += s.transmission * diffuseColor * max(evalSH(envRotation * -n), vec3(0.0)) * envIntensity * s.transmissionOcclusion;
   #endif
+  #ifdef PIPELINE_CLEARCOAT
+  // Opt-in clearcoat (Filament's model): a dielectric GGX layer (F0 0.04) over everything below, which loses what the
+  // coat reflects.
+  vec3 coatLight = vec3(0.0);
+  float cc = clamp(s.clearcoat, 0.0, 1.0);
+  if (cc > 0.0) {
+    vec3 Nc = normalize(s.clearcoatNormal);
+    float ccRough = clamp(s.clearcoatRoughness, 0.045, 1.0);
+    float ccAlpha = ccRough * ccRough;
+    float NcV = clamp(dot(Nc, V), 1e-4, 1.0);
+    float NcL = clamp(dot(Nc, L), 0.0, 1.0) * smoothstep(-0.2, 0.0, dot(N, L));
+    float NcH = clamp(dot(Nc, H), 0.0, 1.0);
+    float Fc = F_Schlick(VdotH, vec3(0.04)).x * cc;
+    vec2 dfgC = EnvBRDFApprox(ccRough, NcV);
+    float FcEnv = (0.04 * dfgC.x + dfgC.y) * cc;
+    vec3 Rc = reflect(-V, Nc);
+    Rc = normalize(mix(Rc, Nc, ccAlpha * ccAlpha));
+    vec3 coatEnv = textureLod(envMap, envRotation * Rc, envMapMaxLod * ccRough * (2.0 - ccRough)).rgb * envIntensity;
+    coatLight = lightColor * NcL * shadow * D_GGX(NcH, ccAlpha) * V_SmithGGXCorrelated(ccAlpha, NcV, NcL) * Fc * lightSpecular
+      + coatEnv * FcEnv * specularOcclusion(NcV, ao, ccAlpha) * mix(1.0, shadow, specularShadow);
+    directDiffuse *= 1.0 - Fc;
+    directSpecular *= 1.0 - Fc;
+    directTransmission *= 1.0 - Fc;
+    directSheen *= 1.0 - Fc;
+    indirectDiffuse *= 1.0 - FcEnv;
+    indirectSpecular *= 1.0 - FcEnv;
+    indirectSheen *= 1.0 - FcEnv;
+  }
+  #endif
   vec3 color = (directDiffuse + directSpecular + indirectDiffuse + indirectSpecular + directTransmission) * sheenScale
     + directSheen + indirectSheen + s.emissive;
+  #ifdef PIPELINE_CLEARCOAT
+  color += coatLight;
+  #endif
 
   if (pipelineDebug > 0.5) {
     int d = int(pipelineDebug + 0.5);
@@ -566,6 +613,8 @@ class PipelineMaterial extends ShaderMaterial {
       reflections = false,
       ssr = false,
       fragmentHit = false,
+      clearcoat,
+      clearcoatRoughness = 0.05,
       ...rest
     } = params;
 
@@ -579,6 +628,8 @@ class PipelineMaterial extends ShaderMaterial {
       emissive: { value: new Color(emissive) },
       opacity: { value: opacity },
       transmission: { value: new Color(transmissionColor).multiplyScalar(transmission) },
+      clearcoat: { value: clearcoat ?? 0 },
+      clearcoatRoughness: { value: clearcoatRoughness },
       prevModelMatrix: { value: new Matrix4() },
     };
     const source = { vertexPars, vertex, vertexMain, varyings, fragmentPars, fragmentPrelude, surface };
@@ -591,6 +642,7 @@ class PipelineMaterial extends ShaderMaterial {
     if (stochasticShadows) baseDefines.PIPELINE_STOCHASTIC_SHADOW = "";
     if (reflections) baseDefines.PIPELINE_REFLECTIONS = "";
     if (ssr) baseDefines.PIPELINE_SSR = "";
+    if (clearcoat !== undefined) baseDefines.PIPELINE_CLEARCOAT = "";
     if (fragmentHit) baseDefines.PIPELINE_FRAG_HIT = "";
 
     super({
@@ -666,6 +718,10 @@ class PipelineMaterial extends ShaderMaterial {
   set sheenColor(v) { this.uniforms.sheenColor.value.set(v); }
   get sheenRoughness() { return this.uniforms.sheenRoughness.value; }
   set sheenRoughness(v) { this.uniforms.sheenRoughness.value = v; }
+  get clearcoat() { return this.uniforms.clearcoat.value; }
+  set clearcoat(v) { this.uniforms.clearcoat.value = v; }
+  get clearcoatRoughness() { return this.uniforms.clearcoatRoughness.value; }
+  set clearcoatRoughness(v) { this.uniforms.clearcoatRoughness.value = v; }
   get emissive() { return this.uniforms.emissive.value; }
   set emissive(v) { this.uniforms.emissive.value.set(v); }
   // Material's constructor assigns opacity before the uniforms exist.
