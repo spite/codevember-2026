@@ -449,6 +449,8 @@ const pipeline = new Pipeline(renderer, {
   // Blur from the piece's own motion (spin, drags, the hammer's jolts, the shake-off), measured each frame.
   motionBlur: { shutter: 1 / 50, samples: 16, reusePrepass: true },
   shadow: { autoFit: true, denoise: true },
+  // High-DPR screens render at most 1.25 pixels per CSS pixel and upscale temporally.
+  upscale: { maxDpr: 1.25 },
 });
 
 const studios = {};
