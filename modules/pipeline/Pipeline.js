@@ -119,6 +119,7 @@ const _box = new Box3();
 const _meshBox = new Box3();
 const _sphere = new Sphere();
 const _projection = new Matrix4();
+const _projectionInverse = new Matrix4();
 const _viewProjection = new Matrix4();
 const _p0 = new Vector3();
 const _p1 = new Vector3();
@@ -498,7 +499,7 @@ class Pipeline {
 
   // True when the camera's view-projection matches the one stored last frame.
   _cameraUnmoved(camera) {
-    _viewProjection.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse);
+    _viewProjection.multiplyMatrices(this._unjitteredProjection ?? camera.projectionMatrix, camera.matrixWorldInverse);
     const a = _viewProjection.elements, b = globalUniforms.prevViewProjection.value.elements;
     for (let i = 0; i < 16; i++) if (Math.abs(a[i] - b[i]) > 1e-6 * (1 + Math.abs(b[i]))) return false;
     return true;
@@ -738,7 +739,7 @@ class Pipeline {
   }
 
   _storePrevious(camera) {
-    globalUniforms.prevViewProjection.value.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse);
+    globalUniforms.prevViewProjection.value.multiplyMatrices(this._unjitteredProjection ?? camera.projectionMatrix, camera.matrixWorldInverse);
     for (const object of this.meshes) object.userData.prevMatrixWorld.copy(object.matrixWorld);
     for (const object of this.instanceMotion) {
       const prev = object.geometry.getAttribute("prevInstanceMatrix");
@@ -975,8 +976,9 @@ class Pipeline {
       const upscaled = this.upscale > 0 && debug === "none" && samples === 1;
       const still = (dof || settle || upscaled ? this._isStill(camera, time) : false) && !this._moving;
       if (!still) this._upscaleStill = 0;
-      // A converged upscaled still is shown as is, with nothing rendered.
-      const holdUpscale = upscaled && still && this._upscaleLast && this._upscaleStill >= 2 * this.upscaleAccumulation;
+      // A converged upscaled still is shown as is, with nothing rendered: only on days that opted into stills (stillSamples or
+      // depth of field), which tell the pipeline about changes it can't see (restartAccumulation, markMoving).
+      const holdUpscale = upscaled && still && (this.stillSamples > 0 || this.dofRequested) && this._upscaleLast && this._upscaleStill >= 2 * this.upscaleAccumulation;
       this._moving = false;
       if (!still) this.lensCount = 0;
       if (!still) (this._settleShown = null), (this._settleFade = false);
@@ -1014,11 +1016,12 @@ class Pipeline {
         _projection.copy(camera.projectionMatrix);
         const k = (this.frame % 32) + 1;
         upscaleJitter = [((halton(k, 2) - 0.5) * 2) / this.width, ((halton(k, 3) - 0.5) * 2) / this.height];
+        _projectionInverse.copy(camera.projectionMatrixInverse);
         this._setJitter(camera, upscaleJitter[0], upscaleJitter[1]);
+        // The day's own passes (composite, afterFocus) trace the pixels the scene drew: jittered until the resolve.
+        camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert();
+        this._unjitteredProjection = _projection;
         this._renderFrame(scene, camera);
-        camera.projectionMatrix.copy(_projection);
-        globalUniforms.jitter.value.set(0, 0);
-        this._updateCameraUniforms(camera);
         hdr = this.mainTarget.texture;
       } else if (this.temporal && debug === "none") {
         // A new sub-pixel offset each frame (Halton 2,3 over 16), resolved against the history.
@@ -1052,6 +1055,8 @@ class Pipeline {
         if (motionOn && !reuse) this._renderMotion(scene, camera);
         this._storePrevious(camera);
         if (motionOn) hdr = this._renderMotionBlur(hdr);
+        // The day's passes see the camera jittered but jitter 0: that uniform tells them frames are being lens-averaged.
+        if (upscaleJitter) globalUniforms.jitter.value.set(0, 0);
         // Opt-in hook for a day's own full-screen pass over the lit HDR image (e.g. ray-traced glass).
         if (this.composite && debug === "none") hdr = this.composite(hdr, { depthTexture: this.depthTexture, camera, width: this.width, height: this.height }) ?? hdr;
         if (dof) hdr = this._lastGather = dof.gather(renderer, hdr, this.depthTexture, camera);
@@ -1059,6 +1064,11 @@ class Pipeline {
 
       if (this.afterFocus && debug === "none" && !holdUpscale) hdr = this.afterFocus(hdr, { depthTexture: this.depthTexture, camera, width: this.width, height: this.height }) ?? hdr;
       if (upscaleJitter) {
+        camera.projectionMatrix.copy(_projection);
+        camera.projectionMatrixInverse.copy(_projectionInverse);
+        this._unjitteredProjection = null;
+        globalUniforms.jitter.value.set(0, 0);
+        this._updateCameraUniforms(camera);
         hdr = this._upscaleLast = this._resolveUpscale(hdr, upscaleJitter[0], upscaleJitter[1], camera);
         this._upscaleStill = still ? (this._upscaleStill ?? 0) + 1 : 0;
       } else if (!holdUpscale) {
@@ -1094,6 +1104,12 @@ class Pipeline {
         this._pass(this.finalMaterial, null);
       }
     } finally {
+      if (this._unjitteredProjection) {
+        camera.projectionMatrix.copy(_projection);
+        camera.projectionMatrixInverse.copy(_projectionInverse);
+        this._unjitteredProjection = null;
+        globalUniforms.jitter.value.set(0, 0);
+      }
       renderer.setRenderTarget(prevTarget);
       renderer.autoClear = prevAutoClear;
       renderer.toneMapping = prevToneMapping;
