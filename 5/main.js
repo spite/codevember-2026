@@ -128,6 +128,7 @@ gui.addSlider("Focus", params.focus, -1.5, 1.5, 0.01, { randomizable: false });
 const autoChange = createAutoChange({ enabled: params.auto, every: params.autoTime, gui, ready: () => buildKey() === builtKey });
 pipeline.addGUI(gui);
 gui.addSeparator();
+addKey("KeyG", "regrow the moss", () => regrow());
 gui.addText(touch ? "Drag to orbit, pinch to zoom." : `Drag to orbit, scroll to zoom.<br/>${keysHelp()}`);
 showHint("Drag to orbit · scroll to zoom · R for a new one", "Drag to orbit · tap {randomize} for a new one");
 gui.show();
