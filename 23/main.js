@@ -316,6 +316,7 @@ const canvasEl = renderer.domElement;
 onPause((running) => {
   controls.enableRotate = !running;
   if (!running) dragSpin.active = false;
+  sound.setPaused(!running);
 });
 canvasEl.addEventListener("pointerdown", (ev) => {
   // A second finger (a pinch, which zooms) stops the turn, with no fling.
