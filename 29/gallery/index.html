@@ -160,7 +160,7 @@ function open(list, i) {
   document.getElementById("v-no").textContent = `${pad(e.n)} · ${e.label}`;
   document.getElementById("v-name").textContent = e.title;
   document.getElementById("v-dl").innerHTML = `<dt>World</dt><dd>${e.label}</dd><dt>Composition</dt><dd>${e.title}</dd><dt>Palette</dt><dd>${e.palette}</dd>`;
-  document.getElementById("v-open").href = e.href;
+  document.getElementById("v-open").href = `${e.href}&portals=0`;
   if (!dlg.open) dlg.showModal();
 }
 document.getElementById("v-close").addEventListener("click", () => dlg.close());

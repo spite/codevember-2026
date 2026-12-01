@@ -398,6 +398,7 @@ function advanceWorld() {
 }
 
 function triggerNextPortalNow() {
+  portalRequested = true;
   if (cycleT < 0.42) {
     cycleT = 0.42;
   } else {
