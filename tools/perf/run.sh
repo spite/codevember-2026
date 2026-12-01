@@ -11,6 +11,8 @@
 # Every run also measures the days in tools/perf/reference at its fixed commit, interleaved with the others: the
 # machine's speed that session, which report.py uses to compare entries from different sessions.
 # Each build is a copy in the scratch dir with common.js on a fixed 1/60 s step, so every run times the same frames.
+# PERF_WINDOW (default 1280,800) and PERF_CHROME_FLAGS (e.g. a phone user agent and --force-device-scale-factor=2)
+# change the browser; the url has ?dpr=1, so start QUALITY with it ("medium&dpr=2") to test a 2x screen.
 # WSL + Windows Chrome.
 set -euo pipefail
 
@@ -112,8 +114,8 @@ sleep 1
 load() {
   local i=$1 day=$2 rep=$3 tag=${SITES[$1]}
   reap
-  "$CHROME" --headless=new --user-data-dir="C:\\Temp\\$PROFILE" --mute-audio --use-angle=d3d11 --window-size=1280,800 \
-    --disable-gpu-vsync --disable-frame-rate-limit \
+  "$CHROME" --headless=new --user-data-dir="C:\\Temp\\$PROFILE" --mute-audio --use-angle=d3d11 --window-size="${PERF_WINDOW:-1280,800}" \
+    --disable-gpu-vsync --disable-frame-rate-limit ${PERF_CHROME_FLAGS:-} \
     "http://localhost:$((PORT + i))/$day/?seed=perf&quality=$QUALITY&dpr=1&auto=false&tag=$tag" >/dev/null 2>&1 &
   for _ in $(seq 1 600); do
     [ "$(grep -c "^$tag $day END" "$OUT/log.txt")" -ge "$rep" ] && break

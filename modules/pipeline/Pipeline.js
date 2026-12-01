@@ -11,6 +11,7 @@ import {
   DepthTexture,
   GLSL3,
   RGBAFormat,
+  RedFormat,
   HalfFloatType,
   FloatType,
   UnsignedByteType,
@@ -44,6 +45,7 @@ import { bloomDownFragment, bloomUpFragment } from "shaders/pipeline/bloom.js";
 import { finalFragment } from "shaders/pipeline/final.js";
 import { fxaaFragment } from "shaders/pipeline/fxaa.js";
 import { taaFragment } from "shaders/pipeline/taa.js";
+import { taauFragment } from "shaders/pipeline/taau.js";
 import { tileMaxFragment, neighborMaxFragment, reconstructFragment } from "shaders/pipeline/motionBlur.js";
 
 const TIERS = {
@@ -139,7 +141,22 @@ class Pipeline {
     // Opt-in temporal antialiasing: one jittered sample per pixel each frame, resolved against the reprojected
     // history (see shaders/pipeline/taa.js), so anything a material samples stochastically per frame (transparency,
     // shadows) averages out in motion too. It replaces MSAA (and FXAA) unless msaa is given.
-    this.temporal = !!options.temporal;
+    // Opt-in temporal upscaling: the scene renders jittered at `scale` of the canvas and every pass up to depth of field
+    // runs there; taau.js resolves it to the canvas from the history. ?upscale=0.5 turns it on for testing.
+    // maxDpr instead caps the render resolution at that pixel ratio: off on 1x screens, 0.625 on 2x ones for 1.25.
+    const query = new URLSearchParams(window.location.search);
+    const urlUpscale = parseFloat(query.get("upscale"));
+    const urlUpscaleDpr = parseFloat(query.get("upscaleDpr"));
+    let upscaleOptions = options.upscale;
+    if (Number.isFinite(urlUpscale)) upscaleOptions = { ...options.upscale, scale: urlUpscale, maxDpr: undefined };
+    else if (Number.isFinite(urlUpscaleDpr)) upscaleOptions = { ...options.upscale, maxDpr: urlUpscaleDpr };
+    let upscaleScale = upscaleOptions?.scale ?? 0.5;
+    if (upscaleOptions?.maxDpr) upscaleScale = upscaleOptions.maxDpr / renderer.getPixelRatio();
+    if (upscaleScale >= 0.999) upscaleOptions = undefined;
+    this.upscale = upscaleOptions ? Math.min(1, Math.max(0.25, upscaleScale)) : 0;
+    this.upscaleAccumulation = upscaleOptions?.maxAccumulation ?? 16;
+    this.upscaleClamp = upscaleOptions?.clamp ?? 1.25;
+    this.temporal = !!options.temporal || this.upscale > 0;
     this.temporalFeedback = options.temporal?.feedback ?? 0.9;
     this.temporalClamp = options.temporal?.clamp ?? 1.25;
     this.msaa = Math.min(options.msaa ?? (this.temporal ? 0 : tier.msaa), renderer.capabilities.maxSamples);
@@ -222,6 +239,8 @@ class Pipeline {
 
     this.width = 0;
     this.height = 0;
+    this.outWidth = 0;
+    this.outHeight = 0;
     this.frame = 0;
     this.hasPrevColor = false;
     this.hasPrevFrame = false;
@@ -238,7 +257,8 @@ class Pipeline {
     // Nothing reads the main pass's depth (passes use the prepass's), so MSAA depth is neither resolved nor kept.
     // Temporal without MSAA instead draws the main pass over the prepass's depth, so hidden surfaces are rejected
     // before they are shaded (only the nearest is lit, however deep the overdraw).
-    this.reuseDepth = this.temporal && this.msaa === 0 && (options.temporal?.reuseDepth ?? true);
+    // Not by default under upscale: a day that samples depthTexture in its main pass would read the attached target.
+    this.reuseDepth = this.temporal && this.msaa === 0 && (options.temporal?.reuseDepth ?? upscaleOptions?.reuseDepth ?? !this.upscale);
     // Opt-in: the main pass draws depth first with a depth-only variant, then shades only the frontmost surface.
     // Pays off where a lot of the geometry hides behind itself.
     this.depthPrepass = options.depthPrepass ?? false;
@@ -334,6 +354,28 @@ class Pipeline {
     this.taaTargets = this.temporal ? [colorTarget(HalfFloatType), colorTarget(HalfFloatType)] : [];
     this.taaIndex = 0;
     this.taaHistory = false;
+    if (this.upscale) {
+      this.taauTargets = [colorTarget(HalfFloatType), colorTarget(HalfFloatType)];
+      this.prevDepthTarget = colorTarget(FloatType, { format: RedFormat, minFilter: NearestFilter, magFilter: NearestFilter });
+      this.taauMaterial = quadMaterial(taauFragment, {
+        tCurrent: { value: null },
+        tHistory: { value: null },
+        tNormalVelocity: { value: this.prepassTarget.texture },
+        tDepth: { value: this.depthTexture },
+        tPrevDepth: { value: this.prevDepthTarget.texture },
+        renderRes: { value: new Vector2() },
+        outRes: { value: new Vector2() },
+        jitter: { value: new Vector2() },
+        hasHistory: { value: 0 },
+        maxAccumulation: { value: this.upscaleAccumulation },
+        historyCap: { value: 1e6 },
+        clampGamma: { value: this.upscaleClamp },
+        depthTolerance: { value: 0.05 },
+        cameraNear: globalUniforms.cameraNear,
+        cameraFar: globalUniforms.cameraFar,
+        isOrtho: { value: 0 },
+      }, { blending: NoBlending });
+    }
     this.taaMaterial = quadMaterial(taaFragment, {
       tCurrent: { value: null },
       tHistory: { value: null },
@@ -356,13 +398,25 @@ class Pipeline {
     this._resize(Math.floor(width * dpr), Math.floor(height * dpr));
   }
 
+  // w, h: the canvas; with upscale the scene and its passes render at this.width x this.height, a fraction of it.
   _resize(w, h) {
     w = Math.max(1, w);
     h = Math.max(1, h);
-    if (w === this.width && h === this.height) return;
+    const rw = this.upscale ? Math.max(1, Math.round(w * this.upscale)) : w;
+    const rh = this.upscale ? Math.max(1, Math.round(h * this.upscale)) : h;
+    if (w === this.outWidth && h === this.outHeight && rw === this.width && rh === this.height) return;
+    this.outWidth = w;
+    this.outHeight = h;
+    this.ldrTarget.setSize(w, h);
+    for (const rt of this.taauTargets ?? []) rt.setSize(w, h);
+    this.prevDepthTarget?.setSize(rw, rh);
+    this.taauHistory = false;
+    this._buildBloom(w, h);
+    w = rw;
+    h = rh;
     this.width = w;
     this.height = h;
-    for (const rt of [this.prepassTarget, this.mainTarget, this.prevColorTarget, this.accumTarget, this.ldrTarget, ...this.taaTargets]) {
+    for (const rt of [this.prepassTarget, this.mainTarget, this.prevColorTarget, this.accumTarget, ...this.taaTargets]) {
       rt.setSize(w, h);
     }
     this.taaHistory = false;
@@ -388,7 +442,6 @@ class Pipeline {
     this.hasPrevColor = false;
     this.ssrColorTarget?.setSize(Math.max(1, w >> 1), Math.max(1, h >> 1));
     globalUniforms.ssrColorValid.value = 0;
-    this._buildBloom(w, h);
   }
 
   _buildBloom(w, h) {
@@ -542,7 +595,7 @@ class Pipeline {
 
   // True while the camera, the scene, time and focus have not changed since the last frame.
   _isStill(camera, time) {
-    const key = [...camera.matrixWorld.elements, ...camera.projectionMatrix.elements, time, this.sceneSignature, this.dof.focus, this.dof.aperture, this.width, this.height];
+    const key = [...camera.matrixWorld.elements, ...camera.projectionMatrix.elements, time, this.sceneSignature, this.dof?.focus ?? 0, this.dof?.aperture ?? 0, this.width, this.height];
     const last = this._stillKey;
     let still = key.length === last.length;
     for (let i = 0; still && i < key.length; i++) still = Math.abs(key[i] - last[i]) <= 1e-6 * Math.max(1, Math.abs(key[i]));
@@ -574,6 +627,32 @@ class Pipeline {
       this._settleFade = true;
     }
     this.lensCount = 0;
+    this._upscaleRestart = true;
+    this._upscaleStill = 0;
+  }
+
+  // Upscaled resolve of this frame's render-resolution HDR into the canvas-sized history.
+  _resolveUpscale(hdr, jx, jy, camera) {
+    const t = this.taauMaterial.uniforms;
+    t.tCurrent.value = hdr;
+    t.tHistory.value = this.taauTargets[this.taauIndex ?? 0].texture;
+    t.renderRes.value.set(this.width, this.height);
+    t.outRes.value.set(this.outWidth, this.outHeight);
+    t.jitter.value.set(jx, jy);
+    t.hasHistory.value = this.taauHistory ? 1 : 0;
+    t.maxAccumulation.value = this.upscaleAccumulation;
+    t.historyCap.value = this._upscaleRestart ? 2 : 1e6;
+    t.clampGamma.value = this.upscaleClamp;
+    t.isOrtho.value = camera.isOrthographicCamera ? 1 : 0;
+    this._upscaleRestart = false;
+    this.taauIndex = 1 - (this.taauIndex ?? 0);
+    const target = this.taauTargets[this.taauIndex];
+    this._pass(this.taauMaterial, target);
+    this.copyMaterial.uniforms.tInput.value = this.depthTexture;
+    this.copyMaterial.uniforms.weight.value = 1;
+    this._pass(this.copyMaterial, this.prevDepthTarget);
+    this.taauHistory = true;
+    return target.texture;
   }
 
   // One more frame from across the lens, folded into the mean; the gathered frame stands in until
@@ -830,8 +909,8 @@ class Pipeline {
     const levels = this.bloomLevels;
     const down = this.downMaterial.uniforms;
     let input = source;
-    let iw = this.width;
-    let ih = this.height;
+    let iw = this.upscale ? source.image?.width || this.outWidth : this.width;
+    let ih = this.upscale ? source.image?.height || this.outHeight : this.height;
     levels.forEach((level, i) => {
       down.tInput.value = input;
       down.texel.value.set(1 / iw, 1 / ih);
@@ -889,17 +968,26 @@ class Pipeline {
       globalUniforms.time.value = time;
 
       let hdr;
+      let upscaleJitter = null;
       const samples = Math.max(1, Math.round(this.samples));
       const dof = this.dof && this.dofEnabled && this.dof.active && camera.isPerspectiveCamera && debug === "none" ? this.dof : null;
       const settle = !dof && this.stillSamples > 0 && this.dof && camera.isPerspectiveCamera && debug === "none" && samples === 1;
-      const still = (dof || settle ? this._isStill(camera, time) : false) && !this._moving;
+      const upscaled = this.upscale > 0 && debug === "none" && samples === 1;
+      const still = (dof || settle || upscaled ? this._isStill(camera, time) : false) && !this._moving;
+      if (!still) this._upscaleStill = 0;
+      // A converged upscaled still is shown as is, with nothing rendered.
+      const holdUpscale = upscaled && still && this._upscaleLast && this._upscaleStill >= 2 * this.upscaleAccumulation;
       this._moving = false;
       if (!still) this.lensCount = 0;
       if (!still) (this._settleShown = null), (this._settleFade = false);
-      const lensPath = still && ((dof && this.lensSamples > 0) || settle);
+      // The upscaled history converges a still by itself (and the lens average would stay at render resolution).
+      const lensPath = !this.upscale && still && ((dof && this.lensSamples > 0) || settle);
       this._lensDone = false;
       if (lensPath) this.taaHistory = false;
-      if (lensPath) {
+      if (holdUpscale) {
+        hdr = this._upscaleLast;
+        this._lensDone = true;
+      } else if (lensPath) {
         hdr = this._renderLens(scene, camera, settle ? this.stillSamples : this.lensSamples, !settle);
       } else if (samples > 1) {
         _projection.copy(camera.projectionMatrix);
@@ -922,6 +1010,16 @@ class Pipeline {
         }
         this._updateCameraUniforms(camera);
         hdr = this.accumTarget.texture;
+      } else if (this.upscale && debug === "none") {
+        _projection.copy(camera.projectionMatrix);
+        const k = (this.frame % 32) + 1;
+        upscaleJitter = [((halton(k, 2) - 0.5) * 2) / this.width, ((halton(k, 3) - 0.5) * 2) / this.height];
+        this._setJitter(camera, upscaleJitter[0], upscaleJitter[1]);
+        this._renderFrame(scene, camera);
+        camera.projectionMatrix.copy(_projection);
+        globalUniforms.jitter.value.set(0, 0);
+        this._updateCameraUniforms(camera);
+        hdr = this.mainTarget.texture;
       } else if (this.temporal && debug === "none") {
         // A new sub-pixel offset each frame (Halton 2,3 over 16), resolved against the history.
         _projection.copy(camera.projectionMatrix);
@@ -947,7 +1045,7 @@ class Pipeline {
         this._renderFrame(scene, camera);
         hdr = this.mainTarget.texture;
       }
-      if (!lensPath) {
+      if (!lensPath && !holdUpscale) {
         const motionOn = this.motionBlur && this.motionBlurAvailable && debug === "none";
         const reuse = motionOn && this.motionReusePrepass && samples === 1 && this._cameraUnmoved(camera);
         if (motionOn) this.tileMaxMaterial.uniforms.tVelocity.value = reuse ? this.prepassTarget.texture : this.motionTarget.texture;
@@ -959,7 +1057,14 @@ class Pipeline {
         if (dof) hdr = this._lastGather = dof.gather(renderer, hdr, this.depthTexture, camera);
       }
 
-      if (this.afterFocus && debug === "none") hdr = this.afterFocus(hdr, { depthTexture: this.depthTexture, camera, width: this.width, height: this.height }) ?? hdr;
+      if (this.afterFocus && debug === "none" && !holdUpscale) hdr = this.afterFocus(hdr, { depthTexture: this.depthTexture, camera, width: this.width, height: this.height }) ?? hdr;
+      if (upscaleJitter) {
+        hdr = this._upscaleLast = this._resolveUpscale(hdr, upscaleJitter[0], upscaleJitter[1], camera);
+        this._upscaleStill = still ? (this._upscaleStill ?? 0) + 1 : 0;
+      } else if (!holdUpscale) {
+        this.taauHistory = false;
+        this._upscaleLast = null;
+      }
       const bloomOn = this.bloom && this.bloomStrength > 0 && (debug === "none" || debug === "clipping");
       const f = this.finalMaterial.uniforms;
       f.tColor.value = hdr;
@@ -1000,6 +1105,7 @@ class Pipeline {
   _compilePasses() {
     const gi = this.gi;
     const materials = [this.copyMaterial, this.accumMaterial, this.downMaterial, this.upMaterial, this.finalMaterial, this.fxaaMaterial, this.taaMaterial];
+    if (this.taauMaterial) materials.push(this.taauMaterial);
     if (this.motionBlurAvailable) materials.push(this.tileMaxMaterial, this.neighborMaxMaterial, this.reconstructMaterial);
     if (this.dof) materials.push(...this.dof.materials);
     materials.push(gi.geometryMaterial, gi.traceMaterial, gi.temporalMaterial, gi.blurMaterial, gi.blurPairMaterial, gi.tileMaterial, gi.skipMaterial);
@@ -1088,6 +1194,7 @@ class Pipeline {
       },
     });
     const add = (label, get, set, min, max, step) => gui.addSlider(label, get(), min, max, step, opts(set));
+    if (this.upscale) add("Render scale", () => this.upscale, (v) => ((this.upscale = v), this._resize(this.outWidth, this.outHeight)), 0.25, 1, 0.05);
     add("Exposure", () => this.exposure, (v) => (this.exposure = v), 0.1, 4, 0.01);
     gui.addSelect("Tonemapper", this.tonemapper, TONEMAPPERS, opts((v) => (this.tonemapper = v)));
     add("Environment", () => u.envIntensity.value, (v) => (u.envIntensity.value = v), 0, 3, 0.01);
@@ -1146,6 +1253,9 @@ class Pipeline {
       m.dispose();
     }
     for (const rt of this.taaTargets) rt.dispose();
+    for (const rt of this.taauTargets ?? []) rt.dispose();
+    this.prevDepthTarget?.dispose();
+    this.taauMaterial?.dispose();
     this.quad.geometry.dispose();
     this.shadow.dispose();
     this.shadowMask?.dispose();
