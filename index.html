@@ -201,21 +201,21 @@
       const gallery = document.querySelector(".gallery");
       const next = days.find((d) => !d.title)?.day;
       const upcoming = document.querySelector(".upcoming");
-      // Gallery images fade in one after another, each once it has loaded and the previous one is in.
+      // Gallery images fade in one after another as each finishes loading, without waiting on offscreen lazy ones.
       const stagger = matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 90;
       let sequence = Promise.resolve();
       const reveal = (img) => {
-        const loaded = new Promise((resolve) => {
-          if (img.complete) resolve();
-          img.addEventListener("load", resolve, { once: true });
-          img.addEventListener("error", resolve, { once: true });
-        });
-        sequence = sequence
-          .then(() => loaded)
-          .then(() => {
+        const enqueue = () => {
+          sequence = sequence.then(() => {
             img.classList.add("shown");
-            return new Promise((resolve) => setTimeout(resolve, stagger));
+            return stagger ? new Promise((resolve) => setTimeout(resolve, stagger)) : undefined;
           });
+        };
+        if (img.complete) enqueue();
+        else {
+          img.addEventListener("load", enqueue, { once: true });
+          img.addEventListener("error", enqueue, { once: true });
+        }
       };
       for (const { day, prompt, title } of days) {
         const li = el("li");
