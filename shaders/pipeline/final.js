@@ -19,7 +19,20 @@ vec3 agxContrast(vec3 x) {
   return 15.5 * x4 * x2 - 40.14 * x4 * x + 31.96 * x4 - 6.868 * x2 * x + 0.4298 * x2 + 0.1191 * x - 0.00232;
 }
 
-vec3 agx(vec3 color) {
+// Display P3 output (opt-in): linear Rec.2020 and linear sRGB to linear P3, all D65.
+const mat3 LINEAR_REC2020_TO_LINEAR_P3 = mat3(
+  vec3(1.3435783, -0.0652975, 0.0028218),
+  vec3(-0.2821797, 1.0757879, -0.0195985),
+  vec3(-0.0613986, -0.0104905, 1.0167767)
+);
+const mat3 LINEAR_SRGB_TO_LINEAR_P3 = mat3(
+  vec3(0.8224621, 0.0331941, 0.0170827),
+  vec3(0.1775380, 0.9668058, 0.0723974),
+  vec3(0.0, 0.0, 0.9105199)
+);
+
+// AgX up to its display-linear Rec.2020 result, before the gamut it is shown in.
+vec3 agxRec2020(vec3 color) {
   const mat3 inset = mat3(
     vec3(0.856627153315983, 0.137318972929847, 0.11189821299995),
     vec3(0.0951212405381588, 0.761241990602591, 0.0767994186031903),
@@ -35,8 +48,11 @@ vec3 agx(vec3 color) {
   color = inset * (LINEAR_SRGB_TO_LINEAR_REC2020 * color);
   color = clamp((log2(max(color, 1e-10)) - minEv) / (maxEv - minEv), 0.0, 1.0);
   color = outset * agxContrast(color);
-  color = pow(max(color, 0.0), vec3(2.2));
-  return clamp(LINEAR_REC2020_TO_LINEAR_SRGB * color, 0.0, 1.0);
+  return pow(max(color, 0.0), vec3(2.2));
+}
+
+vec3 agx(vec3 color) {
+  return clamp(LINEAR_REC2020_TO_LINEAR_SRGB * agxRec2020(color), 0.0, 1.0);
 }
 
 vec3 aces(vec3 color) {
@@ -93,6 +109,7 @@ uniform float aberration;
 uniform float saturation;
 uniform float contrast;
 uniform int tonemapper;
+uniform float displayP3;
 uniform float frame;
 uniform int debugView;
 uniform float clipWarning;
@@ -164,10 +181,13 @@ void main() {
     color *= mix(1.0, smoothstep(1.6, 0.3, edge), vignette);
   }
 
-  if (tonemapper == 0) color = agx(color);
+  if (displayP3 > 0.5 && tonemapper == 0) color = clamp(LINEAR_REC2020_TO_LINEAR_P3 * agxRec2020(color), 0.0, 1.0);
+  else if (tonemapper == 0) color = agx(color);
   else if (tonemapper == 1) color = aces(color);
   else if (tonemapper == 2) color = neutral(color);
   else color = clamp(color, 0.0, 1.0);
+  // The other tonemappers give sRGB colours: the same colours on a P3 canvas.
+  if (displayP3 > 0.5 && tonemapper != 0) color = LINEAR_SRGB_TO_LINEAR_P3 * color;
 
   vec3 c = linearToSRGB(color);
   float luma = dot(c, vec3(0.2126, 0.7152, 0.0722));

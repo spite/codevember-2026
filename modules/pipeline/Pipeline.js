@@ -175,6 +175,11 @@ class Pipeline {
     this.saturation = options.saturation ?? 1;
     this.contrast = options.contrast ?? 1;
     this.tonemapper = options.tonemapper ?? "agx";
+    // Opt-in wide-gamut output on screens that show Display P3 (?p3 or ?p3=0 overrides): AgX keeps the colours sRGB clips.
+    const gl = renderer.getContext();
+    this.displayP3Available = "drawingBufferColorSpace" in gl && matchMedia("(color-gamut: p3)").matches;
+    const p3Query = new URLSearchParams(window.location.search).get("p3");
+    this.displayP3 = p3Query !== null ? p3Query !== "0" : !!options.displayP3;
     this.debug = "none";
     // Tints displayed luminance above 0.97 yellow on the normal image (exposure check).
     this.clipWarning = options.clipWarning ?? false;
@@ -344,6 +349,7 @@ class Pipeline {
       saturation: { value: 1 },
       contrast: { value: 1 },
       tonemapper: { value: 0 },
+      displayP3: { value: 0 },
       frame: { value: 0 },
       debugView: { value: 0 },
       clipWarning: { value: 0 },
@@ -1102,6 +1108,11 @@ class Pipeline {
       f.saturation.value = this.saturation;
       f.contrast.value = this.contrast;
       f.tonemapper.value = Math.max(0, TONEMAPPERS.indexOf(this.tonemapper));
+      const p3 = this.displayP3 && this.displayP3Available;
+      f.displayP3.value = p3 ? 1 : 0;
+      const space = p3 ? "display-p3" : "srgb";
+      const gl = renderer.getContext();
+      if (this.displayP3Available && gl.drawingBufferColorSpace !== space) gl.drawingBufferColorSpace = space;
       f.frame.value = this.frame;
       f.debugView.value = FINAL_DEBUG[debug] ?? (MATERIAL_DEBUG[debug] ? 4 : 0);
       f.clipWarning.value = this.clipWarning && debug === "none" ? 1 : 0;
@@ -1223,6 +1234,7 @@ class Pipeline {
     if (this.upscale) add("Render scale", () => this.upscale, (v) => ((this.upscale = v), this._resize(this.outWidth, this.outHeight)), 0.25, 1, 0.05);
     add("Exposure", () => this.exposure, (v) => (this.exposure = v), 0.1, 4, 0.01);
     gui.addSelect("Tonemapper", this.tonemapper, TONEMAPPERS, opts((v) => (this.tonemapper = v)));
+    if (this.displayP3Available) gui.addCheckbox("Display P3", this.displayP3, opts((v) => (this.displayP3 = v)));
     add("Environment", () => u.envIntensity.value, (v) => (u.envIntensity.value = v), 0, 3, 0.01);
     add("Bloom", () => this.bloomStrength, (v) => (this.bloomStrength = v), 0, 0.3, 0.001);
     add("Bloom radius", () => this.bloomRadius, (v) => (this.bloomRadius = v), 0, 1, 0.01);
