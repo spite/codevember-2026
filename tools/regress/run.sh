@@ -29,7 +29,10 @@ fi
 
 CHROME="/mnt/c/Program Files/Google/Chrome/Application/chrome.exe"
 PROFILE="claude-regress-$$"
-PATHS=(modules shaders third_party assets css "${DAYS[@]}")
+# shellcheck source=../day-deps.sh
+. "$REPO/tools/day-deps.sh"
+read -ra DEPS <<<"$(dayDeps "${DAYS[@]}" | tr '\n' ' ')"
+PATHS=(modules shaders third_party assets css "${DAYS[@]}" "${DEPS[@]}")
 
 case "$OUT" in /|/tmp|"$HOME"|"$REPO"*) echo "refusing OUTDIR $OUT" >&2; exit 1 ;; esac
 rm -rf "${OUT:?}/old" "${OUT:?}/new" "${OUT:?}/shots"

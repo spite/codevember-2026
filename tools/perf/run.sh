@@ -50,13 +50,17 @@ mkdir -p "$OUT"
 
 # build DIR REF [DAY...]: the tracked files at REF (empty: the working tree) plus untracked local assets, patched for
 # timing. DAY defaults to the days being measured.
+# shellcheck source=../day-deps.sh
+. "$REPO/tools/day-deps.sh"
 build() {
   local dir=$1 ref=$2
   shift 2
   local days=("$@")
   [ ${#days[@]} -eq 0 ] && days=("${DAYS[@]}")
-  # PERF_EXTRA: more folders the days load from (e.g. "2 11" for a day importing their modules).
-  local PATHS=(modules shaders third_party assets css "${days[@]}" ${PERF_EXTRA:-})
+  # The folders the days load from (dayDeps), plus PERF_EXTRA for any it misses.
+  local deps
+  read -ra deps <<<"$(dayDeps "${days[@]}" | tr '\n' ' ')"
+  local PATHS=(modules shaders third_party assets css "${days[@]}" "${deps[@]}" ${PERF_EXTRA:-})
   set -- "$dir" "$ref"
   mkdir -p "$1"
   if [ -n "$2" ] && [ -d "$2" ]; then
