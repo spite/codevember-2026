@@ -104,6 +104,8 @@ const pipeline = new Pipeline(renderer, {
   grain: 0.02,
   shadow: { autoFit: true, denoise: true },
   depthOfField: { aperture: 0, maxBlur: 0.03, lensSamples: 24 },
+  // High-DPR screens render at most 1.25 pixels per CSS pixel and upscale temporally.
+  upscale: { maxDpr: 1.25 },
 });
 // Lighter bands and reflections on the lower tiers (phones by default, or ?quality=).
 const lite = pipeline.quality === "medium" || pipeline.quality === "low";
