@@ -1017,7 +1017,7 @@ float burrowSdfFast(vec3 q) {
 // glass, shadowed by the cast.
 float spotVisibility(vec3 p, vec3 Lw, bool withPlinth, vec3 gCenter, vec3 gHalf) {
   vec3 lDirLocal = dirToLocal(Lw, uBlockRot);
-  vec2 pHit = intersectBox(p - vec3(0.0, -0.925, 0.0), Lw, vec3(1.325, 0.925, 1.325));
+  vec2 pHit = intersectBox(p - vec3(0.0, uPlinthCenterY, 0.0), Lw, uPlinthHalf);
   if (withPlinth && pHit.x <= pHit.y && pHit.y > 0.02) return 0.0;
   float occ = 1.0;
   vec3 pLoc = toLocal(p, uHalfSize.y + uLift, uBlockRot);
@@ -1465,7 +1465,7 @@ void main() {
   vec3 p = cameraPos + normalize(far.xyz / far.w - cameraPos) * cur.a;
   // Where that point of the glass was before this frame's spin about the vertical axis.
   p.y -= dLift;
-  float c = cos(dRot), s = sin(dRot);
+  float c = cos(-dRot), s = sin(-dRot);
   p = vec3(p.x * c - p.z * s, p.y, p.x * s + p.z * c);
   vec4 pc = prevViewProjection * vec4(p, 1.0);
   vec2 puv = pc.xy / pc.w * 0.5 + 0.5;
