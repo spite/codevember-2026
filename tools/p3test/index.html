@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Display P3 test</title>
+    <style>
+      body { margin: 0; padding: 24px; background: #111; color: #ddd; font: 14px/1.5 system-ui, sans-serif; }
+      h2 { font-size: 15px; font-weight: 600; margin: 24px 0 8px; }
+      .row { display: flex; gap: 24px; flex-wrap: wrap; }
+      .pair { display: flex; flex-direction: column; gap: 6px; }
+      .swatches { display: flex; }
+      .swatches div { width: 120px; height: 120px; }
+      canvas { width: 720px; max-width: 100%; height: 120px; display: block; }
+      code { color: #fff; }
+    </style>
+  </head>
+  <body>
+    <div id="status"></div>
+
+    <h2>WebGL canvas (drawingBufferColorSpace = display-p3)</h2>
+    <p>
+      In each pair, left: the P3 primary; right: the sRGB primary. WebGL P3 works when each WebGL pair looks exactly like the CSS
+      pair below it: the right one identical to plain sRGB, the left one as vivid as CSS P3. If the WebGL right one looks duller
+      than the CSS right one, the browser ignores the canvas colour space.
+    </p>
+    <canvas id="gl"></canvas>
+
+    <h2>CSS reference (what the screen can show)</h2>
+    <div class="row">
+      <div class="pair"><div class="swatches"><div style="background: color(display-p3 1 0 0)"></div><div style="background: rgb(255 0 0)"></div></div>red</div>
+      <div class="pair"><div class="swatches"><div style="background: color(display-p3 0 1 0)"></div><div style="background: rgb(0 255 0)"></div></div>green</div>
+      <div class="pair"><div class="swatches"><div style="background: color(display-p3 0 0 1)"></div><div style="background: rgb(0 0 255)"></div></div>blue</div>
+    </div>
+
+    <script>
+      const status = document.getElementById("status");
+      const canvas = document.getElementById("gl");
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = Math.round(720 * dpr);
+      canvas.height = Math.round(120 * dpr);
+      const gl = canvas.getContext("webgl2");
+      const supported = gl && "drawingBufferColorSpace" in gl;
+      if (supported) gl.drawingBufferColorSpace = "display-p3";
+      const p3Screen = matchMedia("(color-gamut: p3)").matches;
+      status.innerHTML =
+        `WebGL drawingBufferColorSpace: <code>${supported ? gl.drawingBufferColorSpace : "unsupported"}</code> · ` +
+        `screen reports P3: <code>${p3Screen}</code>`;
+
+      // An sRGB primary expressed in P3: linear sRGB -> linear P3, then the sRGB transfer curve (P3 uses the same one).
+      const SRGB_TO_P3 = [
+        [0.8224621, 0.177538, 0.0],
+        [0.0331941, 0.9668058, 0.0],
+        [0.0170827, 0.0723974, 0.9105199],
+      ];
+      const encode = (c) => (c <= 0.0031308 ? 12.92 * c : 1.055 * Math.pow(c, 1 / 2.4) - 0.055);
+      const srgbInP3 = (rgb) => SRGB_TO_P3.map((row) => encode(row[0] * rgb[0] + row[1] * rgb[1] + row[2] * rgb[2]));
+
+      if (gl) {
+        const primaries = [[1, 0, 0], [0, 1, 0], [0, 0, 1]];
+        const w = canvas.width / 6;
+        gl.enable(gl.SCISSOR_TEST);
+        primaries.forEach((p, i) => {
+          for (const [k, color] of [[0, p], [1, srgbInP3(p)]]) {
+            gl.scissor(Math.round((2 * i + k) * w), 0, Math.ceil(w), canvas.height);
+            gl.clearColor(color[0], color[1], color[2], 1);
+            gl.clear(gl.COLOR_BUFFER_BIT);
+          }
+        });
+      }
+    </script>
+  </body>
+</html>
