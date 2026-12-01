@@ -77,6 +77,7 @@ const defaults = {
   gravity: 1.0,
   music: 0.7,
   floorReflect: true,
+  screenReflections: true,
   reflections: 0.75,
   reflectionReach: 1.5,
   mirrorTest: false,
@@ -105,6 +106,8 @@ const pipeline = new Pipeline(renderer, {
   vignette: 0.24,
   grain: 0.02,
   shadow: { autoFit: false, denoise: true },
+  // The floor's reflections on desktop tiers (screenReflections); phones have none.
+  ssr: { enabled: false, maxDistance: 6 },
   stillSamples: isLowEnd ? 8 : isMobile ? 16 : 48,
 });
 // Floor reflections of the walls and marble march per glossy pixel: desktop tiers only.
@@ -150,6 +153,7 @@ gui.addSlider("Follow height", params.followHeight, 0.25, 2.0, 0.05, { randomiza
 gui.addSlider("Gravity", params.gravity, 0.4, 1.8, 0.05, { randomizable: false });
 gui.addSlider("Music", params.music, 0, 1, 0.01, { randomizable: false });
 if (floorReflections) {
+  gui.addCheckbox("Screen-space reflections", params.screenReflections, { randomizable: false });
   gui.addCheckbox("Floor reflections", params.floorReflect, { randomizable: false });
   gui.addSlider("Reflections", params.reflections, 0, 1, 0.01, { randomizable: false });
   gui.addSlider("Reflection reach", params.reflectionReach, 0.5, 8, 0.1, { randomizable: false });
@@ -1620,14 +1624,18 @@ function onFrame({ time, dt, wallDtOverride }) {
   shared.uWallColor.value.copy(wallMaterial.color);
   shared.uWallMetal.value = wallMaterial.metalness;
   shared.uWallRough.value = wallMaterial.roughness;
-  const reflectOn = floorReflections && params.floorReflect() ? 1 : 0;
+  // Desktop tiers: the floor reflects in screen space, or through its own trace with screenReflections off.
+  const screen = floorReflections && params.screenReflections();
+  const reflectOn = floorReflections && params.floorReflect() && !screen ? 1 : 0;
   const refChanged =
+    pipeline.ssr !== screen ||
     shared.uReflect.value !== reflectOn ||
     shared.uRefStrength.value !== params.reflections() ||
     shared.uRefReach.value !== params.reflectionReach() ||
     shared.uMirrorTest.value !== (params.mirrorTest() ? 1 : 0);
   shared.uMirrorTest.value = params.mirrorTest() ? 1 : 0;
   shared.uReflect.value = reflectOn;
+  pipeline.ssr = screen;
   shared.uRefStrength.value = params.reflections();
   shared.uRefReach.value = params.reflectionReach();
 

@@ -805,6 +805,8 @@ export function createLabyrinthMaterials({ lowDetail = false } = {}) {
     roughness: 0.28,
     metalness: 0.0,
     reflections: true,
+    // Screen-space reflections instead of its own trace with screenReflections (the panel).
+    ssr: true,
     uniforms: shared,
     vertexPars: /* glsl */ `
       in float floorWallDist;
