@@ -346,12 +346,26 @@ function stirLine(x0, y0, x1, y1) {
   fluid.addImpulse(deepHit, stirVel.clone().multiplyScalar(0.04), 4.6);
 }
 let prevPointer = null;
-canvas.addEventListener("pointerleave", () => (prevPointer = null));
-canvas.addEventListener("pointermove", (e) => {
+function pointerPos(e) {
   const rect = canvas.getBoundingClientRect();
-  const p = [(e.clientX - rect.left) / rect.width, (e.clientY - rect.top) / rect.height];
-  if (prevPointer) stirLine(prevPointer[0], prevPointer[1], p[0], p[1]);
-  prevPointer = p;
+  return [(e.clientX - rect.left) / rect.width, (e.clientY - rect.top) / rect.height];
+}
+// A mouse stirs as it moves over the water; touch and pen only while down, each touch its own stroke.
+canvas.addEventListener("pointerdown", (e) => {
+  prevPointer = { id: e.pointerId, p: pointerPos(e) };
+});
+for (const type of ["pointerup", "pointercancel", "pointerleave"]) {
+  canvas.addEventListener(type, (e) => {
+    if (!prevPointer) return;
+    if (type === "pointerleave" || (e.pointerType !== "mouse" && prevPointer.id === e.pointerId)) prevPointer = null;
+  });
+}
+canvas.addEventListener("pointermove", (e) => {
+  const p = pointerPos(e);
+  const own = prevPointer?.id === e.pointerId;
+  if (e.pointerType !== "mouse" && !own) return;
+  if (own) stirLine(prevPointer.p[0], prevPointer.p[1], p[0], p[1]);
+  prevPointer = { id: e.pointerId, p };
 });
 
 const snowSample = new Vector3();
