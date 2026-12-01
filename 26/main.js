@@ -246,6 +246,8 @@ perspCamera.lookAt(ORIGIN);
 // Shadows and screen-space AO/GI stay off: both read real depth, which breaks at the sightline portals. Key shadows
 // and AO are traced in illusion space instead.
 const pipeline = new Pipeline(renderer, {
+  // High-DPR screens render at most 1.25 pixels per CSS pixel and upscale temporally.
+  upscale: { maxDpr: 1.25 },
   background: LOOKS.dark.background,
   exposure: 1,
   bloomStrength: 0.02,

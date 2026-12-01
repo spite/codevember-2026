@@ -45,6 +45,8 @@ const PALETTES = {
 };
 
 const pipeline = new Pipeline(renderer, {
+  // High-DPR screens render at most 1.25 pixels per CSS pixel and upscale temporally.
+  upscale: { maxDpr: 1.25 },
   background: BACKGROUND,
   exposure: 0.95,
   bloomStrength: 0.025,

@@ -68,6 +68,8 @@ const motion = createMotionRecorder();
 const load = { maze: loadingStep(1, "Opening the back rooms…"), voice: loadingStep(1, "Clearing my throat…"), breath: loadingStep(1, "Catching my breath…"), compile: loadingStep(2, "Compiling shaders…") };
 
 const pipeline = new Pipeline(renderer, {
+  // High-DPR screens render at most 1.25 pixels per CSS pixel and upscale temporally.
+  upscale: { maxDpr: 1.25 },
   background: 0x000000,
   exposure: 1.1,
   bloomStrength: 0.35,
