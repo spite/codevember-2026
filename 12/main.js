@@ -611,7 +611,7 @@ function runChange(dt) {
     group.visible = false;
     built = signature();
     builtShape = shapeSignature();
-    change = { stage: "build", t: 0 };
+    change = { stage: "build", t: 0, held: change.held };
     rebuild(false, true).then((ok) => {
       if (!ok || change?.stage !== "build") return;
       fitPending = true;
