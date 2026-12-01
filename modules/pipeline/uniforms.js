@@ -24,6 +24,7 @@ export const globalUniforms = {
   lightDirection: { value: new Vector3(0.5, 1, 0.3).normalize() },
   lightColor: { value: new Color(1, 1, 1) },
   lightSpecular: { value: 1 },
+  lightAngularSize: { value: 0 }, // opt-in: widens the key's highlight to a source this many radians across (0: a point)
   lightSheen: { value: 1 }, // scales the key light's direct sheen lobe
   specularShadow: { value: 0 }, // 1 = env specular and sheen darken in the key's shadow (env holds the key softbox)
   // shadows

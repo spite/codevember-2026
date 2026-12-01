@@ -175,6 +175,10 @@ class Pipeline {
     this.saturation = options.saturation ?? 1;
     this.contrast = options.contrast ?? 1;
     this.tonemapper = options.tonemapper ?? "agx";
+    // ?keySpread=0.35 widens the key's highlight to that angular size (globalUniforms.lightAngularSize), for testing.
+    const keySpread = parseFloat(new URLSearchParams(window.location.search).get("keySpread"));
+    this.keySpreadTest = Number.isFinite(keySpread);
+    if (this.keySpreadTest) globalUniforms.lightAngularSize.value = keySpread;
     // Opt-in wide-gamut output on screens that show Display P3 (?p3 or ?p3=0 overrides): AgX keeps the colours sRGB clips.
     const gl = renderer.getContext();
     this.displayP3Available = "drawingBufferColorSpace" in gl && matchMedia("(color-gamut: p3)").matches;
@@ -1236,6 +1240,7 @@ class Pipeline {
     gui.addSelect("Tonemapper", this.tonemapper, TONEMAPPERS, opts((v) => (this.tonemapper = v)));
     if (this.displayP3Available) gui.addCheckbox("Display P3", this.displayP3, opts((v) => (this.displayP3 = v)));
     add("Environment", () => u.envIntensity.value, (v) => (u.envIntensity.value = v), 0, 3, 0.01);
+    if (this.keySpreadTest) add("Key spread", () => u.lightAngularSize.value, (v) => (u.lightAngularSize.value = v), 0, 0.6, 0.01);
     add("Bloom", () => this.bloomStrength, (v) => (this.bloomStrength = v), 0, 0.3, 0.001);
     add("Bloom radius", () => this.bloomRadius, (v) => (this.bloomRadius = v), 0, 1, 0.01);
     add("Vignette", () => this.vignette, (v) => (this.vignette = v), 0, 1, 0.01);

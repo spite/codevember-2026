@@ -133,6 +133,7 @@ uniform vec3 shIrradiance[9];
 uniform vec3 lightDirection;
 uniform vec3 lightColor;
 uniform float lightSpecular;
+uniform float lightAngularSize;
 uniform float lightSheen;
 uniform float specularShadow;
 uniform float aoIntensity;
@@ -427,7 +428,9 @@ void main() {
   float V_a = 0.5 / max(NdotL * length(vec3(at * ToV, ab * BoV, NdotV)) + NdotV * length(vec3(at * ToL, ab * BoL, NdotL)), 1e-5);
   vec3 directSpecular = E * F_Schlick(VdotH, f0) * D_a * V_a * lightSpecular;
   #else
-  vec3 directSpecular = E * F_Schlick(VdotH, f0) * D_GGX(NdotH, alpha) * V_SmithGGXCorrelated(alpha, NdotV, NdotL) * lightSpecular;
+  // Opt-in area key: the lobe widened by the softbox's angular size (GGX stays normalised, so the energy holds).
+  float aKey = lightAngularSize > 0.0 ? clamp(alpha + 0.5 * lightAngularSize, 0.0, 1.0) : alpha;
+  vec3 directSpecular = E * F_Schlick(VdotH, f0) * D_GGX(NdotH, aKey) * V_SmithGGXCorrelated(alpha, NdotV, NdotL) * lightSpecular;
   #endif
   vec3 directDiffuse = E * diffuseColor * PIPELINE_INV_PI;
   bool hasSheen = pipelineMax3(s.sheenColor) > 0.0;
