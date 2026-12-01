@@ -312,7 +312,8 @@ void evalPattern(
     }
 
     float mColor = aaCell(-dWhite, pxH * DOLL_H * 1.35); // 1 on pastel lower body, 0 on white upper drips
-    float meniscus = exp(-pow(dWhite / 0.016, 2.0));
+    float dMen = dWhite / 0.016;
+    float meniscus = exp(-(dMen * dMen));
     col = mix(uBaseColor, uColor1, mColor);
     col = mix(col, mix(uColor1, uColor2, 0.35), mColor * smoothstep(0.35, 0.02, h) * 0.3);
     bumpH += (1.0 - mColor) * 0.00042 + meniscus * 0.00048;
@@ -608,7 +609,8 @@ void evalPattern(
 #elif DOLL_PATTERN == 9
     // 9: PORCELAIN SHAWL - glossy pastel hood/cloak parting in an inverted-V over a white floral tulip apron
     // Inverted-V cape opening centered at front (theta = 0): dips to h = 0.61 at center chest, sweeps down to SPLIT_H_VAL around sides/back
-    float frontOpen = exp(-pow(theta / 0.52, 2.0));
+    float tOpen = theta / 0.52;
+    float frontOpen = exp(-(tOpen * tOpen));
     float capeLine = SPLIT_H_VAL + 0.19 * frontOpen;
     float dCape = h - capeLine;
     float mCape = aaCell(-dCape, pxH * 1.5); // 1 on upper shawl/hood, 0 on lower white floral apron
@@ -671,7 +673,8 @@ void evalPattern(
     bumpH += bCape * 0.00056 + bButton * 0.00085 + bFloral * 0.00056 + bFoot * 0.00045;
 #elif DOLL_PATTERN == 10
     // 10: CRIMSON BABUSHKA - glossy headscarf hood tied in a crisp V-notched bow under the chin over contrasting lacquer body
-    float frontV = exp(-pow(theta / 0.62, 2.0));
+    float tFront10 = theta / 0.62;
+    float frontV = exp(-(tFront10 * tFront10));
     float hoodLine = 0.64 - 0.12 * frontV;
     float dHood = -(h - hoodLine);
     float mHood = aaCell(dHood, pxH * 1.5);
@@ -728,7 +731,8 @@ void evalPattern(
     roughMod = mix(0.0, -0.05, mBalloon);
 #elif DOLL_PATTERN == 12
     // 12: GEL OVERLAP - bold hood sweeping down in an inverted-V over translucent overprinted color-gel rounded rectangles
-    float frontV = exp(-pow(theta / 0.56, 2.0));
+    float tFront12 = theta / 0.56;
+    float frontV = exp(-(tFront12 * tFront12));
     float capeLine = 0.53 + 0.14 * frontV;
     float dCape = -(h - capeLine);
     float mCape = aaCell(dCape, pxH * 1.5);
@@ -822,7 +826,8 @@ void evalPattern(
     col = mix(cloak, apron, mApron);
 
     // Coral-red headscarf hood + golden crown sun dot + two splayed red scarf tails + gold clasp button
-    float frontV = exp(-pow(theta / 0.58, 2.0));
+    float tFront14 = theta / 0.58;
+    float frontV = exp(-(tFront14 * tFront14));
     float hoodLine = 0.65 - 0.09 * frontV;
     float dHood = -(h - hoodLine);
     float mHood = aaCell(dHood, pxH * 1.5);
@@ -905,8 +910,10 @@ void evalPattern(
     col = mix(col, uColor3, mChestDot);
 
     // Vivid hood with sharp pointed collar tabs framing the center buttons
-    float collarDip = 0.095 * exp(-pow((abs(theta) - 0.28) / 0.14, 2.0));
-    float frontNotch = 0.045 * exp(-pow(theta / 0.11, 2.0));
+    float tCollar = (abs(theta) - 0.28) / 0.14;
+    float tNotch = theta / 0.11;
+    float collarDip = 0.095 * exp(-(tCollar * tCollar));
+    float frontNotch = 0.045 * exp(-(tNotch * tNotch));
     float dHood = -(h - (0.645 - collarDip + frontNotch));
     float mHood = aaCell(dHood, pxH * 1.5);
     col = mix(col, uColor1, mHood);
