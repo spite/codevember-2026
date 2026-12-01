@@ -190,8 +190,6 @@ gui.addSlider("Background blur", params.blur, 0, 5, 0.1, { randomizable: false }
 ranged(gui.addSlider("Background turn", params.turn, 0, 0.2, 0.005), params.turn, 0.01, 0.04);
 const autoChange = createAutoChange({ enabled: params.auto, every: params.autoTime, gui, ready: () => !transitioning() });
 pipeline.addGUI(gui);
-gui.addSeparator();
-gui.addText(keysHelp());
 showHint(
   "Tap, hold or drag the water · pull it off the edge for a drop · swipe to spin · R for a new one",
   "Tap, hold or drag the water · pull it off the edge for a drop · swipe to spin · tap {randomize} for a new one",
@@ -203,6 +201,8 @@ function toggleSound() {
   soundButton.querySelector("img").src = `../assets/${sound.enabled ? "sound" : "sound-off"}.svg`;
 }
 addKey("KeyM", "toggle sound", toggleSound);
+gui.addSeparator();
+gui.addText(keysHelp());
 onPause((running) => sound.setPaused(!running));
 showSoundHint(() => !sound.running);
 // The cabin bed for each background: hum and ventilation levels and how bright it sounds.
