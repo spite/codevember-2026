@@ -8,7 +8,10 @@ export const ssrChunk = /* glsl */ `
 #define SSR_PROBES 24
 #define SSR_ITERATIONS 5
 #define SSR_BIG 1e20
+#ifndef PIPELINE_PROJECTION_MATRIX
+#define PIPELINE_PROJECTION_MATRIX
 uniform mat4 projectionMatrix;
+#endif
 uniform sampler2D ssrColor;
 uniform float ssrColorValid;
 uniform float ssrColorMaxLod;

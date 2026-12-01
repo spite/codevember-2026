@@ -40,7 +40,7 @@ mkdir -p "$OUT/old" "$OUT/new" "$OUT/shots"
 : >"$OUT/log.txt"
 
 echo "old: $REF"
-git -C "$REPO" archive "$REF" -- "${PATHS[@]}" | tar -x -C "$OUT/old"
+git -C "$REPO" archive "$REF" -- $(existingAt "$REF" "${PATHS[@]}") | tar -x -C "$OUT/old"
 # Untracked files (local assets) go in both, so only tracked changes since REF differ.
 (cd "$REPO" && git ls-files -o --exclude-standard -- "${PATHS[@]}" | tar -cf - -T -) | tar -x -C "$OUT/old"
 echo "new: working tree"

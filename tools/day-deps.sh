@@ -17,3 +17,11 @@ dayDeps() {
     done
   done
 }
+
+# existingAt REF PATH...: the paths that exist at REF (a day or dependency added since isn't there to archive).
+existingAt() {
+  local ref=$1 p
+  shift
+  for p in "$@"; do git -C "$REPO" cat-file -e "$ref:$p" 2>/dev/null && echo "$p"; done
+  return 0
+}

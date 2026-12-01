@@ -198,7 +198,10 @@ struct Surface {
 
 #ifdef PIPELINE_FRAG_HIT
 // Opt-in (fragmentHit: true): the material finds its own surface in pipelineFragHit() and every pass takes its depth.
+#ifndef PIPELINE_PROJECTION_MATRIX
+#define PIPELINE_PROJECTION_MATRIX
 uniform mat4 projectionMatrix;
+#endif
 uniform mat4 modelMatrix;
 uniform mat4 prevModelMatrix;
 float pipelineFragZ = 0.0;

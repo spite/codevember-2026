@@ -11,8 +11,8 @@
 # Every run also measures the days in tools/perf/reference at its fixed commit, interleaved with the others: the
 # machine's speed that session, which report.py uses to compare entries from different sessions.
 # Each build is a copy in the scratch dir with common.js on a fixed 1/60 s step, so every run times the same frames.
-# PERF_WINDOW (default 1280,800) and PERF_CHROME_FLAGS (e.g. a phone user agent and --force-device-scale-factor=2)
-# change the browser; the url has ?dpr=1, so start QUALITY with it ("medium&dpr=2") to test a 2x screen.
+# PERF_WINDOW (default 1280,800) and PERF_CHROME_FLAGS (e.g. --force-device-scale-factor=2) change the browser; the
+# flags split on spaces, so a user agent must have none ("--user-agent=Mozilla/5.0(iPhone;CPU_iPhone_OS_17_0)Mobile"); the url has ?dpr=1, so start QUALITY with it ("medium&dpr=2") to test a 2x screen.
 # WSL + Windows Chrome.
 set -euo pipefail
 
@@ -66,7 +66,7 @@ build() {
   if [ -n "$2" ] && [ -d "$2" ]; then
     (cd "$2" && tar -cf - "${PATHS[@]}") | tar -x -C "$1"
   elif [ -n "$2" ]; then
-    git -C "$REPO" archive "$2" -- "${PATHS[@]}" | tar -x -C "$1"
+    git -C "$REPO" archive "$2" -- $(existingAt "$2" "${PATHS[@]}") | tar -x -C "$1"
     (cd "$REPO" && git ls-files -o --exclude-standard -- "${PATHS[@]}" | tar -cf - -T -) | tar -x -C "$1"
   else
     (cd "$REPO" && git ls-files -co --exclude-standard -- "${PATHS[@]}" | tar -cf - -T -) | tar -x -C "$1"

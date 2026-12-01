@@ -352,11 +352,12 @@ class Pipeline {
       isOrtho: { value: 0 },
     });
     this.fxaaMaterial = quadMaterial(fxaaFragment, { tInput: { value: this.ldrTarget.texture } });
-    this.taaTargets = this.temporal ? [colorTarget(HalfFloatType), colorTarget(HalfFloatType)] : [];
+    this.taaTargets = this.temporal && !this.upscale ? [colorTarget(HalfFloatType), colorTarget(HalfFloatType)] : [];
     this.taaIndex = 0;
     this.taaHistory = false;
     if (this.upscale) {
       this.taauTargets = [colorTarget(HalfFloatType), colorTarget(HalfFloatType)];
+      this.taauIndex = 0;
       this.prevDepthTarget = colorTarget(FloatType, { format: RedFormat, minFilter: NearestFilter, magFilter: NearestFilter });
       this.taauMaterial = quadMaterial(taauFragment, {
         tCurrent: { value: null },
@@ -368,6 +369,7 @@ class Pipeline {
         outRes: { value: new Vector2() },
         jitter: { value: new Vector2() },
         hasHistory: { value: 0 },
+        hasPrevDepth: { value: 0 },
         maxAccumulation: { value: this.upscaleAccumulation },
         historyCap: { value: 1e6 },
         clampGamma: { value: this.upscaleClamp },
@@ -403,16 +405,21 @@ class Pipeline {
   _resize(w, h) {
     w = Math.max(1, w);
     h = Math.max(1, h);
-    const rw = this.upscale ? Math.max(1, Math.round(w * this.upscale)) : w;
-    const rh = this.upscale ? Math.max(1, Math.round(h * this.upscale)) : h;
+    // Upscaled, a frame with no history (the first, or one for a screenshot after its resize) renders at native size.
+    const scale = this.upscale && this.taauHistory ? this.upscale : 1;
+    const rw = Math.max(1, Math.round(w * scale));
+    const rh = Math.max(1, Math.round(h * scale));
     if (w === this.outWidth && h === this.outHeight && rw === this.width && rh === this.height) return;
-    this.outWidth = w;
-    this.outHeight = h;
-    this.ldrTarget.setSize(w, h);
-    for (const rt of this.taauTargets ?? []) rt.setSize(w, h);
+    if (w !== this.outWidth || h !== this.outHeight) {
+      this.outWidth = w;
+      this.outHeight = h;
+      this.ldrTarget.setSize(w, h);
+      for (const rt of this.taauTargets ?? []) rt.setSize(w, h);
+      this.taauHistory = false;
+      this._buildBloom(w, h);
+    }
     this.prevDepthTarget?.setSize(rw, rh);
-    this.taauHistory = false;
-    this._buildBloom(w, h);
+    this._prevDepthValid = false;
     w = rw;
     h = rh;
     this.width = w;
@@ -636,23 +643,25 @@ class Pipeline {
   _resolveUpscale(hdr, jx, jy, camera) {
     const t = this.taauMaterial.uniforms;
     t.tCurrent.value = hdr;
-    t.tHistory.value = this.taauTargets[this.taauIndex ?? 0].texture;
+    t.tHistory.value = this.taauTargets[this.taauIndex].texture;
     t.renderRes.value.set(this.width, this.height);
     t.outRes.value.set(this.outWidth, this.outHeight);
     t.jitter.value.set(jx, jy);
     t.hasHistory.value = this.taauHistory ? 1 : 0;
+    t.hasPrevDepth.value = this._prevDepthValid ? 1 : 0;
     t.maxAccumulation.value = this.upscaleAccumulation;
     t.historyCap.value = this._upscaleRestart ? 2 : 1e6;
     t.clampGamma.value = this.upscaleClamp;
     t.isOrtho.value = camera.isOrthographicCamera ? 1 : 0;
     this._upscaleRestart = false;
-    this.taauIndex = 1 - (this.taauIndex ?? 0);
+    this.taauIndex = 1 - (this.taauIndex);
     const target = this.taauTargets[this.taauIndex];
     this._pass(this.taauMaterial, target);
     this.copyMaterial.uniforms.tInput.value = this.depthTexture;
     this.copyMaterial.uniforms.weight.value = 1;
     this._pass(this.copyMaterial, this.prevDepthTarget);
     this.taauHistory = true;
+    this._prevDepthValid = true;
     return target.texture;
   }
 
@@ -816,6 +825,7 @@ class Pipeline {
 
     const ssr = this._ssrUsed && this.ssr;
     u.ssrEnabled.value = ssr ? 1 : 0;
+    if (!ssr) u.ssrColorValid.value = 0;
     if (ssr && !this.giEnabled && !denoise) {
       this.gi.renderGeometry(renderer, { depthTexture: this.depthTexture, normalVelocity: this.prepassTarget.texture, camera });
     }

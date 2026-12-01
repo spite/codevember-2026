@@ -15,6 +15,7 @@ uniform vec2 renderRes;
 uniform vec2 outRes;
 uniform vec2 jitter;
 uniform float hasHistory;
+uniform float hasPrevDepth;
 uniform float maxAccumulation;
 uniform float historyCap;
 uniform float clampGamma;
@@ -100,7 +101,7 @@ void main() {
     // Something nearer covered this surface last frame: what the history holds there is that, not this.
     float zPrev = linearDepth(texelFetch(tPrevDepth, clamp(ivec2(prevUv * renderRes), ivec2(0), last), 0).r);
     float zCur = linearDepth(nearest);
-    if (zPrev < zCur * (1.0 - depthTolerance)) len = 0.0;
+    if (hasPrevDepth > 0.5 && zPrev < zCur * (1.0 - depthTolerance)) len = 0.0;
     vec3 lo = m1 - clampGamma * sigma, hi = m1 + clampGamma * sigma;
     vec3 center = 0.5 * (lo + hi), extent = max(0.5 * (hi - lo), vec3(1e-5));
     vec3 off = hist - center;
