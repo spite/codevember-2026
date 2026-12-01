@@ -31,6 +31,8 @@ params.explosion = signal(Number.isFinite(urlExplosion) ? urlExplosion : 0.5);
 const load = { shape: loadingStep(1, "Loading the shape…"), compile: loadingStep(4, "Compiling shaders…") };
 
 const pipeline = new Pipeline(renderer, {
+  // High-DPR screens render at most 1.25 pixels per CSS pixel and upscale temporally.
+  upscale: { maxDpr: 1.25 },
   background: 0xffffff,
   exposure: 0.62,
   saturation: 1.2,
