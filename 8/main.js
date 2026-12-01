@@ -248,10 +248,13 @@ onRandomize(() => {
 });
 
 // Moves to a look ({ param: value }): the solid morphs and the nested one grows in on their own, numbers and colours
-// ease in over the morph, and the tube type switches halfway. On load (nothing shown yet) it all applies at once.
+// ease in over the morph, and the tube type switches halfway. All params update at once so the URL records only the seed.
 function startLook(look, axis = null, angle = 0) {
   clicked.clear();
   const { solid, inner, lights, tubes, ...numbers } = look;
+  const prevTubes = shown ? shownTubes() : null;
+  const prevValues = {};
+  if (shown) for (const key of Object.keys(numbers)) if (params[key] && typeof numbers[key] === "number") prevValues[key] = val(key);
   if (solid) params.solid.set(solid);
   if (axis) {
     tumbleFrom.copy(tumble);
@@ -263,45 +266,52 @@ function startLook(look, axis = null, angle = 0) {
     params.lights.set(lights);
   }
   if (tubes) {
-    tween.tubes = tubes;
-    if (!shown) params.tubes.set(tubes);
+    tween.tubesFrom = prevTubes;
+    tween.tubesTo = tubes;
+    params.tubes.set(tubes);
   }
   tween.t = shown ? 0 : 1;
-  tween.last = {};
+  tween.from = {};
   tween.to = {};
   for (const [key, value] of Object.entries(numbers)) {
     if (!params[key]) continue;
-    if (typeof value !== "number") {
-      params[key].set(value);
-      continue;
-    }
-    tween.from[key] = params[key]();
+    params[key].set(value);
+    if (typeof value !== "number" || !shown) continue;
+    tween.from[key] = prevValues[key];
     tween.to[key] = value;
-    if (!shown) params[key].set(value);
   }
 }
-const tween = { from: {}, to: {}, last: {}, t: 1 };
+const tween = { from: {}, to: {}, tubesFrom: null, tubesTo: null, t: 1 };
+const val = (key) => {
+  if (tween.t < 1 && key in tween.from) {
+    // A slider moved by hand mid-way keeps its value.
+    if (params[key]() !== tween.to[key]) {
+      delete tween.from[key];
+      delete tween.to[key];
+      return params[key]();
+    }
+    return tween.from[key] + (tween.to[key] - tween.from[key]) * ease(tween.t);
+  }
+  return params[key]();
+};
+const shownTubes = () => {
+  if (tween.t < 0.5 && tween.tubesFrom) {
+    if (params.tubes() !== tween.tubesTo) tween.tubesFrom = null;
+    else return tween.tubesFrom;
+  }
+  return params.tubes();
+};
 function updateTween(dt) {
   if (tween.t >= 1) return;
   tween.t = Math.min(1, tween.t + dt / MORPH_TIME);
-  const e = ease(tween.t);
-  if (tween.tubes && tween.t >= 0.5) {
-    params.tubes.set(tween.tubes);
-    tween.tubes = null;
+  if (tween.t >= 0.5) tween.tubesFrom = null;
+  if (tween.t >= 1) {
+    tween.paletteFrom = null;
+    tween.from = {};
+    tween.to = {};
   }
-  if (tween.paletteFrom) {
-    updateLight();
-    if (tween.t >= 1) tween.paletteFrom = null;
-  }
-  for (const key in tween.to) {
-    // A slider moved by hand mid-way keeps its value.
-    if (key in tween.last && params[key]() !== tween.last[key]) {
-      delete tween.to[key];
-      continue;
-    }
-    tween.last[key] = tween.t < 1 ? tween.from[key] + (tween.to[key] - tween.from[key]) * e : tween.to[key];
-    params[key].set(tween.last[key]);
-  }
+  updateLight();
+  pipeline.restartAccumulation();
 }
 
 // ---------------------------------------------------------------- scene
@@ -969,7 +979,7 @@ const lighting = { average: new Vector3(), mean: 0 };
 let shownColors = LIGHTS.white;
 function updateLight() {
   const u = infinity.material.uniforms;
-  const b = params.brightness();
+  const b = val("brightness");
   u.tubeColor.value.setScalar(10 * b);
   // A new set of lights blends in from the colours on show.
   let colors = LIGHTS[params.lights()] ?? LIGHTS.white;
@@ -993,8 +1003,9 @@ function updateLight() {
   const average = lighting.average.set(0, 0, 0);
   for (let i = 0; i < used; i++) average.add(_c.fromArray(colors[i]));
   average.multiplyScalar((pattern === 3 ? 1 - params.gap() : 1) / used);
+  const mirror = val("mirror");
   u.tubeMax.value = 10 * b * peak;
-  u.innerReflect.value = params.mirror();
+  u.innerReflect.value = mirror;
   const glass = GLASSES[params.glass()] ?? 0;
   u.glass.value = glass;
   u.glassAmount.value = params.amount();
@@ -1009,19 +1020,20 @@ function updateLight() {
   const bounces = Math.min(Math.round(params.bounces()), capped);
   u.bounces.value = Math.ceil(bounces);
   u.lastWeight.value = bounces - Math.ceil(bounces) + 1;
-  u.aberration.value = 0.4 * params.warp() + 1.2 * params.ripple();
+  const warp = val("warp"), ripple = val("ripple");
+  u.aberration.value = 0.4 * warp + 1.2 * ripple;
   // Mean light of the bounces past the last one: tubes seen at the rate they cover the walls, over a geometric
   // series of mirror bounces through the open glass.
-  const tint = u.glassTint.value, R = (params.mirror() * (tint.x + tint.y + tint.z)) / 3;
+  const tint = u.glassTint.value, R = (mirror * (tint.x + tint.y + tint.z)) / 3;
   lighting.mean = (0.8 * sculpture.cover) / (1 - sculpture.open * R);
-  u.warp.value = params.warp();
-  u.ripple.value = params.ripple();
-  u.tilt.value = params.tilt();
+  u.warp.value = warp;
+  u.ripple.value = ripple;
+  u.tilt.value = val("tilt");
   u.uneven.value = params.uneven();
   // The haze is lit by the same windows; its colour comes from the window it is lit through.
   u.meanColor.value.copy(average).divideScalar(Math.max(average.x, average.y, average.z, 1e-3));
-  u.fog.value = params.haze();
-  u.tubeType.value = TUBES[params.tubes()] ?? 0;
+  u.fog.value = val("haze");
+  u.tubeType.value = TUBES[shownTubes()] ?? 0;
   glow.glowSharp.value = params.shadows();
   u.floorGloss.value = params.room() === "gallery" ? params.gloss() : 0;
   u.floorY.value = FLOOR_Y;
@@ -1045,7 +1057,7 @@ function updateLit() {
   u.tail.value.copy(u.tubeColor.value).multiply(lighting.average).multiply(u.glassTint.value).multiplyScalar(lighting.mean * share);
   u.haze.value.copy(u.tail.value).multiplyScalar(0.03);
   // A window's radiance is the inside's mean radiance through the two-way glass.
-  glow.glowColor.value.copy(u.tail.value).multiplyScalar(params.window() * 14 * params.spill());
+  glow.glowColor.value.copy(u.tail.value).multiplyScalar(params.window() * 14 * val("spill"));
   // Roughly what the lit room gives back, seen through an open panel.
   u.roomGlow.value.copy(glow.glowColor.value).multiplyScalar(params.room() === "sphere" ? 0.006 : 0.04);
   u.fogColor.value.copy(u.tail.value).divide(_c.copy(u.meanColor.value).addScalar(1e-3)).multiplyScalar(params.window() * 0.18);
