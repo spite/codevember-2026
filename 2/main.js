@@ -1,5 +1,5 @@
 import { fromDefaults, renderer, camera, controls, render, onResize, onRandomize, randomize, isRunning, setRunning, applyUrlState, keysHelp, setDay, showHint, loadingStep } from "common";
-import { GUI } from "guspira";
+import { GUI, signal } from "guspira";
 import { Scene, Mesh, Group, InstancedMesh, Matrix4, Quaternion, Vector3, IcosahedronGeometry, BufferGeometry } from "three";
 import { mergeVertices } from "third_party/BufferGeometryUtils.js";
 import { Pipeline } from "modules/pipeline/Pipeline.js";
@@ -15,7 +15,6 @@ import { createAutoChange } from "modules/autoChange.js";
 const defaults = {
   subject: "shell",
   shape: "sphere",
-  explosion: 0.5,
   spray: 0.7,
   focus: 0.15,
   aperture: 0.2,
@@ -25,6 +24,9 @@ const defaults = {
 };
 
 const params = fromDefaults(defaults);
+// Kept out of defaults so auto-burst playback doesn't write ?explosion= into the URL; an explicit ?explosion= still works.
+const urlExplosion = parseFloat(new URLSearchParams(location.search).get("explosion"));
+params.explosion = signal(Number.isFinite(urlExplosion) ? urlExplosion : 0.5);
 // Load progress: the first shape and the shader programs.
 const load = { shape: loadingStep(1, "Loading the shape…"), compile: loadingStep(4, "Compiling shaders…") };
 
