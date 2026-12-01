@@ -80,7 +80,6 @@ const defaults = {
   screenReflections: true,
   reflections: 0.75,
   reflectionReach: 1.5,
-  mirrorTest: false,
   hint: true,
   autoPlay: true,
   solver: "steady",
@@ -157,7 +156,6 @@ if (floorReflections) {
   gui.addCheckbox("Floor reflections", params.floorReflect, { randomizable: false });
   gui.addSlider("Reflections", params.reflections, 0, 1, 0.01, { randomizable: false });
   gui.addSlider("Reflection reach", params.reflectionReach, 0.5, 8, 0.1, { randomizable: false });
-  gui.addCheckbox("Mirror floor (test)", params.mirrorTest, { randomizable: false });
 }
 gui.addCheckbox("Hint thread", params.hint, { randomizable: false });
 gui.addCheckbox("Auto tilt", params.autoPlay, { randomizable: false });
@@ -1631,9 +1629,7 @@ function onFrame({ time, dt, wallDtOverride }) {
     pipeline.ssr !== screen ||
     shared.uReflect.value !== reflectOn ||
     shared.uRefStrength.value !== params.reflections() ||
-    shared.uRefReach.value !== params.reflectionReach() ||
-    shared.uMirrorTest.value !== (params.mirrorTest() ? 1 : 0);
-  shared.uMirrorTest.value = params.mirrorTest() ? 1 : 0;
+    shared.uRefReach.value !== params.reflectionReach();
   shared.uReflect.value = reflectOn;
   pipeline.ssr = screen;
   shared.uRefStrength.value = params.reflections();

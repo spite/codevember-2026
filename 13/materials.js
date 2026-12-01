@@ -329,7 +329,6 @@ uniform float uMarbleRefRadius;
 uniform float uReflect;
 uniform float uRefStrength;
 uniform float uRefReach;
-uniform float uMirrorTest;
 uniform mat4 uWorldToLocal;
 
 // Set by the floor's surface(): object-space normal, world size of a pixel, and the floor's reflectance at normal
@@ -793,7 +792,6 @@ export function createLabyrinthMaterials({ lowDetail = false } = {}) {
     uReflect: { value: 0 },
     uRefStrength: { value: 0.75 },
     uRefReach: { value: 1.5 },
-    uMirrorTest: { value: 0 },
     uWorldToLocal: { value: new Matrix4() },
   };
 
@@ -1120,13 +1118,6 @@ export function createLabyrinthMaterials({ lowDetail = false } = {}) {
 
         applyBump(s, height, 0.34);
         specularAA(s);
-        if (uMirrorTest > 0.5) {
-          s.normal = refBaseNormal;
-          s.albedo = vec3(0.95);
-          s.metalness = 1.0;
-          s.roughness = 0.02;
-          s.occlusion = 1.0;
-        }
         refF0 = mix(0.04 * s.specular, max(max(s.albedo.r, s.albedo.g), s.albedo.b), s.metalness);
 
         float dBall = length(p - uMarbleLocalPos);
