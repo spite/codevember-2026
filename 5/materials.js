@@ -371,7 +371,8 @@ function createShellMaterial(shared, { lite = false } = {}) {
     sheen: 1,
     sheenColor: 0x000000,
     sheenRoughness: 0.35,
-    defines: { SHADOW_PCF_SAMPLES: lite ? 4 : 8, SHADOW_BLOCKER_SAMPLES: lite ? 4 : 8, MOSS_TRANSMISSION: lite ? 0 : 1 },
+    // The same kernel on every tier: the pipeline redefines these as 8 in the main pass, and a different value fails to compile.
+    defines: { SHADOW_PCF_SAMPLES: 8, SHADOW_BLOCKER_SAMPLES: 8, MOSS_TRANSMISSION: lite ? 0 : 1 },
     uniforms: {
       ...mossUniforms(shared),
       shoots: shared.shoots,
