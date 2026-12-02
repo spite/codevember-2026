@@ -76,7 +76,7 @@ const pipeline = new Pipeline(renderer, {
   bloomRadius: 0.5,
   vignette: 0.35,
   grain: 0.025,
-  shadow: false,
+  shadows: false,
   gi: false,
   // Lens, then the tape, then the tube it's played on.
   composite: (hdr, view) => {

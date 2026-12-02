@@ -71,7 +71,7 @@ function allMaterials() {
 }
 const load = { studio: loadingStep(1, "Lighting the studio…"), rust: loadingStep(2, "Loading rust textures…"), sound: loadingStep(1, "Loading sounds…"), machine: loadingStep(2, "Assembling the gears…"), compile: loadingStep(3, "Compiling shaders…") };
 // The rust's textures: grown corrosion fields and CC0 scans (see README and tools/).
-const rustFiles = ["corrosion.bin", "textures/color.jpg", "textures/normal.jpg", "textures/data.png"];
+const rustFiles = ["corrosion.bin", "textures/color.jpg", "textures/normal.jpg"];
 const rustProgress = rustFiles.map(() => 0);
 const rustTextures = load.rust.track(
   Promise.all(
@@ -81,7 +81,7 @@ const rustTextures = load.rust.track(
         load.rust.set(rustProgress.reduce((a, b) => a + b) / rustFiles.length);
       }).then((r) => (i === 0 ? r.arrayBuffer() : r.blob())),
     ),
-  ).then(([corrosion, color, normal, data]) => loadRustTextures({ corrosion: new Uint8Array(corrosion), color, normal, data })),
+  ).then(([corrosion, color, normal]) => loadRustTextures({ corrosion: new Uint8Array(corrosion), color, normal })),
 );
 
 const pipeline = new Pipeline(renderer, {

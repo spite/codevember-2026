@@ -55,7 +55,7 @@ const pipeline = new Pipeline(renderer, {
   grain: 0.02,
   saturation: 1.15,
   contrast: 1.04,
-  shadow: false,
+  shadows: false,
   gi: false,
   composite: (hdr, opts) => composite.render(renderer, hdr, opts, cluster.pieces),
 });

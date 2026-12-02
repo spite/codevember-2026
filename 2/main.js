@@ -33,6 +33,7 @@ const load = { shape: loadingStep(1, "Loading the shape…"), compile: loadingSt
 const pipeline = new Pipeline(renderer, {
   // High-DPR screens render at most 1.25 pixels per CSS pixel and upscale temporally.
   upscale: { maxDpr: 1.25 },
+  depthPrepass: true,
   background: 0xffffff,
   exposure: 0.62,
   saturation: 1.2,

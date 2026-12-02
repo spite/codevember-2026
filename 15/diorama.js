@@ -250,7 +250,8 @@ async function bakeLighting(renderer, geometry, { keyCount = 64, skyCount = 160,
     return axis.clone().addScaledVector(u, Math.cos(a) * r).addScaledVector(w, Math.sin(a) * r).normalize();
   };
   const passes = [];
-  for (let i = 0; i < keyCount; i++) passes.push({ dir: cone(KEY, 0.35), gain: new Vector3(1 / keyCount, 0, 0) });
+  // The key is shaded live (keyShadow); its draws still advance rand so the rim's directions stay the same.
+  for (let i = 0; i < keyCount; i++) cone(KEY, 0.35);
   for (let i = 0; i < rimCount; i++) passes.push({ dir: cone(RIM, 0.2), gain: new Vector3(0, 0, 1 / rimCount) });
   for (let i = 0; i < skyCount; i++) {
     const y = 1 - (2 * (i + 0.5)) / skyCount, r = Math.sqrt(1 - y * y), a = i * 2.39996323;

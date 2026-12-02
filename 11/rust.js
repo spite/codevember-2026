@@ -1,7 +1,7 @@
 // Rusted machine parts. Patterns live in each part's own space (they turn with it); gravity effects use the direction
 // that was up for the part before it started turning, as for a machine that sat still for years. Gears know their own
 // zones (tooth roots, flanks, tips, bore) from their local coordinates: z is the axle, radius from it.
-import { Data3DTexture, DataArrayTexture, DataTexture, RGBAFormat, UnsignedByteType, LinearFilter, NearestFilter, LinearMipmapLinearFilter, RepeatWrapping, SRGBColorSpace, Vector3, Vector4, Color } from "three";
+import { Data3DTexture, DataArrayTexture, RGBAFormat, UnsignedByteType, LinearFilter, NearestFilter, LinearMipmapLinearFilter, RepeatWrapping, SRGBColorSpace, Vector3, Vector4, Color } from "three";
 import { PipelineMaterial } from "modules/pipeline/PipelineMaterial.js";
 import { CORROSION_SIZE } from "./corrosion.js";
 
@@ -76,8 +76,8 @@ function tiled(tex, srgb) {
 }
 
 // The shared textures: grown corrosion fields (corrosion.bin, see tools/bake.mjs), noise, and the CC0 rust scans.
-export async function loadRustTextures({ corrosion, color, normal, data }) {
-  const [c, nm, d] = await Promise.all([pixels(color), pixels(normal), pixels(data)]);
+export async function loadRustTextures({ corrosion, color, normal }) {
+  const [c, nm] = await Promise.all([pixels(color), pixels(normal)]);
   const n = CORROSION_SIZE ** 3 * 4;
   return {
     corrosionTex: texture3D(corrosion.subarray(0, n), CORROSION_SIZE),
@@ -85,7 +85,6 @@ export async function loadRustTextures({ corrosion, color, normal, data }) {
     noiseTex: noiseTexture(),
     scanColor: tiled(new DataArrayTexture(c.data, c.width, c.height / 2, 2), true),
     scanNormal: tiled(new DataArrayTexture(nm.data, nm.width, nm.height / 2, 2), false),
-    scanData: tiled(new DataTexture(d.data, d.width, d.height), false),
   };
 }
 
@@ -142,7 +141,6 @@ uniform highp sampler3D cellTex;
 uniform highp sampler3D noiseTex;
 uniform highp sampler2DArray scanColor;
 uniform highp sampler2DArray scanNormal;
-uniform sampler2D scanData;
 uniform float age;       // 0 bare, 1 heavily rusted
 uniform float inUse;     // 1 a running machine (polished flanks, fresh grease), 0 abandoned
 uniform float grease;
