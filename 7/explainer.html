@@ -78,11 +78,9 @@ section { display: flex; flex-direction: column; gap: 24px; }
 }
 .hero figure { margin: 0; position: relative; }
 .hero img { display: block; width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; border-radius: 2px; }
-.hero figcaption, .still figcaption { font: 400 12px/1.4 var(--mono); color: var(--muted); margin-top: 8px; }
+.hero figcaption { font: 400 12px/1.4 var(--mono); color: var(--muted); margin-top: 8px; }
 .meta { display: flex; flex-wrap: wrap; gap: 8px 20px; font: 400 13px/1.3 var(--mono); color: var(--muted); }
 .meta span b { color: var(--ink); font-weight: 600; }
-.still { margin: 0; }
-.still img { display: block; width: 100%; height: auto; border-radius: 2px; }
 
 /* Figures */
 .fig { background: var(--panel); border-radius: 4px; padding: 24px; display: flex; flex-direction: column; gap: 16px; min-width: 0; }
@@ -111,34 +109,7 @@ button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px s
 .legend .sw { display: inline-block; width: 12px; height: 12px; border-radius: 2px; background: currentColor; vertical-align: middle; margin-right: 6px; }
 .readout { display: flex; flex-wrap: wrap; gap: 6px 22px; font: 400 13px/1.3 var(--mono); color: var(--muted); font-variant-numeric: tabular-nums; }
 .readout b { color: var(--ink); font-weight: 600; }
-.two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px; }
 
-/* Frame order */
-.order { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px; }
-.order-col { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
-.order-col h3 { font-size: 15px; }
-.pass { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 3px; background: var(--bg); font: 400 13px/1.3 var(--mono); }
-.pass small { display: block; color: var(--muted); font-size: 11.5px; margin-top: 2px; }
-.chips { display: flex; gap: 4px; flex-wrap: wrap; justify-content: flex-end; }
-.chip { font: 600 10.5px/1 var(--mono); padding: 4px 6px; border-radius: 2px; background: var(--accent); color: var(--bg); letter-spacing: 0.04em; white-space: nowrap; }
-.chip.read { background: transparent; color: var(--muted); box-shadow: inset 0 0 0 1px var(--line); }
-.pass.own { box-shadow: inset 0 0 0 1.5px var(--accent); }
-
-/* Table */
-table { border-collapse: collapse; width: 100%; font: 400 13.5px/1.35 var(--mono); font-variant-numeric: tabular-nums; }
-th, td { text-align: right; padding: 9px 12px; border-bottom: 1px solid var(--line); white-space: nowrap; }
-th:first-child, td:first-child { text-align: left; }
-th { font-weight: 600; color: var(--muted); font-size: 12px; letter-spacing: 0.04em; text-transform: uppercase; }
-td b { color: var(--accent); }
-
-.facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
-.fact { background: var(--panel); border-radius: 4px; padding: 14px 16px; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
-.fact b { font: 700 15px/1.2 var(--display); }
-.fact span { font-size: 14px; line-height: 1.45; color: var(--muted); }
-.fact code { font-size: 12.5px; }
-.fact.warn { box-shadow: inset 3px 0 0 var(--magenta); }
-.formula { font: 400 14px/1.6 var(--mono); background: var(--panel); border-radius: 4px; padding: 14px 16px; overflow-x: auto; white-space: nowrap; }
-.formula .c { color: var(--muted); }
 .keys { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 6px 24px; font-size: 15px; line-height: 1.45; margin: 0; padding: 0; list-style: none; }
 .keys li { padding: 6px 0; border-bottom: 1px solid var(--line); }
 .keys b { font: 600 13px/1 var(--mono); }
@@ -146,12 +117,59 @@ footer { font: 400 13px/1.6 var(--mono); color: var(--muted); border-top: 1px so
 
 @media (max-width: 760px) {
   .hero { grid-template-columns: minmax(0, 1fr); padding-top: 28px; gap: 28px; }
-  .two, .order { grid-template-columns: minmax(0, 1fr); }
   .fig { padding: 16px; }
   main { gap: 56px; }
-  th, td { padding: 8px 7px; font-size: 12.5px; }
 }
 @media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; } }
+
+/* Renders: segmented sets and drag-to-compare */
+.media { display: flex; flex-direction: column; gap: 10px; min-width: 0; width: 100%; max-width: 560px; }
+.media-head { display: flex; gap: 8px; align-items: center; min-width: 0; }
+.media-head .seg { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; min-width: 0; }
+.media-head .seg button { flex: none; white-space: nowrap; padding-left: 8px; padding-right: 8px; }
+.media-head > button { flex: none; }
+.seg { display: inline-flex; flex-wrap: wrap; gap: 2px; padding: 2px; border-radius: 4px; background: var(--panel); align-self: flex-start; }
+.fig .seg { background: var(--bg); }
+.seg button { background: transparent; color: var(--muted); font-weight: 400; padding: 7px 11px; }
+.seg button[aria-pressed="true"] { background: var(--ink); color: var(--bg); font-weight: 600; }
+.stack { position: relative; border-radius: 2px; overflow: hidden; }
+.stack img { display: block; width: 100%; height: auto; }
+.stack img + img { position: absolute; inset: 0; }
+.stack img:not(.on) { opacity: 0; visibility: hidden; }
+.cmp { position: relative; border-radius: 2px; overflow: hidden; touch-action: pan-y; user-select: none; -webkit-user-select: none; cursor: ew-resize; --pos: 50%; }
+.cmp img { display: block; width: 100%; height: auto; pointer-events: none; -webkit-user-drag: none; }
+.cmp .before { position: absolute; inset: 0; clip-path: inset(0 calc(100% - var(--pos)) 0 0); }
+.cmp .handle { position: absolute; top: 0; bottom: 0; left: var(--pos); width: 2px; margin-left: -1px; background: #fff; box-shadow: 0 0 0 1px rgb(0 0 0 / 0.25); }
+.cmp:has(.handle:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
+.cmp .handle::after { content: ""; position: absolute; top: 50%; left: 50%; width: 30px; height: 30px; margin: -15px 0 0 -15px; border-radius: 50%; background: #fff; box-shadow: 0 1px 4px rgb(0 0 0 / 0.35); }
+.cmp .handle::before { content: "◂ ▸"; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); z-index: 1; font: 600 11px/1 var(--mono); color: #222; white-space: nowrap; }
+.cmp .tag { position: absolute; top: 10px; font: 600 11px/1 var(--mono); letter-spacing: 0.06em; text-transform: uppercase; color: #fff; background: rgb(0 0 0 / 0.45); padding: 5px 7px; border-radius: 2px; pointer-events: none; }
+.cmp .tag.l { left: 10px; }
+.cmp .tag.r { right: 10px; }
+
+figcaption, .credit { font: 400 12px/1.4 var(--mono); color: var(--muted); margin-top: 8px; }
+.pair { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 32px; align-items: center; }
+.pair > .prose, .pair > .fig { min-width: 0; }
+.seg.seg-wide { flex-wrap: wrap; overflow: visible; }
+.stack::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink) 10%, transparent); pointer-events: none; }
+@media (max-width: 760px) {
+  .pair { grid-template-columns: minmax(0, 1fr); }
+  .seg button { min-height: 40px; padding: 10px 12px; }
+  .media-head > button { min-height: 40px; }
+}
+@media (max-width: 540px) {
+  .media-head { flex-wrap: wrap; }
+  .media-head .seg { width: 100%; }
+  #hollowStrip .media-head { flex-wrap: nowrap; }
+  #hollowStrip .media-head .seg { width: auto; }
+}
+@media (max-width: 420px) {
+  .seg:not(.seg-wide) { flex-wrap: nowrap; max-width: 100%; overflow-x: auto; scrollbar-width: none; }
+  .seg button { flex: none; white-space: nowrap; padding: 10px 9px; }
+}
+.nw { white-space: nowrap; }
+.fig-cap { text-wrap: pretty; }
+code { white-space: nowrap; }
 </style>
 </head>
 <body>
@@ -160,7 +178,7 @@ footer { font: 400 13px/1.6 var(--mono); color: var(--muted); border-top: 1px so
     <div class="hero-text">
       <div class="eyebrow"><a href="../">Codevember 2026</a> · <b>Day 7</b> · Hollow</div>
       <h1>How Hollow <span class="holo">hollows</span></h1>
-      <p class="lede">A solid floats in a studio as a smooth skin. Dimples appear on it, break through, and widen into a lattice of rounded Voronoi struts, while a warm light inside glows through the walls and throws the holes across the floor. Here is how the lattice is cut, how it opens, and how the light finds its way out.</p>
+      <p class="lede">A solid floats in a studio as a smooth skin. Dimples appear on it, break through, and widen into a lattice of rounded Voronoi struts. Then a warm light inside glows through the walls and throws the holes across the floor.</p>
       <a class="live" href="./">See it live <svg viewBox="0 0 12 12" width="11" height="11" aria-hidden="true"><path d="M3 1.8v8.4c0 .5.5.8.9.5l6.6-4.2a.6.6 0 0 0 0-1L3.9 1.3c-.4-.3-.9 0-.9.5z" fill="currentColor"/></svg></a>
     </div>
     <figure>
@@ -169,41 +187,58 @@ footer { font: 400 13px/1.6 var(--mono); color: var(--muted); border-top: 1px so
     </figure>
   </header>
 
-  <!-- The idea -->
   <section>
     <div class="col prose">
       <div class="eyebrow">The idea</div>
       <h2>A solid skin that opens up</h2>
-      <p>Day 7's prompt was Hollow. A solid sculpture floats above a studio floor as a smooth skin. Dimples appear on it, break through and widen into a lattice of rounded Voronoi struts. Then a warm light inside glows through the thin walls and throws the pattern of its holes across the floor.</p>
-      <p>The solid is a thick trefoil knot, Suzanne, a sphere, an egg, a torus, a rounded cube, a Platonic solid, a capsule or a blend of two. With Light on pointer, the light inside follows the mouse.</p>
-      <p>Everything is geometry on a surface mesh, like perforating a mesh in MeshLab: there is no 3D field at run time. The cells are Poisson-disc samples over the surface, each hole is cut from the distance to its cell's border, and the struts get rounded fillets. The glow is light traced from the inside out, dimmed by the wall it crosses and let through the holes onto the room.</p>
+      <p>There is no 3D field at run time: everything is a number per vertex on one fixed mesh. Each hole is a threshold on one value, the distance to its cell's border, so opening a hole only moves that threshold, and the struts get round fillets from the same value. The glow through every wall comes from a single cube map of wall thickness, seen from the light, and the <a href="../modules/pipeline/explainer.html">shared pipeline</a> renders the rest.</p>
+    </div>
+    <div class="pair">
+      <div class="media" data-swap>
+        <div class="seg seg-wide" role="group" aria-label="Shape">
+          <button type="button" aria-pressed="true" data-cap="A thick trefoil knot: strands pass close, but cells measured along the skin keep each strand's holes its own.">Knot</button>
+          <button type="button" aria-pressed="false" data-cap="Suzanne, from a baked distance field, her ears and brow thickened; seen from above, with more cells so the ears and snout keep their shape.">Suzanne</button>
+          <button type="button" aria-pressed="false" data-cap="A sphere: even curvature, even cells, the plainest case.">Sphere</button>
+          <button type="button" aria-pressed="false" data-cap="A torus.">Torus</button>
+          <button type="button" aria-pressed="false" data-cap="A dodecahedron with rounded edges; its facets show in the outline.">Platonic</button>
+          <button type="button" aria-pressed="false" data-cap="A torus melted smoothly into a sphere.">Blend</button>
+        </div>
+        <div class="stack">
+          <img class="on" src="explainer/shape-knot.jpg" width="900" height="900" loading="lazy" alt="A trefoil knot hollowed into a lattice of rounded struts.">
+          <img src="explainer/shape-suzanne.jpg" width="900" height="900" loading="lazy" alt="Suzanne the monkey head hollowed into a lattice.">
+          <img src="explainer/shape-sphere.jpg" width="900" height="900" loading="lazy" alt="A hollowed sphere, glowing from inside.">
+          <img src="explainer/shape-torus.jpg" width="900" height="900" loading="lazy" alt="A hollowed torus.">
+          <img src="explainer/shape-platonic.jpg" width="900" height="900" loading="lazy" alt="A hollowed dodecahedron, glowing from inside.">
+          <img src="explainer/shape-blend.jpg" width="900" height="900" loading="lazy" alt="A torus blended into a sphere, hollowed and glowing from inside.">
+        </div>
+        <p class="fig-cap" data-cap aria-live="polite"></p>
+        <p class="credit">Day 7, each shape hollowed and lit from inside, from the default camera (Suzanne from above).</p>
+      </div>
+      <div class="prose">
+        <h3>What to watch</h3>
+        <p><strong>The opening</strong>: dimples running ahead on the side facing you, breaking through, widening into holes cell by cell.</p>
+        <p><strong>The struts</strong>: round tubes meeting in soft webs, with oval holes between them.</p>
+        <p><strong>The glow</strong>: at night, the thin walls glowing warm and the pattern of the holes thrown across the floor and the sweep, sharp close by and soft far away.</p>
+        <p><strong>The light</strong>: it follows the pointer, finding its way out through the holes instead of through the walls.</p>
+      </div>
     </div>
   </section>
 
-  <!-- 1. The surface -->
   <section>
     <div class="col prose">
-      <div class="eyebrow">The surface · <b>surface.js</b></div>
+      <div class="eyebrow">The surface · <b>7/surface.js</b></div>
       <h2>A mesh, not a field</h2>
-      <p>Carving the holes out of a 3D distance field and meshing the result would come out blobby: a field fine enough for crisp struts is too slow to re-mesh while the holes grow. So everything is done on the surface instead, the way MeshLab perforates a mesh. The 3D field is only used once, to make that surface.</p>
-      <p>Each shape (a thick trefoil, Suzanne, a sphere, an egg, a torus, a rounded cube, the Platonic solids, a capsule or a blend of two) is a signed distance function. Surface nets mesh it, sampling finely only next to the surface. Then the vertices are relaxed along the surface and pulled back onto it with Newton steps, so the triangles are even and every vertex is an exact sample. Normals come from the field's gradient.</p>
-      <p>The mesh is turned to its principal axes and scaled to a common reach, so every shape fills the same view. Suzanne is the exception: her axes are nearly tied, so she keeps a fixed upright frame and faces the camera.</p>
-    </div>
-    <div class="facts">
-      <div class="fact"><b>Suzanne</b><span>Blender's monkey, as a 96³ distance field baked offline from the mesh (<code>tools/suzanne-sdf.mjs</code>), with the ears and brow thickened so they survive hollowing.</span></div>
-      <div class="fact"><b>Once per shape</b><span>The surface, its curvature, its clearance (how far along the normal to the next wall) and the cells are prepared once per build, in a worker.</span></div>
-      <div class="fact"><b>Phones</b><span>A coarser mesh, fewer steps across a lip and larger erosion steps on one worker (two with six cores or more), a longer default Hollow time, a smaller light cube redrawn only when a new mesh lands, and a wider lens in portrait. A large surface is coarser everywhere, so a frame stays around half a million triangles.</span></div>
+      <p>Carving holes out of a 3D distance field and meshing the result would come out blobby: a field fine enough for crisp struts is too slow to re-mesh while the holes grow. So the 3D field is used only once, to make an even surface mesh. <a href="../3/explainer.html">Surface nets</a> (one vertex per grid cell the surface crosses) mesh each shape's signed distance, sampling finely only next to the surface; the vertices are relaxed along it and pulled back onto it with Newton steps, so the triangles are even and every vertex lies on the surface. That matters because everything that follows, the cells, the border distance and the cut, is stored per vertex, so even triangles make smooth rims. The mesh is turned to its principal axes (Suzanne keeps a fixed upright frame, so she faces you) and scaled so every shape fills the same view.</p>
     </div>
   </section>
 
-  <!-- 2. Cells -->
   <section>
     <div class="col prose">
-      <div class="eyebrow">The cells · <b>hollow.js</b></div>
+      <div class="eyebrow">The cells · <b>7/hollow.js</b></div>
       <h2>Holes from the distance to a cell's border</h2>
-      <p>Cell sites are Poisson-disc samples over the mesh, by distance along the mesh, so a part of the surface passing close never blocks another. Their spacing comes from Cells, varies with a noise (Variation) and shrinks where the surface is tight (curved, or a solid that is thin). The whole layout is then scaled to stay near the count asked for, but never wider than a solid is thick, so a cell can't wrap round a thin tube and cut it, and no site sits right by an open edge. Each vertex takes its nearest site over the mesh (Dijkstra), then the nearest in space among the cells around it, so cell borders are the planes halfway between sites and parts that pass close don't talk to each other. Each vertex belongs to its nearest site, and stores <i>b</i>, its distance to the cell's border: half the gap between its distance to its own site and to a neighbouring one. That is Worley's F2 − F1. It is the same from either side of a border, so a strut is continuous across it.</p>
-      <p>The gaps to all the neighbours are blended with a soft minimum (log-sum-exp) as wide as Roundness. At 0 the holes are the cells' polygons, shrunk. As it grows, their corners round off, their sides bow out, and the struts thicken towards the joints, which read as webs.</p>
-      <p>A hole is wherever <i>b</i> is greater than the strut's half-width <i>w</i>. The figure below runs the same rules on a flat patch. Drag Erosion or press Play to watch it open.</p>
+      <p>Cell sites are Poisson-disc samples spaced by distance along the mesh, not through space, so a strand of the knot passing just under another keeps its own sites. They pack tighter where the surface curves or the solid is thin, never wider apart than the solid is thick, so a cell can't wrap round a tube. Each vertex takes its nearest site along the mesh, then the nearest in space among the cells around it, so every border lies on the plane halfway between two sites.</p>
+      <p>Each vertex then stores <i>b</i>, half the gap between its distance to its own site (F1) and to the next nearest (F2): <i>b</i> = (F2 − F1) / 2, roughly its distance to the cell's border. It is the same from either side of a border, so a strut is continuous across it.</p>
+      <p>A hole is wherever <i>b</i> is greater than the strut's half-width <i>w</i>. The gaps to all the neighbours are blended with a soft minimum that widens with Roundness. Where one neighbour is clearly closest it is just that gap, but near a corner two or three gaps are almost equal and it comes out below all of them: <i>b</i> dips there, so the hole's corner pulls in and the strut swells into a web. At 0 the holes are close to the cells' polygons, shrunk; as it grows they round off into ovals. The figure runs the same rules on a flat patch; drag Erosion (how far the hollowing has got, from 0 to 1) or press Play to watch it open.</p>
     </div>
     <div class="fig">
       <div class="fig-head"><h3>A patch of skin, hollowing</h3>
@@ -212,23 +247,32 @@ footer { font: 400 13px/1.6 var(--mono); color: var(--muted); border-top: 1px so
           <label>Roundness <input id="cR" type="range" min="0" max="1" step="0.01" value="0.85"><output id="cRo">0.85</output></label>
           <label>Strut <input id="cS" type="range" min="0.1" max="0.6" step="0.01" value="0.25"><output id="cSo">0.25</output></label>
           <label>Cells <input id="cN" type="range" min="12" max="70" step="1" value="34"><output id="cNo">34</output></label>
-          <button id="cPlay" type="button" class="ghost">Play</button>
+          <button id="cPlay" type="button" class="ghost" aria-pressed="false">Play</button>
           <button id="cSeed" type="button" class="ghost">New cells</button>
         </div>
       </div>
       <canvas id="cellCanvas" aria-label="A flat patch of skin in relief. As Erosion grows, each cell dimples, breaks through in its middle and widens into a rounded hole, leaving a lattice of struts."></canvas>
       <div class="legend"><span style="color:var(--muted)"><span class="dot"></span>cell site</span><span style="color:var(--accent)"><span class="dot"></span>open hole</span></div>
-      <p class="fig-cap">Shaded from the wall's thickness, with the lip profile of the next section and a full Fillet. The erosion drifts from the top left, the way the sculpture's starts on the side facing the camera, and each cell has a random delay on top. Cells too small for a clean hole stay closed, as they do on the sculpture.</p>
+      <p class="fig-cap">Shaded from the wall's thickness, with the lip profile of the next section and a full Fillet. The erosion drifts in from the top left, as on the sculpture it spreads from the side facing the camera, and each cell has a random delay on top. Cells too small for a clean hole stay closed, as they do on the sculpture.</p>
     </div>
   </section>
 
-  <!-- 3. The lip -->
   <section>
     <div class="col prose">
-      <div class="eyebrow">The lip · <b>hollow.js, mesh</b></div>
+      <div class="eyebrow">The lip · <b>7/hollow.js</b></div>
       <h2>Rounded struts from a quarter circle</h2>
-      <p>The skin is thickened either side of the surface, and the thickness follows a quarter round across the lip. With <i>r</i> the lip radius (Fillet × the strut's half-width), each vertex gets <i>s</i> = (<i>w</i> − <i>b</i>) / <i>r</i>: 0 at the rim, 1 where the lip meets the face. The wall's half-thickness is <i>t</i> · sin θ, where <i>s</i> = 1 − cos θ.</p>
-      <p>So with a full Fillet and a wall as thick as the strut is wide, a strut is a round tube. With less Fillet it becomes a band with rounded edges. The triangles are cut along isolines of <i>s</i> at even steps of θ, marching triangles in bands, so the lip's curve is sampled finely whatever the mesh. Normals are analytic: the face normal, tilted by the profile's slope along the gradient of <i>b</i>.</p>
+      <p>The skin is thickened either side of the surface, and its thickness follows a quarter round across the lip. With <i>s</i> = (<i>w</i> − <i>b</i>) / <i>r</i>, running from 0 at the rim to 1 a lip radius <i>r</i> inside it (<i>r</i> is Fillet × the strut's half-width), the wall's half-thickness is <i>t</i> · sin <i>θ</i>, where <i>s</i> = 1 − cos <i>θ</i> and <i>t</i> is set by Thickness. The triangles are cut along isolines of <i>s</i> at even steps of <i>θ</i>, marching triangles in bands: each triangle that straddles one of those values is split along the straight line where <i>s</i> crosses it, and the part with <i>s</i> &lt; 0 is dropped, so the rim is an exact contour and the curve is sampled finely whatever the mesh. The normals are analytic: the face normal tilted by the profile's slope.</p>
+    </div>
+    <div class="pair">
+      <div class="media">
+        <div class="stack"><img class="on" src="explainer/closeup-struts.jpg" width="900" height="900" loading="lazy" alt="Close on the lattice: struts that are round tubes, joined in webs around oval holes."></div>
+        <p class="credit">Day 7, close on the struts.</p>
+      </div>
+      <div class="prose">
+        <h3>Tubes, not slabs</h3>
+        <p>The wall is never thicker than the struts are wide, so with a full Fillet every strut comes out a round tube, and the joints read as webs.</p>
+        <p>It is also never thicker than there is room for where another part of the surface passes close, or than the surface's radius of curvature, so it tapers instead of folding through itself. Puff crowns the struts a little along their middle.</p>
+      </div>
     </div>
     <div class="fig">
       <div class="fig-head"><h3>One strut in cross-section</h3>
@@ -239,118 +283,166 @@ footer { font: 400 13px/1.6 var(--mono); color: var(--muted); border-top: 1px so
         </div>
       </div>
       <div class="scroll"><canvas id="lipCanvas" aria-label="A strut's cross-section between two holes: a wall of constant thickness that rounds off at each rim along a quarter circle, with the mesh's isolines marked along the lip."></canvas></div>
-      <div class="legend"><span style="color:var(--accent)"><i></i>wall outline</span><span style="color:var(--accent)"><span class="dot"></span>isolines of s, even in θ</span><span style="color:var(--muted)"><i style="border-top-style:dashed"></i>mid-surface</span></div>
-      <p class="fig-cap">Thickness is relative to the strut's half-width. The wall is also never thicker than there is room for where another part of the surface passes close, or than the surface's radius of curvature, so it tapers instead of folding through itself. Puff crowns the struts a little along their middle.</p>
+      <div class="legend"><span style="color:var(--accent)"><i></i>wall outline</span><span style="color:var(--accent)"><span class="dot"></span>isolines of <i>s</i>, even in <i>θ</i></span><span style="color:var(--muted)"><i style="border-top-style:dashed"></i>mid-surface</span></div>
+      <p class="fig-cap">Thickness is relative to the strut's half-width; at 1, with a full Fillet, the cross-section is a circle. Lip steps sets how many isolines of <i>s</i> cut the curve; the sculpture uses 4 (3 on phones).</p>
     </div>
   </section>
 
-  <!-- 4. Hollowing -->
   <section>
     <div class="col prose">
-      <div class="eyebrow">Hollowing · <b>mesher.worker.js</b></div>
+      <div class="eyebrow">Hollowing · <b>7/hollow.js</b> · <b>7/main.js</b></div>
       <h2>Every cell on its own clock</h2>
-      <p>The erosion <i>E</i> runs from 0 to 1 over Hollow time, and each cell has a delay. While a cell is closed, <i>w</i> sits a lip radius past its largest <i>b</i>, so its wall is whole. Then <i>w</i> comes down to that largest <i>b</i>: the wall thins in the middle of the cell to a dimple from both faces. It breaks through, and the hole widens to its final strut on an ease-out curve. A shallow dimple runs ahead of the main one, so the erosion shows from the start.</p>
-      <p>Workers (two on desktop) re-cut the surface at <i>E</i> steps a few hundredths apart. One cut is 2D work on the surface, 30 to 120 ms. Each cut also carries every vertex's velocity with erosion, so the vertex shader moves the surface on between cuts and the holes grow smoothly instead of in jumps. When meshing is slow, the clock slows down rather than outrunning the newest mesh.</p>
+      <p>The erosion runs from 0 to 1 over Hollow time, loosely spreading from the side facing the camera, and each cell has a delay. While a cell is closed, its <i>w</i> sits a lip radius past its largest <i>b</i>, so <i>s</i> ≥ 1 everywhere and the wall is at full thickness. As <i>w</i> comes down, the cell's middle, where <i>b</i> is largest, is the first point to fall inside a lip radius: the quarter round appears there as a dimple from both faces, thins to nothing when <i>w</i> reaches <i>b</i>'s peak, breaks through, and widens to its final strut.</p>
     </div>
-    <div class="facts">
-      <div class="fact"><b>Step size</b><span>The erosion step follows Hollow time, between 0.004 and 0.025, so even a slow hollowing gets a new mesh about every 0.15 s.</span></div>
-      <div class="fact"><b>Look changes</b><span>Strut, Fillet, Thickness and Puff don't move the cells, so they only cut the open lattice again. Meshes still on their way with the old values are dropped.</span></div>
-      <div class="fact"><b>No stall</b><span>Shaders compile against a stand-in mesh while the worker prepares the first sculpture, so the two waits overlap behind the loading pill.</span></div>
+    <div class="pair">
+      <div class="media" id="hollowStrip">
+        <div class="media-head">
+          <button type="button" class="ghost" id="hollowPlay" aria-pressed="false">Play</button>
+          <div class="seg" role="group" aria-label="Stage of the hollowing" id="hollowStep">
+            <button type="button" aria-pressed="true">Solid</button><button type="button" aria-pressed="false">Dimples</button><button type="button" aria-pressed="false">Through</button><button type="button" aria-pressed="false">Widen</button><button type="button" aria-pressed="false">Mostly</button><button type="button" aria-pressed="false">Open</button>
+          </div>
+        </div>
+        <div class="stack">
+          <img class="on" src="explainer/hollow-0.jpg" width="900" height="900" loading="lazy" alt="The sculpture as a smooth closed skin.">
+          <img src="explainer/hollow-1.jpg" width="900" height="900" loading="lazy" alt="Shallow dimples appearing on the skin.">
+          <img src="explainer/hollow-2.jpg" width="900" height="900" loading="lazy" alt="The first dimples breaking through into holes.">
+          <img src="explainer/hollow-3.jpg" width="900" height="900" loading="lazy" alt="Holes widening across the surface.">
+          <img src="explainer/hollow-4.jpg" width="900" height="900" loading="lazy" alt="The lattice nearly open.">
+          <img src="explainer/hollow-5.jpg" width="900" height="900" loading="lazy" alt="The finished lattice of rounded struts.">
+        </div>
+        <p class="fig-cap" id="hollowCap" aria-live="polite"></p>
+        <p class="credit">Day 7, one hollowing of the trefoil by day, the light inside off (its bulb is the small sphere in the middle).</p>
+      </div>
+      <div class="prose">
+        <h3>Smooth between cuts</h3>
+        <p>Re-cutting needs no 3D field, only a pass over the triangles, so the workers (two on most desktops, one on smaller phones) deliver a new mesh every few hundredths of the erosion.</p>
+        <p>Each mesh is also worked out a little further along, and every vertex keeps how far it moves per unit of erosion; between meshes the vertex shader slides it on by that much, so rims glide outwards instead of stepping. When meshing is slow, the clock slows down rather than outrunning the newest mesh.</p>
+      </div>
     </div>
   </section>
 
-  <!-- 5. The glow -->
   <section>
     <div class="col prose">
-      <div class="eyebrow">The glow · <b>materials.js</b></div>
+      <div class="eyebrow">The glow · <b>7/materials.js</b></div>
       <h2>Light through the walls</h2>
-      <p>The light starts at the most enclosed point clear of every wall: the one from which the most rays hit the skin, near the middle. It renders a cube map of the sculpture from where it is, in the sculpture's own frame. It doesn't store depth but the length of wall along every ray. Faces the ray enters subtract their distance, faces it leaves add theirs, all under additive blending, so the sum is the total thickness crossed.</p>
-      <p>Every surface the light reaches reads that thickness and turns it into a transmittance, exp(−σ · thickness), per colour channel. Glossy glaze stops the most, wax the least, and red gets through further than blue, so thin walls glow warm. The cube is mip-mapped and sampled over a cone as wide as the light's penumbra at that distance, so the hole patterns on the floor sharpen close to the sculpture and blur further away. Each lit pixel reads it with a fixed spiral of 6 taps (4 on phones).</p>
-      <p>Drag the light in the figure. It is a slice through a hollowed shell.</p>
+      <p>The light starts near the middle, at the point clear of every wall from which the most rays hit the skin. From there it renders a cube map of the sculpture, in the sculpture's own frame. Each texel holds not depth but how much wall its ray crosses: with additive blending, faces the ray enters subtract their distance and faces it leaves add theirs, so the sum is the thickness. A ray entering a wall at 1.00 and leaving at 1.03 sums to 0.03, and further walls simply add, in any order, so the whole lattice is one draw with no sorting.</p>
+    </div>
+    <div class="pair">
+      <div class="media">
+        <div class="cmp" tabindex="-1">
+          <img src="explainer/glow-night.jpg" width="900" height="900" loading="lazy" alt="At night the light inside glows through the thin walls and throws the pattern of the holes across the floor.">
+          <img class="before" src="explainer/glow-day.jpg" width="900" height="900" loading="lazy" alt="The same sculpture in daylight, the light inside off; only its bulb shows.">
+          <span class="tag l">Day, glow off</span><span class="tag r">Night, glow on</span>
+          <div class="handle" role="slider" tabindex="0" aria-label="Compare daylight with the glow at night" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50"></div>
+        </div>
+        <p class="credit">Day 7, the same pose by day and at night.</p>
+      </div>
+      <div class="prose">
+        <h3>Thin walls glow warm</h3>
+        <p>Wherever the light lands, that thickness <i>L</i> becomes the fraction of light let through, exp(−<i>σ</i> · <i>L</i>), where <i>σ</i> is how strongly the material absorbs, per colour channel. Red gets through further than blue, as in wax or porcelain, so the thicker the wall, the warmer the light that is left. Glossy stops the most, wax the least.</p>
+        <p>The cube is mip-mapped and sampled over a cone as wide as the light's penumbra at that distance, so the hole patterns sharpen close to the sculpture and blur further away. Being in the sculpture's frame, it needs redrawing only when the light moves through the sculpture.</p>
+      </div>
     </div>
     <div class="fig">
-      <div class="fig-head"><h3>Rays from the light, dimmed by the wall they cross</h3>
+      <div class="fig-head"><h3>Drag the light: rays dimmed by the wall they cross</h3>
         <div class="controls">
           <label>Finish <select id="gF"><option value="1.7">glossy</option><option value="1.35">plastic</option><option value="1" selected>porcelain</option><option value="0.5">wax</option></select></label>
           <label>Translucency <input id="gT" type="range" min="0" max="1" step="0.01" value="0.75"><output id="gTo">0.75</output></label>
         </div>
       </div>
       <canvas id="glowCanvas" aria-label="A cross-section of a hollow shell with gaps in it, a light inside. Rays leave the light; those through the gaps reach the room at full strength, those through the wall are dimmed by its thickness." style="touch-action:none"></canvas>
-      <p class="fig-cap">Each ray's brightness is exp(−σ · L), with L the wall length it crosses. The live page does this per channel with σ scaled for red, green and blue, and turns the cube with the sculpture, so tumbling never redraws it. It is drawn again only when the light moves relative to the sculpture, or when a new mesh lands.</p>
+      <p class="fig-cap">Each ray's brightness is exp(−<i>σ</i> · <i>L</i>), with <i>L</i> the wall length it crosses; rays out through a gap reach the room at full strength. The live page does this per channel. Drag the light toward a wall to watch that wall's shadow darken.</p>
     </div>
   </section>
 
-  <!-- 6. The way -->
   <section>
     <div class="col prose">
-      <div class="eyebrow">The light's way · <b>lightpath.js</b></div>
+      <div class="eyebrow">The light's way · <b>7/lightpath.js</b></div>
       <h2>Through the holes, not through the walls</h2>
-      <p>With Light on pointer, the light goes to the mouse. Going in a straight line would push it through the walls. Once the lattice is open, the worker that cut the last mesh also sends a clearance grid: the distance from every node to the nearest wall, 0.015 apart (0.022 on phones) on a sculpture about 2 across.</p>
-      <p>The light walks to its target by A* over that grid. Steps closer to a wall than Light distance cost more, so it keeps its distance where it can, but can still squeeze through a narrower hole. The way is planned again about five times a second as the target moves, and the light follows it at a fixed speed. If the target can't be reached, it stops at the nearest point it can reach.</p>
+      <p>The light follows the pointer, and a straight line would push it through the walls. So once the lattice is open, a worker also sends a clearance grid: the distance from every node to the nearest wall. The light walks to its target by A* over that grid, paying extra for steps closer to a wall than the Light distance, so it keeps clear where it can but still squeezes through a narrow hole. The path is replanned a few times a second as the target moves. The light doesn't step from node to node: it heads for the furthest point of the path it can see in a straight line, so it cuts corners smoothly.</p>
     </div>
     <div class="fig">
-      <div class="fig-head"><h3>Move the pointer: the light finds a way out</h3>
+      <div class="fig-head"><h3>Point or tap: the light finds a way out</h3>
         <div class="controls">
           <label>Light distance <input id="pK" type="range" min="1" max="8" step="0.5" value="4"><output id="pKo">4</output></label>
         </div>
       </div>
-      <canvas id="pathCanvas" aria-label="A clearance grid around a hollow shell with gaps. A light inside follows a path planned by A* toward the pointer, going out through a gap rather than through the wall." style="touch-action:none"></canvas>
+      <canvas id="pathCanvas" aria-label="A clearance grid around a hollow shell with gaps. A light inside follows a path planned by A* toward the pointer, going out through a gap rather than through the wall."></canvas>
       <div class="legend"><span style="color:var(--accent)"><i></i>planned way</span><span style="color:var(--muted)"><i style="border-top-style:dashed"></i>straight line to the target</span><span style="color:var(--muted)"><span class="sw" style="opacity:.35"></span>clearance</span></div>
-      <p class="fig-cap">The same weighted A* as the page: 8 neighbours here (26 in 3D), each step costing its length × (1 + 1.5 · max(0, keep − D) / keep), with the heuristic counted twice for speed. The page caps a search at 6000 nodes, which it rarely reaches; one plan takes about 0.2 ms.</p>
+      <p class="fig-cap">The same weighted A* as the page, on a slice of the grid. The heuristic counts double, giving up the shortest path for a much faster search; the light only needs one that looks right. Raise Light distance and the path bows out from the walls; it still squeezes through a hole narrower than that.</p>
     </div>
   </section>
 
-  <!-- 7. Sketch and staging -->
   <section>
     <div class="col prose">
-      <div class="eyebrow">The sketch · <b>previz.js</b>, <b>sketchLines.js</b></div>
+      <div class="eyebrow">The sketch · <b>7/previz.js</b> · <b>7/sketchLines.js</b></div>
       <h2>A sketch while the settings move</h2>
-      <p>A new sculpture takes a second or two to prepare, which is too slow to follow a slider. So while the Shape and Hollowing settings change, a third worker sketches the result. A coarse mesh of the shape (cached per shape) is celled with the mesher's rules, simplified, and the rims of the holes it will open are traced as glowing outlines. The outlines are drawn on the sculpture's own skin when only the cells change, or on the coarse mesh of a new shape.</p>
-      <p>The outlines are screen-space quads of a fixed width in pixels with a soft additive halo, offset to the outer face of the wall. The sculpture is built and hollowed 1.2 s after the last change.</p>
-      <p>A new shape shrinks the old one away. The backdrop then fades to the new palette, the new material goes on, and the new shape grows in with a little overshoot. The light, the view and the tumble carry on across the swap.</p>
+      <p>A new sculpture takes a second or two to prepare, too slow to follow a slider. So while the Shape and Hollowing settings move, a worker of its own sketches the result: a coarse mesh of a new shape, or the sculpture's own solid skin when only the cells change, is celled by a simplified copy of the mesher's rules, and the rims of the holes it will open are drawn as glowing outlines. The sculpture is built and hollowed 1.2&nbsp;s after the last change.</p>
+    </div>
+    <div class="pair">
+      <div class="media">
+        <div class="stack"><img class="on" src="explainer/sketch.jpg" width="900" height="900" loading="lazy" alt="The trefoil as a solid skin, with glowing outlines tracing the rims of the holes a new cell count will open."></div>
+        <p class="credit">Day 7, the sketch while Cells moves from 150 to 100.</p>
+      </div>
+      <div class="prose">
+        <h3>Outlines, not holes</h3>
+        <p>The outlines are screen-space quads a fixed number of pixels wide, with a soft additive halo, pushed out to the wall's outer face so they sit on the skin.</p>
+        <p>Only the rims are drawn: no cut, no thickening, no cube map, so the sketch keeps up with a slider while the real build waits.</p>
+      </div>
     </div>
   </section>
 
   <section>
     <div class="col prose">
-      <div class="eyebrow">Finish and studio · <b>materials.js</b>, <b>main.js</b></div>
-      <h2>Glaze, plastic, porcelain or wax</h2>
-      <p>The colour comes from the palette (white, bone, blush or magenta, each with a backdrop to match) and the material from the finish. Each finish sets the roughness, the strength of the specular, a sheen, how much of the key light comes through thin walls, and how much of the glow gets through and how much the wall stops it.</p>
+      <div class="eyebrow">Finish and studio · <b>7/materials.js</b> · <b>7/main.js</b></div>
+      <h2>Glossy, plastic, porcelain or wax</h2>
+      <p>The colour comes from the palette (white, bone, blush or magenta, each with a backdrop to match) and the material from the finish, which sets the roughness, the specular, a sheen, how much of the key comes through thin walls, and how much of the glow gets through.</p>
     </div>
-    <div class="facts">
-      <div class="fact"><b>Glossy</b><span>A ceramic glaze: roughness 0.08 and a strong specular over the colour, which deepens where the glaze pools in the hollows. It is the most opaque to the glow.</span></div>
-      <div class="fact"><b>Plastic</b><span>Satin moulded or printed plastic: roughness 0.22, more saturated colour and a faint sheen.</span></div>
-      <div class="fact"><b>Porcelain</b><span>Matte-satin at roughness 0.46, with a soft sheen and a little translucency.</span></div>
-      <div class="fact"><b>Wax</b><span>Scatters: the key wraps past the terminator, redder the further it goes, and comes through thin walls; the specular is broad and low, and the glow comes through the most and warmest.</span></div>
-    </div>
-    <div class="col prose">
-      <p>The sculpture floats a little above the floor, bobs, and tumbles about two axes the whole time, while it is sketched, built and hollowed too. The key is a soft window light with PCSS shadows that fall beside it, and the floor under it is darkened by an analytic sphere occluder the sculpture's size. The pipeline's AO and screen-space GI also bounce the glow onto the floor and back onto the skin. As Daylight goes down, the glow bounced back by the room fills the outer skin from below and from the camera's side, so the form still reads at night. Backdrop, daylight, warmth and brightness always ease to new values, never jump.</p>
+    <div class="pair">
+      <div class="media" data-swap>
+        <div class="seg seg-wide" role="group" aria-label="Finish">
+          <button type="button" aria-pressed="false" data-cap="Glossy: a ceramic glaze with crisp highlights, the most opaque to the glow.">Glossy</button>
+          <button type="button" aria-pressed="false" data-cap="Plastic: satin moulded plastic, saturated colour and a faint sheen.">Plastic</button>
+          <button type="button" aria-pressed="true" data-cap="Porcelain: matte-satin with a soft sheen and a little translucency.">Porcelain</button>
+          <button type="button" aria-pressed="false" data-cap="Wax: the key light wraps past the shadow line, and the glow comes through warmest.">Wax</button>
+        </div>
+        <div class="stack">
+          <img src="explainer/finish-glossy.jpg" width="900" height="900" loading="lazy" alt="The magenta dodecahedron in a glossy glaze.">
+          <img src="explainer/finish-plastic.jpg" width="900" height="900" loading="lazy" alt="The magenta dodecahedron in satin plastic.">
+          <img class="on" src="explainer/finish-porcelain.jpg" width="900" height="900" loading="lazy" alt="The magenta dodecahedron in porcelain.">
+          <img src="explainer/finish-wax.jpg" width="900" height="900" loading="lazy" alt="The magenta dodecahedron in wax.">
+        </div>
+        <p class="fig-cap" data-cap aria-live="polite"></p>
+        <p class="credit">Day 7, one sculpture in magenta, closer in, the finish swapped.</p>
+      </div>
+      <div class="prose">
+        <h3>The studio</h3>
+        <p>The sculpture floats a little above the floor, bobbing and tumbling slowly about two axes (Suzanne only sways and nods, so she keeps facing you). A soft window key casts PCSS shadows beside it, and the floor under it is darkened as if a sphere its size hid the studio. A new shape shrinks the old one away, the backdrop fades to the new palette, and the new shape grows in with a little overshoot.</p>
+        <p>The pipeline's AO and screen-space GI carry the glow onto the floor and back onto the skin, so as Daylight drops the form still reads at night, lit from below.</p>
+      </div>
     </div>
   </section>
 
-  <!-- 9. Controls -->
   <section>
     <div class="col prose">
       <div class="eyebrow">Using it</div>
       <h2>Controls</h2>
     </div>
     <ul class="keys col">
-      <li>Drag to orbit, scroll or pinch to zoom. With Light on pointer, the light follows the mouse (or the last tap).</li>
-      <li><b>Shape</b>: the solid, or random, and its own sliders: Knot width, Knot height, Tube and Swell for the trefoil, Tube for the torus, Taper for the egg, Edges for the rounded cube and the Platonic solids, Length and Radius for the capsule, Thicken and Swell for Suzanne, Variant for the blend. A change sketches, then builds and hollows.</li>
-      <li><b>Hollowing</b>: Cells, Variation, Roundness, and Hollow time; <b>Hollow again</b> (or <b>H</b>) replays it from a solid skin.</li>
-      <li><b>Look</b>: Strut, Fillet, Thickness, Puff, palette, Translucency, finish and Tumble. These change the sculpture in place.</li>
-      <li><b>Light</b>: Glow, Brightness, Warmth, pointer or fixed, Light distance, Daylight and Flicker.</li>
-      <li><b>H</b> hollows it again, <b>L</b> switches the glow, <b>R</b> randomises: a shape, 150 to 300 cells with a thinner strut the more there are, round holes, a near-full fillet, a wall about as thick as the struts are wide, and day or night.</li>
-      <li><b>Auto change</b> (on by default): a new sculpture every 20 s (<b>Change every</b>, 5–120 s), counted only once the current one has finished hollowing and nobody is interacting.</li>
+      <li><b>Drag</b> to orbit, scroll or pinch to zoom. The light follows the mouse or the last tap (set Light to fixed to park it).</li>
+      <li><b>Shape</b>: a trefoil knot, Suzanne, a sphere, an egg, a torus, a rounded cube, a Platonic solid, a capsule, a blend of two, or random; some add sliders of their own. A change sketches, then builds and hollows.</li>
+      <li><b>Hollowing</b>: Cells, Variation, Roundness and Hollow time; <b>Hollow again</b> replays it from a solid skin.</li>
+      <li><b>Look</b>: Strut, Fillet, Thickness, Puff, palette, Translucency, finish and Tumble, all changed in place.</li>
+      <li><b>Light</b>: Glow, Light (pointer or fixed), Light distance, Brightness, Warmth, Daylight and Flicker.</li>
+      <li><b>H</b> hollows it again, <b>L</b> switches the glow, <b>R</b> randomises the shape, cells, look, the light's warmth and day or night.</li>
+      <li><b>Auto change</b>: a new sculpture every 20&nbsp;s (<b>Change every</b>, <span class="nw">5–120&nbsp;s</span>), counted once the current one has finished hollowing.</li>
       <li><b>Space</b> pauses, <b>Tab</b> hides the panel, <b>F</b> goes fullscreen, <b>P</b> saves a screenshot (<b>Shift+P</b> at 2×).</li>
     </ul>
   </section>
 
   <footer class="col">
-    <div class="meta">
-        <span><b>three.js</b> r187</span><span>WebGL2</span><span>web workers</span><span>desktop and phones</span><span>made in <b>Claude Code</b> with Opus 5.5</span>
-      </div>
-    Day 7 of <a href="../">Codevember 2026</a> by Jaume Sanchez Elias. See it live at <a href="https://spite.github.io/codevember-2026/7/">spite.github.io/codevember-2026/7</a>; the source is in <a href="https://github.com/spite/codevember-2026/tree/main/7">7/ of the codevember-2026 repository</a>. Rendered with the <a href="../modules/pipeline/explainer.html">photographic pipeline</a>.
+    <div class="meta"><span><b>three.js</b> r187</span><span>WebGL2</span><span>web workers</span><span>desktop and phones</span><span>made in <b>Claude Code</b> with Opus 5.5</span></div>
+    Day 7 of <a href="../">Codevember 2026</a> by Jaume Sanchez Elias. Source in <span class="mono">7/</span> of the <a href="https://github.com/spite/codevember-2026/tree/main/7">codevember-2026 repository</a>; how it is lit and rendered is in the <a href="../modules/pipeline/explainer.html">pipeline explainer</a>.
   </footer>
 </main>
 
@@ -381,7 +473,8 @@ footer { font: 400 13px/1.6 var(--mono); color: var(--muted); border-top: 1px so
     new ResizeObserver(() => requestAnimationFrame(fit)).observe(canvas);
     matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => fit(true));
     new MutationObserver(() => fit(true)).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
-    return { redraw: () => fit(true) };
+    let pend = 0;
+    return { redraw: () => { if (!pend) pend = requestAnimationFrame(() => { pend = 0; fit(true); }); } };
   }
   const bind = (id, fn, fmt = (v) => (+v).toFixed(2)) => {
     const el = $(id), out = $(id + "o");
@@ -464,6 +557,7 @@ footer { font: 400 13px/1.6 var(--mono); color: var(--muted); border-top: 1px so
       const img = ctx.createImageData(nx, ny);
       const shell = hex(css("--shell")), hole = hex(css("--hole")), glow = hex(css("--glow"));
       const amp = 9;
+      const Tn = (q) => Math.max(0, T[q]);
       for (let j = 0; j < ny; j++)
         for (let i = 0; i < nx; i++) {
           const q = i + j * nx, t = T[q], o = q * 4;
@@ -473,8 +567,8 @@ footer { font: 400 13px/1.6 var(--mono); color: var(--muted); border-top: 1px so
             const g = 0.35 + 0.4 * clamp(B[q] / (S[C[q]].bMax + 1e-3), 0, 1);
             for (let k = 0; k < 3; k++) img.data[o + k] = hole[k] + (glow[k] - hole[k]) * g + (shell[k] * 0.45 - hole[k] - (glow[k] - hole[k]) * g) * rim;
           } else {
-            const tx = (T[Math.min(q + 1, q - i + nx - 1)] - T[Math.max(q - 1, q - i)]) * amp;
-            const ty = (T[Math.min(q + nx, T.length - 1)] - T[Math.max(q - nx, 0)]) * amp;
+            const tx = (Tn(Math.min(q + 1, q - i + nx - 1)) - Tn(Math.max(q - 1, q - i))) * amp;
+            const ty = (Tn(Math.min(q + nx, T.length - 1)) - Tn(Math.max(q - nx, 0))) * amp;
             const n = Math.hypot(tx, ty, 1);
             const lit = clamp((-tx * -0.55 + -ty * -0.6 + 0.58) / n, 0, 1);
             const sh = 0.5 + 0.55 * lit;
@@ -494,24 +588,26 @@ footer { font: 400 13px/1.6 var(--mono); color: var(--muted); border-top: 1px so
       }
       ctx.globalAlpha = 1;
     });
-    const eIn = bind("cE", (x) => { P.E = x; v.redraw(); });
+    const eIn = bind("cE", (x) => { stopPlay(); P.E = x; v.redraw(); });
     bind("cR", (x) => { P.round = x; rebuild = true; v.redraw(); });
     bind("cS", (x) => { P.strut = x; v.redraw(); });
     bind("cN", (x) => { P.n = x; rebuild = true; v.redraw(); }, (x) => String(x));
     $("cSeed").addEventListener("click", () => { P.seed++; rebuild = true; v.redraw(); });
     let playing = false, t0 = 0;
     const btn = $("cPlay");
+    function stopPlay() { playing = false; btn.textContent = "Play"; btn.setAttribute("aria-pressed", "false"); }
     const tick = (now) => {
       if (!playing) return;
       const t = (now - t0) / 4000;
       P.E = Math.min(1, t);
       eIn.value = P.E; $("cEo").textContent = P.E.toFixed(2);
       v.redraw();
-      if (t < 1.3) requestAnimationFrame(tick); else { playing = false; btn.textContent = "Play"; }
+      if (t < 1) requestAnimationFrame(tick); else stopPlay();
     };
     btn.addEventListener("click", () => {
-      playing = !playing; btn.textContent = playing ? "Stop" : "Play";
-      if (playing) { t0 = performance.now(); requestAnimationFrame(tick); }
+      if (playing) return stopPlay();
+      playing = true; btn.textContent = "Stop"; btn.setAttribute("aria-pressed", "true");
+      t0 = performance.now(); requestAnimationFrame(tick);
     });
   }
 
@@ -622,7 +718,6 @@ footer { font: 400 13px/1.6 var(--mono); color: var(--muted); border-top: 1px so
       for (let y = -1.2; y < 1.2; y += g) for (let x = -1.2; x < 1.2; x += g) if (ring.wall(x, y)) ctx.fillRect(cx + x * sc - 0.5, cy - y * sc - 0.5, 1.6, 1.6);
       ctx.fillStyle = "#fff"; ctx.shadowColor = css("--glow"); ctx.shadowBlur = 16;
       ctx.beginPath(); ctx.arc(cx + P.lx * sc, cy - P.ly * sc, 6, 0, Math.PI * 2); ctx.fill(); ctx.shadowBlur = 0;
-      ctx.font = font(11); ctx.fillStyle = css("--muted"); ctx.fillText("drag the light", 10, H - 10);
     });
     const drag = (e) => {
       if (!geo) return;
@@ -633,7 +728,7 @@ footer { font: 400 13px/1.6 var(--mono); color: var(--muted); border-top: 1px so
     let down = false;
     canvas.addEventListener("pointerdown", (e) => { down = true; canvas.setPointerCapture(e.pointerId); drag(e); });
     canvas.addEventListener("pointermove", (e) => down && drag(e));
-    canvas.addEventListener("pointerup", () => (down = false));
+    for (const t of ["pointerup", "pointercancel", "lostpointercapture"]) canvas.addEventListener(t, () => (down = false));
     $("gF").addEventListener("change", (e) => { P.sigma = +e.target.value; v.redraw(); });
     bind("gT", (x) => { P.trans = x; v.redraw(); });
   }
@@ -739,12 +834,14 @@ footer { font: 400 13px/1.6 var(--mono); color: var(--muted); border-top: 1px so
       ctx.beginPath(); ctx.arc(cx + target[0] * sc, cy - target[1] * sc, 7, 0, Math.PI * 2); ctx.stroke();
       ctx.fillStyle = "#fff"; ctx.shadowColor = css("--glow"); ctx.shadowBlur = 14;
       ctx.beginPath(); ctx.arc(cx + light[0] * sc, cy - light[1] * sc, 6, 0, Math.PI * 2); ctx.fill(); ctx.shadowBlur = 0;
-      ctx.font = font(11); ctx.fillStyle = muted; ctx.fillText(matchMedia("(pointer: coarse)").matches ? "tap to move the target" : "move the pointer to move the target", 10, H - 10);
     };
     const v = setup(canvas, (w) => clamp(w * 0.62, 280, 480), draw);
+    let raf = 0, visible = false, dirty = true;
+    const kick = () => { if (!raf && visible && !reduce) { last = performance.now(); raf = requestAnimationFrame(step); } };
     const step = (now) => {
+      raf = 0;
       const dt = Math.min(0.05, (now - last) / 1000 || 0); last = now;
-      if (now > replanAt) { way = plan(light, target); replanAt = now + 200; }
+      if (dirty && now > replanAt) { way = plan(light, target); replanAt = now + 200; dirty = false; }
       if (way && way.length) {
         // Follow the way at a fixed speed, dropping waypoints once reached.
         let budget = 0.9 * dt;
@@ -755,19 +852,101 @@ footer { font: 400 13px/1.6 var(--mono); color: var(--muted); border-top: 1px so
         }
       }
       if (geo) draw(geo.ctx, geo.W, geo.H);
-      requestAnimationFrame(step);
+      if (visible && (dirty || (way && way.length))) raf = requestAnimationFrame(step);
+    };
+    const changed = () => {
+      dirty = true; replanAt = Math.min(replanAt, performance.now() + 60);
+      if (reduce) { way = plan(light, target); dirty = false; v.redraw(); } else kick();
     };
     const move = (e) => {
       if (!geo) return;
       const r = canvas.getBoundingClientRect();
       target = [(e.clientX - r.left - geo.cx) / geo.sc, -(e.clientY - r.top - geo.cy) / geo.sc];
-      replanAt = 0;
+      changed();
     };
     canvas.addEventListener("pointermove", move);
     canvas.addEventListener("pointerdown", move);
-    bind("pK", (x) => { P.keep = x; replanAt = 0; }, (x) => String(x));
-    if (reduce) { way = plan(light, target); v.redraw(); } else requestAnimationFrame(step);
+    bind("pK", (x) => { P.keep = x; changed(); }, (x) => String(x));
+    new IntersectionObserver(([en]) => { visible = en.isIntersecting; kick(); }).observe(canvas);
+    if (reduce) { way = plan(light, target); dirty = false; v.redraw(); }
   }
+  /* ---------- Stacked and compared renders: no lightbox, they take their own clicks ---------- */
+  const unzoom = () => {
+    for (const img of document.querySelectorAll(".stack img, .cmp img")) {
+      img.classList.remove("zoomable"); img.removeAttribute("tabindex"); img.removeAttribute("role"); img.removeAttribute("title");
+    }
+  };
+  for (const box of document.querySelectorAll(".stack, .cmp")) box.addEventListener("click", (e) => e.stopPropagation(), true);
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", unzoom); else unzoom();
+
+  /* ---------- Segmented image sets ---------- */
+  for (const box of document.querySelectorAll("[data-swap]")) {
+    const btns = [...box.querySelectorAll(".seg button")], stacks = [...box.querySelectorAll(".stack")], cap = box.querySelector("[data-cap]:not(button)");
+    const pick = (i) => {
+      btns.forEach((b, j) => b.setAttribute("aria-pressed", String(i === j)));
+      for (const st of stacks) [...st.children].forEach((im, j) => im.classList.toggle("on", i === j));
+      cap.textContent = btns[i].dataset.cap;
+    };
+    btns.forEach((b, i) => b.addEventListener("click", () => pick(i)));
+    box.pick = pick;
+    pick(Math.max(0, btns.findIndex((b) => b.getAttribute("aria-pressed") === "true")));
+  }
+
+  /* ---------- Drag to compare ---------- */
+  for (const box of document.querySelectorAll(".cmp")) {
+    const handle = box.querySelector(".handle"), l = box.querySelector(".tag.l").textContent, r = box.querySelector(".tag.r").textContent;
+    handle.setAttribute("aria-valuemin", "0"); handle.setAttribute("aria-valuemax", "100");
+    const set = (p) => {
+      p = Math.max(0, Math.min(100, p));
+      box.style.setProperty("--pos", p + "%");
+      handle.setAttribute("aria-valuenow", String(Math.round(p)));
+      handle.setAttribute("aria-valuetext", `${Math.round(p)} % ${l}, ${Math.round(100 - p)} % ${r}`);
+    };
+    const fromEvent = (e) => { const b = box.getBoundingClientRect(); set(((e.clientX - b.left) / b.width) * 100); };
+    let drag = null;
+    box.addEventListener("pointerdown", (e) => {
+      if (e.button > 0) return;
+      drag = { id: e.pointerId, x: e.clientX, y: e.clientY, live: e.pointerType === "mouse" };
+      if (drag.live) { box.setPointerCapture(e.pointerId); fromEvent(e); e.preventDefault(); }
+    });
+    box.addEventListener("pointermove", (e) => {
+      if (!drag || e.pointerId !== drag.id) return;
+      // On touch, a mostly horizontal move takes over; vertical ones keep scrolling the page.
+      if (!drag.live && Math.abs(e.clientX - drag.x) > 6 && Math.abs(e.clientX - drag.x) > Math.abs(e.clientY - drag.y)) { drag.live = true; box.setPointerCapture(e.pointerId); }
+      if (drag.live) fromEvent(e);
+    });
+    const end = (e) => { if (drag && e.pointerId === drag.id) { if (!drag.live && e.type === "pointerup") fromEvent(e); drag = null; } };
+    box.addEventListener("pointerup", end); box.addEventListener("pointercancel", end);
+    handle.addEventListener("keydown", (e) => {
+      const p = +handle.getAttribute("aria-valuenow"), step = e.shiftKey ? 10 : 2;
+      const k = { ArrowLeft: p - step, ArrowDown: p - step, ArrowRight: p + step, ArrowUp: p + step, PageDown: p - 20, PageUp: p + 20, Home: 0, End: 100 }[e.key];
+      if (k !== undefined) { set(k); e.preventDefault(); }
+    });
+    set(parseFloat(box.style.getPropertyValue("--pos")) || 50);
+  }
+
+  /* ---------- Hollowing strip ---------- */
+  {
+    const steps = [...document.querySelectorAll("#hollowStep button")], imgs = [...document.querySelectorAll("#hollowStrip .stack img")];
+    const cap = document.getElementById("hollowCap"), play = document.getElementById("hollowPlay");
+    const CAPS = ["Solid: a smooth, closed skin.", "Dimples: shallow pits open here and there over the skin, ahead of the holes.", "Through: the first cells thin to nothing in their middle and break through.", "Widen: each hole grows towards its final size, on its own clock.", "Mostly open: most cells through, the struts still thick.", "Open: the finished lattice of rounded struts."];
+    let at = Math.max(0, steps.findIndex((b) => b.getAttribute("aria-pressed") === "true")), timer = 0;
+    const show = () => {
+      steps.forEach((b, i) => b.setAttribute("aria-pressed", String(i === at)));
+      imgs.forEach((im, i) => im.classList.toggle("on", i === at));
+      cap.textContent = CAPS[at];
+    };
+    const stop = () => { clearInterval(timer); timer = 0; play.textContent = "Play"; play.setAttribute("aria-pressed", "false"); };
+    steps.forEach((b, i) => b.addEventListener("click", () => { stop(); at = i; show(); }));
+    play.addEventListener("click", () => {
+      if (timer) return stop();
+      play.textContent = "Stop"; play.setAttribute("aria-pressed", "true");
+      at = 0; show();
+      let k = 0; timer = setInterval(() => { k = (k + 1) % 8; if (k > 5) return; at = k; show(); }, 700);
+    });
+    show();
+  }
+
 })();
 </script>
 </body>
