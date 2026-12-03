@@ -112,27 +112,17 @@ button {
 button.ghost { background: transparent; color: var(--ink); box-shadow: inset 0 0 0 1px var(--line); }
 button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .legend { display: flex; flex-wrap: wrap; gap: 6px 18px; font: 400 12.5px/1.2 var(--mono); color: var(--muted); }
-.legend i { display: inline-block; width: 18px; height: 0; border-top: 2px solid currentColor; vertical-align: middle; margin-right: 6px; }
-.legend i.dash { border-top-style: dashed; }
-.legend .dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: currentColor; vertical-align: middle; margin-right: 6px; }
+.legend i { display: inline-block; width: 22px; height: 8px; border-radius: 4px; background: linear-gradient(currentColor, currentColor) center / 14px 2px no-repeat var(--stage); vertical-align: middle; margin-right: 6px; }
+.legend i.dash { background: repeating-linear-gradient(90deg, currentColor 0 3px, transparent 3px 5px) center / 14px 2px no-repeat var(--stage); }
 .readout { display: flex; flex-wrap: wrap; gap: 6px 22px; font: 400 13px/1.3 var(--mono); color: var(--muted); font-variant-numeric: tabular-nums; }
 .readout b { color: var(--ink); font-weight: 600; }
 
-/* Table */
-.scroll { overflow-x: auto; }
-table { border-collapse: collapse; width: 100%; font: 400 13.5px/1.35 var(--mono); font-variant-numeric: tabular-nums; }
-th, td { text-align: right; padding: 9px 12px; border-bottom: 1px solid var(--line); white-space: nowrap; }
-th:first-child, td:first-child { text-align: left; }
-td.sub { padding-left: 28px; color: var(--muted); }
-th { font-weight: 600; color: var(--muted); font-size: 12px; letter-spacing: 0.04em; text-transform: uppercase; }
 
 .facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
 .fact { background: var(--panel); border-radius: 4px; padding: 14px 16px; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
 .fact b { font: 700 15px/1.2 var(--display); }
 .fact span { font-size: 14px; line-height: 1.45; color: var(--muted); }
 .fact code { font-size: 12.5px; }
-.formula { font: 400 14px/1.6 var(--mono); background: var(--panel); border-radius: 4px; padding: 14px 16px; overflow-x: auto; white-space: nowrap; }
-.formula .c { color: var(--muted); }
 .keys { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 6px 24px; font-size: 15px; line-height: 1.45; margin: 0; padding: 0; list-style: none; }
 .keys li { padding: 6px 0; border-bottom: 1px solid var(--line); }
 .keys b { font: 600 13px/1 var(--mono); }
@@ -142,9 +132,51 @@ footer { font: 400 13px/1.6 var(--mono); color: var(--muted); border-top: 1px so
   .hero { grid-template-columns: minmax(0, 1fr); padding-top: 28px; gap: 28px; }
   .fig { padding: 16px; }
   main { gap: 56px; }
-  th, td { padding: 8px 7px; font-size: 12.5px; }
-  td.sub { padding-left: 16px; }
 }
+
+/* Renders: segmented sets and drag-to-compare */
+.media { display: flex; flex-direction: column; gap: 10px; min-width: 0; width: 100%; max-width: 560px; }
+.media-head { display: flex; gap: 8px; align-items: center; min-width: 0; }
+.media-head .seg { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; min-width: 0; }
+.media-head .seg button { flex: none; white-space: nowrap; padding-left: 8px; padding-right: 8px; }
+.media-head > button { flex: none; }
+.seg { display: inline-flex; flex-wrap: wrap; gap: 2px; padding: 2px; border-radius: 4px; background: var(--panel); align-self: flex-start; }
+.fig .seg { background: var(--bg); }
+.seg button { background: transparent; color: var(--muted); font-weight: 400; padding: 7px 11px; }
+.seg button[aria-pressed="true"] { background: var(--ink); color: var(--bg); font-weight: 600; }
+.stack { position: relative; border-radius: 2px; overflow: hidden; }
+.stack img { display: block; width: 100%; height: auto; }
+.stack img + img { position: absolute; inset: 0; }
+.stack img:not(.on) { opacity: 0; visibility: hidden; }
+
+figcaption, .credit { font: 400 12px/1.4 var(--mono); color: var(--muted); margin-top: 8px; }
+.pair { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 32px; align-items: center; }
+.pair > .prose, .pair > .fig { min-width: 0; }
+.seg.seg-wide { flex-wrap: wrap; overflow: visible; }
+.stack::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink) 10%, transparent); pointer-events: none; }
+@media (max-width: 760px) {
+  .pair { grid-template-columns: minmax(0, 1fr); }
+  .seg button { min-height: 40px; padding: 10px 12px; }
+  .media-head > button { min-height: 40px; }
+}
+@media (max-width: 540px) {
+  .media-head { flex-wrap: wrap; }
+  .media-head .seg { width: 100%; }
+  #stageStrip .media-head { flex-wrap: nowrap; }
+  #stageStrip .media-head .seg { width: auto; }
+}
+@media (max-width: 420px) {
+  .seg:not(.seg-wide) { flex-wrap: nowrap; max-width: 100%; overflow-x: auto; scrollbar-width: none; }
+  .seg button { flex: none; white-space: nowrap; padding: 10px 9px; }
+}
+.fig-cap { text-wrap: pretty; }
+code { white-space: nowrap; }
+#smokeCanvas { max-width: 420px; margin-inline: auto; }
+#stageStrip .media-head { flex-wrap: wrap; }
+#stageStrip .media-head .seg { flex: 1 1 100%; display: grid; grid-template-columns: repeat(4, 1fr); overflow: visible; order: -1; }
+#stageStrip .media-head .seg button { padding-left: 4px; padding-right: 4px; }
+.pads { display: flex; flex-wrap: wrap; gap: 8px; }
+.pads button.busy { opacity: 0.6; }
 </style>
 </head>
 <body>
@@ -153,59 +185,100 @@ footer { font: 400 13px/1.6 var(--mono); color: var(--muted); border-top: 1px so
     <div class="hero-text">
       <div class="eyebrow"><a href="../">Codevember 2026</a> · <b>Day 10</b> · Caustic</div>
       <h1>How Caustic <span class="holo">bites</span></h1>
-      <p class="lede">A polished metal blank gets an ornament scribed on it, hammered up, eaten into by acid, patinated and burnished, all in about half a minute. Here is how a pattern grows on any surface, how tens of thousands of motifs are found per pixel, and how the acid bites and fumes.</p>
+      <p class="lede">A polished metal blank gets an ornament scribed on it, hammered up, eaten into by acid, patinated and burnished, all in about half a minute.</p>
       <a class="live" href="./">See it live <svg viewBox="0 0 12 12" width="11" height="11" aria-hidden="true"><path d="M3 1.8v8.4c0 .5.5.8.9.5l6.6-4.2a.6.6 0 0 0 0-1L3.9 1.3c-.4-.3-.9 0-.9.5z" fill="currentColor"/></svg></a>
     </div>
     <figure>
-      <img src="../screenshots/10.jpg" width="1200" height="1200" alt="A metal piece covered in a raised, generated ornament, its bright motifs standing over a dark etched and patinated ground, floating above a soft studio sweep." fetchpriority="high" decoding="async">
-      <figcaption>A finished piece on the studio sweep.</figcaption>
+      <img src="../screenshots/10.jpg" width="1200" height="1200" alt="A pattern-welded steel dodecahedron covered in raised, mirrored feathers, woodgrain layers running through them over a dark bitten ground." fetchpriority="high" decoding="async">
+      <figcaption>Damascus steel with the feathers pattern, mirrored.</figcaption>
     </figure>
   </header>
 
-  <!-- 1. The idea -->
   <section>
     <div class="col prose">
       <div class="eyebrow">The idea</div>
       <h2>A blank, a pattern and a bath of acid</h2>
-      <p>The look is repoussé and chased silver, crowded with flowers and acanthus over a matted ground, and copper panels of scrolling leaves with verdigris in every hollow. Day 10's prompt was Caustic, so the ornament isn't modelled. It is made the way a workshop would make it: drawn onto a blank, raised by the hammer, and left standing when acid eats the ground away around it.</p>
-      <p>There are 14 blanks: a sphere, torus, rounded box, superellipsoid cushion, trefoil and cinquefoil knots, a twisted triangular ring, a Möbius band, soft blobs, Suzanne, a gyroid sheet cut to a ball, a rounded dodecahedron and icosahedron, and a lentil. There are 16 patterns and 21 metals, from copper with verdigris to champlevé enamel. Shape, Pattern, Metal and Symmetry each have their own selector, and every combination works.</p>
-      <p>The work is split three ways. A worker grows the ornament as a list of primitives. The <a href="../modules/pipeline/explainer.html">shared pipeline</a> renders the blank as an ordinary mesh, and its fragment shader finds the primitives near each pixel and builds the relief there. A small fluid solver on the GPU makes the fumes.</p>
+      <p>The look is repoussé silver (hammered up from behind and chased from the front) crowded with flowers over a matted, punch-frosted ground, and copper panels of scrolling leaves with verdigris in every hollow. Day 10's prompt was Caustic, so the ornament isn't modelled. It is made the way a workshop would make it: drawn onto a blank in resist, raised by the hammer, and left standing when acid eats the ground away around it.</p>
+      <p>There are 14 blanks, 16 patterns and 21 metals, and every combination works. A worker grows the ornament as a list of primitives; the <a href="../modules/pipeline/explainer.html">shared pipeline</a> renders the blank as an ordinary mesh, and its fragment shader builds the relief per pixel; a small fluid solver on the GPU makes the fumes.</p>
     </div>
   </section>
 
-  <!-- 2. The process -->
   <section>
     <div class="col prose">
-      <div class="eyebrow">The process · <b>main.js, STAGES</b></div>
+      <div class="eyebrow">The process · <b>10/main.js</b></div>
       <h2>Half a minute in the workshop</h2>
-      <p>Every piece runs the same clock. Each stage is a window of it, and the shader gets each window as a fraction from 0 to 1: <code>ornDraw</code>, <code>ornHammer</code>, <code>ornEtch</code>, <code>ornPatina</code>, <code>ornBurnish</code>, and for enamel <code>ornFill</code>, <code>ornFire</code> and <code>ornGrind</code>. Nothing is baked, so the whole history is in the shader and E replays it from zero. Speed scales the clock. The clock stops while pieces change over, and auto change waits for the run to end, then for Change every seconds more.</p>
+      <p>Every piece runs the same clock. Each stage is a window of it, and the shader gets each window as a fraction from 0 to 1: scribe, hammer, etch, patina and burnish, and for enamel and niello (a black inlay) fill, fire and grind. Nothing is baked, so the whole history is in the shader, and E replays it from zero.</p>
+    </div>
+    <div class="pair">
+      <div class="media" id="stageStrip">
+        <div class="media-head">
+          <button type="button" class="ghost" id="stagePlay" aria-pressed="false">Play</button>
+          <div class="seg" role="group" aria-label="Stage of the process" id="stageStep">
+            <button type="button" aria-pressed="true">Blank</button><button type="button" aria-pressed="false">Scribing</button><button type="button" aria-pressed="false">Scribed</button><button type="button" aria-pressed="false">Hammer</button><button type="button" aria-pressed="false">Acid</button><button type="button" aria-pressed="false">Bitten</button><button type="button" aria-pressed="false">Patina</button><button type="button" aria-pressed="false">Burnish</button>
+          </div>
+        </div>
+        <div class="stack">
+          <img class="on" src="explainer/stage-0.jpg" width="900" height="900" loading="lazy" alt="0 s: the polished blank.">
+          <img src="explainer/stage-1.jpg" width="900" height="900" loading="lazy" alt="3.5 s: the ornament half scribed, stems drawn from base to tip.">
+          <img src="explainer/stage-2.jpg" width="900" height="900" loading="lazy" alt="6.8 s: the drawing done, before the hammer.">
+          <img src="explainer/stage-3.jpg" width="900" height="900" loading="lazy" alt="11.8 s: hammered; the motifs raised, the blank dented by the blows.">
+          <img src="explainer/stage-4.jpg" width="900" height="900" loading="lazy" alt="14.2 s: in the acid; a yellow-green film over the ground, brown fumes rising.">
+          <img src="explainer/stage-5.jpg" width="900" height="900" loading="lazy" alt="20.2 s: rinsed; the bitten ground stained dark red-brown.">
+          <img src="explainer/stage-6.jpg" width="900" height="900" loading="lazy" alt="23.5 s: patinated; verdigris crusted over the motifs and their walls, the ground left dark red-brown.">
+          <img src="explainer/stage-7.jpg" width="900" height="900" loading="lazy" alt="26.8 s: burnished; the crowns back to bright copper, verdigris left along the walls and in the folds.">
+        </div>
+        <p class="fig-cap" id="stageCap" aria-live="polite"></p>
+        <p class="credit">Day 10, a copper sphere with the Art Nouveau pattern, frozen at each stage (fumes turned off after the etch, for a clear view).</p>
+      </div>
+      <div class="prose">
+        <h3>What to watch</h3>
+        <p><strong>The scribe</strong>: stems drawn from base to tip in the order they grew, the scratch of the tool following how much is being drawn.</p>
+        <p><strong>The hammer</strong>: blows working their way across the piece, each one denting the blank and raising the motifs within reach.</p>
+        <p><strong>The acid</strong>: a yellow-green film spreading from a few places, fizzing and fuming as it bites, then rinsed off in patches.</p>
+        <p><strong>The finish</strong>: a patina crusting over the motifs and along their walls, then rubbed back off the crowns, highest first.</p>
+      </div>
     </div>
     <div class="fig">
-      <div class="fig-head"><h3>The two runs, in seconds at speed 1</h3></div>
+      <div class="fig-head"><h3>Two timelines, in seconds at Speed 1</h3></div>
       <canvas id="tlCanvas" aria-label="A timeline of the two processes. Plain metals: draw from 0.3 to 6.5 seconds, hammer 7 to 11.5, etch 12 to 20, patina 19.8 to 23.3, burnish 23.6 to 26.3, done at 26.8. Enamel and niello share the first three, then fill 20.3 to 23.1, fire 23.3 to 26.1, grind 26.5 to 29.9, burnish 30.1 to 32.7, done at 33.2."></canvas>
-      <p class="fig-cap">Inside the etch: the acid spreads over the piece in its first fifth (to 13.6 s). The bite runs from 4% to 84% of it (12.3 to 18.7 s), and the rinse thins the acid away from 66% to 97% (17.3 to 19.8 s). Enamel lays its patina, the kiln's firescale, during the fire.</p>
+      <p class="fig-cap">Inside the etch, the three lines under its bar are the acid spreading over the piece (to 13.6&nbsp;s), biting (12.3 to 18.7&nbsp;s) and being rinsed off (17.3 to 19.8&nbsp;s); the patina starts as the rinse ends. Enamel lays its patina, the kiln's firescale, during the fire.</p>
     </div>
   </section>
 
-  <!-- 3. Blanks -->
   <section>
     <div class="col prose">
-      <div class="eyebrow">The blanks · <b>shapes.js, fields.js, mesher.js</b></div>
-      <h2>Anything with a closest point</h2>
-      <p>The generators never see a mesh. All they need from a blank is <code>project(x, y, z)</code>, the closest point on the surface and its normal, plus its area, its bounds and the symmetries it has. Walking on a surface is then always the same thing: step along the tangent and project back.</p>
-      <p>The sphere, torus and rounded box have exact projections. The cushion, twisted ring and blobs are distance fields: a point lands on the surface by Newton steps along the gradient, then slides until its offset is normal to it. The knots are tubes, projected from the closest point on their curve, found from a grid of candidate lists and then Newton steps on the curve's parameter. The polyhedra project from the nearest face, edge or corner of the inner solid. The gyroid falls back to the nearest of a cloud of surface points where Newton steps miss along its tunnels.</p>
-      <p>The meshes are built in the worker, the first time a shape is asked for. The sphere and box are six grids on a cube projected onto them, equal-angle on the sphere. The field blanks use surface nets, relaxed so that each vertex moves halfway to its neighbours' mean and is projected back. The knots are tubes with rotation-minimizing frames, and the twisted ring is a (u, v) grid whose last ring joins its first a third of the way round. The mesh only has to be fine enough for the silhouette and the hammer dents. A finer one would only add small triangles that the relief shader pays for in partly covered pixel blocks, so the detail stops at 110 (160 for capture).</p>
-    </div>
-  </section>
-
-  <!-- 4. Growing -->
-  <section>
-    <div class="col prose">
-      <div class="eyebrow">The ornament · <b>patterns/rinceau.js, kit.js</b></div>
+      <div class="eyebrow">The ornament · <b>10/patterns/</b> · <b>10/kit.js</b></div>
       <h2>Stems that curl into the space left</h2>
-      <p>The floral rinceau sets the method that most patterns follow. The main stems are flow lines: contours of a noise on the surface plus a slope, so they swirl but never cross (Flow sets how much they wander). They grow all at once, a step per round from scattered seeds in both directions, and stop when they come within a band of another line. The lines are smoothed and turned into stems, thickest in the middle, with a node every 0.05 to 0.08 of the blank's radius at Scale 1.3.</p>
-      <p>Scrolls peel off at the nodes. Each one walks the surface with its radius of curvature shrinking linearly along its length, as in a logarithmic spiral. Before every step it checks an occupancy grid of discs, one laid down at every step of everything so far. If the next step is blocked, the scroll doesn't stop; it tries curling 1.5, 2.3 and 3.5 times tighter, so it wraps into whatever space is left, after Robert Hodgin's Growth. A scroll blocked early would only be a stub, so it is taken back: its discs and primitives are rolled away. Each disc is checked at its radius plus a gap, and that gap becomes the etched ground.</p>
-      <p>Last comes a sweep over a fine lattice. Every spot still free gets the largest motif that fits, so no ground is left wider than the gap. Every element keeps a growth time, which orders the drawing.</p>
+    </div>
+    <div class="pair">
+      <div class="media" data-swap>
+        <div class="seg seg-wide" role="group" aria-label="Blank">
+          <button type="button" aria-pressed="true" data-cap="A sphere: an exact projection.">Sphere</button>
+          <button type="button" aria-pressed="false" data-cap="A torus, also exact.">Torus</button>
+          <button type="button" aria-pressed="false" data-cap="A trefoil knot: a tube, projected from the closest point on its curve.">Knot</button>
+          <button type="button" aria-pressed="false" data-cap="A gyroid sheet cut to a ball: Newton steps, started from the nearest of a cloud of surface points.">Gyroid</button>
+          <button type="button" aria-pressed="false" data-cap="Suzanne, seen from behind: day 7's baked distance field, reached by Newton steps.">Suzanne</button>
+          <button type="button" aria-pressed="false" data-cap="A Möbius band: one face, so the ornament runs over both sides without a seam.">Möbius</button>
+        </div>
+        <div class="stack">
+          <img class="on" src="gallery/img/g-sphere.jpg" width="900" height="900" loading="lazy" alt="A copper sphere etched with Art Nouveau.">
+          <img src="gallery/img/g-torus.jpg" width="900" height="900" loading="lazy" alt="A copper torus etched with Art Nouveau.">
+          <img src="gallery/img/g-knot.jpg" width="900" height="900" loading="lazy" alt="A copper trefoil knot etched with Art Nouveau.">
+          <img src="gallery/img/g-gyroid.jpg" width="900" height="900" loading="lazy" alt="A copper gyroid ball etched with Art Nouveau.">
+          <img src="gallery/img/g-suzanne.jpg" width="900" height="900" loading="lazy" alt="A copper Suzanne, seen from behind, etched with Art Nouveau.">
+          <img src="gallery/img/g-moebius.jpg" width="900" height="900" loading="lazy" alt="A copper Möbius band etched with Art Nouveau.">
+        </div>
+        <p class="fig-cap" data-cap aria-live="polite"></p>
+        <p class="credit">Day 10's pattern book: each blank in copper with the Art Nouveau pattern.</p>
+      </div>
+      <div class="prose">
+        <h3>Fourteen blanks, one question</h3>
+        <p>The generators never see a mesh. All they ask a blank is the closest point on its surface and the normal there, so walking on any surface is the same thing: step along the tangent and project back.</p>
+        <p>The sphere, torus, rounded box and rounded polyhedra project exactly. Shapes defined by a distance field (the cushion, the blobs, Suzanne) land by Newton steps along the gradient, and the knots project from the closest point on their curve.</p>
+      </div>
+    </div>
+    <div class="col prose">
+      <p>The floral rinceau sets the method most patterns follow. The main stems are flow lines of a noise on the surface, so they swirl but never cross, and stop a set spacing apart. Scrolls peel off the stems at intervals, each walking the surface with its curvature tightening as in a logarithmic spiral. Before every step it checks an occupancy grid of discs; if blocked, the scroll doesn't stop but tries curling tighter (a tighter curl turns in a smaller circle, so it fits a gap a looser one can't), and ends only when even its tightest turn is blocked. So it wraps into whatever space is left, after Robert Hodgin's Growth. The gap each disc keeps becomes the etched ground, and a last sweep fills every free spot with the largest motif that fits.</p>
     </div>
     <div class="fig">
       <div class="fig-head"><h3>A patch of rinceau, grown</h3>
@@ -218,39 +291,42 @@ footer { font: 400 13px/1.6 var(--mono); color: var(--muted); border-top: 1px so
       </div>
       <canvas id="growCanvas" aria-label="A rectangular patch of etched copper ground. Flow lines grow across it as raised stems, scrolls peel off them and curl into the gaps, and beads and small rosettes fill what is left. Other views show the occupancy discs, or the grid of cells coloured by how many primitives each lists."></canvas>
       <div class="readout" id="gOut"></div>
-      <p class="fig-cap">The day's own constants at Scale 1.3: band, step, stem width and gap. The noise is four times finer so a patch holds a few swirls rather than part of one. Cells shows the packing grid of the next section, 0.016 across, shaded by how many primitives each cell lists; hover a cell to see its primitives' footprints. In the day the flowers, leaves, fronds and buds are primitives of their own; here the fillers are beads and rosettes.</p>
+      <p class="fig-cap">Flow trades straight, parallel stems for swirling ones. Watch a scroll meet a neighbour: it curls tighter instead of stopping; one blocked almost at once would be only a stub, so it is taken back. Occupancy shows the discs and the gap each keeps. Cells shows the grid the shader looks primitives up in (next section), shaded by how many each cell lists; hover or tap a cell to see its primitives' footprints. In the day the fillers are flowers, leaves, fronds and buds; here, beads and rosettes.</p>
     </div>
-    <div class="facts">
-      <div class="fact"><b>Two times</b><span>Each primitive carries a drawing interval (<code>ta</code>, <code>tb</code>), so a stem is scribed from base to tip, and a hammer time <code>th</code>: the first blow that lands on it.</span></div>
-      <div class="fact"><b>Arcs, not segments</b><span>Stems leave the walker as circular arcs through its start point and tangent, so a stem stays smooth however tightly it curls.</span></div>
-      <div class="fact"><b>Seeded</b><span>Every generator draws from its own mulberry32 stream, seeded by Variation, never from <code>Math.random</code>, so a Variation and its settings give the same piece on any machine.</span></div>
+    <div class="pair">
+      <div class="media" data-swap>
+        <div class="seg seg-wide" role="group" aria-label="Pattern">
+          <button type="button" aria-pressed="true" data-cap="Rinceau: flow-line stems with scrolls, leaves, rosettes and buds.">Rinceau</button>
+          <button type="button" aria-pressed="false" data-cap="Art Nouveau: whiplash stems far apart, carrying irises, poppies and lily pads.">Nouveau</button>
+          <button type="button" aria-pressed="false" data-cap="Knotwork: ribbons woven over and under in turn.">Knotwork</button>
+          <button type="button" aria-pressed="false" data-cap="Girih: ten-pointed stars and bowties in framed panels.">Girih</button>
+          <button type="button" aria-pressed="false" data-cap="Seigaiha: fans of concentric rings, each row tucked under the one above.">Seigaiha</button>
+          <button type="button" aria-pressed="false" data-cap="Paisley: boteh teardrops laid largest first.">Paisley</button>
+          <button type="button" aria-pressed="false" data-cap="Guilloché: engine-turned panels, the ridges cut in the shader.">Guilloché</button>
+          <button type="button" aria-pressed="false" data-cap="Coral: rounded ridges that wander and fork into Ys without touching.">Coral</button>
+        </div>
+        <div class="stack">
+          <img class="on" src="gallery/img/p-rinceau.jpg" width="900" height="900" loading="lazy" alt="A silver sphere etched with rinceau.">
+          <img src="gallery/img/p-nouveau.jpg" width="900" height="900" loading="lazy" alt="A silver sphere etched with Art Nouveau.">
+          <img src="gallery/img/p-knotwork.jpg" width="900" height="900" loading="lazy" alt="A silver sphere etched with knotwork.">
+          <img src="gallery/img/p-girih.jpg" width="900" height="900" loading="lazy" alt="A silver sphere etched with girih stars.">
+          <img src="gallery/img/p-seigaiha.jpg" width="900" height="900" loading="lazy" alt="A silver sphere etched with seigaiha waves.">
+          <img src="gallery/img/p-paisley.jpg" width="900" height="900" loading="lazy" alt="A silver sphere etched with paisley.">
+          <img src="gallery/img/p-guilloche.jpg" width="900" height="900" loading="lazy" alt="A silver sphere etched with guilloché.">
+          <img src="gallery/img/p-coral.jpg" width="900" height="900" loading="lazy" alt="A silver sphere etched with coral ridges.">
+        </div>
+        <p class="fig-cap" data-cap aria-live="polite"></p>
+        <p class="credit">Day 10's pattern book: eight of the sixteen patterns on a silver sphere.</p>
+      </div>
+      <div class="prose">
+        <h3>Sixteen patterns, one toolkit</h3>
+        <p>Each pattern is a function from a blank and its options to a list of primitives, sharing the walker, the occupancy grid and the symmetry. Knotwork and arabesque weave ribbons over a coarse mesh; girih lays ten-fold stars in framed panels; scales and seigaiha lay rows along the level lines of a height on the blank; veins grow by space colonization; coral is a labyrinth of ridges kept a pitch apart.</p>
+        <p>Every element keeps a growth time, which orders the drawing, and a hammer time, the first blow that lands on it. Every generator draws from its own seeded stream, so a Variation gives the same piece on any machine.</p>
+      </div>
     </div>
-  </section>
-
-  <!-- 5. Patterns -->
-  <section>
     <div class="col prose">
-      <div class="eyebrow">The pattern books · <b>patterns/</b></div>
-      <h2>Sixteen ways to fill a surface</h2>
-      <p>Each pattern is a function from a blank and its options to a list of primitives, sharing the walker, the occupancy grid and the symmetry images. The Pattern selector shows only the sliders a pattern reads, named for what they do in it: Flow is Breaks in knotwork, Turns in the meander and Wander in the scales.</p>
-    </div>
-    <div class="facts">
-      <div class="fact"><b>Rinceau, nouveau</b><span>Flow-line stems with scrolls, leaves, rosettes and buds. Nouveau keeps its whiplash stems far apart and carries irises, poppies and lily pads on long S-shaped stalks.</span></div>
-      <div class="fact"><b>Knotwork, arabesque, girih</b><span>Ribbons on the medial graph of a coarse mesh that the symmetry maps onto itself. Over and under alternate; the under strand dips and stops short. Girih lays Hankin's ten-point stars in framed panels.</span></div>
-      <div class="fact"><b>Scales, seigaiha, friezes</b><span>Rows along level lines, each cut back by the rims above it. The friezes are bands of egg-and-dart, Vitruvian wave and guilloche.</span></div>
-      <div class="fact"><b>Meander, strapwork, guilloché</b><span>Walkers that turn only by right angles on a lattice; Voronoi straps with a medallion in every cell; engine-turned panels whose ridges are cut in the shader.</span></div>
-      <div class="fact"><b>Paisley, feathers</b><span>Boteh teardrops laid largest first, each spine bending tighter toward a curled tip; plumes with barbs sheared to run on through the joints.</span></div>
-      <div class="fact"><b>Veins, biomech, coral</b><span>Space colonization with pipe-model radii; Giger's vertebrae and hoses; a labyrinth of ridges kept a pitch apart, forking into Ys.</span></div>
-    </div>
-  </section>
-
-  <!-- 6. Symmetry -->
-  <section>
-    <div class="col prose">
-      <div class="eyebrow">Symmetry · <b>kit.js, symmetryImages</b></div>
-      <h2>Grown up to the mirror</h2>
-      <p>A symmetry is a few generators, 3 × 3 reflection matrices, closed under multiplication into a group. Mirror is one plane, 2 planes two and 3 planes adds the equator. An n-fold kaleidoscope is the plane x = 0 plus one at π / n from it, which together make a group of 2n. On the rounded box, 3-fold turns about the cube's diagonal and 6-fold is its full symmetry. Shapes that have other groups list them: the knots have rotations only, the polyhedra add 5-fold and pyritohedral, and the Möbius band and the blobs have none.</p>
-      <p>The generator grows only once. Every disc it reserves in the occupancy grid is reserved again at each image, under an owner of its own, and a disc that would overlap its own image is refused. So motifs grow up to the planes without crossing them, and nothing has to be cut at a seam. At the end every primitive is copied to each image; one that lies on a mirror is its own image and is kept once. A mirrored copy has a negative determinant, so its leaves, fronds and twists swap hands and curl the other way.</p>
+      <h3>Grown up to the mirror</h3>
+      <p>A symmetry is a few mirror planes or rotations closed into a group. The generator grows a single copy: every disc it reserves is reserved again at each image, and a disc that would overlap its own image is refused. So motifs grow right up to the planes without crossing them, and nothing has to be cut at a seam. At the end every primitive is copied to each image, and a mirrored copy's leaves curl the other way.</p>
     </div>
     <div class="fig">
       <div class="fig-head"><h3>A kaleidoscope, seen down its axis</h3>
@@ -262,57 +338,17 @@ footer { font: 400 13px/1.6 var(--mono); color: var(--muted); border-top: 1px so
       </div>
       <canvas id="symCanvas" class="grab" aria-label="A disc divided by mirror lines into wedges, with one wedge shaded as the fundamental domain. Curling motifs appear in every wedge at once, mirror images curling the other way. Drawing on the disc draws in every wedge."></canvas>
       <div class="readout" id="yOut"></div>
-      <p class="fig-cap">Drag to draw: each stroke is copied to every image. Grow places curls with the generator's two tests: a curl must clear every disc already reserved, including the images, and must not overlap its own image. The shaded wedge is the fundamental domain as <code>inDomain</code> finds it, the points closer to a generic point than to any of its images.</p>
+      <p class="fig-cap">Drag to draw: each stroke is copied to every image. Grow places curls with the generator's two tests: a curl must clear every disc already reserved, including the images, and must not overlap its own image. The shaded wedge is the fundamental domain: the points nearer to one fixed point than to any of its images.</p>
     </div>
   </section>
 
-  <!-- 7. Packing -->
   <section>
     <div class="col prose">
-      <div class="eyebrow">For the GPU · <b>pack.js, build.worker.js</b></div>
-      <h2>Thirty-six thousand motifs, a few per pixel</h2>
-      <p>A rinceau on the sphere is about 36,000 primitives. The shader can't loop over them all, so the worker packs them with a lookup. Each primitive is five RGBA float texels in a texture 4096 wide. A uniform grid of cells 0.016 across covers the shape's bounds: 130 cells a side for the sphere, about 2.2 million cells. Each cell holds an offset and a count into a list of primitive ids. A primitive goes into every cell its bounding sphere reaches, plus a margin of 0.012. Straps and feather segments are tested against their segment, not their sphere, and big footprints skip cells the blank's distance field says no pixel can be in.</p>
-      <p>The packing makes two passes over each footprint's cells, counting and then filling, straight into typed arrays that are transferred to the page without a copy. A cell lists at most 96 primitives. The worker also sends the hammer blows, a 64-bin histogram of how much is being drawn at each moment (for the scribe's sound), the list of primitive types the piece uses, and for a new shape its mesh and, on the high tier, a 32³ signed distance field for the fumes.</p>
-    </div>
-    <div class="formula">
-      <span class="c">// one primitive, five texels (ornPrims, RGBA32F)</span><br>
-      t0 = (a.xyz, type) &nbsp;&nbsp; t1 = (b.xyz, size) &nbsp;&nbsp; t2 = (shape parameters) <br>
-      t3 = (ta, tb, th, height) &nbsp;&nbsp;<span class="c">// drawing interval, hammer time</span><br>
-      t4 = (centre.xyz, ceil(radius · 4096) + height) &nbsp;&nbsp;<span class="c">// bounding sphere, for far pixels</span><br>
-      <span class="c">// cell (ornCells, RG32UI) = (offset, count) into ornList (R32UI) of primitive ids</span>
-    </div>
-  </section>
-
-  <!-- 8. Relief -->
-  <section>
-    <div class="col prose">
-      <div class="eyebrow">The relief · <b>relief.js, surface()</b></div>
-      <h2>A height per pixel, a normal by differences</h2>
-      <p>The blank is drawn as a plain mesh. All the ornament is in its fragment shader: a <code>surface()</code> hook of the pipeline's material, so it gets the pipeline's shadows, AO and lighting like any other surface. Each pixel finds its cell from its object-space position and loops over the cell's list. A primitive not yet drawn is skipped. One whose bounding sphere is more than 0.025 away only adds its distance and the occlusion its height casts. The rest are evaluated by <code>ornEval</code>, which switches on the type: a half-round stem along an arc, a lobed acanthus leaf bent along an arc, a rosette of petal rings, a bead, a ribbon with its crossing, a scale cut back by its neighbours' rims, and 22 types in all.</p>
-      <p>Each returns a signed distance to its outline, a height, how far its neighbours rise over the ground (for occlusion) and a cavity term (for the patina). Within a primitive the higher part wins. Across primitives the heights join with a smooth maximum, softening by 12% of the taller one, so the pieces of a chain meet in a fillet rather than a crease. The distance takes the plain minimum, and that union's outline is where the scribed line runs.</p>
-      <p>The shader evaluates that at the pixel and at two points a fraction of a pixel along the tangents, and takes the normal from the three heights. The detail is as fine as the screen allows, close up as far away, and needs no UVs. Phones take one sample and get the slope from screen derivatives of the height instead (Mikkelsen's surface gradient). Where the relief is finer than a pixel, the normal's own derivatives widen the roughness rather than letting it sparkle; matting, pits, guilloché grooves and laminate rings fade to a matching sheen.</p>
-    </div>
-    <div class="formula">
-      <span class="c">// joining two primitives' heights: a smooth max, k = 12% of the taller</span><br>
-      k = 0.12 · max(h<sub>a</sub>, h<sub>b</sub>) &nbsp;&nbsp; m = clamp(½ + ½ (h<sub>b</sub> − h<sub>a</sub>) / k, 0, 1) &nbsp;&nbsp; h = mix(h<sub>a</sub>, h<sub>b</sub>, m) + k m (1 − m)<br>
-      <span class="c">// the normal, from the height at p and one step ε along each tangent</span><br>
-      n' = normalize(n − T (h<sub>T</sub> − h<sub>0</sub>) / ε − B (h<sub>B</sub> − h<sub>0</sub>) / ε) &nbsp;&nbsp; ε = max(0.6 · |fwidth(p)|, 0.00025)
-    </div>
-    <div class="col prose">
-      <h3>Written for one compiler</h3>
-      <p>The loops are shaped for Direct3D's HLSL compiler, which ANGLE uses on Windows. Inlined three times, once per sample, <code>ornEval</code> would take minutes to compile there, so it is called once from a loop the compiler can't unroll. The cell's count comes from data, while a constant bound would be unrolled 96 times. And a program only holds the types a piece uses: each <code>#ifdef ORN_T&lt;type&gt;</code> block is compiled in only when the worker lists that type.</p>
-      <h3>The hammer</h3>
-      <p>The blows are the one thing done on the mesh. Between 24 and 96 points (by area: 63 on the sphere) are spread over the blank and ordered as a greedy nearest-neighbour tour, so the hammer works its way across. Each primitive rises at the first blow within reach. In the vertex shader each blow dents the blank with a falloff of (1 − r²/R²)², overshooting by half its depth and springing back, and the normal is bent by the same gradient. In the fragment shader a struck motif rises over 5% of the stage, overshooting about 10% before it settles.</p>
-    </div>
-  </section>
-
-  <!-- 9. Etch -->
-  <section>
-    <div class="col prose">
-      <div class="eyebrow">The etch · <b>relief.js, ornHeight</b></div>
-      <h2>Bitten from the walls out</h2>
-      <p>The ground is everything outside the motifs, and its depth is a function of the distance to them. The acid starts at the resist walls and spreads out across the ground as the bite goes on, faster where a noise says the acid is agitated. Where it has bitten, the profile is an isotropic etch: a steep, rounded wall with a cove at its foot, and the ground deeper in open spaces than in narrow ones. The scribed line is a fine groove along the outline, a pixel wide. Once etched it becomes a crisper chased groove at the wall's foot. Punch matting, two staggered layers of round dents, and fine pits roughen the bitten ground.</p>
-      <p>Relief and Grind act on the motifs differently. Relief scales every height. Grind lowers a flat cutting level from above the tallest motifs to just over the ground, and every crown above it is shaved off flat: fresh, polished metal with the patina cut away. Enamel uses the same cut. The powder is packed into the ground, fused into glass that sags a little over wide cells, and then a stone comes down from above until metal and glass are flush.</p>
+      <div class="eyebrow">The relief · <b>10/relief.js</b></div>
+      <h2>A height per pixel, bitten from the walls out</h2>
+      <p>A rinceau on the sphere is about 36,000 primitives, far too many to loop over per pixel, so the worker packs them into a 3D grid of small cells around the blank, each listing the primitives that reach it. The blank is drawn as a plain mesh, and all the ornament is in its fragment shader. Each pixel finds its cell from its position on the blank and evaluates the few primitives listed there: a half-round stem, a lobed leaf, a rosette, a ribbon. Their heights join with a smooth maximum, so the pieces of a chain meet in a fillet rather than a crease.</p>
+      <p>The normal comes from the height at the pixel and at two points a fraction of a pixel along the surface, so the detail is as fine as the screen allows. Primitives, cells and heights all live in the blank's own 3D space, so nothing is unwrapped and no shape needs UVs.</p>
+      <p>The motifs are the resist, the part the acid can't touch, and the ground is everything outside them. The shader knows one thing about a point of ground: its distance to the nearest motif. So the bite is a front in that distance: it starts at the walls and spreads out as the etch goes on, unevenly, where a noise marks the acid as agitated. Behind the front the profile is an isotropic etch: the acid eats sideways as fast as down, so the wall is steep and rounded with a cove at its foot, and the ground is deeper in open spaces than in narrow ones, roughened by punch matting.</p>
     </div>
     <div class="fig">
       <div class="fig-head"><h3>A section through three motifs</h3>
@@ -327,41 +363,67 @@ footer { font: 400 13px/1.6 var(--mono); color: var(--muted); border-top: 1px so
       </div>
       <canvas id="profCanvas" aria-label="A cross-section of the metal, drawn to scale: two half-round stems and a bead stand over etched ground. The ground sinks from the walls outward as the bite proceeds, deeper in the open stretch on the right. The surface line is coloured by its finish: metal, the stained bite, oxide, verdigris crust in the crevices and burnished crowns."></canvas>
       <div class="readout" id="pOut"></div>
-      <div class="legend"><span style="color:var(--metal)"><i></i>bright metal</span><span style="color:var(--patina)"><i></i>crust</span><span style="color:var(--acid)"><i></i>acid film</span><span style="color:var(--stage-ink)"><i class="dash"></i>before Grind</span><span style="color:var(--enamel)"><i></i>enamel</span></div>
-      <p class="fig-cap">The day's height function in one dimension, with its constants: walls 0.0035 wide, etch depth 0.006 times Bite, on a blank of radius 1. The section is 0.064 across, drawn to scale. The stems carry the chased line down their length that makes a stem read as two strands. Enamel switches to champlevé turquoise and its longer run, with coral hugging the metal.</p>
-    </div>
-    <div class="col prose">
-      <p>While the acid is on, the metal is seen dark through a yellow-green film, and the film reflects with a normal of its own. That normal comes from a second height that is level over the ground, rises in a meniscus up every wall, ripples slowly, and is domed by gas bubbles. The bubbles nucleate on the bitten ground in cells of a hashed lattice, cluster along the walls, are densest where the bite is fastest, grow and pop. The acid's coverage is a noise in the piece's own frame: it spreads from a few places with an irregular front, and the rinse thins it into patches that hang on longest in the crevices.</p>
-      <p>The metal stains as it bites. Copper, gold and bronze go brown, rose by the walls, then dark red-black. Silver and steel go a frosty grey.</p>
-    </div>
-  </section>
-
-  <!-- 10. Finishes -->
-  <section>
-    <div class="col prose">
-      <div class="eyebrow">Patina and finishes · <b>LOOKS</b></div>
-      <h2>Twenty-one metals</h2>
-      <p>The patina comes in two layers. An oxide darkens the whole piece, and a crust gathers where a workshop's would: tight along the walls, in the chased groove, in the motifs' folds (from the cavity term), and in blotches over the ground. The burnish then takes both off the crowns, highest first. Its reach is a value per metal, so copper is rubbed back far and excavated bronze only at the tips.</p>
-      <p>A metal is a table of colours and amounts: metal, oxide, crust, how dark and rough the ground goes, how far the burnish reaches, and the studio and backdrop that suit it. A few finishes need code of their own, and only those finishes compile it.</p>
+      <div class="legend"><span><i style="color:var(--metal)"></i>bright metal</span><span><i style="color:var(--patina)"></i>crust</span><span><i style="color:var(--acid)"></i>acid film</span><span><i class="dash" style="color:var(--stage-ink)"></i>original surface, and the crowns before Grind</span><span><i style="color:var(--enamel)"></i>enamel</span></div>
+      <p class="fig-cap">The day's height function along one line, drawn to scale on a blank of radius 1. Bite deepens the etch, Relief scales the motifs, and Grind lowers a flat cutting level onto them, shaving the crowns to fresh metal; enamel uses the same cut to stone its glass flush. A line chased down each stem makes it read as two strands. Enamel switches to champlevé turquoise and its longer timeline, with a line of coral-red enamel along the metal.</p>
     </div>
     <div class="facts">
-      <div class="fact"><b>Inlaid</b><span>Parcel-gilt, damascene, shakudō and rusted iron gild or silver the motifs as the patina comes on, over a ground of another metal.</span></div>
-      <div class="fact"><b>Filled (<code>ORN_FILL</code>)</b><span>Niello, three champlevé enamels and mother-of-pearl: powder packed from scattered points, fired with a red glow that scales the bare metal, ground flush, polished. Niello's engraved lines fill black once the stone cuts the faces.</span></div>
-      <div class="fact"><b>Basse-taille (<code>ORN_CLEAR</code>, <code>ORN_GUILLOCHE</code>)</b><span>Translucent glass over an engine-turned ground. The grooves under it are lit through it, and the colour deepens with the path through the glass.</span></div>
-      <div class="fact"><b>Cloisonné (<code>ORN_CLOISON</code>)</b><span>The etch leaves only a wire round each motif's rim. The enamel fills inside (coral, whitening toward the crowns) and out (turquoise), cushioned by the modelling under it.</span></div>
-      <div class="fact"><b>Laminates (<code>ORN_LAM</code>)</b><span>Mokume-gane and Damascus: wavy layers cut down through by the relief, so the domes show rings. The etch eats the softer layer deeper, so the layers stand in relief.</span></div>
-      <div class="fact"><b>Titanium (<code>ORN_ANODIZE</code>)</b><span>Thin-film interference: straw, bronze, purple, blue and teal as the oxide thickens up the relief.</span></div>
+      <div class="fact"><b>The hammer</b><span>The one thing done on the mesh: a few dozen blows, ordered as a tour across the piece. In the vertex shader each dents the blank and springs back; in the fragment shader the motifs it reaches ease up to full height with a small overshoot, as if raised from behind.</span></div>
+      <div class="fact"><b>The acid film</b><span>While the acid is on, the metal is seen dark through a yellow-green film with its own normal: a meniscus up every wall, slow ripples, and gas bubbles that grow and pop where the bite is fastest.</span></div>
     </div>
   </section>
 
-  <!-- 11. Fumes -->
   <section>
     <div class="col prose">
-      <div class="eyebrow">The fumes · <b>fumes.js</b></div>
+      <div class="eyebrow">Patina and finishes · <b>10/main.js</b> · <b>10/relief.js</b></div>
+      <h2>Twenty-one finishes</h2>
+      <p>The patina comes in two layers: an oxide darkens the whole piece, and a crust gathers where a workshop's would, tight along the walls, in the motifs' folds and in blotches over the ground. The burnish then takes both off the crowns, highest first, by a reach that depends on the metal: excavated bronze is rubbed back over most of each motif, copper only at the crowns. The metal stains as it bites too: copper and bronze go brown, then dark red-black; silver and steel a frosty grey.</p>
+    </div>
+    <div class="pair">
+      <div class="media" data-swap>
+        <div class="seg seg-wide" role="group" aria-label="Finish">
+          <button type="button" aria-pressed="true" data-cap="Silver: the ground blackened by the patina, the tops burnished bright.">Silver</button>
+          <button type="button" aria-pressed="false" data-cap="Gilt: gold over a darkened ground.">Gilt</button>
+          <button type="button" aria-pressed="false" data-cap="Champlevé: powder packed into the ground, fired to glass and stoned flush.">Champlevé</button>
+          <button type="button" aria-pressed="false" data-cap="Champlevé turquoise in the kiln, 24.7 s: the enamel glows coral as it fuses (on the process sphere).">Firing</button>
+          <button type="button" aria-pressed="false" data-cap="Basse-taille: translucent blue glass over an engine-turned ground, the grooves lit through it.">Basse-taille</button>
+          <button type="button" aria-pressed="false" data-cap="Cloisonné: the etch leaves only a wire round each motif's rim, enamel inside and out.">Cloisonné</button>
+          <button type="button" aria-pressed="false" data-cap="Mokume-gane: copper, silver and brass layers cut through by the relief, so the ridges show stripes.">Mokume</button>
+          <button type="button" aria-pressed="false" data-cap="Titanium: thin-film interference; on shallow guilloché the oxide stays in its blue band.">Titanium</button>
+          <button type="button" aria-pressed="false" data-cap="Rusted iron: silver inlaid in the motifs over a rusted ground.">Iron</button>
+        </div>
+        <div class="stack">
+          <img class="on" src="gallery/img/f-silver.jpg" width="900" height="900" loading="lazy" alt="A silver rounded box etched with strapwork.">
+          <img src="gallery/img/f-gilt.jpg" width="900" height="900" loading="lazy" alt="A gilt cushion etched with rinceau.">
+          <img src="gallery/img/f-champleve-turquoise.jpg" width="900" height="900" loading="lazy" alt="A dodecahedron in champlevé turquoise with friezes.">
+          <img src="explainer/enamel-stage.jpg" width="900" height="900" loading="lazy" alt="A copper sphere in champlevé turquoise, glowing coral-orange as the enamel fires.">
+          <img src="gallery/img/f-basse-taille.jpg" width="900" height="900" loading="lazy" alt="A cinquefoil knot in basse-taille enamel with girih.">
+          <img src="gallery/img/f-cloisonne.jpg" width="900" height="900" loading="lazy" alt="A cushion in cloisonné with paisley.">
+          <img src="gallery/img/f-mokume-gane.jpg" width="900" height="900" loading="lazy" alt="A torus in mokume-gane with coral ridges.">
+          <img src="gallery/img/f-titanium.jpg" width="900" height="900" loading="lazy" alt="An anodised titanium sphere with guilloché.">
+          <img src="gallery/img/f-rusted-iron.jpg" width="900" height="900" loading="lazy" alt="Blobs in rusted iron with seigaiha.">
+        </div>
+        <p class="fig-cap" data-cap aria-live="polite"></p>
+        <p class="credit">Day 10's pattern book: eight of the twenty-one finishes, each with its own blank and pattern; Firing is a frame of the process.</p>
+      </div>
+      <div class="prose">
+        <h3>Finishes with code of their own</h3>
+        <p>A metal is mostly a table of colours and amounts. A few need code, and only those compile it: enamels are powder packed into the ground, fired with a red glow and stoned flush; basse-taille is translucent glass over an engine-turned ground; mokume-gane and Damascus are layers the relief cuts through, so raised shapes show stripes and rings (the Damascus feathers at the top of the page).</p>
+        <p>Titanium is thin-film interference, straw to bronze to purple, blue and teal as the oxide thickens up the relief, so tall motifs band through them while shallow ones stay one colour.</p>
+      </div>
+    </div>
+    <div class="col prose">
+      <h3>Hiding the compiler</h3>
+      <p>The primitive evaluator runs at three points per pixel, for the normal. Written out three times, it takes minutes to compile through the Direct3D compiler that Windows browsers use, so it is called once from a loop the compiler can't unroll, and a program holds only the primitive types and finish code the piece uses.</p>
+      <p>Even so, a first compile on Windows takes tens of seconds, so changes are arranged to hide it. Programs compile off to the side while the piece on show keeps rendering. In auto change the next piece is grown in a second worker and its program compiled while the current one plays out, so when the change comes it is usually just put on. A new metal keeps the old finish until its program is ready, then cross-fades.</p>
+    </div>
+  </section>
+
+  <section>
+    <div class="col prose">
+      <div class="eyebrow">The fumes · <b>10/fumes.js</b> · <b>modules/fumes/SmokeGrid.js</b></div>
       <h2>Smoke that the piece stirs</h2>
-      <p>While the acid bites, vapour rises off the piece. It is a stable-fluids smoke simulation on a 48 × 64 × 48 grid around and above the piece, 3.6 piece radii across and 4.8 tall, so a cell is 0.075 of the radius. The 48 slices are tiled 8 × 6 in a 384 × 384 atlas of half floats, so each pass is one full-screen draw over every cell.</p>
-      <p>A step runs eight kinds of pass. First the obstacle: each cell gets the piece's signed distance and its surface velocity there, ω × r plus the shake's linear velocity. Then advection: each cell takes the velocity and vapour from where its air came from, and clean still air comes in from outside the box. Then the forces: a MacCormack correction sharpens the vapour (trace back, trace forward, halve the error, clamp to the cells it came from), buoyancy lifts it, and a slow draught wanders where there is vapour. The air within two and a half cells of the piece is dragged to its surface velocity. Vapour is given off where the acid covers the piece, more from spots fixed on its surface, which turn with it, and mostly off its upper side. Then the curl, vorticity confinement to put back the swirls the coarse grid smears out, the divergence, 18 Jacobi iterations of pressure warm-started from the last step, and the projection that removes the pressure gradient.</p>
-      <p>The piece is a moving solid. Its cells hold its own velocity, and the pressure is mirrored at it, so no air passes through it. Spinning or dragging the piece stirs the vapour and flings it off. In auto change, the piece now and then gets a spin impulse during the bite, so the fumes swirl.</p>
+      <p>While the acid bites, vapour rises off the piece: a stable-fluids smoke simulation on a 3D grid around and above it, with its slices tiled in one texture so each pass is a single draw. The piece is a moving solid in it: the cells it covers take its surface velocity and no air passes through, so spinning or dragging the piece stirs the vapour and flings it off. Vapour is given off where the acid covers the piece, lifted by buoyancy, sharpened by a MacCormack correction (which undoes the blur of each step) and kept curling by vorticity confinement (the Vorticity slider).</p>
+      <p>It is raymarched at half resolution over the lit image, stopped at the scene's depth so the piece hides what's behind it, with fine wisps of noise carried by the flow. On copper, bronze and the gold-coloured metals it is nitric acid's brown fumes; on silver and steel a pale vapour.</p>
     </div>
     <div class="fig">
       <div class="fig-head"><h3>One slice of the smoke grid</h3>
@@ -377,71 +439,52 @@ footer { font: 400 13px/1.6 var(--mono); color: var(--muted); border-top: 1px so
       </div>
       <canvas id="smokeCanvas" class="grab" aria-label="A tall grid of smoke rising from a turning metal piece. Vapour leaves its upper side in plumes that curl as they rise and are flung off its corners as it turns; drag to spin it."></canvas>
       <div class="readout" id="fOut"></div>
-      <p class="fig-cap">The same passes in two dimensions on a 48 × 64 grid, with the day's constants: buoyancy 4, drag 14, vorticity 4, 18 Jacobi iterations. Drag to spin the piece. With no pressure iterations the flow isn't divergence-free and the smoke drifts through the piece; with few, it leaks.</p>
-    </div>
-    <div class="col prose">
-      <h3>Drawn over the lit image</h3>
-      <p>The smoke goes in through the pipeline's composite hook, after the lit frame and before bloom. The atlas is raymarched at half resolution in 56 steps, clipped to the box and stopped at the scene's depth, so the piece hides what is behind it. The step starts are jittered per pixel and per frame. The coarse density is modulated by thin curling sheets of a warped noise, pushed along by the simulated flow, for wisps finer than the grid. Light comes from the key light, through a three-tap march toward it for the vapour's own shadow and a test against the piece's bounding ellipsoid, and from the studio's spherical harmonics. On copper and the gold alloys it is nitric acid's brown NO₂, which absorbs blue most; on the others it is a pale vapour.</p>
-      <p>Each frame is folded into the last ones, with the history clamped to the range of its 3 × 3 neighbourhood so it can't ghost. A depth-aware 3 × 3 tent then lays it over the full-size image, so the vapour stays on its side of the piece's edge. The obstacle is the blank's own distance field, baked on a 32³ grid in the worker from its closest-point projection; until it arrives the sim uses the bounding ellipsoid. The simulation runs only while there is vapour, on the high tier only, in steps of 1/75 to 1/30 s, at most three a frame.</p>
+      <p class="fig-cap">The same passes in 2D on a 48 × 64 grid. Drag to spin the piece; Flow draws the velocity, which follows the piece's surface as it turns. With no pressure iterations nothing stops air flowing into the piece, so the smoke drifts through it; with few, it leaks.</p>
     </div>
   </section>
 
-  <!-- 12. Compile and swap -->
   <section>
     <div class="col prose">
-      <div class="eyebrow">A new piece · <b>main.js</b></div>
-      <h2>Hiding the compiler</h2>
-      <p>The relief shader is large, and on Windows its first compile takes tens of seconds. Everything about changing pieces is arranged so that you rarely wait for it.</p>
-      <p><b>A program per set.</b> A material is keyed by the primitive types the piece uses and the finish defines its metal needs, and it is compiled once with <code>compileAsync</code>, off to the side, while the piece on show keeps rendering. A rinceau uses 7 of the 22 types and a meander one.</p>
-      <p><b>The blank first.</b> On first load the worker sends the mesh ahead of the ornament, and the bare blank goes up at once in a small program of its own. The process starts once the relief program is ready.</p>
-      <p><b>Grown ahead.</b> In auto change the next piece is prepared while the current one plays out. Once the panel has been left alone for 1.5 s, the next seed is picked and the randomize handler is run with it and undone, which shows what that seed would set. The piece is grown in a second worker and its program compiled, so when the change comes it is usually just put on.</p>
-      <p><b>Metal on the piece on show.</b> A new metal keeps the old finish until the new finish's program is compiled, then fades over 0.9 s. The backdrop, the studio light, the reflections and the material all cross-fade. The program switches at the middle of the fade, under a dip in the reflections, and a fade that gets there early holds just short of the middle until the program is ready.</p>
-      <p><b>The change.</b> The old piece shrinks away in 0.45 s and the studio fades to the new metal while the next is made. The next piece rises with an overshoot in 0.9 s, turning a full turn about the vertical that eases out over 2.4 s onto its designed view, and only then is it scribed. If the wait is longer than a moment, a pill says what the workshop is up to (“Arguing with a volute…”, “Explaining ornament to the graphics card…”), with a progress bar estimated from how long that pattern took last time.</p>
-    </div>
-  </section>
-
-  <!-- 13. Motion -->
-  <section>
-    <div class="col prose">
-      <div class="eyebrow">Motion · <b>updateSpin, updateShake, updateFraming</b></div>
-      <h2>Held, struck and shaken</h2>
-      <p>Dragging spins the piece like a trackball, as in day 9. It keeps its momentum, coasts down, and after a few seconds left alone tips back upright into a slow turn about the vertical. Suzanne doesn't turn her back; she sways about her designed view instead. While the drawing goes on the piece sways gently, more when more is being drawn. Each hammer blow knocks it back along the blow's normal on a stiff spring and swings it away on a soft one. When the acid drains, the piece is shaken off in bursts of quick jerks with hard reversals and given one quick spin.</p>
-      <p>The camera eases out by about two-thirds and lifts as the acid goes on, so the whole column of smoke is in view, and comes back once the etch is over. Whatever orbit or zoom the viewer sets becomes the base it works from. Motion blur comes from the piece's real motion: each frame the pipeline is given the piece's pose a frame ago as its shutter pose, so the blur stops the moment the piece does.</p>
-    </div>
-  </section>
-
-  <!-- 14. Sound -->
-  <section>
-    <div class="col prose">
-      <div class="eyebrow">Sound · <b>sound.js</b></div>
+      <div class="eyebrow">Sound · <b>10/sound.js</b></div>
       <h2>The workshop's noises</h2>
-      <p>Everything is cut from CC0 recordings on freesound.org. The scribe's scratch is a loop whose level follows the histogram of how much is being drawn at that moment. Each hammer blow plays one of 21 tinks. Its pitch goes with the size of the blow, its strength with the depth, and it is panned to where the blow lands on screen and duller on the far side of the piece; now and then it bounces for a soft second tap. During the etch the acid's sizzle and the fizz of its bubbles get louder and higher while it bites fastest, and a splash plays as the bath drains off. The burnish rubs. For enamel the kiln roars and the stone grinds.</p>
-      <p>Loops are started at a random point, eased in and out, and stopped once silent. They fall quiet while pieces change over, and their rate follows Speed. Twelve one-shot voices play at most, through a gentle compressor. Sound varies with the unseeded random, so it never shifts the seeded piece. The recordings download while the page loads; the audio context is created on load and plays at once if the browser allows it, otherwise from the first click, tap or key, with a pill under the hint saying so until then.</p>
+      <p>Everything is cut from CC0 recordings on freesound.org. The scribe's scratch is a loop whose level follows how much is being drawn at that moment. Each hammer blow plays one of 21 tinks, its pitch set by the size of the blow and its loudness by the depth, panned to where it lands and duller on the far side of the piece; now and then the hammer bounces for a soft second tap. During the etch the acid's sizzle and the fizz of its bubbles get louder and higher while it bites fastest, and a splash plays as the acid is rinsed off. The burnish plays a soft rubbing loop. For enamel the kiln roars and the stone grinds.</p>
+    </div>
+    <div class="fig">
+      <div class="fig-head"><h3>The workshop's samples</h3></div>
+      <div class="pads" id="soundPads">
+        <button type="button" class="ghost" data-kind="tink">Hammer</button>
+        <button type="button" class="ghost" data-kind="scratch">Scribe</button>
+        <button type="button" class="ghost" data-kind="fizz">Fizz</button>
+        <button type="button" class="ghost" data-kind="hiss">Sizzle</button>
+        <button type="button" class="ghost" data-kind="rinse">Rinse</button>
+        <button type="button" class="ghost" data-kind="rub">Burnish</button>
+        <button type="button" class="ghost" data-kind="torch">Kiln</button>
+        <button type="button" class="ghost" data-kind="stone">Stone</button>
+      </div>
+      <p class="fig-cap">Hammer plays one of the 21 tinks at a random pitch; the loops play a couple of seconds from a random point, faded in and out, as the day starts them.</p>
     </div>
   </section>
 
-  <!-- 16. Controls -->
   <section>
     <div class="col prose">
       <div class="eyebrow">Using it</div>
       <h2>Controls</h2>
     </div>
     <ul class="keys col">
-      <li>Drag to spin the piece (it keeps its momentum, then settles back to a slow upright turn). Scroll or pinch to zoom.</li>
+      <li><b>Drag</b> spins the piece (it keeps its momentum, then settles back to a slow upright turn). Scroll or pinch to zoom.</li>
       <li><b>Space</b> pauses; while paused, dragging orbits the camera instead.</li>
       <li><b>Blank</b>: Shape. <b>Ornament</b>: Pattern, Variation, Symmetry (only the groups the shape and pattern allow), Scale, and the pattern's own sliders.</li>
       <li><b>Relief</b>: Relief, Grind, Bite, Matting. <b>Finish</b>: Metal.</li>
-      <li><b>Process</b>: Speed, Auto change, Change every (counted once a piece is finished). <b>View</b>: Spin, Studio.</li>
-      <li><b>R</b> makes a coherent new piece, <b>E</b> replays the etching, <b>M</b> or the speaker button toggles sound.</li>
+      <li><b>Process</b>: Speed, Auto change, Change every. <b>View</b>: Spin, Studio.</li>
+      <li><b>R</b> makes a new piece whose blank, pattern and metal go together, <b>E</b> replays the whole process, <b>M</b> or the speaker button toggles sound.</li>
       <li><b>F</b> goes fullscreen, <b>Tab</b> hides the panel, <b>P</b> saves a screenshot (<b>Shift+P</b> at 2×). The gallery button opens The Etcher's Pattern Book.</li>
-      <li>Auto change brings a new piece once the current one has finished and stayed up for Change every seconds (10 by default, up to 90); the next one is grown while you watch.</li>
+      <li><b>Auto change</b>: a new piece once the current one has finished and stayed up for 10&nbsp;s (<b>Change every</b>); the next one is grown while you watch.</li>
     </ul>
   </section>
+
   <footer class="col">
-    <div class="meta">
-        <span><b>three.js</b> r187</span><span>WebGL2</span><span>ornament grown in a worker</span><span>desktop and phones</span><span>made in <b>Claude Code</b> with Opus 5.5</span>
-      </div>
-    Day 10 of <a href="../">Codevember 2026</a> by Jaume Sanchez Elias. See it live at <a href="https://spite.github.io/codevember-2026/10/">spite.github.io/codevember-2026/10</a>; the source is in <a href="https://github.com/spite/codevember-2026/tree/main/10">10/ of the codevember-2026 repository</a>. The piece and studio are rendered with the <a href="../modules/pipeline/explainer.html">photographic pipeline</a>. Sounds are CC0 recordings from freesound.org, credited in the day's README.
+    <div class="meta"><span><b>three.js</b> r187</span><span>WebGL2</span><span>ornament grown in a worker</span><span>desktop and phones</span><span>made in <b>Claude Code</b> with Opus 5.5</span></div>
+    Day 10 of <a href="../">Codevember 2026</a> by Jaume Sanchez Elias. Source in <span class="mono">10/</span> of the <a href="https://github.com/spite/codevember-2026/tree/main/10">codevember-2026 repository</a>; how the piece and studio are lit and rendered is in the <a href="../modules/pipeline/explainer.html">pipeline explainer</a>. Sounds are CC0 recordings from freesound.org, credited in the day's README.
   </footer>
 </main>
 
@@ -535,8 +578,10 @@ footer { font: 400 13px/1.6 var(--mono); color: var(--muted); border-top: 1px so
       const rowY = narrow ? [34, 104] : [30, 92], bh = 26;
       ctx.font = font(10.5);
       ctx.textBaseline = "middle";
+      const lightBg = parseInt(css("--bg").slice(1, 3), 16) > 128;
       rows.forEach((r, k) => {
         const y = rowY[k];
+        let below = 0;
         ctx.fillStyle = css("--ink");
         if (narrow) { ctx.textAlign = "left"; ctx.fillText(r.name, left, y - 13); }
         else { ctx.textAlign = "right"; ctx.font = font(11.5, 600); ctx.fillText(r.name, left - 12, y + bh / 2); ctx.font = font(10.5); }
@@ -548,9 +593,12 @@ footer { font: 400 13px/1.6 var(--mono); color: var(--muted); border-top: 1px so
           ctx.globalAlpha = 1;
           const lw = ctx.measureText(name).width;
           if (lw + 6 < X(b) - X(a)) {
-            ctx.fillStyle = name === "draw" || name === "grind" ? css("--bg") : "#1b1410";
+            ctx.fillStyle = name === "draw" ? css("--bg") : name === "grind" && !lightBg ? css("--ink") : "#1b1410";
             ctx.textAlign = "center";
             ctx.fillText(name, (X(a) + X(b)) / 2, by + bh / 2 + 0.5);
+          } else {
+            ctx.fillStyle = css("--muted"); ctx.textAlign = "left";
+            ctx.fillText(name, k === 0 && a >= 19 ? Math.max(X(a), X(20) + 3) : X(a), by + bh + 9 + (below++ % 2) * 11);
           }
         }
         // Done, then the hold before auto change.
@@ -849,10 +897,10 @@ footer { font: 400 13px/1.6 var(--mono); color: var(--muted); border-top: 1px so
     let geo = null;
     const v = setup(canvas, (w) => clamp(w * 0.58, 260, 470), (ctx, W, H) => {
       const sc = W / DW;
-      if (!piece || Math.abs(H / sc - DH) > 1e-6) { DH = H / sc; piece = growPiece(); readout(); }
+      if (!piece || Math.abs(H / sc - DH) > 1e-6) { DH = H / sc; piece = growPiece(); G.hover = -1; readout(); }
       geo = { sc };
       const X = (x) => x * sc, Y = (y) => H - y * sc;
-      const metal = hex(css("--metal")), hi = hex(css("--metal-hi")), ground = css("--ground");
+      const metal = hex(css("--metal")), hi = hex(css("--metal-hi")), ground = css("--ground"), hiC = css("--metal-hi"), acidC = css("--acid"), metalC = rgb(metal), hiRgb = rgb(hi);
       ctx.fillStyle = ground; ctx.fillRect(0, 0, W, H);
       const T = G.T * piece.tMax;
       const show = G.show;
@@ -860,9 +908,9 @@ footer { font: 400 13px/1.6 var(--mono); color: var(--muted); border-top: 1px so
         ctx.lineWidth = 0.8;
         for (const d of piece.occ.d) {
           if (d.r < 0 || d.t > T) continue;
-          ctx.strokeStyle = css("--metal-hi"); ctx.globalAlpha = 0.35;
+          ctx.strokeStyle = hiC; ctx.globalAlpha = 0.35;
           ctx.beginPath(); ctx.arc(X(d.x), Y(d.y), Math.max(0.5, d.r * sc), 0, 6.283); ctx.stroke();
-          ctx.globalAlpha = 0.12; ctx.strokeStyle = css("--acid");
+          ctx.globalAlpha = 0.12; ctx.strokeStyle = acidC;
           ctx.beginPath(); ctx.arc(X(d.x), Y(d.y), (d.r + GAP) * sc, 0, 6.283); ctx.stroke();
         }
         ctx.globalAlpha = 1;
@@ -888,15 +936,15 @@ footer { font: 400 13px/1.6 var(--mono); color: var(--muted); border-top: 1px so
       for (const b of piece.beads) {
         if (b.t > T) continue;
         const x = X(b.x), y = Y(b.y), r = b.r * sc;
-        ctx.fillStyle = rgb(metal);
+        ctx.fillStyle = metalC;
         if (b.rosette) {
           ctx.beginPath();
           for (let k = 0; k < b.petals; k++) { const a = b.rot + (k * 6.283) / b.petals; ctx.moveTo(x, y); ctx.ellipse(x + Math.cos(a) * r * 0.55, y + Math.sin(a) * r * 0.55, r * 0.45, r * 0.24, a, 0, 6.283); }
           ctx.fill();
-          ctx.fillStyle = rgb(hi); ctx.beginPath(); ctx.arc(x - r * 0.08, y - r * 0.08, r * 0.24, 0, 6.283); ctx.fill();
+          ctx.fillStyle = hiRgb; ctx.beginPath(); ctx.arc(x - r * 0.08, y - r * 0.08, r * 0.24, 0, 6.283); ctx.fill();
         } else {
           ctx.beginPath(); ctx.arc(x, y, r, 0, 6.283); ctx.fill();
-          ctx.fillStyle = rgb(hi); ctx.beginPath(); ctx.arc(x - r * 0.3, y - r * 0.3, r * 0.38, 0, 6.283); ctx.fill();
+          ctx.fillStyle = hiRgb; ctx.beginPath(); ctx.arc(x - r * 0.3, y - r * 0.3, r * 0.38, 0, 6.283); ctx.fill();
         }
       }
       drawStems(1);
@@ -907,7 +955,7 @@ footer { font: 400 13px/1.6 var(--mono); color: var(--muted); border-top: 1px so
         for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) {
           const c = cells[i + nx * j].length;
           if (!c) continue;
-          ctx.fillStyle = css("--acid");
+          ctx.fillStyle = acidC;
           ctx.globalAlpha = 0.08 + 0.62 * (c / Math.max(maxC, 1));
           ctx.fillRect(X(i * CELL) + 0.5, Y((j + 1) * CELL) + 0.5, CELL * sc - 1, CELL * sc - 1);
         }
@@ -940,20 +988,22 @@ footer { font: 400 13px/1.6 var(--mono); color: var(--muted); border-top: 1px so
       G.T = Math.min(1, G.T + dt / 6.2);
       v.paint();
     });
-    const regrow = () => { piece = null; G.T = reduce ? 1 : 0; v.redraw(); };
+    const regrow = () => { piece = null; G.hover = -1; G.T = reduce ? 1 : 0; v.redraw(); };
     bind("gF", (x) => { G.flow = x; regrow(); });
     $("gShow").addEventListener("change", (e) => { G.show = e.target.value; G.hover = -1; v.paint(); readout(); });
     $("gNew").addEventListener("click", () => { G.seed++; regrow(); });
     $("gReplay").addEventListener("click", () => { G.T = reduce ? 1 : 0; v.paint(); });
-    canvas.addEventListener("pointermove", (e) => {
+    const pick = (e) => {
       if (G.show !== "cells" || !geo || !piece) return;
       const r = canvas.getBoundingClientRect();
       const x = (e.clientX - r.left) / geo.sc, y = (r.height - (e.clientY - r.top)) / geo.sc;
       const i = Math.floor(x / CELL), j = Math.floor(y / CELL);
       const h = i >= 0 && j >= 0 && i < piece.nx && j < piece.ny ? i + piece.nx * j : -1;
       if (h !== G.hover) { G.hover = h; v.paint(); readout(); }
-    });
-    canvas.addEventListener("pointerleave", () => { if (G.hover >= 0) { G.hover = -1; v.paint(); readout(); } });
+    };
+    canvas.addEventListener("pointermove", pick);
+    canvas.addEventListener("pointerdown", pick);
+    canvas.addEventListener("pointerleave", (e) => { if (e.pointerType !== "touch" && G.hover >= 0) { G.hover = -1; v.paint(); readout(); } });
     if (reduce) G.T = 1;
     void run;
   }
@@ -1251,7 +1301,7 @@ footer { font: 400 13px/1.6 var(--mono); color: var(--muted); border-top: 1px so
       if (P.t >= end) name = "done";
       else if (name === "blank" && P.t > 0.3) name = "between stages";
       const mid = profile(0.055);
-      $("pOut").innerHTML = `<span>Stage <b>${name}</b></span><span>Bite in the open <b>${(mid.e * 100).toFixed(0)}%</b></span><span>Ground depth <b>${(-mid.H * 1000).toFixed(2)}</b> ‰ R</span><span>Tallest crown <b>${(Math.max(...pts.map((p) => (p.inside ? p.H : 0))) * 1000).toFixed(2)}</b> ‰ R</span>`;
+      $("pOut").innerHTML = `<span>Stage <b>${name}</b></span><span>Bite in the open <b>${(mid.e * 100).toFixed(0)}%</b></span><span>Ground depth <b>${(-mid.H * 1000).toFixed(2)}</b> ‰ of R</span><span>Tallest crown <b>${(Math.max(...pts.map((p) => (p.inside ? p.H : 0))) * 1000).toFixed(2)}</b> ‰ of R</span>`;
     });
     const tIn = bind("pT", (x) => { P.t = x; v.paint(); }, (x) => `${(+x).toFixed(1)} s`);
     bind("pR", (x) => { P.relief = x; v.paint(); });
@@ -1412,7 +1462,7 @@ footer { font: 400 13px/1.6 var(--mono); color: var(--muted); border-top: 1px so
     const octx = off.getContext("2d"), img = octx.createImageData(NX, NY);
     const canvas = $("smokeCanvas");
     let geo = null;
-    const v = setup(canvas, (w) => clamp(w * 0.78, 340, 560), (ctx, W, Hc) => {
+    const v = setup(canvas, (w) => Math.min((w * NY) / NX, 560), (ctx, W, Hc) => {
       const cs = Math.min(Hc / NY, W / NX), gw = cs * NX, gh = cs * NY, ox = (W - gw) / 2, oy = (Hc - gh) / 2;
       geo = { ox, oy, cs, cx: ox + (-LOX / H) * cs, cy: oy + gh - (-LOY / H) * cs };
       ctx.fillStyle = css("--stage"); ctx.fillRect(0, 0, W, Hc);
@@ -1455,7 +1505,7 @@ footer { font: 400 13px/1.6 var(--mono); color: var(--muted); border-top: 1px so
     });
     const drag = { on: false, id: -1, a: 0, acc: 0 };
     const angle = (e) => { const r = canvas.getBoundingClientRect(); return Math.atan2(-(e.clientY - r.top - geo.cy), e.clientX - r.left - geo.cx); };
-    let frame = 0;
+    let frame = 0, acc = 0;
     const readout = () => {
       let tot = 0;
       for (let k = 0; k < N; k++) tot += sim.d[k];
@@ -1465,7 +1515,9 @@ footer { font: 400 13px/1.6 var(--mono); color: var(--muted); border-top: 1px so
       if (drag.on) { sim.omega += (drag.acc / dt - sim.omega) * (1 - Math.exp(-dt * 25)); drag.acc = 0; }
       else sim.omega += (F.spin - sim.omega) * (1 - Math.exp(-dt * 1.2));
       sim.omega = clamp(sim.omega, -15, 15);
-      step(1 / 60);
+      acc += dt; let n = 0;
+      while (acc >= 1 / 60 && n++ < 3) { step(1 / 60); acc -= 1 / 60; }
+      if (n > 3 || acc > 1 / 60) acc = 0;
       v.paint();
       if (++frame % 10 === 0) readout();
     });
@@ -1486,6 +1538,120 @@ footer { font: 400 13px/1.6 var(--mono); color: var(--muted); border-top: 1px so
     $("fFl").addEventListener("change", (e) => { F.flow = e.target.checked; v.paint(); });
     $("fR").addEventListener("click", () => { for (const k of ["u", "v", "d", "p", "p2"]) sim[k].fill(0); v.paint(); });
     if (reduce) { run.running = false; for (let i = 0; i < 240; i++) step(1 / 60); v.paint(); readout(); }
+  }
+  /* ---------- Stacked and compared renders: no lightbox, they take their own clicks ---------- */
+  const unzoom = () => {
+    for (const img of document.querySelectorAll(".stack img")) {
+      img.classList.remove("zoomable"); img.removeAttribute("tabindex"); img.removeAttribute("role"); img.removeAttribute("title");
+    }
+  };
+  for (const box of document.querySelectorAll(".stack")) box.addEventListener("click", (e) => e.stopPropagation(), true);
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", unzoom); else unzoom();
+
+  /* ---------- Segmented image sets ---------- */
+  for (const box of document.querySelectorAll("[data-swap]")) {
+    const btns = [...box.querySelectorAll(".seg button")], stacks = [...box.querySelectorAll(".stack")], cap = box.querySelector("[data-cap]:not(button)");
+    const pick = (i) => {
+      btns.forEach((b, j) => b.setAttribute("aria-pressed", String(i === j)));
+      for (const st of stacks) [...st.children].forEach((im, j) => im.classList.toggle("on", i === j));
+      cap.textContent = btns[i].dataset.cap;
+    };
+    btns.forEach((b, i) => b.addEventListener("click", () => pick(i)));
+    box.pick = pick;
+    pick(Math.max(0, btns.findIndex((b) => b.getAttribute("aria-pressed") === "true")));
+  }
+
+  /* ---------- Stage strip ---------- */
+  {
+    const steps = [...document.querySelectorAll("#stageStep button")], imgs = [...document.querySelectorAll("#stageStrip .stack img")];
+    const cap = document.getElementById("stageCap"), play = document.getElementById("stagePlay");
+    const CAPS = ["0 s: the polished blank.", "3.5 s: the ornament half scribed, stems drawn from base to tip.", "6.8 s: the drawing done, before the hammer.", "11.8 s: hammered; the motifs raised, the blank dented by the blows.", "14.2 s: in the acid; a yellow-green film over the ground, brown fumes rising.", "20.2 s: rinsed; the bitten ground stained dark red-brown.", "23.5 s: patinated; verdigris crusted over the motifs and their walls, the ground left dark red-brown.", "26.8 s: burnished; the crowns back to bright copper, verdigris left along the walls and in the folds."];
+    let at = Math.max(0, steps.findIndex((b) => b.getAttribute("aria-pressed") === "true")), timer = 0;
+    const show = () => {
+      steps.forEach((b, i) => b.setAttribute("aria-pressed", String(i === at)));
+      imgs.forEach((im, i) => im.classList.toggle("on", i === at));
+      cap.textContent = CAPS[at];
+      const seg = steps[at].parentElement, sb = steps[at];
+      if (seg.scrollWidth > seg.clientWidth) seg.scrollTo({ left: sb.offsetLeft - seg.offsetLeft - (seg.clientWidth - sb.offsetWidth) / 2 });
+    };
+    const stop = () => { clearInterval(timer); timer = 0; play.textContent = "Play"; play.setAttribute("aria-pressed", "false"); };
+    steps.forEach((b, i) => b.addEventListener("click", () => { stop(); at = i; show(); }));
+    play.addEventListener("click", () => {
+      if (timer) return stop();
+      play.textContent = "Stop"; play.setAttribute("aria-pressed", "true");
+      at = 0; show();
+      let k = 0; timer = setInterval(() => { k = (k + 1) % (steps.length + 2); if (k >= steps.length) return; at = k; show(); }, 700);
+    });
+    show();
+  }
+
+  /* ---------- Sound: the workshop's samples ---------- */
+  {
+    const FILES = [...Array.from({ length: 21 }, (_, i) => `tink-${i}`), "scratch", "fizz", "hiss", "rinse", "rub", "torch", "stone"];
+    const PADS = {
+      tink: { gain: 0.9 },
+      scratch: { gain: 0.7, loop: 1.8 },
+      fizz: { gain: 0.8, loop: 2.2 },
+      hiss: { gain: 0.7, loop: 2.2 },
+      rinse: { gain: 0.9 },
+      rub: { gain: 0.8, loop: 2 },
+      torch: { gain: 0.7, loop: 2.2 },
+      stone: { gain: 0.7, loop: 2 },
+    };
+    let ctx = null, master = null, loading = null, lastTink = -1;
+    const buffers = {};
+    const init = () => {
+      if (loading) return loading;
+      ctx = new AudioContext();
+      const comp = ctx.createDynamicsCompressor();
+      comp.threshold.value = -16; comp.ratio.value = 4;
+      master = ctx.createGain(); master.gain.value = 0.8;
+      master.connect(comp).connect(ctx.destination);
+      loading = Promise.all(FILES.map((name) =>
+        fetch(`sounds/${name}.mp3`).then((r) => { if (!r.ok) throw r.status; return r.arrayBuffer(); }).then((b) => ctx.decodeAudioData(b)).then((b) => (buffers[name] = b)).catch(() => {}))).then(() => {
+        if (!Object.keys(buffers).length) {
+          for (const b of document.querySelectorAll("#soundPads button")) b.disabled = true;
+          document.querySelector("#soundPads + .fig-cap").textContent = "Couldn't load the sounds.";
+        }
+      });
+      return loading;
+    };
+    const play = (kind) => {
+      const k = PADS[kind];
+      let buffer = buffers[kind], rate = 1;
+      if (kind === "tink") {
+        const list = Object.keys(buffers).filter((n) => n.startsWith("tink-"));
+        if (!list.length) return;
+        let i = Math.floor(Math.random() * list.length);
+        if (i === lastTink) i = (i + 1) % list.length;
+        lastTink = i; buffer = buffers[list[i]]; rate = 0.9 + Math.random() * 0.2;
+      }
+      if (!buffer) return;
+      const now = ctx.currentTime, src = ctx.createBufferSource(), g = ctx.createGain();
+      src.buffer = buffer; src.playbackRate.value = rate;
+      src.connect(g).connect(master);
+      if (k.loop) {
+        const len = Math.min(k.loop, buffer.duration), from = Math.random() * Math.max(0, buffer.duration - len);
+        g.gain.setValueAtTime(0, now); g.gain.linearRampToValueAtTime(k.gain, now + 0.15);
+        g.gain.setValueAtTime(k.gain, now + len - 0.4); g.gain.linearRampToValueAtTime(0, now + len);
+        src.start(now, from, len);
+      } else { g.gain.value = k.gain; src.start(now); }
+    };
+    let pending = null;
+    for (const b of document.querySelectorAll("#soundPads button")) {
+      b.addEventListener("click", async () => {
+        const wait = init();
+        if (ctx.state !== "running") ctx.resume();
+        pending = b;
+        b.classList.add("busy");
+        await wait;
+        b.classList.remove("busy");
+        if (pending !== b) return;
+        pending = null;
+        play(b.dataset.kind);
+      });
+    }
+    document.addEventListener("visibilitychange", () => { if (ctx && document.hidden) ctx.suspend(); });
   }
 })();
 </script>
