@@ -24,6 +24,8 @@
   --steel: #3a3f40;
   --glass: #5fb3aa;
   --tube: #f3fbf8;
+  --stage-accent: #7fd8cf;
+  --stage-accent2: #b3a8ff;
   --display: "Bricolage Grotesque", "Avenir Next", "Segoe UI", system-ui, sans-serif;
   --body: "Literata", Georgia, "Times New Roman", serif;
   --mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
@@ -56,8 +58,7 @@ p { margin: 0; }
 .prose { display: flex; flex-direction: column; gap: 16px; }
 .eyebrow { font: 600 12px/1 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
 .eyebrow b { color: var(--accent); font-weight: 600; }
-code, .mono { font-family: var(--mono); font-size: 0.84em; }
-code { background: color-mix(in srgb, var(--ink) 7%, transparent); padding: 0.08em 0.35em; border-radius: 3px; }
+.mono { font-family: var(--mono); font-size: 0.84em; }
 a { color: var(--accent); }
 a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 2px; }
 section { display: flex; flex-direction: column; gap: 24px; }
@@ -99,24 +100,18 @@ button {
 button.ghost { background: transparent; color: var(--ink); box-shadow: inset 0 0 0 1px var(--line); }
 button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .legend { display: flex; flex-wrap: wrap; gap: 6px 18px; font: 400 12.5px/1.2 var(--mono); color: var(--muted); }
-.legend i { display: inline-block; width: 18px; height: 0; border-top: 2px solid currentColor; vertical-align: middle; margin-right: 6px; }
-.legend .dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: currentColor; vertical-align: middle; margin-right: 6px; }
+.legend i { display: inline-block; width: 22px; height: 8px; border-radius: 4px; background: linear-gradient(currentColor, currentColor) center / 14px 2px no-repeat var(--stage); vertical-align: middle; margin-right: 6px; }
+.legend .dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: currentColor; box-shadow: 0 0 0 3px var(--stage); vertical-align: middle; margin: 0 9px 0 3px; }
 .readout { display: flex; flex-wrap: wrap; gap: 6px 22px; font: 400 13px/1.3 var(--mono); color: var(--muted); font-variant-numeric: tabular-nums; }
 .readout b { color: var(--ink); font-weight: 600; }
 .strip-label { font: 400 12px/1.2 var(--mono); color: var(--muted); margin-bottom: -8px; }
 
 /* Table */
-.scroll { overflow-x: auto; }
-table { border-collapse: collapse; width: 100%; font: 400 13.5px/1.35 var(--mono); font-variant-numeric: tabular-nums; }
-th, td { text-align: right; padding: 9px 12px; border-bottom: 1px solid var(--line); white-space: nowrap; }
-th:first-child, td:first-child { text-align: left; }
-th { font-weight: 600; color: var(--muted); font-size: 12px; letter-spacing: 0.04em; text-transform: uppercase; }
 
 .facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
 .fact { background: var(--panel); border-radius: 4px; padding: 14px 16px; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
 .fact b { font: 700 15px/1.2 var(--display); }
 .fact span { font-size: 14px; line-height: 1.45; color: var(--muted); }
-.fact code { font-size: 12.5px; }
 .formula { font: 400 14px/1.6 var(--mono); background: var(--panel); border-radius: 4px; padding: 14px 16px; overflow-x: auto; white-space: nowrap; }
 .formula .c { color: var(--muted); }
 .keys { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 6px 24px; font-size: 15px; line-height: 1.45; margin: 0; padding: 0; list-style: none; }
@@ -128,8 +123,57 @@ footer { font: 400 13px/1.6 var(--mono); color: var(--muted); border-top: 1px so
   .hero { grid-template-columns: minmax(0, 1fr); padding-top: 28px; gap: 28px; }
   .fig { padding: 16px; }
   main { gap: 56px; }
-  th, td { padding: 8px 7px; font-size: 12.5px; }
 }
+
+/* Renders: segmented sets and drag-to-compare */
+.media { display: flex; flex-direction: column; gap: 10px; min-width: 0; width: 100%; max-width: 560px; }
+.media-head { display: flex; gap: 8px; align-items: center; min-width: 0; }
+.media-head .seg { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; min-width: 0; }
+.media-head .seg button { flex: none; white-space: nowrap; padding-left: 8px; padding-right: 8px; }
+.media-head > button { flex: none; }
+.seg { display: inline-flex; flex-wrap: wrap; gap: 2px; padding: 2px; border-radius: 4px; background: var(--panel); align-self: flex-start; }
+.fig .seg { background: var(--bg); }
+.seg button { background: transparent; color: var(--muted); font-weight: 400; padding: 7px 11px; }
+.seg button[aria-pressed="true"] { background: var(--ink); color: var(--bg); font-weight: 600; }
+button.ghost { background: transparent; color: var(--ink); box-shadow: inset 0 0 0 1px var(--line); }
+.stack { position: relative; border-radius: 2px; overflow: hidden; }
+.stack img { display: block; width: 100%; height: auto; }
+.stack img + img { position: absolute; inset: 0; }
+.stack img:not(.on) { opacity: 0; visibility: hidden; }
+.cmp { position: relative; border-radius: 2px; overflow: hidden; touch-action: pan-y; user-select: none; -webkit-user-select: none; cursor: ew-resize; --pos: 50%; }
+.cmp img { display: block; width: 100%; height: auto; pointer-events: none; -webkit-user-drag: none; }
+.cmp .before { position: absolute; inset: 0; clip-path: inset(0 calc(100% - var(--pos)) 0 0); }
+.cmp .handle { position: absolute; top: 0; bottom: 0; left: var(--pos); width: 2px; margin-left: -1px; background: #fff; box-shadow: 0 0 0 1px rgb(0 0 0 / 0.25); }
+.cmp:has(.handle:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
+.cmp .handle::after { content: ""; position: absolute; top: 50%; left: 50%; width: 30px; height: 30px; margin: -15px 0 0 -15px; border-radius: 50%; background: #fff; box-shadow: 0 1px 4px rgb(0 0 0 / 0.35); }
+.cmp .handle::before { content: "◂ ▸"; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); z-index: 1; font: 600 11px/1 var(--mono); color: #222; white-space: nowrap; }
+.cmp .tag { position: absolute; top: 10px; font: 600 11px/1 var(--mono); letter-spacing: 0.06em; text-transform: uppercase; color: #fff; background: rgb(0 0 0 / 0.45); padding: 5px 7px; border-radius: 2px; pointer-events: none; }
+.cmp .tag.l { left: 10px; }
+.cmp .tag.r { right: 10px; }
+
+figcaption, .credit { font: 400 12px/1.4 var(--mono); color: var(--muted); margin-top: 8px; }
+.pair { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 32px; align-items: center; }
+.pair > .prose, .pair > .fig { min-width: 0; }
+.seg.seg-wide { flex-wrap: wrap; overflow: visible; }
+.stack::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink) 10%, transparent); pointer-events: none; }
+@media (max-width: 760px) {
+  .pair { grid-template-columns: minmax(0, 1fr); }
+  .seg button { min-height: 40px; padding: 10px 12px; }
+  .media-head > button { min-height: 40px; }
+}
+@media (max-width: 540px) {
+  .media-head { flex-wrap: wrap; }
+  .media-head .seg { width: 100%; }
+  #morphStrip .media-head { flex-wrap: nowrap; }
+  #morphStrip .media-head .seg { width: auto; }
+}
+@media (max-width: 420px) {
+  .seg:not(.seg-wide) { flex-wrap: nowrap; max-width: 100%; overflow-x: auto; scrollbar-width: none; }
+  .seg button { flex: none; white-space: nowrap; padding: 10px 9px; }
+}
+.nw { white-space: nowrap; }
+.fig-cap { text-wrap: pretty; }
+code { white-space: nowrap; }
 </style>
 </head>
 <body>
@@ -138,7 +182,7 @@ footer { font: 400 13px/1.6 var(--mono); color: var(--muted); border-top: 1px so
     <div class="hero-text">
       <div class="eyebrow"><a href="../">Codevember 2026</a> · <b>Day 8</b> · Tesseract</div>
       <h1>How Tesseract <span class="holo">repeats</span></h1>
-      <p class="lede">A convex solid with a dark steel frame, two-way mirror faces and a light tube along every edge, after Anthony James's infinity sculptures. Inside, the tubes reflect back and forth without end. Here is how that inside is traced, how its windows light the room, and how one solid turns into another.</p>
+      <p class="lede">A convex solid with a dark steel frame, two-way mirror faces and a light tube along every edge, after Anthony James's infinity sculptures. Inside, the tubes reflect back and forth without end, and the windows light the room around it.</p>
       <a class="live" href="./">See it live <svg viewBox="0 0 12 12" width="11" height="11" aria-hidden="true"><path d="M3 1.8v8.4c0 .5.5.8.9.5l6.6-4.2a.6.6 0 0 0 0-1L3.9 1.3c-.4-.3-.9 0-.9.5z" fill="currentColor"/></svg></a>
     </div>
     <figure>
@@ -147,26 +191,51 @@ footer { font: 400 13px/1.6 var(--mono); color: var(--muted); border-top: 1px so
     </figure>
   </header>
 
-  <!-- The idea -->
   <section>
     <div class="col prose">
       <div class="eyebrow">The idea</div>
       <h2>Mirrors that never end</h2>
-      <p>Day 8's prompt was Tesseract. It is an infinity polyhedron, after Anthony James's sculptures. He builds them from the oldest shapes there are, an icosahedron, a dodecahedron, a cube: each face is a pane of two-way mirror glass in a dark steel frame, and along every edge, inside, runs a light tube. The inner surfaces of the glass reflect the tubes back and forth, so from outside the solid opens onto a lattice of light that goes on in every direction, folded into a box you could carry.</p>
-      <p>The tesseract is the four-dimensional cube, and the page opens on its familiar picture: a cube with a smaller cube inside, joined to it at every corner, the way a hypercube is drawn in three dimensions. The mirrors repeat it in every direction, so the solid seems to hold more inside than a solid can. Any other solid can nest itself the same way.</p>
-      <p>There are forty solids: Platonic, Archimedean and Catalan solids, prisms, antiprisms and bipyramids, with up to 64 faces, every one described as a set of planes, and a change morphs one into the next. The piece floats in a pale dome, which it lights through its windows.</p>
-      <p>The frame is a mesh rendered by the <a href="../modules/pipeline/explainer.html">shared pipeline</a>. The inside is ray traced exactly, per pixel, in the pipeline's composite pass, through dozens of bounces, with no reflection probes or screen-space tricks.</p>
+      <p>Anthony James builds his sculptures from the oldest shapes there are: each face a pane of two-way mirror glass in a dark steel frame, and along every edge, inside, a light tube. The glass reflects the tubes back and forth, so from outside the solid opens onto a lattice of light that goes on in every direction, folded into a box you could carry.</p>
+      <p>The tesseract is the four-dimensional cube, and the page opens on its familiar picture: a cube with a smaller cube inside, joined at every corner, repeated by the mirrors without end. There are forty solids, each described as a set of planes, and a change morphs one into the next. The frame is a mesh rendered by the <a href="../modules/pipeline/explainer.html">shared pipeline</a>; the inside is ray traced exactly, per pixel, a dozen bounces deep and more.</p>
+    </div>
+    <div class="pair">
+      <div class="media" data-swap>
+        <div class="seg seg-wide" role="group" aria-label="Solid">
+          <button type="button" aria-pressed="true" data-cap="A cube: six square windows, the tesseract's smaller cube nested inside.">Cube</button>
+          <button type="button" aria-pressed="false" data-cap="An icosahedron: twenty triangular windows.">Icosahedron</button>
+          <button type="button" aria-pressed="false" data-cap="A dodecahedron: twelve pentagonal windows.">Dodecahedron</button>
+          <button type="button" aria-pressed="false" data-cap="A pentagonal antiprism: two pentagons and a band of triangles.">Pentagonal antiprism</button>
+          <button type="button" aria-pressed="false" data-cap="A rhombic dodecahedron: twelve diamond windows.">Rhombic dodecahedron</button>
+          <button type="button" aria-pressed="false" data-cap="A truncated icosahedron, the football: 32 windows and the densest lattice.">Truncated icosahedron</button>
+        </div>
+        <div class="stack">
+          <img class="on" src="explainer/solid-cube.jpg" width="900" height="900" loading="lazy" alt="The infinity sculpture as a cube, a smaller copy nested inside, its mirrors repeating the tubes.">
+          <img src="explainer/solid-icosahedron.jpg" width="900" height="900" loading="lazy" alt="The infinity sculpture as an icosahedron, a smaller copy nested inside, its mirrors repeating the tubes.">
+          <img src="explainer/solid-dodecahedron.jpg" width="900" height="900" loading="lazy" alt="The infinity sculpture as a dodecahedron, a smaller copy nested inside, its mirrors repeating the tubes.">
+          <img src="explainer/solid-pentagonal-antiprism.jpg" width="900" height="900" loading="lazy" alt="The infinity sculpture as a pentagonal antiprism, a smaller copy nested inside, its mirrors repeating the tubes.">
+          <img src="explainer/solid-rhombicDodecahedron.jpg" width="900" height="900" loading="lazy" alt="The infinity sculpture as a rhombic dodecahedron, a smaller copy nested inside, its mirrors repeating the tubes.">
+          <img src="explainer/solid-truncatedIcosahedron.jpg" width="900" height="900" loading="lazy" alt="The infinity sculpture as a truncated icosahedron, a smaller copy nested inside, its mirrors repeating the tubes.">
+        </div>
+        <p class="fig-cap" data-cap aria-live="polite"></p>
+        <p class="credit">Day 8, each solid with a smaller copy of itself nested inside (Inside: tesseract), from the same camera.</p>
+      </div>
+      <div class="prose">
+        <h3>What to watch</h3>
+        <p><strong>The lattice</strong>: corridors of tubes going on in every direction, fainter and softer the deeper they go, and gently bent, as real glass bends them.</p>
+        <p><strong>The room</strong>: the windows are almost the only light, throwing the frame's pattern across the floor and the dome, and shafts into the haze.</p>
+        <p><strong>The morph</strong>: a new solid grows out of the old one, and nothing ever pops.</p>
+        <p><strong>The inside</strong>: a smaller solid, or the tesseract's nested copy, whose reflections multiply the outer ones.</p>
+      </div>
     </div>
   </section>
 
-  <!-- 2. Tracing -->
   <section>
     <div class="col prose">
-      <div class="eyebrow">The inside · <b>infinity.js</b></div>
+      <div class="eyebrow">The inside · <b>8/infinity.js</b></div>
       <h2>Two-way mirrors, traced exactly</h2>
-      <p>The frame is an ordinary mesh, rendered by the shared pipeline. The inside is not: it is ray traced per pixel, in a full-screen pass that the pipeline runs over its lit image before bloom. A solid is a list of planes <i>n</i>·<i>p</i> ≤ <i>d</i>, which makes every step exact and cheap.</p>
-      <p>A ray enters through the plane it crosses last on the way in, and inside it leaves through the plane it meets first. Where it meets a plane, the frame mesh's own test says whether it is in that face's window or behind the bar: it is behind the bar if it lies within the rim of another face's plane. In the window, the inner side of the glass reflects most of the light back in (Inner mirror), and the ray goes on, for 14 bounces by default and up to 48 (Bounces). A tube in its way ends it.</p>
-      <p>Move the pointer over the figure to aim the ray. Below it is what that eye sees across the whole solid, one row of pixels: the same few tubes, over and over, fainter at each reflection. The marked pixel is the ray you are aiming.</p>
+      <p>The inside is ray traced per pixel, in a full-screen pass that the pipeline runs over its lit image. A solid is a list of planes <i>n</i> · <i>p</i> ≤ <i>d</i> (<i>n</i> a face's outward direction, <i>d</i> its distance from the centre), which makes every step exact and cheap: no triangles and no acceleration structure, just a box's slab test over every plane. A ray enters through the plane it crosses last on the way in, and inside it leaves through the plane it meets first.</p>
+      <p>One loop over the planes at that point decides the rest. If another face's plane is closer than the rim's width, the point is behind the frame's bar. The same loop notes which faces' tubes are within reach (a face's tubes lie in a thin slab just under it), and only those are tested on the next segment. In the window, the inner side of the glass reflects most of the light back in and the ray goes on, for 14 bounces by default and up to 48 (fewer on phones and on solids with more than 30 faces). A tube in its way adds its light and blocks as much of the ray as it covers.</p>
+      <p>Move the pointer over the figure, or touch it, to aim the ray. The strip under it shows what the eye on the left sees across the whole solid, one row of pixels: the same few tubes, over and over, fainter at each reflection. The outlined pixel is the ray you are aiming.</p>
     </div>
     <div class="fig">
       <div class="fig-head"><h3>A cross-section, from outside in</h3>
@@ -180,29 +249,48 @@ footer { font: 400 13px/1.6 var(--mono); color: var(--muted); border-top: 1px so
       <div class="strip-label">What the eye sees, one row</div>
       <canvas id="stripCanvas" aria-label="One row of pixels across the polygon as the eye sees it: bright tube images repeating, dimmer each time."></canvas>
       <div class="readout" id="tOut"></div>
-      <div class="legend"><span style="color:var(--glass)"><i></i>two-way glass</span><span style="color:var(--muted)"><i></i>steel frame</span><span style="color:var(--accent)"><span class="dot"></span>tube</span></div>
-      <p class="fig-cap">In 3D the tubes run along each window's edges, a little under the frame. A cross-section cuts them where they cross it, which is at the ends of each window. On the outside the glass shows a faint reflection of the room, more at grazing angles, and lets the See-through share of the inside out.</p>
+      <div class="legend"><span><i style="color:var(--glass)"></i>two-way glass</span><span><i style="color:#6b7372"></i>steel frame</span><span><span class="dot" style="color:var(--tube)"></span>tube</span><span><span class="dot" style="color:var(--stage-accent)"></span>where the ray stops</span></div>
+      <p class="fig-cap">In 3D the tubes run along each window's edges, a little under the frame. A cross-section cuts them where they cross it, which is at the ends of each window.</p>
     </div>
-    <div class="facts">
-      <div class="fact"><b>Tubes per face</b><span>A face's tubes all lie in a thin slab just under it, so a straight run inside the solid can only meet them if one of its ends is near that face. Each end marks the faces within reach in a 64-bit mask, and only their tubes are tested.</span></div>
-      <div class="fact"><b>One call site</b><span>The tracer is a heavy loop with loops inside. ANGLE on Direct3D 11 refuses to unroll it more than once, so the camera ray, the extra rays and the floor's mirror ray all go through one loop over a single call.</span></div>
-      <div class="fact"><b>Glass as built</b><span>Each pane bows a little, sits a little askew and ripples (Warp, Tilt, Ripple). The surface stays put and only its normal bends, as for any thin warped sheet.</span></div>
+    <div class="pair">
+      <div class="media">
+        <div class="cmp" tabindex="-1">
+          <img src="explainer/solid-cube.jpg" width="900" height="900" loading="lazy" alt="With two-way mirror glass the tubes repeat into an endless lattice.">
+          <img class="before" src="explainer/glass-clear.jpg" width="900" height="900" loading="lazy" alt="With the panes taken out, each tube shows once, and the nested cube with it.">
+          <span class="tag l">No glass</span><span class="tag r">Two-way mirror</span>
+          <div class="handle" role="slider" tabindex="0" aria-label="Compare no glass with two-way mirror" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50"></div>
+        </div>
+        <p class="credit">Day 8, the same cube with every pane removed (Glass: open, Amount 1) and with two-way mirrors.</p>
+      </div>
+      <div class="prose">
+        <h3>What the mirrors add</h3>
+        <p>Take the glass away and each tube shows once, with the nested copy inside: a wireframe. Put two-way mirrors in and every tube is repeated in every pane, corridor after corridor, without a single extra tube.</p>
+        <p>From outside, the same glass shows a faint reflection of the room, more at grazing angles, and lets the See-through share of the inside out.</p>
+      </div>
     </div>
-    <div class="col prose">
-      <h3>Imperfect glass</h3>
-      <p>Real infinity sculptures are not perfect: the panes are not quite flat, not quite parallel, and the lattice inside bends and drifts the deeper it goes. That is where most of their life is, so the day reproduces it, without giving up the exact planes the tracer relies on. A pane's surface stays where it is; only the normal used to reflect off it is bent.</p>
-      <p><b>Warp</b> bows each pane like a faint convex or concave mirror: the normal leans in proportion to how far the hit is from the face's centre, by a random amount and sign per pane. <b>Tilt</b> sets each pane a little askew, a fixed random lean for the whole pane. <b>Ripple</b> adds a smooth 3D noise to the normal, the waviness of float glass. A small error per bounce compounds: twenty reflections deep, the tubes have wandered off their lines and the corridors curve, as they do in the real pieces. A bent normal is never allowed to send the ray out through the glass it just met; that bounce falls back to the flat reflection.</p>
-      <p>The same flaws spread each ray's footprint at every bounce (see below), so deep reflections blur as they wander instead of shimmering. <b>Uneven</b> is the light, not the glass: each tube gets its own brightness and a slightly warmer or cooler white, as no two LED strips match. Every pane's and every tube's randomness is keyed by the direction its face points, not by its number, so it keeps its flaws when a morph adds or drops faces around it.</p>
+    <div class="pair">
+      <div class="media">
+        <div class="cmp" tabindex="-1">
+          <img src="explainer/flaws-on.jpg" width="900" height="900" loading="lazy" alt="With bowed, tilted and rippled panes the deep corridors bend and wobble.">
+          <img class="before" src="explainer/flaws-off.jpg" width="900" height="900" loading="lazy" alt="With perfect glass the deep corridors run straight and regular.">
+          <span class="tag l">Perfect glass</span><span class="tag r">Flawed</span>
+          <div class="handle" role="slider" tabindex="0" aria-label="Compare perfect and flawed glass" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50"></div>
+        </div>
+        <p class="credit">Day 8, Warp, Tilt and Ripple at 0, and at twice their defaults.</p>
+      </div>
+      <div class="prose">
+        <h3>Imperfect glass</h3>
+        <p>Real infinity sculptures are not perfect: the panes are not quite flat or parallel, and the lattice bends and drifts the deeper it goes. That is where most of their life is.</p>
+        <p>So the tracer keeps its exact planes and bends only the normal it reflects about: <b>Warp</b> bows each pane like a faint convex or concave mirror, <b>Tilt</b> sets it a little askew, <b>Ripple</b> adds the waviness of float glass. A small error per bounce compounds, so a dozen reflections deep the corridors curve, as they do in the real pieces.</p>
+      </div>
     </div>
   </section>
 
-  <!-- 3. Footprints -->
   <section>
     <div class="col prose">
-      <div class="eyebrow">Anti-aliasing · <b>footprints</b></div>
-      <h2>Twenty reflections deep, in one pixel</h2>
-      <p>Deep in the reflections the tubes are far thinner than a pixel and closer together than two. A single ray per pixel either hits one or misses it, and the lattice breaks into sparkling noise that crawls as the sculpture turns.</p>
-      <p>So every ray carries its footprint: the pixel's angle times the distance it has travelled. The warped glass widens it at each bounce, and a glossy floor's blur widens it from the floor on. Each tube is box-filtered against it: the share of the footprint the tube covers lights the pixel, and only the rest goes on to the next bounce. Far enough in, a tube fades to its mean, which is what a camera sees.</p>
+      <div class="eyebrow">Anti-aliasing · <b>8/infinity.js</b></div>
+      <h2>A dozen reflections deep, in one pixel</h2>
+      <p>Deep in the reflections the tubes are far thinner than a pixel and closer together than two. A single ray per pixel either hits one or misses it, and the lattice breaks into sparkling noise that crawls as the sculpture turns. So every ray carries its footprint: the pixel's angle times the distance it has travelled, widened at each bounce by the glass's warp and ripple. Each tube is box-filtered against it: the share of the footprint it covers lights the pixel, and only the rest goes on. Far enough in, a tube's image fades to its average over the pixel, which is what a camera sees. Where a path goes deep, a second ray across the pixel helps.</p>
     </div>
     <div class="fig">
       <div class="fig-head"><h3>A receding row of tube images</h3>
@@ -214,24 +302,41 @@ footer { font: 400 13px/1.6 var(--mono); color: var(--muted); border-top: 1px so
       </div>
       <canvas id="footCanvas" aria-label="Three rows of pixels showing the same receding row of ever thinner tube images: point sampled, which breaks up and misses tubes, box filtered over the footprint, and a supersampled reference."></canvas>
       <div class="readout" id="fOut"></div>
-      <p class="fig-cap">Slide moves the row by a fraction of a pixel, as a turning sculpture does: the point-sampled row flickers, the filtered row barely changes. Where a path goes past three bounces on a solid of up to 30 faces, one more ray across the pixel helps, at full quality and below a pixel ratio of 1.5. A ray with light left after the last bounce adds the mean of the rest: the tubes at the rate they cover the walls, over a geometric series of mirror bounces.</p>
+      <p class="fig-cap">Slide moves the row by a fraction of a pixel, as a turning sculpture does: the point-sampled row flickers, the filtered row barely changes.</p>
     </div>
-    <div class="formula">
-      <span class="c">// footprint at distance t along a segment, after b bounces</span><br>
-      w(t) = pixelAngle · (1 + b · aberration) · (travelled + t) + floorSpread · (travelled since the floor + t)<br>
-      <span class="c">// share of the footprint a tube of radius r covers, at distance h from its axis</span><br>
-      cov = clamp((min(h + w/2, r) − max(h − w/2, −r)) / w, 0, 1)
+    <div class="pair">
+      <div class="media" data-swap>
+        <div class="seg seg-wide" role="group" aria-label="Bounces">
+          <button type="button" aria-pressed="false" data-cap="2 bounces: past the second reflection each window shows only the flat mean of the rest.">2</button>
+          <button type="button" aria-pressed="false" data-cap="4 bounces: the first corridors appear.">4</button>
+          <button type="button" aria-pressed="false" data-cap="8 bounces: the lattice reaches back into the solid.">8</button>
+          <button type="button" aria-pressed="true" data-cap="14 bounces, the default: deep enough that the rest is a soft glow.">14</button>
+          <button type="button" aria-pressed="false" data-cap="32 bounces: barely different from 14; the mean already stands in for what the extra bounces would add.">32</button>
+        </div>
+        <div class="stack">
+          <img src="explainer/bounces-2.jpg" width="900" height="900" loading="lazy" alt="The cube traced to 2 bounces.">
+          <img src="explainer/bounces-4.jpg" width="900" height="900" loading="lazy" alt="The cube traced to 4 bounces.">
+          <img src="explainer/bounces-8.jpg" width="900" height="900" loading="lazy" alt="The cube traced to 8 bounces.">
+          <img class="on" src="explainer/solid-cube.jpg" width="900" height="900" loading="lazy" alt="The cube traced to 14 bounces.">
+          <img src="explainer/bounces-32.jpg" width="900" height="900" loading="lazy" alt="The cube traced to 32 bounces.">
+        </div>
+        <p class="fig-cap" data-cap aria-live="polite"></p>
+        <p class="credit">Day 8, the same view, only Bounces changing.</p>
+      </div>
+      <div class="prose">
+        <h3>Where the light runs out</h3>
+        <p>Each bounce keeps only the Inner mirror share of the light, about four fifths by default, so the lattice dims geometrically and a dozen bounces carry most of what there is to see.</p>
+        <p>A ray with light left after its last bounce doesn't go dark: it adds an estimate of the light it didn't trace, the share of the walls the tubes cover summed over a geometric series of mirror bounces, <i>c</i> / (1 − <i>R</i>), one number per frame. That is why a low Bounces setting still looks lit, only flatter in the depths.</p>
+      </div>
     </div>
   </section>
 
-  <!-- 4. The room -->
   <section>
     <div class="col prose">
-      <div class="eyebrow">The room's light · <b>main.js</b></div>
+      <div class="eyebrow">The room's light · <b>8/main.js</b></div>
       <h2>Every window is a light</h2>
-      <p>The sculpture is the only real light in the room; the studio is turned almost off. Each window gives off the inside's mean radiance through the two-way glass, so the floor and the wall are lit by a set of glowing polygons, one per face, with the frame's bars between them.</p>
-      <p>The soft way is exact. A polygon light of uniform radiance is integrated in closed form with the edge integral, one term per edge, the same one linearly transformed cosines are built on. Only the windows facing the point count: the convex solid hides the others. This gives broad, blurred shadows of the bars.</p>
-      <p>The sharp way treats it as if all the light came from the centre, through the windows, like a lamp through a gobo. A map baked once per solid says, for every direction from the centre, which face it leaves through and whether it leaves through the window or a bar. The floor then shows the frame's pattern crisply. Shadow sharpness blends the two, with the gobo scaled to carry the same power, so the room keeps its brightness.</p>
+      <p>The sculpture is the only real light in the room; the studio is turned almost off. Each window gives off the inside's average brightness, the same number the tracer adds after its last bounce, so the floor and the dome are lit by a set of glowing polygons, one per face, with the frame's bars between them.</p>
+      <p>There are two ways to light the room from them, and Shadow sharpness blends between them. The soft way treats each nearby window facing a point as a glowing polygon and works out how much of it the point sees, in closed form, one term per edge (the edge integral real-time area lights are built on); distant windows count as points. It gives broad, blurred shadows of the bars. The sharp way treats the light as coming from the centre through the windows, like a spotlight through a gobo, a stencil in front of the lamp: a direction map, rebaked whenever the solid changes, says for every direction which face it leaves through, and each point checks whether it falls in that face's window or behind a bar. The gobo is scaled to carry the same power, so the blend keeps the room's brightness.</p>
     </div>
     <div class="fig">
       <div class="fig-head"><h3>Windows over a floor</h3>
@@ -242,24 +347,32 @@ footer { font: 400 13px/1.6 var(--mono); color: var(--muted); border-top: 1px so
         </div>
       </div>
       <canvas id="goboCanvas" aria-label="A polygon with framed windows hanging above a floor. Light wedges fan from its centre through each window. Under the floor, a band and a curve show the light it receives: soft with sharpness 0, the windows' crisp pattern with sharpness 1."></canvas>
-      <div class="legend"><span style="color:var(--accent)"><i></i>floor light (blend)</span><span style="color:var(--stage-ink)"><i></i>soft: windows as area lights</span><span style="color:var(--accent2)"><i></i>sharp: through the windows from the centre</span></div>
-      <p class="fig-cap">In 2D a window's form factor seen from a point is half the difference of the sines of its ends' angles, and a point light falls off as 1/r rather than 1/r². The sculpture does the same with polygons in 3D.</p>
+      <div class="legend"><span><i style="color:var(--stage-accent)"></i>floor light (blend)</span><span><i style="color:var(--stage-ink)"></i>soft: windows as area lights</span><span><i style="color:var(--stage-accent2)"></i>sharp: through the windows from the centre</span></div>
+      <p class="fig-cap">In this 2D slice, the light a floor point gets from a window is half the difference of the sines of the angles to its two ends, and a point light fades as 1/r rather than 1/r², as it would in a flat world. The sculpture does the same with polygons in 3D.</p>
     </div>
-    <div class="col prose">
-      <p>The soft light changes slowly across the room, so it is worked out per vertex, not per pixel: the floor, the wall and the dome are meshes whose vertices bunch up near the sculpture, where the light changes fastest, and thin out far away. A window that is far from a vertex for its size counts as a point (its area, times the two cosines, over the squared distance); a near one gets the exact edge integral, blended between the two so no seam shows. The sharp light stays per pixel. In the sphere room, the default, the dome all around catches every window's light.</p>
-    </div>
-    <div class="col prose">
-      <p>The haze uses the same map. The air around the sculpture scatters the light of its windows: along each camera ray, six samples are placed equiangularly around the sculpture's centre, where the scattering is strongest, and each is lit through the window its direction leaves through, or not, behind a bar. That draws the shafts of light out into the room. The samples move between the frames the pipeline averages while nothing moves, so they converge.</p>
+    <div class="pair">
+      <div class="media">
+        <div class="cmp" tabindex="-1">
+          <img src="explainer/dome-sharp.jpg" width="900" height="900" loading="lazy" alt="With sharp shadows each window throws a crisp pentagon onto the dome, outlined by the shadows of the frame's bars.">
+          <img class="before" src="explainer/dome-soft.jpg" width="900" height="900" loading="lazy" alt="With soft shadows the windows throw blurred rays fanning out across a darker dome.">
+          <span class="tag l">Soft</span><span class="tag r">Sharp</span>
+          <div class="handle" role="slider" tabindex="0" aria-label="Compare soft and sharp window light" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50"></div>
+        </div>
+        <p class="credit">Day 8, a dodecahedron seen from above, Shadow sharpness 0 and 1, Room light 2, a wider lens.</p>
+      </div>
+      <div class="prose">
+        <h3>Soft per vertex, sharp per pixel</h3>
+        <p>The soft light changes slowly across the room, so it is worked out per vertex: the floor and the wall are meshes whose vertices bunch up near the sculpture, where the light changes fastest, and the dome is a finely divided sphere. The sharp light stays per pixel.</p>
+        <p>The haze reads the same direction map: a few equiangular samples along each camera ray, bunched where it passes closest to the sculpture, are lit if their direction leaves through a window and dark if it meets a bar, which draws shafts of light out into the room.</p>
+      </div>
     </div>
   </section>
 
-  <!-- 5. Morphing -->
   <section>
     <div class="col prose">
-      <div class="eyebrow">Morphing · <b>sculpture.js</b></div>
+      <div class="eyebrow">Morphing · <b>8/sculpture.js</b></div>
       <h2>From one solid to the next, by its planes</h2>
-      <p>A change of solid morphs, over a little more than two seconds. Because a solid is a set of planes, the solids in between are easy to make and always convex. Take every face direction of both solids. Put each plane at the blend of the two solids' support distances along it: how far each solid reaches in that direction.</p>
-      <p>At the start, the new solid's planes only touch the old one, at a vertex or an edge. As the blend goes on they cut in, and faces grow from those vertices and edges while the old ones shrink away into the new solid's. Every in-between is built in full: the faces, the windows, the tubes and the frame mesh. Window lights follow their face by its normal while faces come and go.</p>
+      <p>Because a solid is a set of planes, the solids in between are easy to make and always convex, since any set of half-spaces meets in a convex solid. Take every face direction of both solids, and put each plane at the blend of how far each solid reaches in that direction. At the start the new solid's planes only touch the old one, at a vertex or an edge; as the blend goes on they cut in, and faces grow from those vertices and edges while the old ones shrink away.</p>
     </div>
     <div class="formula">
       <span class="c">// support distance: how far solid S reaches along n</span><br>
@@ -273,63 +386,77 @@ footer { font: 400 13px/1.6 var(--mono); color: var(--muted); border-top: 1px so
           <label>From <select id="mA"></select></label>
           <label>To <select id="mB"></select></label>
           <label>Blend <input id="mT" type="range" min="0" max="1" step="0.005" value="0.4"><output id="mTo">0.40</output></label>
-          <button id="mPlay" type="button" class="ghost">Play</button>
+          <button id="mPlay" type="button" class="ghost" aria-pressed="false">Play</button>
         </div>
       </div>
       <canvas id="morphCanvas" aria-label="A polygon midway between two regular polygons, each drawn as an outline, with the planes of both solids as faint lines; the faces of the in-between grow and shrink as the blend changes."></canvas>
-      <div class="legend"><span style="color:var(--stage-ink)"><i></i>planes</span><span style="color:var(--accent2)"><i></i>from</span><span style="color:var(--accent)"><i></i>to</span><span style="color:var(--tube)"><i></i>in between</span></div>
-      <p class="fig-cap">Both polygons have a vertex pointing down, as every solid does in the day, so the morph grows out of shared corners. In 3D, mid-morph between two large solids, only the 64 biggest faces are kept; the rest are slivers.</p>
+      <div class="legend"><span><i style="color:var(--stage-ink)"></i>planes</span><span><i style="color:var(--stage-accent2)"></i>from</span><span><i style="color:var(--stage-accent)"></i>to</span><span><i style="color:var(--tube)"></i>in between</span></div>
+      <p class="fig-cap">Both polygons have a vertex pointing down, as every solid does in the day, so the morph grows out of shared corners.</p>
     </div>
-    <div class="col prose">
-      <p>Keeping it smooth takes care at both ends, where faces are slivers: thin strips and tiny corners that appear from nothing or vanish into nothing. Through a mirror lattice any jump is multiplied by every reflection, so a sliver must fade in and out rather than pop. Each face has a presence that grows with its inradius. A sliver's edges barely inset its neighbours' windows, barely count towards the rim's width, and barely shape the haze; its tubes, and any tube shorter than a few radii, are dimmed in proportion; and the window outlines are cleaned of the stray corners a sliver leaves along an edge. When a sliver finally drops out of the list, nothing it did is still visible. The angle the solid hangs at, the lights and the glass flaws ease over the same two seconds.</p>
+    <div class="pair">
+      <div class="media" id="morphStrip">
+        <div class="media-head">
+          <button type="button" class="ghost" id="morphPlay" aria-pressed="false">Play</button>
+          <div class="seg" role="group" aria-label="Progress of the morph" id="morphStep">
+            <button type="button" aria-pressed="true">Start</button><button type="button" aria-pressed="false">10&nbsp;%</button><button type="button" aria-pressed="false">32&nbsp;%</button><button type="button" aria-pressed="false">53&nbsp;%</button><button type="button" aria-pressed="false">73&nbsp;%</button><button type="button" aria-pressed="false">Done</button>
+          </div>
+        </div>
+        <div class="stack">
+          <img class="on" src="explainer/solid-cube.jpg" width="900" height="900" loading="lazy" alt="A cube with its nested copy, before the morph.">
+          <img src="explainer/morph-1.jpg" width="900" height="900" loading="lazy" alt="The morph 10 % of the way: small triangles cut in at the cube's corners, thin strips along its edges.">
+          <img src="explainer/morph-2.jpg" width="900" height="900" loading="lazy" alt="The morph 32 % of the way: the corner and edge cuts meet in irregular polygons.">
+          <img src="explainer/morph-3.jpg" width="900" height="900" loading="lazy" alt="The morph 53 % of the way: the cube's six faces narrowing toward strips.">
+          <img src="explainer/morph-4.jpg" width="900" height="900" loading="lazy" alt="The morph 73 % of the way: the icosahedron's triangles taking over, the last of the cube's faces thin slivers.">
+          <img src="explainer/morph-5.jpg" width="900" height="900" loading="lazy" alt="The finished icosahedron, its nested copy following it.">
+        </div>
+        <p class="fig-cap" id="morphCap" aria-live="polite"></p>
+        <p class="credit">Day 8, a cube morphing into an icosahedron, held at each moment so the frame settles.</p>
+      </div>
+      <div class="prose">
+        <h3>Slivers fade, never pop</h3>
+        <p>At both ends of a morph, faces are slivers: thin strips and tiny corners that appear from nothing or vanish into nothing. Through a mirror lattice any jump is multiplied by every reflection, so a sliver must fade rather than pop.</p>
+        <p>The tracer holds at most 64 faces, so mid-morph between two large solids the smallest are dropped. Each face has a presence that grows with its inradius, the largest circle that fits in it: a sliver barely insets its neighbours' windows and barely changes the rim's width, and its tubes and window light fade out as its window closes, so when it drops out nothing it did is still visible. Every pane's and tube's flaws are keyed by the direction its face points, not its place in the list, so they survive faces coming and going.</p>
+      </div>
     </div>
   </section>
 
-  <!-- 6. Glass and inside -->
   <section>
     <div class="col prose">
-      <div class="eyebrow">Variations</div>
+      <div class="eyebrow">Variations · <b>8/infinity.js</b> · <b>8/main.js</b></div>
       <h2>Glass, tubes and a solid inside</h2>
     </div>
     <div class="facts">
-      <div class="fact"><b>Dichroic</b><span>A thin-film coating whose colour shifts with the angle and a little across the panel. It reflects one colour and passes the others, and is kept from gaining light in any channel, so many bounces never blow out.</span></div>
-      <div class="fact"><b>Smoked</b><span>Darker, greyer bounces and less of the inside showing through.</span></div>
-      <div class="fact"><b>Cracked</b><span>Each panel breaks into Voronoi shards, each at its own angle and depth, so the reflections jump from shard to shard, with dark seams between.</span></div>
-      <div class="fact"><b>Open</b><span>Some panels are missing. A ray leaving through one goes into the room: straight through, it shows what the raster drew behind; after a bounce, the room's mean light.</span></div>
-      <div class="fact"><b>Tubes</b><span>Frosted diffusers, LED pixels (box-filtered dots that fade to their mean), neon with a white-hot core, or a filament in clear glass.</span></div>
-      <div class="fact"><b>Inside</b><span>A smaller mirror solid with a tube on every edge, turning slowly, kept within the outer solid's inradius. Its reflections and the outer ones multiply each other. A change of Inside shrinks the old one away and grows the new one in.</span></div>
-      <div class="fact"><b>Tesseract</b><span>The outer solid nested in itself, smaller and aligned, with a tube from each inner corner out to the outer one: the familiar drawing of a hypercube, for any solid. It follows the outer solid through a morph. Its edges are tested only near it; the long corner tubes have their own bound.</span></div>
-      <div class="fact"><b>Patterns and animation</b><span>Colours per window, per tube, in segments or as a gradient; windows that breathe, wave, scan, light in sequence, flicker or chase. The room, haze and tail follow each window's light.</span></div>
-      <div class="fact"><b>Floor</b><span>On a glossy floor the mirror image of the camera ray is traced too, with the floor's roughness widening its footprint, so the lattice reflects softly.</span></div>
-      <div class="fact"><b>Depth of field</b><span>The pipeline blurs by depth, and the traced inside is in no depth buffer, so after the trace the solid's hull is drawn into the pipeline's depth. Aperture and Focus then work as for any mesh: a quick blur while moving, and an exact average over the lens once still.</span></div>
-      <div class="fact"><b>Budget</b><span>Bounces are capped at 48 on high (10 on solids of more than 30 faces), 12 (8) on medium and 8 (6) on low, and the direction map is 512² on high and 256² below. The pipeline's AO and GI are off: the windows light the room.</span></div>
+      <div class="fact"><b>Dichroic</b><span>A thin-film coating whose colour shifts with the angle: it reflects one colour and passes the others, and never adds light in any channel, so even many bounces can't blow out.</span></div>
+      <div class="fact"><b>Smoked</b><span>Darker, greyer glass: each bounce keeps less light, and less of the inside shows through from outside.</span></div>
+      <div class="fact"><b>Cracked</b><span>Each pane breaks into Voronoi shards, each at its own angle and depth, so the reflections jump from shard to shard.</span></div>
+      <div class="fact"><b>Open</b><span>Some panes are missing: a ray leaving through one shows the room behind it, or after a bounce the room's average light.</span></div>
+      <div class="fact"><b>Tubes</b><span>Frosted diffusers, LED pixels that fade to their mean, neon with a white-hot core, or a filament in clear glass.</span></div>
+      <div class="fact"><b>Inside</b><span>A smaller mirror solid turning slowly within the outer one. On each segment the tracer hits it from outside, as a convex mirror, before the outer walls.</span></div>
+      <div class="fact"><b>Tesseract</b><span>The outer solid nested in itself, with a tube from each inner corner out to the outer one: the familiar drawing of a hypercube, for any solid.</span></div>
     </div>
   </section>
 
-  <!-- 8. Controls -->
   <section>
     <div class="col prose">
       <div class="eyebrow">Using it</div>
       <h2>Controls</h2>
     </div>
     <ul class="keys col">
-      <li>Drag to turn the sculpture in your hand (a flick keeps it turning). Right-drag or two fingers orbit, scroll or pinch zoom.</li>
-      <li>Click or tap a window to switch its light.</li>
-      <li><b>Shape</b>: Solid (morphs), Rim, Nodes, Inside and its size and spin, Spin.</li>
+      <li><b>Drag</b> turns the sculpture in your hand (a flick keeps it turning). Right-drag or two fingers orbit, scroll or pinch zoom.</li>
+      <li><b>Click</b> or tap a window to turn its light on or off.</li>
+      <li><b>Shape</b>: Solid (morphs), Rim, Nodes, Inside (with its size and spin), Spin.</li>
       <li><b>Lighting</b>: Brightness, Lights, Tubes, Pattern, Dark windows, Animation.</li>
       <li><b>Surface</b>: Glass and Amount, Inner mirror, See-through, Warp, Ripple, Tilt, Uneven, Bounces.</li>
-      <li><b>Room</b>: gallery or sphere, Haze, Floor gloss, Room light, Shadow sharpness.</li>
-      <li><b>Camera</b>: Aperture and Focus.</li>
-      <li><b>R</b> morphs to another solid at a new angle, empty inside four times in five, and eases in new lights, Brightness, glass flaws, haze and room light; the tubes switch type halfway through. Everything else stays.</li>
-      <li><b>Auto change</b> (on by default): a new sculpture every 20 s (<b>Change every</b>, 5–60 s), counted once the morph has landed.</li>
+      <li><b>Room</b>: Gallery or Sphere, Haze, Floor gloss, Room light, Shadow sharpness. <b>Camera</b>: Aperture and Focus.</li>
+      <li><b>R</b> morphs to another solid at a new angle, with new lights and tubes, glass flaws, haze and room light; four times in five it leaves the inside empty.</li>
+      <li><b>Auto change</b>: a new sculpture every 20&nbsp;s (<b>Change every</b>, <span class="nw">5–60&nbsp;s</span>), counted once the morph has landed.</li>
       <li><b>Space</b> pauses, <b>Tab</b> hides the panel, <b>F</b> goes fullscreen, <b>P</b> saves a screenshot (<b>Shift+P</b> at 2×).</li>
     </ul>
   </section>
+
   <footer class="col">
-    <div class="meta">
-        <span><b>three.js</b> r187</span><span>WebGL2</span><span>per-pixel ray tracing</span><span>desktop and phones</span><span>made in <b>Claude Code</b> with Opus 5.5</span>
-      </div>
-    Day 8 of <a href="../">Codevember 2026</a> by Jaume Sanchez Elias, after the infinity sculptures of Anthony James. See it live at <a href="https://spite.github.io/codevember-2026/8/">spite.github.io/codevember-2026/8</a>; the source is in <a href="https://github.com/spite/codevember-2026/tree/main/8">8/ of the codevember-2026 repository</a>. Rendered with the <a href="../modules/pipeline/explainer.html">photographic pipeline</a>.
+    <div class="meta"><span><b>three.js</b> r187</span><span>WebGL2</span><span>per-pixel ray tracing</span><span>desktop and phones</span><span>made in <b>Claude Code</b> with Opus 5.5</span></div>
+    Day 8 of <a href="../">Codevember 2026</a> by Jaume Sanchez Elias, after the infinity sculptures of Anthony James. Source in <span class="mono">8/</span> of the <a href="https://github.com/spite/codevember-2026/tree/main/8">codevember-2026 repository</a>; how the frame is lit and rendered is in the <a href="../modules/pipeline/explainer.html">pipeline explainer</a>.
   </footer>
 </main>
 
@@ -474,7 +601,7 @@ footer { font: 400 13px/1.6 var(--mono); color: var(--muted); border-top: 1px so
       ctx.shadowColor = tube; ctx.shadowBlur = 10; ctx.fillStyle = tube;
       for (const c of P.tubes) { ctx.beginPath(); ctx.arc(X(c), Y(c), Math.max(2.5, P.tubeR * sc), 0, 2 * Math.PI); ctx.fill(); }
       ctx.shadowBlur = 0;
-      if (r.end) { ctx.strokeStyle = r.kind === "tube" ? css("--accent") : css("--stage-ink"); ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(X(r.end), Y(r.end), 7, 0, 2 * Math.PI); ctx.stroke(); }
+      if (r.end) { ctx.strokeStyle = r.kind === "tube" ? css("--stage-accent") : css("--stage-ink"); ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(X(r.end), Y(r.end), 7, 0, 2 * Math.PI); ctx.stroke(); }
       // The eye.
       ctx.fillStyle = css("--stage-ink");
       ctx.beginPath(); ctx.arc(X(eye), Y(eye), 5, 0, 2 * Math.PI); ctx.fill();
@@ -508,7 +635,7 @@ footer { font: 400 13px/1.6 var(--mono); color: var(--muted); border-top: 1px so
       if (x >= 0 && x <= W) {
         ctx.strokeStyle = css("--stage"); ctx.lineWidth = 4;
         ctx.strokeRect(x - 5, 2, 10, H - 4);
-        ctx.strokeStyle = css("--accent"); ctx.lineWidth = 2;
+        ctx.strokeStyle = css("--stage-accent"); ctx.lineWidth = 2;
         ctx.strokeRect(x - 5, 2, 10, H - 4);
       }
     });
@@ -534,7 +661,7 @@ footer { font: 400 13px/1.6 var(--mono); color: var(--muted); border-top: 1px so
     const F = { px: 90, K: 48, slide: 0 };
     // Image k of a tube seen through k reflections: its centre and width across [0, 1], and how bright.
     const images = () => Array.from({ length: F.K }, (_, k) => ({ c: 1 - 0.94 / (1 + 0.22 * k) + F.slide / F.px, w: 0.026 / (1 + 0.22 * k), a: 0.92 ** k }));
-    const v = setup($("footCanvas"), () => 3 * 44 + 2 * 22 + 6, (ctx, W, H) => {
+    const v = setup($("footCanvas"), () => 22 + 2 * 66 + 40 + 8, (ctx, W, H) => {
       ctx.fillStyle = css("--stage"); ctx.fillRect(0, 0, W, H);
       const im = images(), N = F.px, pw = W / N;
       const rows = [
@@ -617,8 +744,8 @@ footer { font: 400 13px/1.6 var(--mono); color: var(--muted); border-top: 1px so
         ctx.stroke(); ctx.globalAlpha = 1;
       };
       curve(soft, 1, css("--stage-ink"), 1.2, 0.8);
-      curve(sharp, K, css("--accent2"), 1.2, 0.8);
-      curve(blend, 1, css("--accent"), 2.2, 1);
+      curve(sharp, K, css("--stage-accent2"), 1.2, 0.8);
+      curve(blend, 1, css("--stage-accent"), 2.2, 1);
       // The sculpture: glass windows, steel bars and the glow inside.
       ctx.fillStyle = css("--tube"); ctx.globalAlpha = 0.12;
       ctx.beginPath(); P.V.forEach((p, i) => (i ? ctx.lineTo(X(p[0]), Y(p[1])) : ctx.moveTo(X(p[0]), Y(p[1])))); ctx.closePath(); ctx.fill();
@@ -683,8 +810,8 @@ footer { font: 400 13px/1.6 var(--mono); color: var(--muted); border-top: 1px so
         ctx.beginPath(); pts.forEach((p, i) => (i ? ctx.lineTo(X(p), Y(p)) : ctx.moveTo(X(p), Y(p)))); ctx.closePath(); ctx.stroke();
         ctx.setLineDash([]);
       };
-      outline(A.verts, css("--accent2"), [5, 5], 1.5);
-      outline(B.verts, css("--accent"), [2, 4], 1.5);
+      outline(A.verts, css("--stage-accent2"), [5, 5], 1.5);
+      outline(B.verts, css("--stage-accent"), [2, 4], 1.5);
       ctx.fillStyle = css("--tube"); ctx.globalAlpha = 0.08;
       ctx.beginPath(); poly.forEach((p, i) => (i ? ctx.lineTo(X(p), Y(p)) : ctx.moveTo(X(p), Y(p)))); ctx.closePath(); ctx.fill();
       ctx.globalAlpha = 1;
@@ -695,25 +822,105 @@ footer { font: 400 13px/1.6 var(--mono); color: var(--muted); border-top: 1px so
       const faces = poly.filter((p, i) => Math.hypot(poly[(i + 1) % poly.length][0] - p[0], poly[(i + 1) % poly.length][1] - p[1]) > 1e-4).length;
       ctx.fillText(`${faces} sides`, 12, H - 12);
     });
-    const tIn = bind("mT", (x) => { M.t = x; v.redraw(); });
+    const tIn = bind("mT", (x) => { stopM(); M.t = x; v.redraw(); });
     $("mA").addEventListener("change", (e) => { M.a = e.target.value; v.redraw(); });
     $("mB").addEventListener("change", (e) => { M.b = e.target.value; v.redraw(); });
-    let playing = false, t0 = 0;
+    let playing = false, t0 = 0, raf = 0;
+    const stopM = () => { playing = false; cancelAnimationFrame(raf); raf = 0; $("mPlay").textContent = "Play"; $("mPlay").setAttribute("aria-pressed", "false"); };
     const step = (now) => {
+      raf = 0;
       if (!playing) return;
       const t = Math.min(1, (now - t0) / 2200);
       M.t = t * t * (3 - 2 * t);
       tIn.value = M.t; $("mTo").textContent = M.t.toFixed(2);
       v.redraw();
-      if (t < 1) requestAnimationFrame(step);
-      else { playing = false; $("mPlay").textContent = "Play"; }
+      if (t < 1) raf = requestAnimationFrame(step);
+      else stopM();
     };
     $("mPlay").addEventListener("click", () => {
       if (reduce) { M.t = 1; tIn.value = 1; $("mTo").textContent = "1.00"; v.redraw(); return; }
-      playing = true; t0 = performance.now(); $("mPlay").textContent = "Playing";
-      requestAnimationFrame(step);
+      if (playing) return stopM();
+      playing = true; t0 = performance.now(); $("mPlay").textContent = "Stop"; $("mPlay").setAttribute("aria-pressed", "true");
+      raf = requestAnimationFrame(step);
     });
   }
+  /* ---------- Stacked and compared renders: no lightbox, they take their own clicks ---------- */
+  const unzoom = () => {
+    for (const img of document.querySelectorAll(".stack img, .cmp img")) {
+      img.classList.remove("zoomable"); img.removeAttribute("tabindex"); img.removeAttribute("role"); img.removeAttribute("title");
+    }
+  };
+  for (const box of document.querySelectorAll(".stack, .cmp")) box.addEventListener("click", (e) => e.stopPropagation(), true);
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", unzoom); else unzoom();
+
+  /* ---------- Segmented image sets ---------- */
+  for (const box of document.querySelectorAll("[data-swap]")) {
+    const btns = [...box.querySelectorAll(".seg button")], stacks = [...box.querySelectorAll(".stack")], cap = box.querySelector("[data-cap]:not(button)");
+    const pick = (i) => {
+      btns.forEach((b, j) => b.setAttribute("aria-pressed", String(i === j)));
+      for (const st of stacks) [...st.children].forEach((im, j) => im.classList.toggle("on", i === j));
+      cap.textContent = btns[i].dataset.cap;
+    };
+    btns.forEach((b, i) => b.addEventListener("click", () => pick(i)));
+    box.pick = pick;
+    pick(Math.max(0, btns.findIndex((b) => b.getAttribute("aria-pressed") === "true")));
+  }
+
+  /* ---------- Drag to compare ---------- */
+  for (const box of document.querySelectorAll(".cmp")) {
+    const handle = box.querySelector(".handle"), l = box.querySelector(".tag.l").textContent, r = box.querySelector(".tag.r").textContent;
+    handle.setAttribute("aria-valuemin", "0"); handle.setAttribute("aria-valuemax", "100");
+    const set = (p) => {
+      p = Math.max(0, Math.min(100, p));
+      box.style.setProperty("--pos", p + "%");
+      handle.setAttribute("aria-valuenow", String(Math.round(p)));
+      handle.setAttribute("aria-valuetext", `${Math.round(p)} % ${l}, ${Math.round(100 - p)} % ${r}`);
+    };
+    const fromEvent = (e) => { const b = box.getBoundingClientRect(); set(((e.clientX - b.left) / b.width) * 100); };
+    let drag = null;
+    box.addEventListener("pointerdown", (e) => {
+      if (e.button > 0) return;
+      drag = { id: e.pointerId, x: e.clientX, y: e.clientY, live: e.pointerType === "mouse" };
+      if (drag.live) { box.setPointerCapture(e.pointerId); fromEvent(e); e.preventDefault(); }
+    });
+    box.addEventListener("pointermove", (e) => {
+      if (!drag || e.pointerId !== drag.id) return;
+      // On touch, a mostly horizontal move takes over; vertical ones keep scrolling the page.
+      if (!drag.live && Math.abs(e.clientX - drag.x) > 6 && Math.abs(e.clientX - drag.x) > Math.abs(e.clientY - drag.y)) { drag.live = true; box.setPointerCapture(e.pointerId); }
+      if (drag.live) fromEvent(e);
+    });
+    const end = (e) => { if (drag && e.pointerId === drag.id) { if (!drag.live && e.type === "pointerup") fromEvent(e); drag = null; } };
+    box.addEventListener("pointerup", end); box.addEventListener("pointercancel", end);
+    handle.addEventListener("keydown", (e) => {
+      const p = +handle.getAttribute("aria-valuenow"), step = e.shiftKey ? 10 : 2;
+      const k = { ArrowLeft: p - step, ArrowDown: p - step, ArrowRight: p + step, ArrowUp: p + step, PageDown: p - 20, PageUp: p + 20, Home: 0, End: 100 }[e.key];
+      if (k !== undefined) { set(k); e.preventDefault(); }
+    });
+    set(parseFloat(box.style.getPropertyValue("--pos")) || 50);
+  }
+
+  /* ---------- Morph strip ---------- */
+  {
+    const steps = [...document.querySelectorAll("#morphStep button")], imgs = [...document.querySelectorAll("#morphStrip .stack img")];
+    const cap = document.getElementById("morphCap"), play = document.getElementById("morphPlay");
+    const CAPS = ["Start: the cube, its nested copy inside.", "10 %: the icosahedron's planes cut in: small triangles at the cube's corners, thin strips along its edges.", "32 %: the corner and edge cuts meet; the new faces widen into irregular polygons.", "53 %: the cube's six faces narrow toward strips.", "73 %: the icosahedron's triangles take over; what is left of the cube's faces fades out as slivers.", "Done: the icosahedron, the nested copy following it."];
+    let at = Math.max(0, steps.findIndex((b) => b.getAttribute("aria-pressed") === "true")), timer = 0;
+    const show = () => {
+      steps.forEach((b, i) => b.setAttribute("aria-pressed", String(i === at)));
+      imgs.forEach((im, i) => im.classList.toggle("on", i === at));
+      cap.textContent = CAPS[at];
+    };
+    const stop = () => { clearInterval(timer); timer = 0; play.textContent = "Play"; play.setAttribute("aria-pressed", "false"); };
+    steps.forEach((b, i) => b.addEventListener("click", () => { stop(); at = i; show(); }));
+    play.addEventListener("click", () => {
+      if (timer) return stop();
+      play.textContent = "Stop"; play.setAttribute("aria-pressed", "true");
+      at = 0; show();
+      let k = 0; timer = setInterval(() => { k = (k + 1) % 8; if (k > 5) return; at = k; show(); }, 700);
+    });
+    show();
+  }
+
 })();
 </script>
 </body>
