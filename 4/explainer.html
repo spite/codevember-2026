@@ -1,9 +1,13 @@
-<!doctype html><html><head><meta charset=utf8><script src="../modules/theme.js"></script><script src="../modules/page.js"></script><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<script src="../modules/theme.js"></script><script src="../modules/page.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>How Tangle Ties</title>
-<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="How day 4 of Codevember 2026 ties iridescent bands into knots: one shared torus-knot path, re-ties matched from one knot to the next, a mesh pulled onto a distance field, bands reflecting bands, and thin-film colour.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=JetBrains+Mono:wght@400;600&display=swap">
 <style>
 /* One reading column on Tangle's studio grey; figures sit on their own panels, accents from the thin film. */
 :root {
@@ -110,24 +114,6 @@ button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px s
 .readout b { color: var(--ink); font-weight: 600; }
 .two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px; }
 
-/* Frame order */
-.order { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px; }
-.order-col { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
-.order-col h3 { font-size: 15px; }
-.pass { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 3px; background: var(--bg); font: 400 13px/1.3 var(--mono); }
-.pass small { display: block; color: var(--muted); font-size: 11.5px; margin-top: 2px; }
-.chips { display: flex; gap: 4px; flex-wrap: wrap; justify-content: flex-end; }
-.chip { font: 600 10.5px/1 var(--mono); padding: 4px 6px; border-radius: 2px; background: var(--accent); color: var(--bg); letter-spacing: 0.04em; white-space: nowrap; }
-.chip.read { background: transparent; color: var(--muted); box-shadow: inset 0 0 0 1px var(--line); }
-.pass.own { box-shadow: inset 0 0 0 1.5px var(--accent); }
-
-/* Table */
-table { border-collapse: collapse; width: 100%; font: 400 13.5px/1.35 var(--mono); font-variant-numeric: tabular-nums; }
-th, td { text-align: right; padding: 9px 12px; border-bottom: 1px solid var(--line); white-space: nowrap; }
-th:first-child, td:first-child { text-align: left; }
-th { font-weight: 600; color: var(--muted); font-size: 12px; letter-spacing: 0.04em; text-transform: uppercase; }
-td b { color: var(--accent); }
-
 .facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
 .fact { background: var(--panel); border-radius: 4px; padding: 14px 16px; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
 .fact b { font: 700 15px/1.2 var(--display); }
@@ -143,47 +129,137 @@ footer { font: 400 13px/1.6 var(--mono); color: var(--muted); border-top: 1px so
 
 @media (max-width: 760px) {
   .hero { grid-template-columns: minmax(0, 1fr); padding-top: 28px; gap: 28px; }
-  .two, .order { grid-template-columns: minmax(0, 1fr); }
+  .two { grid-template-columns: minmax(0, 1fr); }
   .fig { padding: 16px; }
   main { gap: 56px; }
-  th, td { padding: 8px 7px; font-size: 12.5px; }
 }
 @media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; } }
-</style>
+/* Renders: segmented sets and drag-to-compare */
+.media { display: flex; flex-direction: column; gap: 10px; min-width: 0; width: 100%; max-width: 560px; }
+.media-head { display: flex; gap: 8px; align-items: center; min-width: 0; }
+.media-head .seg { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; min-width: 0; }
+.media-head .seg button { flex: none; white-space: nowrap; padding-left: 8px; padding-right: 8px; }
+.media-head > button { flex: none; }
+.seg { display: inline-flex; flex-wrap: wrap; gap: 2px; padding: 2px; border-radius: 4px; background: var(--panel); align-self: flex-start; }
+.fig .seg { background: var(--bg); }
+.seg button { background: transparent; color: var(--muted); font-weight: 400; padding: 7px 11px; }
+.seg button[aria-pressed="true"] { background: var(--ink); color: var(--bg); font-weight: 600; }
+button.ghost { background: transparent; color: var(--ink); box-shadow: inset 0 0 0 1px var(--line); }
+.stack { position: relative; border-radius: 2px; overflow: hidden; }
+.stack img { display: block; width: 100%; height: auto; }
+.stack img + img { position: absolute; inset: 0; }
+.stack img:not(.on) { opacity: 0; visibility: hidden; }
+.cmp { position: relative; border-radius: 2px; overflow: hidden; touch-action: pan-y; user-select: none; -webkit-user-select: none; cursor: ew-resize; --pos: 50%; }
+.cmp img { display: block; width: 100%; height: auto; pointer-events: none; -webkit-user-drag: none; }
+.cmp .before { position: absolute; inset: 0; clip-path: inset(0 calc(100% - var(--pos)) 0 0); }
+.cmp .handle { position: absolute; top: 0; bottom: 0; left: var(--pos); width: 2px; margin-left: -1px; background: #fff; box-shadow: 0 0 0 1px rgb(0 0 0 / 0.25); }
+.cmp:has(.handle:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
+.cmp .handle::after { content: ""; position: absolute; top: 50%; left: 50%; width: 30px; height: 30px; margin: -15px 0 0 -15px; border-radius: 50%; background: #fff; box-shadow: 0 1px 4px rgb(0 0 0 / 0.35); }
+.cmp .handle::before { content: "◂ ▸"; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); z-index: 1; font: 600 11px/1 var(--mono); color: #222; white-space: nowrap; }
+.cmp .tag { position: absolute; top: 10px; font: 600 11px/1 var(--mono); letter-spacing: 0.06em; text-transform: uppercase; color: #fff; background: rgb(0 0 0 / 0.45); padding: 5px 7px; border-radius: 2px; pointer-events: none; }
+.cmp .tag.l { left: 10px; }
+.cmp .tag.r { right: 10px; }
 
+figcaption, .credit { font: 400 12px/1.4 var(--mono); color: var(--muted); margin-top: 8px; }
+.pair { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 32px; align-items: center; }
+.pair > .prose, .pair > .fig { min-width: 0; }
+.seg.seg-wide { flex-wrap: wrap; overflow: visible; }
+.stack::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink) 10%, transparent); pointer-events: none; }
+@media (max-width: 760px) {
+  .pair { grid-template-columns: minmax(0, 1fr); }
+  .seg button { min-height: 40px; padding: 10px 12px; }
+  .media-head > button { min-height: 40px; }
+}
+@media (max-width: 540px) {
+  .media-head { flex-wrap: wrap; }
+  .media-head .seg { width: 100%; }
+  #retieStrip .media-head { flex-wrap: nowrap; }
+  #retieStrip .media-head .seg { width: auto; }
+}
+@media (max-width: 420px) {
+  .seg:not(.seg-wide) { flex-wrap: nowrap; max-width: 100%; overflow-x: auto; scrollbar-width: none; }
+  .seg button { flex: none; white-space: nowrap; padding: 10px 9px; }
+}
+.nw { white-space: nowrap; }
+.fig-cap { text-wrap: pretty; }
+code { white-space: nowrap; }
+</style>
+</head>
+<body>
 <main>
   <header class="hero">
     <div class="hero-text">
       <div class="eyebrow"><a href="../">Codevember 2026</a> · <b>Day 4</b> · Tangle</div>
       <h1>How Tangle <span class="holo">ties</span></h1>
-      <p class="lede">Two to five flat bands wind around a central hole as one coil, twisting around each other. The coil writhes, and every few seconds it re-ties itself into a different knot while the finish fades to a new colour. Here is how the shape, the motion, the reflections and the colour are made.</p>
+      <p class="lede">Two to five iridescent bands wind around a central hole as one coil. It writhes, and every few seconds it re-ties itself into a different knot. Nothing is modelled: the bands are a distance field, and a plain mesh is pulled onto it every frame.</p>
       <a class="live" href="./">See it live <svg viewBox="0 0 12 12" width="11" height="11" aria-hidden="true"><path d="M3 1.8v8.4c0 .5.5.8.9.5l6.6-4.2a.6.6 0 0 0 0-1L3.9 1.3c-.4-.3-.9 0-.9.5z" fill="currentColor"/></svg></a>
     </div>
     <figure>
       <img src="explainer/hero.jpg" width="1080" height="1080" alt="A coil of twisted iridescent bands in blue, purple and pink chrome, floating in a grey studio." fetchpriority="high" decoding="async">
-      <figcaption>Holographic chrome, from the live page.</figcaption>
+      <figcaption>Holographic chrome in the purple-cyan palette, from the live page.</figcaption>
     </figure>
   </header>
 
-  <!-- The idea -->
   <section>
     <div class="col prose">
       <div class="eyebrow">The idea</div>
       <h2>Bands that tie themselves in knots</h2>
-      <p>Day 4's prompt was Tangle. Two to five flat, iridescent bands lie side by side and wind together around a central hole, twisting round each other as they go. The coil writhes slowly, and every few seconds it re-ties itself into a new knot, the bands sliding from one shape into the next.</p>
-      <p>The finish is holographic chrome, a pearl coat or tinted glass, in three palettes, and the band's section can be a squircle, pinched, fluted or a lens.</p>
-      <p>The bands follow one torus-knot path with a wobble. Their surface is a smooth union of swept bands: a mesh is projected onto it on the GPU every frame and its normals are recomputed per pixel, so merged bands blend into soft fillets. The bands reflect each other through a coarse distance volume, the colours come from thin-film optics, and the <a href="../modules/pipeline/explainer.html">shared pipeline</a> adds depth of field.</p>
+      <p>The bands lie side by side, wide faces together, and wind around the hole, twisting around each other as they go. Re-tying is the hard part: a two-turn coil has to become a three-turn coil without the bands tearing, flipping or cutting across the middle.</p>
+      <p>The surface is a distance field, which gives every point's distance to the nearest band, with bands melting together where they touch; an ordinary mesh is pulled onto it every frame. The bands reflect each other through a coarse copy of that field, and their colour is thin-film interference. Lighting, shadows and depth of field come from the <a href="../modules/pipeline/explainer.html">shared pipeline</a>.</p>
+    </div>
+    <div class="pair">
+      <div class="media" data-swap>
+        <div class="seg" role="group" aria-label="Finish">
+          <button type="button" aria-pressed="true" data-cap="Holographic: chrome tinted by the film, reflecting the studio and the other bands.">Holographic</button>
+          <button type="button" aria-pressed="false" data-cap="Pearl: milky bands, the film showing mostly in the sheen.">Pearl</button>
+          <button type="button" aria-pressed="false" data-cap="Glass: tinted by how far light travels through the bands, so stacked bands turn a deeper lilac.">Glass</button>
+        </div>
+        <div class="stack">
+          <img class="on" src="explainer/finish-holographic.jpg" width="900" height="900" loading="lazy" alt="The coil in holographic chrome.">
+          <img src="explainer/finish-pearl.jpg" width="900" height="900" loading="lazy" alt="The coil in pearl.">
+          <img src="explainer/finish-glass.jpg" width="900" height="900" loading="lazy" alt="The coil in tinted glass.">
+        </div>
+        <p class="fig-cap" data-cap aria-live="polite"></p>
+        <p class="credit">Day 4, one coil and pose in the purple-cyan palette, its finish swapped.</p>
+      </div>
+      <div class="prose">
+        <h3>What to watch</h3>
+        <p><strong>The re-tie</strong>: one knot morphs into another, turns appearing or vanishing, new bands growing in from nothing.</p>
+        <p><strong>The merge</strong>: where two bands touch they swell into one, with no seam.</p>
+        <p><strong>The reflections</strong>: the dark, blurred shapes of neighbouring bands inside each band.</p>
+        <p><strong>The colour</strong>: hues that slide over the surface as the film thickens and thins, like oil on water.</p>
+      </div>
     </div>
   </section>
 
-  <!-- 1. The coil -->
   <section>
     <div class="col prose">
-      <div class="eyebrow">The coil · <b>knots.js</b></div>
+      <div class="eyebrow">The coil · <b>4/knots.js</b></div>
       <h2>One path, shared by every band</h2>
-      <p>Every coil starts as a single closed path, a (p, q) torus knot. As the path angle φ goes once around, the path winds p times around the central hole and q times around the tube of the torus, so a coil with p = 2 goes around the hole twice before it closes. Its radius and height wobble with slow sine waves, so the turns are never perfect circles.</p>
-      <p>The bands don't get a knot each. They lie side by side, wide faces together, on that one path. At each of 128 samples the code builds a frame: N points away from the hole's axis, square to the path, and B completes it. The bundle is turned about the path by a twist angle <code>k·φ</code> plus a phase and a wobble, which gives two axes: S, along which the bands stack, and W, across their width. Because k is a whole number, the twist closes on itself after one loop.</p>
-      <p>Each band then moves on its own. The gap to its neighbour breathes, the band slides across its width, tilts about the path and swells. Each of these is a wave along the path, <code>amp · sin(k·φ + phase + t·speed)</code>, with its own small k and a speed of 0.12 to 0.3 radians per second. Time only moves the phases, so the coil writhes without changing its knot. Where a band's offset would carry it past the centre of a tight bend, a tanh eases it back out, so its centreline never turns back on itself.</p>
+      <p>Every coil starts as a single closed path, a (p, q) torus knot: as it goes once around, it winds p times around the central hole and q times around the torus's tube. Its radius and height wobble with slow sine waves, so the turns are never perfect circles. The tube is sized so the turns sit about a bundle's width apart, and each coil is set at its own random tilt.</p>
+    </div>
+    <div class="pair">
+      <div class="media" data-swap>
+        <div class="seg" role="group" aria-label="Number of bands">
+          <button type="button" aria-pressed="false" data-cap="Two bands: wide, their twist easy to follow.">2</button>
+          <button type="button" aria-pressed="true" data-cap="Three bands, the default.">3</button>
+          <button type="button" aria-pressed="false" data-cap="Four bands.">4</button>
+          <button type="button" aria-pressed="false" data-cap="Five bands: each one thinner.">5</button>
+        </div>
+        <div class="stack">
+          <img src="explainer/bands-2.jpg" width="900" height="900" loading="lazy" alt="The coil with two bands.">
+          <img class="on" src="explainer/bands-3.jpg" width="900" height="900" loading="lazy" alt="The coil with three bands.">
+          <img src="explainer/bands-4.jpg" width="900" height="900" loading="lazy" alt="The coil with four bands.">
+          <img src="explainer/bands-5.jpg" width="900" height="900" loading="lazy" alt="The coil with five bands.">
+        </div>
+        <p class="fig-cap" data-cap aria-live="polite"></p>
+        <p class="credit">Day 4, one knot with two to five bands.</p>
+      </div>
+      <div class="prose">
+        <h3>A bundle twisted a whole number of times</h3>
+        <p>The bands don't get a knot each. At each sample of the path the code builds a frame, with one axis pointing away from the hole's axis, and turns the whole bundle about the path by a whole number of twists, so it closes on itself after one loop.</p>
+        <p>Each band then breathes, slides, tilts and swells on its own, as waves along the path whose phases drift with time. The coil writhes, but its knot never changes. More bands are made thinner, and every coil is scaled to the same size.</p>
+      </div>
     </div>
     <div class="fig">
       <div class="fig-head"><h3>The coil, from the sketch's formulas</h3>
@@ -196,117 +272,40 @@ footer { font: 400 13px/1.6 var(--mono); color: var(--muted); border-top: 1px so
         </div>
       </div>
       <canvas id="coilCanvas" aria-label="A slowly turning 3D drawing of the coil: several flat bands stacked on one torus-knot path, twisting around each other."></canvas>
-      <p class="fig-cap">Every band is drawn as a flat ribbon of its own width, from the same path, frame and wave formulas the sketch runs, with each random range drawn from a fixed seed. The real bands have a rounded section. The sketch picks p from {1, 2, 2, 2, 3}, keeps q at 1 except for some three-turn coils, and sets the twist within one of p (at least 1).</p>
-    </div>
-    <div class="facts">
-      <div class="fact"><b>Proportions</b><span>Before the coil is scaled, the base half-thickness b is 0.08 for two bands and about 0.049 for five (capped at 0.085). The half-width is 2.7 to 3.3 times b, so a band is about three times wider than it is thick, and each band varies both a little.</span></div>
-      <div class="fact"><b>Clearance</b><span>For p turns, the torus tube's radius comes from the bundle's half-size over sin(π/p), so neighbouring turns pass each other. Every coil is then scaled to an outer radius of 1.15.</span></div>
-      <div class="fact"><b>No scrunchies</b><span>A coil whose band corners would stretch less than 0.2 along the path somewhere folds over itself. It is redrawn, up to 8 times.</span></div>
-      <div class="fact"><b>To the GPU</b><span>The 128 samples per band go into a 128 × 10 float texture: centre and half-width in the first five rows, width axis and half-thickness in the next five.</span></div>
+      <p class="fig-cap">Every band is drawn as a flat ribbon of its own width, from the same path, frame and wave formulas the sketch runs, with each random range drawn from a fixed seed. The real bands have a rounded section. The sketch picks p from {1, 2, 2, 2, 3}, keeps q at 1 except for some three-turn coils, and sets the twist within one of p (at least 1), turning either way.</p>
     </div>
   </section>
 
-  <!-- 2. The section -->
   <section>
     <div class="col prose">
-      <div class="eyebrow">The section · <b>tangle.js</b></div>
-      <h2>A rounded rectangle, with relief</h2>
-      <p>A band's cross-section is a rectangle with its corners rounded to 0.8 of the half-thickness. At three times as wide as it is thick, that reads as a flat squircle. The other three shapes add a relief on top of it, weighted by one <code>vec3</code> uniform, so they can mix. Changing shape is a smoothstep between two sets of three weights over one second, and the bands morph with it, even while paused.</p>
-      <p><strong>Pinched</strong> pulls the middle of each wide face in by up to 0.45 of the half-thickness, with a <code>(1 − u²)²</code> profile, and pushes the corners out by up to 0.18 at 45°. <strong>Fluted</strong> cuts <code>sin²</code> grooves into each face, three per face, 0.1 of the half-thickness deep. <strong>Lens</strong> thins the band toward its edges by half the half-thickness, which also shrinks the corner arcs.</p>
-      <p>The shader keeps two views of the same shape. <code>outline(f)</code> gives the point and normal at a fraction f of the way around, for placing mesh vertices; it spends twice the vertex density on the corners, where the surface turns fastest. <code>section(q)</code> gives the signed distance and its gradient at any point q, for the projection and the reflections. A point off the outline takes the relief of its nearest point on the plain rectangle.</p>
-    </div>
-    <div class="fig">
-      <div class="fig-head"><h3>One band in cross-section</h3>
-        <div class="controls">
-          <label for="secShape">Section <select id="secShape"><option value="0">squircle</option><option value="1" selected>pinched</option><option value="2">fluted</option><option value="3">lens</option></select></label>
-          <label for="secAmt">Amount <input id="secAmt" type="range" min="0" max="1" step="0.01" value="0.7"><output id="secAmtOut" for="secAmt">0.70</output></label>
-        </div>
-      </div>
-      <div class="scroll"><canvas id="secCanvas" aria-label="The band's cross-section outline with its mesh vertices and faint distance contours, for the chosen section shape."></canvas></div>
-      <div class="legend"><span style="color:var(--accent)"><i></i>outline()</span><span style="color:var(--accent)"><span class="dot"></span>one ring's 36 vertices</span><span style="color:var(--accent)"><span class="ring"></span>the next ring's</span><span style="color:var(--muted)"><i style="border-top-style:dashed"></i>plain rounded rectangle</span></div>
-      <p class="fig-cap">Drawn at a half-width of three half-thicknesses. Odd rings are turned half a side, so the quads become a triangle lattice. The faint lines are <code>section()</code>'s distance contours, 0.1 half-thickness apart, so the outline and the field can be checked against each other.</p>
-    </div>
-  </section>
-
-  <!-- 3. Merge -->
-  <section>
-    <div class="col prose">
-      <div class="eyebrow">The merge · <b>smin</b></div>
-      <h2>Bands melt together through a smooth minimum</h2>
-      <p>The coil's surface is where a distance field crosses zero: the union of every band's distance. A plain minimum leaves a sharp crease where two bands touch. Tangle uses the polynomial smooth minimum instead. Where two distances a and b are within k of each other, it subtracts <code>h²·k / 4</code> from the smaller, with <code>h = 1 − |a − b| / k</code>. The surface swells into a fillet across the gap, and further away the field is untouched.</p>
-      <p>The Merge slider runs from 0 to 0.3, and k is 0.4 of it, because the bands are thin. At the default of 0.12, k is 0.048, about three quarters of a typical half-thickness. The value eases toward the slider with a time constant of a third of a second, so a randomise never snaps the shape.</p>
-    </div>
-    <div class="fig">
-      <div class="fig-head"><h3>Three bands, side by side</h3>
-        <div class="controls">
-          <label for="mergeK">Merge <input id="mergeK" type="range" min="0" max="0.3" step="0.005" value="0.12"><output id="mergeKOut" for="mergeK">0.120</output></label>
-        </div>
-      </div>
-      <div class="scroll"><canvas id="mergeCanvas" aria-label="The distance field of three stacked band sections with contour lines; the surface line forms fillets between the bands as Merge grows."></canvas></div>
-      <div class="readout"><span>k <b id="mergeKk">0.048</b></span><span>k / half-thickness <b id="mergeKr">0.76</b></span><span>gaps <b id="mergeGap">0.027</b></span></div>
-      <p class="fig-cap">Cross-section of a three-band, two-turn coil with every random range at its middle, at its actual size: half-thickness 0.064, half-width 0.19, gaps 0.027, with small slides across the width. Contours are 0.01 apart; the bold line is the surface. The field is the shader's <code>smin(smin(d₁, d₂, k), d₃, k)</code>.</p>
-    </div>
-  </section>
-
-  <!-- 4. Field to mesh -->
-  <section>
-    <div class="col prose">
-      <div class="eyebrow">The surface · <b>tangle.js</b></div>
-      <h2>A mesh pulled onto the field every frame</h2>
-      <p>The usual way to draw a distance field is to raymarch it: step each pixel's ray forward by the distance until it lands on the surface. Here that would be slow: every step has to search each band's samples for the nearest point, and a pixel needs many steps.</p>
-      <p>So the coil is an ordinary mesh. Each band is a tube of 256 rings by 36 sides, and on every frame where the coil has changed, a GPU pass with one pixel per vertex puts every vertex on the field. A vertex starts on its band's own section at its ring, where the swept surface's position and normal are known exactly, including how the frame twists and the section changes along the band. A vertex with no other band within reach keeps that position and never evaluates the field; with Merge at 0, every vertex takes this path. The others take three Newton steps, <code>p ← p − f·∇f / |∇f|²</code>, with the factor <code>f / |∇f|²</code> clamped to ±0.1, onto the merged field.</p>
-      <p>The field there is the vertex's own band, swollen toward its neighbours by the smooth minimum but never replaced by them. Where the other band is nearer, the blend carries on with a tanh that levels off. A vertex next to a fillet slides into it and never jumps onto the other band's surface. Every band is drawn closed, and the depth test takes the union.</p>
-      <p>Between samples, a band's centreline is a chain of quadratic Bézier pieces from midpoint to midpoint, and the nearest point on each piece is solved in closed form. To keep the search short, each band is cut into 16 chunks of 8 samples with bounding spheres. Before the Newton steps, capsules around each segment mark the ones within reach in a 128-bit mask.</p>
-    </div>
-    <div class="fig">
-      <div class="fig-head"><h3>Vertices stepping onto the merged surface</h3>
-        <div class="controls">
-          <label for="newtonK">Merge <input id="newtonK" type="range" min="0" max="0.3" step="0.005" value="0.2"><output id="newtonKOut" for="newtonK">0.200</output></label>
-          <button id="newtonStep" type="button">Step 1 of 3</button>
-        </div>
-      </div>
-      <div class="scroll"><canvas id="newtonCanvas" aria-label="Two band sections in cross-section. Vertices on the lower band's outline step toward the fillet between the bands; vertices far from the upper band stay where they are."></canvas></div>
-      <div class="legend"><span style="color:var(--accent)"><span class="dot"></span>vertex after the steps so far</span><span style="color:var(--accent)"><span class="ring"></span>start, on its own band</span><span style="color:var(--muted)"><span class="dot"></span>no neighbour in reach: stays</span><span style="color:var(--ink)"><i></i>merged surface</span></div>
-      <p class="fig-cap">A cross-section through two bands. Vertices of the lower band test the upper one with the shader's capsule bound, reach = 1.75 k + 0.02. Those within reach run the shader's swollen field and Newton step; each press runs one more of the three.</p>
-    </div>
-    <div class="col prose">
-      <p>A mesh shows its facets in a mirror finish, so the colour pass recomputes the normal per pixel from the same field, for the front-most fragment only (tested against the prepass depth). The ring and side angles reach the fragment as cosines and sines, which interpolate across the seam, and give the band parameter. Each vertex also stores the ids of the two nearest other bands, so the pixel can redo the same smooth union. So the faces stay smooth at any distance.</p>
-      <p>The projection only runs when something changed: the time, the blend, a re-tie or the section. A paused coil costs none. Last frame's positions stay in a second texture and give the prepass its velocity.</p>
-    </div>
-  </section>
-
-  <!-- 5. Frames -->
-  <section>
-    <div class="col prose">
-      <div class="eyebrow">The frame · <b>knots.js</b></div>
-      <h2>Frames that never flip</h2>
-      <p>A flat band needs an axis across its width at every sample, and each sample's axis has to agree with its neighbours'. An axis picked at each sample on its own, such as the direction the path bends toward, flips by 180° wherever the bend changes side. A round tube would hide that. A flat band shows it as a sudden snap of the section.</p>
-      <p>In a settled coil the axis comes from the hole: N points away from the hole's axis, square to the path, and the twist angle turns it. That is defined all along a torus knot, so it can't flip.</p>
-      <p>Re-tying is harder, because the old and new coils have different frames and twists. Blending the two axes directly would pass through zero and snap wherever they disagree. So during a re-tie the axis is set once, at a starting sample opposite the place where the morph is most strained, and then carried along the drawn centreline. Each step turns it by the least rotation that takes one tangent to the next, then adds the blend of the old and new bands' own twist over that step. No step involves a choice of sign, so neighbouring samples and consecutive frames always agree.</p>
-      <p>Once around the band, the carried axis rarely meets where it started. Early in the morph the mismatch is spread evenly along the band. Mid-blend it gathers into one step at the strained sample, where the band narrows to its thickness over four samples on each side, so the step has nothing to show. The section is symmetric, so a new band whose axis lies more than a quarter turn from the old one is simply used reversed.</p>
-    </div>
-    <div class="fig">
-      <div class="fig-head"><h3>A ribbon, two ways of choosing its axis</h3>
-        <div class="controls">
-          <button id="frameMode" type="button" class="ghost" aria-pressed="false">Axis: per sample</button>
-          <span id="frameSnaps">snaps: 0</span>
-        </div>
-      </div>
-      <canvas id="frameCanvas" aria-label="A ribbon following a wavy curve. With the per-sample axis it flips over abruptly where the bend changes side; with the carried axis it stays smooth."></canvas>
-      <div class="legend"><span style="color:var(--accent)"><span class="sw"></span>face toward you</span><span style="color:var(--magenta)"><span class="sw"></span>face away</span><span style="color:var(--ink)"><span class="ring"></span>snap</span></div>
-      <p class="fig-cap">The per-sample axis follows the bend, so it flips at every point where the bend changes side, and those points travel as the curve moves. The carried axis is moved from each sample to the next by the least rotation between their tangents, the same <code>carry()</code> the re-tie uses.</p>
-    </div>
-  </section>
-
-  <!-- 6. Re-tie -->
-  <section>
-    <div class="col prose">
-      <div class="eyebrow">The re-tie · <b>knots.js</b></div>
+      <div class="eyebrow">The re-tie · <b>4/knots.js</b></div>
       <h2>Matching one knot to the next</h2>
-      <p>Every 10 seconds by default (Auto change), or on T, a new random coil is drawn and the old one morphs into it over 2 seconds with a smoothstep ease. Blending sample j of the old coil with sample j of the new one would fail. A two-turn coil and a three-turn coil reach different places around the hole at the same path angle, so the blend would cut straight across the hole.</p>
-      <p>So the old coil is matched to the new one first. It is spun about its hole axis by the angle that brings the two rotations closest. Then each new sample gets an old path angle: the same position around the hole, except over one span, where the turn one coil has more than the other grows or shrinks away. The span's start and the phase are found by brute force, scoring the summed squared distance over 128 phases, and 16 starts when the turn counts differ. When both coils have the same number of bands, they pair up in order or in reverse, whichever lies closer. Bands only the new coil has grow from zero width.</p>
-      <p>The blended centreline isn't a blend of positions either. It is rebuilt from blended directions. Each step turns from the old direction to the new one with the blended length, and rises along the hole's axis where the two disagree. The gap left once around is taken off every step in proportion. A blend of positions can double back where a turn shrinks away, and a blend of directions can't.</p>
-      <p>A few guards keep the morph clean. The coil's RMS radius is interpolated so its size doesn't dip, and its rotation is slerped. Wherever the blended centreline bends tighter than a band can follow (its half-width beyond 0.7 of the radius of curvature), the band narrows and thins. On T or the Re-tie button, the new coil's twist may change by whole turns, never past what it had, so the bands' windings match and nothing has to tear. Pressing R or T mid-morph doesn't jump: the running morph hurries to its end in 0.4 s, then the new one starts from what is on screen.</p>
+      <p>Every few seconds, or on T, a new random coil is drawn and the old one morphs into it over two seconds. Blending sample j of the old coil with sample j of the new one would fail: a two-turn coil and a three-turn coil reach different places around the hole at the same point along the path, so the blend would cut straight across the hole.</p>
+    </div>
+    <div class="pair">
+      <div class="media" id="retieStrip">
+        <div class="media-head">
+          <button type="button" class="ghost" id="retieStripPlay" aria-pressed="false">Play</button>
+          <div class="seg" role="group" aria-label="Progress of the re-tie" id="retieStep">
+            <button type="button" aria-pressed="true">Start</button><button type="button" aria-pressed="false">20&nbsp;%</button><button type="button" aria-pressed="false">40&nbsp;%</button><button type="button" aria-pressed="false">60&nbsp;%</button><button type="button" aria-pressed="false">80&nbsp;%</button><button type="button" aria-pressed="false">Done</button>
+          </div>
+        </div>
+        <div class="stack">
+          <img class="on" src="explainer/retie-0.jpg" width="900" height="900" loading="lazy" alt="The coil before the re-tie.">
+          <img src="explainer/retie-1.jpg" width="900" height="900" loading="lazy" alt="The coil a fifth of the way through the re-tie.">
+          <img src="explainer/retie-2.jpg" width="900" height="900" loading="lazy" alt="The coil two fifths of the way through the re-tie.">
+          <img src="explainer/retie-3.jpg" width="900" height="900" loading="lazy" alt="The coil three fifths of the way through the re-tie.">
+          <img src="explainer/retie-4.jpg" width="900" height="900" loading="lazy" alt="The coil four fifths of the way through the re-tie.">
+          <img src="explainer/retie-5.jpg" width="900" height="900" loading="lazy" alt="The new knot, once the re-tie has settled.">
+        </div>
+        <p class="fig-cap" id="retieCap" aria-live="polite"></p>
+        <p class="credit">Day 4, one re-tie from a fixed camera, motion frozen.</p>
+      </div>
+      <div class="prose">
+        <h3>Spin, match, rebuild</h3>
+        <p>First the old coil is spun about its hole so its tilt comes closest to the new one's. Then each new sample is given an old sample at the same position around the hole, except over one stretch of the path where the extra turn, the one coil has and the other lacks, grows in or shrinks away. Where that stretch starts and the angular offset between the coils are found by brute force, scored by how far paired points lie apart. With the same number of bands they pair up in order or in reverse, whichever lies closer; bands only the new coil has grow from zero width.</p>
+        <p>The blended centreline is rebuilt from blended directions, not blended positions: a blend of positions can double back where a turn shrinks away, a blend of directions can't. Where the two directions oppose, each step also rises along the hole's axis so it never cancels to nothing, and the gap left once around is taken off every step, so the loop closes. Where the blend bends tighter than a band can follow, the band narrows and thins.</p>
+      </div>
     </div>
     <div class="fig">
       <div class="fig-head"><h3>Two turns becoming three</h3>
@@ -321,48 +320,195 @@ footer { font: 400 13px/1.6 var(--mono); color: var(--muted); border-top: 1px so
       <div class="legend"><span style="color:var(--muted)"><i style="border-top-style:dashed"></i>old path</span><span style="color:var(--cyan)"><i style="border-top-style:dashed"></i>new path</span><span style="color:var(--accent)"><i></i>blend</span><span style="color:var(--muted)"><i style="border-top-width:1px"></i>sample pairs</span></div>
       <p class="fig-cap">The shared path seen from above, with the sketch's <code>pathPoint</code>, its angle-matching search and its blend of directions, leaving out the spin about the hole. Naive pairs sample j with sample j and blends positions. The blend slider is the raw progress; the shape uses its smoothstep.</p>
     </div>
-  </section>
-
-  <!-- 7. Reflections -->
-  <section>
     <div class="col prose">
-      <div class="eyebrow">The reflections · <b>tangle.js</b></div>
-      <h2>Bands reflecting bands</h2>
-      <p>Chrome only convinces when it reflects its surroundings, and most of what surrounds a band is other bands. The environment map can't show them. So whenever the coil changes, the merged field is also baked into a coarse distance volume: 32³ voxels in a cube around the coil, stored as 32 slices in a 192 × 192 half-float atlas. Each texel holds its distance, the distance one voxel further along z (so one fetch interpolates between slices), and the ids of the nearest samples of the two nearest bands. Voxels more than 8 voxels from every chunk's bounding sphere take that bound as their distance and skip the bands.</p>
-      <p>For each front pixel (at half resolution on desktops, full resolution on phones), the reflected ray marches the volume, up to 24 steps (12 on phones) of <code>max(|d|, voxel / 2, 0.12·t)</code>. The march is only a search. When the ray passes close to a band it reads the ids stored there and keeps up to three distinct bands, each at the step where the ray came closest. Its own band only counts once the ray has got away from it.</p>
-      <p>Each candidate is then hit exactly. The voxel's stored sample changes between neighbouring pixels, and used as is it would give staircase edges and patches like torn foil, so Newton steps refine the sample along the band until it no longer depends on where the search started. There the band is taken as its section swept straight along its tangent, which the ray meets in closed form (a slab test through the rounded rectangle, then the corner circle), over three passes. The pinched, fluted and lens reliefs have no closed form, so they are sphere-traced in 6 steps. Coverage is antialiased over the ray's cone, the hits are composited front to back, and where the ray passes two bands within the blend distance an approximate fillet joins them. A band seen in a reflection mostly darkens what is behind it, with a little of its own blurred reflection.</p>
-      <p>A mirror-sharp reflection of a curved band shimmers as it moves. So each frame the reflected ray is jittered within a small cone, half the pixel's footprint plus 0.75 times the chrome's roughness of 0.06. The jitter is interleaved gradient noise per pixel, stepped along the R2 sequence each frame, and the results are averaged over time. The history is reprojected through each vertex's previous position and rejected where its depth is off by more than 2 % plus 0.01. While anything moves, it is also clamped to the mean ± 1.25 standard deviations of this frame's 3 × 3 neighbourhood. It averages up to 16 frames in motion and 64 when still.</p>
+      <h3>Frames that never flip</h3>
+      <p>A flat band needs an axis across its width at every sample, and neighbouring samples have to agree. An axis picked at each sample on its own, such as the direction the path bends toward, flips by 180° wherever the bend changes side; a round tube would hide that, a flat band shows it as a snap.</p>
+      <p>In a settled coil the axis points away from the hole, which always works because a torus knot never touches its axis. During a re-tie the old and new axes disagree, so the axis starts opposite where the morph is most strained, turned part way from the old axis to the new, and is carried along the blended centreline: each step is turned by the least rotation between one tangent and the next, plus the blend of the two bands' own twist. No step involves a choice of sign, so nothing can flip. What is left unmatched once around is spread along the band, and mid-morph it gathers into one step where the band is already squeezed down to its thickness, so it doesn't show.</p>
     </div>
     <div class="fig">
-      <div class="fig-head"><h3>One jittered frame, and the running average</h3>
+      <div class="fig-head"><h3>A ribbon, two ways of choosing its axis</h3>
         <div class="controls">
-          <label for="accFrames">Frames <input id="accFrames" type="range" min="1" max="64" step="1" value="12"><output id="accFramesOut" for="accFrames">12</output></label>
+          <button id="frameMode" type="button" class="ghost" aria-pressed="false">Axis: per sample</button>
+          <span id="frameSnaps">snaps: 0</span>
+        </div>
+      </div>
+      <canvas id="frameCanvas" aria-label="A ribbon following a wavy curve. With the per-sample axis it flips over abruptly where the bend changes side; with the carried axis it stays smooth."></canvas>
+      <div class="legend"><span style="color:var(--accent)"><span class="sw"></span>face toward you</span><span style="color:var(--magenta)"><span class="sw"></span>face away</span><span style="color:var(--ink)"><span class="ring"></span>snap</span></div>
+      <p class="fig-cap">The per-sample axis follows the bend, so it flips at every point where the bend changes side, and those points travel as the curve moves. The carried axis is moved from each sample to the next by the least rotation between their tangents, the same <code>carry()</code> the re-tie uses.</p>
+    </div>
+    <div class="facts">
+      <div class="fact"><b>Twists match</b><span>On T or Re-tie, the new coil's twist is shifted by whole turns, never beyond what it was drawn with, to whichever leaves each band least wound against its old self: a closed band can't gain or lose a turn mid-morph without tearing.</span></div>
+      <div class="fact"><b>No jumps</b><span>Pressing R or T mid-morph doesn't jump: the running morph hurries to its end, then the new one starts from what is on screen.</span></div>
+      <div class="fact"><b>Steady size</b><span>The coil's overall radius is interpolated and its tilt turned along the shortest arc, so it doesn't shrink or lurch halfway through.</span></div>
+      <div class="fact"><b>No scrunchies</b><span>A new coil in which a band's corners would bunch up and fold over somewhere along the path is redrawn, up to eight times.</span></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="col prose">
+      <div class="eyebrow">The surface · <b>4/tangle.js</b></div>
+      <h2>A mesh pulled onto a distance field</h2>
+      <p>Each band is a cross-section swept along the path, and the coil is the merged distance field of all of them. The section is a rectangle with rounded corners, about three times as wide as it is thick, and the other three shapes add a relief on top of it: <strong>pinched</strong> pulls the middle of each face in and pushes the corners out, <strong>fluted</strong> cuts grooves along the band, and <strong>lens</strong> thins it toward its edges. Changing shape morphs the bands over a second, even while paused. The section is used twice: as an outline that each ring of the band's mesh is laid along, and as a 2D distance that the field is built from.</p>
+    </div>
+    <div class="pair">
+      <div class="media" data-swap>
+        <div class="seg" role="group" aria-label="Section">
+          <button type="button" aria-pressed="true" data-cap="Squircle: the plain rounded rectangle.">Squircle</button>
+          <button type="button" aria-pressed="false" data-cap="Pinched: faces pulled in, corners pushed out.">Pinched</button>
+          <button type="button" aria-pressed="false" data-cap="Fluted: grooves along each face.">Fluted</button>
+          <button type="button" aria-pressed="false" data-cap="Lens: thinner toward the edges.">Lens</button>
+        </div>
+        <div class="stack">
+          <img class="on" src="explainer/section-squircle.jpg" width="900" height="900" loading="lazy" alt="Bands with a squircle section.">
+          <img src="explainer/section-pinched.jpg" width="900" height="900" loading="lazy" alt="Bands with a pinched section.">
+          <img src="explainer/section-fluted.jpg" width="900" height="900" loading="lazy" alt="Bands with a fluted section.">
+          <img src="explainer/section-lens.jpg" width="900" height="900" loading="lazy" alt="Bands with a lens section.">
+        </div>
+        <p class="fig-cap" data-cap aria-live="polite"></p>
+        <p class="credit">Day 4, one coil up close at full section amount and a low merge, its section swapped.</p>
+      </div>
+    <div class="fig">
+      <div class="fig-head"><h3>One band in cross-section</h3>
+        <div class="controls">
+          <label for="secShape">Section <select id="secShape"><option value="0">squircle</option><option value="1" selected>pinched</option><option value="2">fluted</option><option value="3">lens</option></select></label>
+          <label for="secAmt">Amount <input id="secAmt" type="range" min="0" max="1" step="0.01" value="0.7"><output id="secAmtOut" for="secAmt">0.70</output></label>
+        </div>
+      </div>
+      <div class="scroll"><canvas id="secCanvas" aria-label="The band's cross-section outline with its mesh vertices and faint distance contours, for the chosen section shape."></canvas></div>
+      <div class="legend"><span style="color:var(--accent)"><i></i>outline()</span><span style="color:var(--accent)"><span class="dot"></span>one ring's 36 vertices</span><span style="color:var(--accent)"><span class="ring"></span>the next ring's vertices</span><span style="color:var(--muted)"><i style="border-top-style:dashed"></i>plain rounded rectangle</span></div>
+      <p class="fig-cap">Drawn at a half-width of three half-thicknesses. Odd rings are turned half a side, so the quads become a triangle lattice. The faint lines are <code>section()</code>'s distance contours, 0.1 half-thickness apart, so the outline and the field can be checked against each other.</p>
+    </div>
+    </div>
+    <div class="col prose">
+      <h3>Bands melt together through a smooth minimum</h3>
+      <p>The coil's surface is where a distance field crosses zero: the union of every band's distance. A plain minimum leaves a sharp crease where two bands touch. Tangle uses a polynomial smooth minimum instead, which swells the surface into a fillet across the gap and leaves it untouched further away. Merge sets k, how far that blend reaches.</p>
+    </div>
+    <div class="pair">
+      <div class="media">
+        <div class="cmp" tabindex="-1">
+          <img src="explainer/merge-high.jpg" width="900" height="900" loading="lazy" alt="Neighbouring bands blended into each other with soft fillets.">
+          <img class="before" src="explainer/merge-low.jpg" width="900" height="900" loading="lazy" alt="The same bands with Merge low, a crease between them.">
+          <span class="tag l">Merge low</span><span class="tag r">Merge high</span>
+          <div class="handle" role="slider" tabindex="0" aria-label="Compare low and high merge" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50"></div>
+        </div>
+        <p class="credit">Day 4, the same frame with Merge low and high.</p>
+      </div>
+    <div class="fig">
+      <div class="fig-head"><h3>Three bands, side by side</h3>
+        <div class="controls">
+          <label for="mergeK">Merge <input id="mergeK" type="range" min="0" max="0.3" step="0.005" value="0.12"><output id="mergeKOut" for="mergeK">0.120</output></label>
+        </div>
+      </div>
+      <div class="scroll"><canvas id="mergeCanvas" aria-label="The distance field of three stacked band sections with contour lines; the surface line forms fillets between the bands as Merge grows."></canvas></div>
+      <div class="readout"><span>k <b id="mergeKk">0.048</b></span><span>k / half-thickness <b id="mergeKr">0.76</b></span><span>gaps <b id="mergeGap">0.027</b></span></div>
+      <p class="fig-cap">Cross-section of a three-band, two-turn coil with every random range at its middle, at its actual size: half-thickness 0.064, half-width 0.19, with small slides across the width. Contours are 0.01 apart; the bold line is the surface. The field is the shader's <code>smin(smin(d₁, d₂, k), d₃, k)</code>. k is Merge × 0.4. Once k reaches about twice the gap, the fillet closes it and the bands fuse; the default sits just short of that, so as the gaps breathe the bands touch and part.</p>
+    </div>
+    </div>
+    <div class="col prose">
+      <h3>Why a mesh, and how it gets there</h3>
+      <p>The usual way to draw a distance field is to raymarch it, stepping each pixel's ray forward until it lands. Here that would be slow: a band's distance means finding its nearest point on the centreline (bounds around chunks of samples skip most of the band) and evaluating the section in that point's frame, every step does it for each band, and a pixel needs many steps. So the coil is an ordinary mesh, a tube of rings per band, and a GPU pass with one pixel per vertex puts every vertex on the field.</p>
+      <p>A vertex starts on its own band's section, where the swept surface is known exactly. If no other band is within reach it stays there and never evaluates the field. The others take three Newton steps toward the surface. They step on their own band, swollen toward its neighbours but never replaced by them, so a vertex next to a fillet slides into it instead of jumping onto the other band. Every band is drawn closed, and the depth test takes the union.</p>
+    </div>
+    <div class="fig">
+      <div class="fig-head"><h3>Vertices stepping onto the merged surface</h3>
+        <div class="controls">
+          <label for="newtonK">Merge <input id="newtonK" type="range" min="0" max="0.3" step="0.005" value="0.2"><output id="newtonKOut" for="newtonK">0.200</output></label>
+          <button id="newtonStep" type="button">Step 1 of 3</button>
+        </div>
+      </div>
+      <div class="scroll"><canvas id="newtonCanvas" aria-label="Two band sections in cross-section. Vertices on the lower band's outline step toward the fillet between the bands; vertices far from the upper band stay where they are."></canvas></div>
+      <div class="legend"><span style="color:var(--accent)"><span class="dot"></span>vertex after the steps so far</span><span style="color:var(--accent)"><span class="ring"></span>start, on its own band</span><span style="color:var(--muted)"><span class="dot"></span>no neighbour in reach: stays</span><span style="color:var(--ink)"><i></i>merged surface</span></div>
+      <p class="fig-cap">A cross-section through two bands. Vertices of the lower band test the upper one with the shader's capsule bound, reach = 1.75 k + 0.02. Those within reach run the shader's swollen field and Newton step; each press runs one more of the three, <code>p ← p − f·∇f / |∇f|²</code>. Vertices facing the neighbour stop inside it rather than on the bold line: the field they follow levels off instead of switching to the neighbour's. In 3D the neighbour's own mesh covers them.</p>
+    </div>
+    <div class="col prose">
+      <p>A mesh shows its facets in a mirror finish, so the colour pass recomputes the normal per pixel from the same field, for the front-most fragment only. Each vertex carries the ids of its two nearest other bands, so the pixel can redo the same smooth union, and the faces stay smooth at any distance. The projection and the reflection volume only rebuild when something changed, so a paused coil skips them.</p>
+    </div>
+  </section>
+
+  <section>
+    <div class="col prose">
+      <div class="eyebrow">The reflections · <b>4/tangle.js</b></div>
+      <h2>Bands reflecting bands</h2>
+      <p>Chrome only convinces when it reflects its surroundings, and most of what surrounds a band is other bands. The environment map can't show them. So whenever the coil changes, the merged field is also baked into a coarse distance volume, a 32³ grid around the coil whose voxels also remember which bands are nearest.</p>
+    </div>
+    <div class="pair">
+      <div class="media">
+        <div class="cmp" tabindex="-1">
+          <img src="explainer/refl-on.jpg" width="900" height="900" loading="lazy" alt="Bands reflecting each other.">
+          <img class="before" src="explainer/refl-off.jpg" width="900" height="900" loading="lazy" alt="The same bands reflecting only the studio.">
+          <span class="tag l">Studio only</span><span class="tag r">Bands too</span>
+          <div class="handle" role="slider" tabindex="0" aria-label="Compare reflections of the studio only and of the bands too" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50"></div>
+        </div>
+        <p class="credit">Day 4, the same frame with band-to-band reflections off and on.</p>
+      </div>
+      <div class="prose">
+        <h3>Search coarse, hit exact</h3>
+        <p>Each reflected ray marches the volume, but only as a search: when it passes close to a band it reads the ids stored there and keeps up to three candidates. Each candidate is then hit exactly. Its nearest point is refined along the band, the band is taken as its section swept straight along the tangent there, and the ray meets that in closed form (the reliefs are sphere-traced in a few steps).</p>
+        <p>Used as is, the voxels' stored samples would give staircase edges and patches like torn foil; the exact hit removes them. A band seen in a reflection mostly darkens what is behind it, with a little of its own blurred reflection.</p>
+      </div>
+    </div>
+    <div class="pair">
+      <div class="media">
+        <div class="cmp" tabindex="-1">
+          <img src="explainer/refl-on.jpg" width="900" height="900" loading="lazy" alt="Band reflections averaged over many frames into smooth gradients.">
+          <img class="before" src="explainer/refl-jitter.jpg" width="900" height="900" loading="lazy" alt="The same reflections from one jittered frame, grainy.">
+          <span class="tag l">One frame</span><span class="tag r">Averaged</span>
+          <div class="handle" role="slider" tabindex="0" aria-label="Compare one jittered frame with the averaged reflections" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50"></div>
+        </div>
+        <p class="credit">Day 4, the reflection pass from a single jittered frame and after averaging.</p>
+      </div>
+      <div class="prose">
+        <h3>Jittered, then averaged</h3>
+        <p>A mirror-sharp reflection of a curved band shimmers as it moves. So each frame the reflected ray is jittered within a small cone, half the pixel's footprint plus a little roughness, and the results are averaged over time, reprojected through each vertex's previous position.</p>
+        <p>In motion, history that strays too far from this frame is pulled back and fewer frames are kept; held still, it averages many more, and the reflections settle into soft, glossy gradients.</p>
+      </div>
+    </div>
+    <div class="fig">
+      <div class="fig-head"><h3>How many frames it takes</h3>
+        <div class="controls">
+          <label for="accFrames">Frames <input id="accFrames" type="range" min="1" max="64" step="1" value="40"><output id="accFramesOut" for="accFrames">40</output></label>
           <button id="accMove" type="button" class="ghost" aria-pressed="false">Still: up to 64</button>
         </div>
       </div>
-      <canvas id="accCanvas" aria-label="Two pixelated panels of a reflected stripe pattern: a single noisy jittered frame on the left, and the smooth average of several frames on the right."></canvas>
-      <div class="readout"><span>left <b>frame <span id="accLeft">12</span> alone</b></span><span>right <b>average, newest frame weighted 1/<span id="accN">12</span></b></span></div>
-      <p class="fig-cap">Illustrative: a made-up reflection of curved stripes, with the jitter cone growing to the right. Each cell is one pixel, jittered with the shader's noise and R2 step, and accumulated with the resolve pass's running average, <code>mix(history, current, 1/n)</code> with n capped.</p>
+      <canvas id="accCanvas" aria-label="Two pixelated panels of a reflected stripe pattern: a single noisy jittered frame, and the smooth average of several frames."></canvas>
+      <div class="readout"><span>one frame <b>frame <span id="accLeft">12</span> alone</b></span><span>average <b>newest frame weighted 1/<span id="accN">12</span></b></span></div>
+      <p class="fig-cap">Illustrative: a made-up reflection of curved stripes, with the jitter cone growing to the right. Each cell is one pixel, jittered with the shader's noise and R2 step, and accumulated with the resolve pass's running average, <code>mix(history, current, 1/n)</code> with n capped: 64 still, 16 in motion. The real pass also pulls moving history back toward this frame's neighbourhood, which this figure leaves out.</p>
     </div>
     <div class="facts">
-      <div class="fact warn"><b>No NaNs on Metal</b><span>On Metal, fast-math <code>cos</code> can overshoot −1 slightly, which would take the film's <code>0.5 + 0.5·cos</code> below zero and <code>pow</code> of a negative base to NaN, spread by the blurs into magenta squares. So the film is clamped where it is made, <code>pow</code> gets <code>max(…, 1e-7)</code>, and the history tests for non-finite values on the float bits, which fast-math can't optimise away the way it can <code>isnan</code>.</span></div>
-      <div class="fact"><b>Where it runs</b><span>The trace and resolve run inside the pipeline's colour pass, just before the bands draw, so they see this frame's prepass depth and camera, lens and sample jitter included.</span></div>
-      <div class="fact"><b>Glass uses it too</b><span>The glass finish marches the same volume along the refracted ray to measure how far it travels through the bands behind, so overlaps absorb more colour. Its dark rims come from the facing angle instead: near the silhouette the body fades to 0.12 of its brightness.</span></div>
-      <div class="fact"><b>Front pixels only</b><span>Hidden fragments skip the exact normal and the trace. Each pixel compares its depth to the prepass depth first.</span></div>
+      <div class="fact warn"><b>No NaNs on Metal</b><span>On Metal, fast-math <code>cos</code> can overshoot −1, which takes the film below zero and <code>pow</code> of a negative base to NaN, spread by the blurs into magenta squares. The film is clamped where it is made, and the history tests for non-finite values on the float bits, which fast-math can't optimise away the way it can <code>isnan</code>.</span></div>
+      <div class="fact"><b>Glass uses it too</b><span>The glass finish marches the same volume along the refracted ray to measure how far it travels through the bands behind.</span></div>
+      <div class="fact"><b>Front pixels only</b><span>Hidden fragments skip the exact normal and the trace: each pixel checks its depth against the prepass first.</span></div>
     </div>
   </section>
 
-  <!-- 8. Thin film -->
   <section>
     <div class="col prose">
-      <div class="eyebrow">The colour · <b>tangle.js</b> · <b>main.js</b></div>
+      <div class="eyebrow">The colour · <b>4/tangle.js</b> · <b>4/main.js</b></div>
       <h2>Colour from a film a few hundred nanometres thick</h2>
-      <p>The colours are thin-film interference, as on a soap bubble or anodised titanium. Light reflected from the top and the bottom of a thin layer travels different distances, and wavelengths whose path difference is a whole number of waves reinforce while the others cancel. The shader evaluates that at three wavelengths, one per channel, with the refracted angle from Snell's law.</p>
+      <p>The colours are thin-film interference, as on a soap bubble or anodised titanium. Light reflected from the top and the bottom of a thin layer travels different distances; wavelengths whose path difference is a whole number of waves reinforce, and the others cancel. The shader evaluates that at three wavelengths, one per channel, with the refracted angle from Snell's law.</p>
+      <p>The film is dense, like titanium oxide, so the colour barely swings with viewing angle; most of it comes from thickness. The thickness drifts over the surface as slow sine waves, so the colours swim, and each palette picks a window of thickness: purple-cyan around 300&nbsp;nm, gold-green around 220&nbsp;nm, pink-orange around 115&nbsp;nm. The film is raised to a power and scaled to sharpen its hues. Purple-cyan, the default, also shifts its green and blue wavelengths and leans the thickness with the way the surface faces, so faces, folds and rims take different hues.</p>
     </div>
-    <div class="formula"><span class="c">// thinFilm(d, ndv), per channel at wavelength λ</span><br>cosθt = √(1 − (1 − ndv²) / n²) &nbsp; <span class="c">n = 2.0</span><br>phase = 2π · 2·n·d·cosθt / λ + π<br>R = ½ + ½·cos(phase), clamped to 0…1</div>
-    <div class="col prose">
-      <p>The film's index is 2.0, a dense film like titanium oxide. From face-on to grazing, cos θt only falls from 1 to about 0.87, so the colours don't swing far with viewing angle, and most of the variation comes from thickness. The thickness drifts over the surface as three slow sine waves, so the colours swim like oil on water. In the purple-cyan palette it also follows the surface's facing, so each band's faces, folds and rims take different hues.</p>
-      <p>A palette is a window of thickness. Purple-cyan runs from 278 to 326 nm, evaluated at 650, 520 and 470 nm and raised to the power 2.4 to deepen the hues. Gold-green runs from 203 to 238 nm and pink-orange from 95 to 135 nm, both at 650, 532 and 450 nm.</p>
+    <div class="formula"><span class="c">// thinFilm(d, ndv), per channel at wavelength λ</span><br>cosθt = √(1 − (1 − ndv²) / n²) &nbsp; <span class="c">n = 2.0</span><br>phase = 2π · 2·n·d·cosθt / λ + π<br>R = ½ + ½·cos(phase)</div>
+    <div class="pair">
+      <div class="media" data-swap>
+        <div class="seg" role="group" aria-label="Palette">
+          <button type="button" aria-pressed="true" data-cap="Purple-cyan: the thickest film, leaning with the way the surface faces, so faces, folds and rims take different hues.">Purple-cyan</button>
+          <button type="button" aria-pressed="false" data-cap="Gold-green: a thinner film.">Gold-green</button>
+          <button type="button" aria-pressed="false" data-cap="Pink-orange: the thinnest film.">Pink-orange</button>
+        </div>
+        <div class="stack">
+          <img class="on" src="explainer/palette-purple-cyan.jpg" width="900" height="900" loading="lazy" alt="Holographic chrome in the purple-cyan palette.">
+          <img src="explainer/palette-gold-green.jpg" width="900" height="900" loading="lazy" alt="Holographic chrome in the gold-green palette.">
+          <img src="explainer/palette-pink-orange.jpg" width="900" height="900" loading="lazy" alt="Holographic chrome in the pink-orange palette.">
+        </div>
+        <p class="fig-cap" data-cap aria-live="polite"></p>
+        <p class="credit">Day 4, holographic chrome, its palette swapped.</p>
+      </div>
+      <div class="prose">
+        <h3>Three finishes, one film</h3>
+        <p><strong>Holographic</strong> chrome multiplies its reflection by the film; in purple-cyan it fades to plain silver in the brightest highlights and toward the rim, as holographic foil does. <strong>Pearl</strong> is a pale body under an iridescent coat: the film tints the body a little and its sheen a lot. <strong>Glass</strong> refracts the backdrop like a thick lens and absorbs colour along its path through the bands, each palette absorbing the colours opposite its hue, so overlaps deepen toward it.</p>
+        <p>Palette changes ease the film's settings over about a second. Finish changes cross-fade the two finishes on colour squashed by <code>c / (1 + c)</code> and expanded back, so a bright finish doesn't swamp a dark one mid-fade.</p>
+      </div>
     </div>
     <div class="fig">
       <div class="fig-head"><h3>Interference colour by thickness and angle</h3>
@@ -374,41 +520,20 @@ footer { font: 400 13px/1.6 var(--mono); color: var(--muted); border-top: 1px so
       <div class="scroll"><canvas id="filmCanvas" aria-label="A colour map of thin-film reflectance across thickness 0 to 400 nanometres and viewing angle 0 to 80 degrees, with each palette's thickness window marked below."></canvas></div>
       <p class="fig-cap">Computed with the shader's <code>thinFilm()</code>. The map uses the chosen palette's wavelengths and power; the strips below show every palette at the chosen angle, its window in full strength. Shown as linear reflectance with a display gamma, before the palette's gain and any lighting.</p>
     </div>
-    <div class="scroll">
-      <table>
-        <thead><tr><th>Palette</th><th>Film</th><th>λ (R, G, B)</th><th>Power, gain</th><th>Glass absorbs</th></tr></thead>
-        <tbody>
-          <tr><td>purple-cyan</td><td>278–326 nm</td><td>650, 520, 470</td><td>2.4, 3</td><td>0.9, <b>1.6</b>, 0.25</td></tr>
-          <tr><td>gold-green</td><td>203–238 nm</td><td>650, 532, 450</td><td>1, 1.6</td><td>0.2, 0.5, <b>1.8</b></td></tr>
-          <tr><td>pink-orange</td><td>95–135 nm</td><td>650, 532, 450</td><td>1, 1.6</td><td>0.2, <b>1.4</b>, 1.0</td></tr>
-        </tbody>
-      </table>
-    </div>
-    <div class="col prose">
-      <p>The finishes use the film in different ways. <strong>Holographic</strong> chrome multiplies the reflection by it. In purple-cyan the film also washes out to silver where the reflection is bright and toward grazing angles; the other palettes keep their colour everywhere. With the bright baked studio, purple-cyan's gain is dimmed to 0.4 of its value, since that studio washes saturated chrome out to pastel. <strong>Pearl</strong> is a pale body lit by the pipeline under an iridescent coat: the film tints the body a little and its sheen a lot. <strong>Glass</strong> refracts the backdrop at an index of 1.45, bent like a thick lens, and absorbs colour along the path the ray travels through the bands, <code>exp(−absorption · 1.6 · path)</code>. Each palette absorbs the colours opposite its hue, so overlaps deepen toward it.</p>
-      <p>Finish and palette changes cross-fade over 1.2 s, mixed in a compressed <code>c / (1 + c)</code> range so a bright finish doesn't swamp a dark one mid-fade. The other finishes compile in the background at startup, so switching never stalls.</p>
-    </div>
   </section>
 
-  <!-- 9. Studio and lens -->
   <section>
     <div class="col prose">
-      <div class="eyebrow">The studio · <b>main.js</b> · <b>modules/pipeline</b></div>
+      <div class="eyebrow">The studio · <b>4/backdrop.js</b> · <b>4/reflections.js</b> · <b>4/main.js</b></div>
       <h2>Studio and lens</h2>
-      <p>The coil floats in a grey cyc, <code>#dcdad6</code>, above a floor at y = −1.7, lit by the shared pipeline's studio: a key at intensity 30 from the upper left, with fill, floor and wall bounce. Shadows are PCSS, denoised in screen space. The floor and the pearl finish get ambient occlusion and one bounce of indirect light. The frame ends with bloom at 0.03, a 0.15 vignette, a little grain and AgX at an exposure of 1.5. Chrome and glass are drawn entirely as emissive colour, so their colour pass skips the pipeline's lighting. Reflections can show the baked studio or a photographed one, Studio Small 03, turned so its brightest light sits at the key's azimuth and scaled to the studio's brightness.</p>
-      <p>Depth of field focuses on the near side of the coil, 0.45 in front of the orbit target. While anything moves, each frame gets the pipeline's tiled half-resolution gather. Once the camera, the scene and the time hold still, frames rendered from points across the lens are averaged instead, up to 24, which gives the exact blur with correct occlusion. Section, finish, palette, iridescence and merge changes restart the average.</p>
+      <p>The coil floats in a grey cyc, a floor sweeping up into a round wall, lit by the shared pipeline's studio, with soft shadows on the floor and AgX tone mapping. Chrome and glass shade themselves, skipping the pipeline's lighting; their reflections show the baked studio or a photographed one, turned so its brightest light sits where the key does. Depth of field focuses on the near side of the coil, and once nothing moves, frames rendered from across the lens are averaged into the exact blur.</p>
     </div>
     <figure class="still">
-      <img src="explainer/wide.jpg" width="1200" height="630" alt="The coil in a wide frame, its far side softly out of focus." loading="lazy" decoding="async">
-      <figcaption>The share card: the near side in focus, the far bands blurred by the lens.</figcaption>
+      <img src="explainer/wide.jpg" width="1200" height="630" alt="The coil in a wide frame, in the grey studio." loading="lazy" decoding="async">
+      <figcaption>The share card.</figcaption>
     </figure>
-    <div class="facts">
-      <div class="fact"><b>Paused, but alive</b><span>Section morphs and finish fades run on wall-clock time, so they play out while the coil is paused. Pausing also restarts the Auto change countdown.</span></div>
-      <div class="fact"><b>Never under the floor</b><span>The orbit's lowest tilt depends on the camera distance, so the camera can't sink below the floor, and the camera is kept inside the cyc.</span></div>
-    </div>
   </section>
 
-  <!-- Controls -->
   <section>
     <div class="col prose">
       <div class="eyebrow">Using it</div>
@@ -416,27 +541,26 @@ footer { font: 400 13px/1.6 var(--mono); color: var(--muted); border-top: 1px so
     </div>
     <ul class="keys col">
       <li><b>Drag</b> orbits; pinch or scroll zooms.</li>
-      <li><b>Finish</b>: holographic, pearl or glass.</li>
-      <li><b>Palette</b>: purple-cyan, gold-green or pink-orange.</li>
-      <li><b>Iridescence</b>: strength of the thin film.</li>
+      <li><b>Finish</b>: holographic, pearl or glass. <b>Palette</b>: purple-cyan, gold-green or pink-orange. <b>Iridescence</b>: strength of the film.</li>
       <li><b>Bands</b>: 2 to 5. <b>Merge</b>: how softly neighbours blend.</li>
       <li><b>Section</b>: squircle, pinched, fluted or lens, with <b>Section amount</b>.</li>
       <li><b>Motion</b>: how fast the coil writhes.</li>
-      <li><b>Auto change</b> (on by default): a new knot every 10 s without input (<b>Change every</b>, 5–60 s), counted once the last re-tie has finished morphing.</li>
-      <li><b>Reflections</b>: the baked studio or the studio HDR.</li>
-      <li><b>Depth of field</b>: the blur, 0 to 0.03.</li>
+      <li><b>Auto change</b>: a new knot and look every 10&nbsp;s without input (<b>Change every</b>, <span class="nw">5–60&nbsp;s</span>), counted once the last re-tie has settled.</li>
+      <li><b>Reflections</b>: the baked studio or the studio HDR. <b>Depth of field</b>: the blur.</li>
       <li><b>T</b> or <b>Re-tie</b> ties a new knot; <b>R</b> randomises.</li>
       <li><b>Space</b> pauses, <b>F</b> toggles fullscreen, <b>Tab</b> hides the panel, <b>P</b> saves a screenshot (<b>Shift+P</b> at 2×).</li>
     </ul>
+    <div class="col prose">
+      <p>Phones get a lighter tier: a coarser mesh and half the reflection steps.</p>
+    </div>
   </section>
 
   <footer class="col">
-    <div class="meta">
-        <span><b>three.js</b> r187</span><span>WebGL2</span><span>desktop and phones</span><span>made in <b>Claude Code</b> with Opus 5.5</span>
-      </div>
-    Day 4 of <a href="../">Codevember 2026</a> by Jaume Sanchez Elias. See it live at <a href="https://spite.github.io/codevember-2026/4/">spite.github.io/codevember-2026/4</a>; the source is in <a href="https://github.com/spite/codevember-2026/tree/main/4">4/ of the codevember-2026 repository</a>. Rendered with the repo's shared photographic pipeline, described in the <a href="../modules/pipeline/explainer.html">rendering pipeline explainer</a>. The reflection HDR is Studio Small 03 from Poly Haven (CC0).
+    <div class="meta"><span><b>three.js</b> r187</span><span>a mesh on a distance field</span><span>desktop and phones</span><span>made in <b>Claude Code</b> with Opus 5.5</span></div>
+    Day 4 of <a href="../">Codevember 2026</a> by Jaume Sanchez Elias. Source in <span class="mono">4/</span> of the <a href="https://github.com/spite/codevember-2026/tree/main/4">codevember-2026 repository</a>; how it is lit and rendered is in the <a href="../modules/pipeline/explainer.html">pipeline explainer</a>. The reflection HDR is Studio Small 03 from Poly Haven (CC0).
   </footer>
 </main>
+
 
 <script>
 (() => {
@@ -506,8 +630,11 @@ footer { font: 400 13px/1.6 var(--mono); color: var(--muted); border-top: 1px so
   };
 
   // A distance field shaded into the canvas: contours every `spacing`, the zero line bold.
+  // While a slider drags, fields draw at low resolution, then once at full resolution after it settles.
+  let drafting = false;
+  const draft = (fn) => { let t = 0; return () => { drafting = true; fn(); drafting = false; clearTimeout(t); t = setTimeout(fn, 160); }; };
   function drawField(ctx, w, h, dpr, toWorld, f, o) {
-    const rf = Math.min(dpr, 1.5);
+    const rf = drafting ? 0.5 : Math.min(dpr, 1.5);
     const pw = Math.max(1, Math.round(w * rf)), ph = Math.max(1, Math.round(h * rf));
     const off = document.createElement("canvas");
     off.width = pw; off.height = ph;
@@ -535,6 +662,83 @@ footer { font: 400 13px/1.6 var(--mono); color: var(--muted); border-top: 1px so
     octx.putImageData(img, 0, 0);
     ctx.imageSmoothingEnabled = true;
     ctx.drawImage(off, 0, 0, w, h);
+  }
+
+  /* ---------- Stacked and compared renders: no lightbox, they take their own clicks ---------- */
+  const unzoom = () => {
+    for (const img of document.querySelectorAll(".stack img, .cmp img")) {
+      img.classList.remove("zoomable"); img.removeAttribute("tabindex"); img.removeAttribute("role"); img.removeAttribute("title");
+    }
+  };
+  for (const box of document.querySelectorAll(".stack, .cmp")) box.addEventListener("click", (e) => e.stopPropagation(), true);
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", unzoom); else unzoom();
+
+  /* ---------- Segmented image sets ---------- */
+  for (const box of document.querySelectorAll("[data-swap]")) {
+    const btns = [...box.querySelectorAll(".seg button")], stacks = [...box.querySelectorAll(".stack")], cap = box.querySelector("[data-cap]:not(button)");
+    const pick = (i) => {
+      btns.forEach((b, j) => b.setAttribute("aria-pressed", String(i === j)));
+      for (const st of stacks) [...st.children].forEach((im, j) => im.classList.toggle("on", i === j));
+      cap.textContent = btns[i].dataset.cap;
+    };
+    btns.forEach((b, i) => b.addEventListener("click", () => pick(i)));
+    box.pick = pick;
+    pick(Math.max(0, btns.findIndex((b) => b.getAttribute("aria-pressed") === "true")));
+  }
+
+  /* ---------- Drag to compare ---------- */
+  for (const box of document.querySelectorAll(".cmp")) {
+    const handle = box.querySelector(".handle"), l = box.querySelector(".tag.l").textContent, r = box.querySelector(".tag.r").textContent;
+    handle.setAttribute("aria-valuemin", "0"); handle.setAttribute("aria-valuemax", "100");
+    const set = (p) => {
+      p = Math.max(0, Math.min(100, p));
+      box.style.setProperty("--pos", p + "%");
+      handle.setAttribute("aria-valuenow", String(Math.round(p)));
+      handle.setAttribute("aria-valuetext", `${Math.round(p)} % ${l}, ${Math.round(100 - p)} % ${r}`);
+    };
+    const fromEvent = (e) => { const b = box.getBoundingClientRect(); set(((e.clientX - b.left) / b.width) * 100); };
+    let drag = null;
+    box.addEventListener("pointerdown", (e) => {
+      if (e.button > 0) return;
+      drag = { id: e.pointerId, x: e.clientX, y: e.clientY, live: e.pointerType === "mouse" };
+      if (drag.live) { box.setPointerCapture(e.pointerId); fromEvent(e); e.preventDefault(); }
+    });
+    box.addEventListener("pointermove", (e) => {
+      if (!drag || e.pointerId !== drag.id) return;
+      // On touch, a mostly horizontal move takes over; vertical ones keep scrolling the page.
+      if (!drag.live && Math.abs(e.clientX - drag.x) > 6 && Math.abs(e.clientX - drag.x) > Math.abs(e.clientY - drag.y)) { drag.live = true; box.setPointerCapture(e.pointerId); }
+      if (drag.live) fromEvent(e);
+    });
+    const end = (e) => { if (drag && e.pointerId === drag.id) { if (!drag.live && e.type === "pointerup") fromEvent(e); drag = null; } };
+    box.addEventListener("pointerup", end); box.addEventListener("pointercancel", end);
+    handle.addEventListener("keydown", (e) => {
+      const p = +handle.getAttribute("aria-valuenow"), step = e.shiftKey ? 10 : 2;
+      const k = { ArrowLeft: p - step, ArrowDown: p - step, ArrowRight: p + step, ArrowUp: p + step, PageDown: p - 20, PageUp: p + 20, Home: 0, End: 100 }[e.key];
+      if (k !== undefined) { set(k); e.preventDefault(); }
+    });
+    set(parseFloat(box.style.getPropertyValue("--pos")) || 50);
+  }
+
+  /* ---------- Re-tie strip ---------- */
+  {
+    const steps = [...document.querySelectorAll("#retieStep button")], imgs = [...document.querySelectorAll("#retieStrip .stack img")];
+    const cap = document.getElementById("retieCap"), play = document.getElementById("retieStripPlay");
+    const CAPS = ["Start: a coil that goes twice around the hole.", "20\u00a0%: matched and spun, the bands start to slide.", "40\u00a0%: the bands crowd and narrow where the blended centreline bends tightly.", "60\u00a0%: the extra turn grows out of a small loop.", "80\u00a0%: nearly there; the new turn has opened up.", "Done: three turns around the hole; from here it writhes on its own again."];
+    let at = Math.max(0, steps.findIndex((b) => b.getAttribute("aria-pressed") === "true")), timer = 0;
+    const show = () => {
+      steps.forEach((b, i) => b.setAttribute("aria-pressed", String(i === at)));
+      imgs.forEach((im, i) => im.classList.toggle("on", i === at));
+      cap.textContent = CAPS[at];
+    };
+    const stop = () => { clearInterval(timer); timer = 0; play.textContent = "Play"; play.setAttribute("aria-pressed", "false"); };
+    steps.forEach((b, i) => b.addEventListener("click", () => { stop(); at = i; show(); }));
+    play.addEventListener("click", () => {
+      if (timer) return stop();
+      play.textContent = "Stop"; play.setAttribute("aria-pressed", "true");
+      at = 0; show();
+      let k = 0; timer = setInterval(() => { k = (k + 1) % 8; if (k > 5) return; at = k; show(); }, 700);
+    });
+    show();
   }
 
   /* ---------- Coil: knots.js path, frame and waves ---------- */
@@ -643,6 +847,9 @@ footer { font: 400 13px/1.6 var(--mono); color: var(--muted); border-top: 1px so
     const data = new Float64Array(SAMPLES * MAXT * 8);
     const quads = [];
     const build = () => {
+      // The sketch only draws (1,1), (2,1), (3,1) and (3,2).
+      ins[1].disabled = +ins[0].value !== 3;
+      if (ins[1].disabled) ins[1].value = 1;
       ins.forEach((i) => ($(i.id + "Out").textContent = i.value));
       coil = makeCoil(+ins[0].value, +ins[1].value, +ins[2].value, +ins[3].value, 4);
     };
@@ -699,7 +906,7 @@ footer { font: 400 13px/1.6 var(--mono); color: var(--muted); border-top: 1px so
     build();
     const go = fitCanvas(c, (w) => (w < 560 ? 0.95 : 0.62), draw);
     ins.forEach((i) => i.addEventListener("input", () => { build(); go(); }));
-    const label = () => (play.textContent = playing ? "Pause" : "Play");
+    const label = () => { play.textContent = playing ? "Pause" : "Play"; play.setAttribute("aria-pressed", String(playing)); };
     label();
     play.addEventListener("click", () => { playing = !playing; label(); });
     animate(c, () => playing, (dt) => { s += dt; spin += dt * 0.12; go(); });
@@ -801,14 +1008,14 @@ footer { font: 400 13px/1.6 var(--mono); color: var(--muted); border-top: 1px so
       }
       ctx.fillStyle = css("--muted");
       ctx.font = font(12);
-      ctx.fillText("half-width a = 3b", 6, 16);
-      ctx.fillText("half-thickness b", 6, 32);
-      ctx.fillText(`corner radius ${SD.CORNER}b`, 6, 48);
+      ctx.lineWidth = 4; ctx.lineJoin = "round"; ctx.strokeStyle = css("--panel");
+      for (const [t, y] of [["half-width a = 3b", 16], ["half-thickness b", 32], [`corner radius ${SD.CORNER}b`, 48]]) { ctx.strokeText(t, 6, y); ctx.fillText(t, 6, y); }
     };
     const go = fitCanvas(c, (w) => (w < 560 ? 0.62 : 0.42), draw);
-    const upd = () => { out.textContent = (+amt.value).toFixed(2); go(); };
+    const upd = () => { out.textContent = (+amt.value).toFixed(2); amt.disabled = shape.value === "0"; go(); };
     shape.addEventListener("change", upd);
-    amt.addEventListener("input", upd);
+    amt.addEventListener("input", draft(upd));
+    amt.disabled = shape.value === "0";
   }
 
   /* ---------- Merge: the bake's smin ---------- */
@@ -852,7 +1059,7 @@ footer { font: 400 13px/1.6 var(--mono); color: var(--muted); border-top: 1px so
     };
     $("mergeGap").textContent = gap.toFixed(3);
     const go = fitCanvas(c, (w) => (w < 560 ? 0.75 : 0.5), draw);
-    sl.addEventListener("input", () => { out.textContent = (+sl.value).toFixed(3); go(); });
+    sl.addEventListener("input", draft(() => { out.textContent = (+sl.value).toFixed(3); go(); }));
   }
 
   /* ---------- Newton projection: swell() and the capsule reach ---------- */
@@ -923,7 +1130,7 @@ footer { font: 400 13px/1.6 var(--mono); color: var(--muted); border-top: 1px so
     const go = fitCanvas(c, (w) => (w < 560 ? 0.7 : 0.5), draw);
     const label = () => (btn.textContent = iters === 0 ? "Step: start" : `Step ${iters} of 3`);
     btn.addEventListener("click", () => { iters = (iters + 1) % 4; label(); go(); });
-    sl.addEventListener("input", () => { out.textContent = (+sl.value).toFixed(3); go(); });
+    sl.addEventListener("input", draft(() => { out.textContent = (+sl.value).toFixed(3); go(); }));
     label();
   }
 
@@ -1147,8 +1354,9 @@ footer { font: 400 13px/1.6 var(--mono); color: var(--muted); border-top: 1px so
       ctx.strokeStyle = css("--ink"); ctx.lineWidth = 1.2;
       ctx.beginPath(); ctx.moveTo(cx - 6, cy); ctx.lineTo(cx + 6, cy); ctx.moveTo(cx, cy - 6); ctx.lineTo(cx, cy + 6); ctx.stroke();
       ctx.fillStyle = css("--muted"); ctx.font = font(12);
-      ctx.fillText(matched ? "matched: angle map + blended directions" : "naive: sample j to sample j, positions blended", 4, h - 8);
-      ctx.fillText("hole axis", cx + 9, cy - 8);
+      ctx.fillText(matched ? "matched: angle map + blended directions" : "naive: j to j, positions blended", 4, h - 8);
+      ctx.save(); ctx.lineWidth = 4; ctx.lineJoin = "round"; ctx.strokeStyle = css("--panel"); ctx.textAlign = "right";
+      ctx.strokeText("hole axis", cx - 9, cy + 16); ctx.fillText("hole axis", cx - 9, cy + 16); ctx.restore();
     };
     const go = fitCanvas(c, (w) => (w < 560 ? 0.95 : 0.6), draw);
     const setU = (u) => { sl.value = u; out.textContent = (+u).toFixed(2); go(); };
@@ -1315,7 +1523,8 @@ footer { font: 400 13px/1.6 var(--mono); color: var(--muted); border-top: 1px so
         for (let i = 0; i < steps; i++) {
           const d = ((i + 0.5) / steps) * MAXD, inside = d >= p.film[0] && d <= p.film[1];
           const col = show(p, d, deg);
-          ctx.fillStyle = `rgba(${col[0] | 0},${col[1] | 0},${col[2] | 0},${inside ? 1 : 0.28})`;
+          const cc = inside ? col : mixc(rgb("--panel"), col, 0.28);
+          ctx.fillStyle = `rgb(${cc[0] | 0},${cc[1] | 0},${cc[2] | 0})`;
           ctx.fillRect(left + (i / steps) * plotW, y, plotW / steps + 0.6, rowH);
         }
         ctx.strokeStyle = ink; ctx.lineWidth = 1.5;
@@ -1330,4 +1539,5 @@ footer { font: 400 13px/1.6 var(--mono); color: var(--muted); border-top: 1px so
 })();
 </script>
 
-</body></html>
+</body>
+</html>

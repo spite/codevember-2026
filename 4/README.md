@@ -44,7 +44,7 @@ Controls:
   the blur; while nothing moves, frames from across the lens are averaged.
 - Re-tie (T) ties a new knot. Space pauses, R randomises.
 
-Phones get a lighter tier: a coarser mesh, a smaller distance volume and fewer
+Phones get a lighter tier: a coarser mesh and fewer
 reflection steps.
 
 The HDR is Studio Small 03 from Poly Haven (CC0).
