@@ -58,8 +58,7 @@ p { margin: 0; }
 .prose { display: flex; flex-direction: column; gap: 16px; }
 .eyebrow { font: 600 12px/1 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
 .eyebrow b { color: var(--accent); font-weight: 600; }
-code, .mono { font-family: var(--mono); font-size: 0.84em; }
-code { background: color-mix(in srgb, var(--ink) 7%, transparent); padding: 0.08em 0.35em; border-radius: 3px; }
+.mono { font-family: var(--mono); font-size: 0.84em; }
 a { color: var(--accent); }
 a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 2px; }
 section { display: flex; flex-direction: column; gap: 24px; }
@@ -103,27 +102,20 @@ button {
 button.ghost { background: transparent; color: var(--ink); box-shadow: inset 0 0 0 1px var(--line); }
 button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .legend { display: flex; flex-wrap: wrap; gap: 6px 18px; font: 400 12.5px/1.2 var(--mono); color: var(--muted); }
-.legend i { display: inline-block; width: 18px; height: 0; border-top: 2px solid currentColor; vertical-align: middle; margin-right: 6px; }
-.legend i.dash { border-top-style: dashed; }
-.legend .dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: currentColor; vertical-align: middle; margin-right: 6px; }
+.legend i { display: inline-block; width: 22px; height: 8px; border-radius: 4px; background: linear-gradient(currentColor, currentColor) center / 14px 2px no-repeat var(--stage); vertical-align: middle; margin-right: 6px; }
+.legend i.dash { background: repeating-linear-gradient(90deg, currentColor 0 3px, transparent 3px 5px) center / 14px 2px no-repeat var(--stage); }
+.legend .dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: currentColor; box-shadow: 0 0 0 3px color-mix(in srgb, #c8243a 45%, var(--stage)); vertical-align: middle; margin: 0 9px 0 3px; }
 .readout { display: flex; flex-wrap: wrap; gap: 6px 22px; font: 400 13px/1.3 var(--mono); color: var(--muted); font-variant-numeric: tabular-nums; }
 .readout b { color: var(--ink); font-weight: 600; }
 .swatch { display: inline-block; width: 26px; height: 12px; border-radius: 2px; vertical-align: -1px; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink) 25%, transparent); }
 .strip-label { font: 400 12px/1.2 var(--mono); color: var(--muted); margin-bottom: -8px; }
 
 /* Table */
-.scroll { overflow-x: auto; }
-table { border-collapse: collapse; width: 100%; font: 400 13.5px/1.35 var(--mono); font-variant-numeric: tabular-nums; }
-th, td { text-align: right; padding: 9px 12px; border-bottom: 1px solid var(--line); white-space: nowrap; }
-th:first-child, td:first-child { text-align: left; }
-td.sub { padding-left: 28px; color: var(--muted); }
-th { font-weight: 600; color: var(--muted); font-size: 12px; letter-spacing: 0.04em; text-transform: uppercase; }
 
 .facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
 .fact { background: var(--panel); border-radius: 4px; padding: 14px 16px; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
 .fact b { font: 700 15px/1.2 var(--display); }
 .fact span { font-size: 14px; line-height: 1.45; color: var(--muted); }
-.fact code { font-size: 12.5px; }
 .formula { font: 400 14px/1.6 var(--mono); background: var(--panel); border-radius: 4px; padding: 14px 16px; overflow-x: auto; white-space: nowrap; }
 .formula .c { color: var(--muted); }
 .keys { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 6px 24px; font-size: 15px; line-height: 1.45; margin: 0; padding: 0; list-style: none; }
@@ -135,9 +127,59 @@ footer { font: 400 13px/1.6 var(--mono); color: var(--muted); border-top: 1px so
   .hero { grid-template-columns: minmax(0, 1fr); padding-top: 28px; gap: 28px; }
   .fig { padding: 16px; }
   main { gap: 56px; }
-  th, td { padding: 8px 7px; font-size: 12.5px; }
-  td.sub { padding-left: 16px; }
 }
+
+/* Renders: segmented sets and drag-to-compare */
+.media { display: flex; flex-direction: column; gap: 10px; min-width: 0; width: 100%; max-width: 560px; }
+.media-head { display: flex; gap: 8px; align-items: center; min-width: 0; }
+.media-head .seg { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; min-width: 0; }
+.media-head .seg button { flex: none; white-space: nowrap; padding-left: 8px; padding-right: 8px; }
+.media-head > button { flex: none; }
+.seg { display: inline-flex; flex-wrap: wrap; gap: 2px; padding: 2px; border-radius: 4px; background: var(--panel); align-self: flex-start; }
+.fig .seg { background: var(--bg); }
+.seg button { background: transparent; color: var(--muted); font-weight: 400; padding: 7px 11px; }
+.seg button[aria-pressed="true"] { background: var(--ink); color: var(--bg); font-weight: 600; }
+button.ghost { background: transparent; color: var(--ink); box-shadow: inset 0 0 0 1px var(--line); }
+.stack { position: relative; border-radius: 2px; overflow: hidden; }
+.stack img { display: block; width: 100%; height: auto; }
+.stack img + img { position: absolute; inset: 0; }
+.stack img:not(.on) { opacity: 0; visibility: hidden; }
+.cmp { position: relative; border-radius: 2px; overflow: hidden; touch-action: pan-y; user-select: none; -webkit-user-select: none; cursor: ew-resize; --pos: 50%; }
+.cmp img { display: block; width: 100%; height: auto; pointer-events: none; -webkit-user-drag: none; }
+.cmp .before { position: absolute; inset: 0; clip-path: inset(0 calc(100% - var(--pos)) 0 0); }
+.cmp .handle { position: absolute; top: 0; bottom: 0; left: var(--pos); width: 2px; margin-left: -1px; background: #fff; box-shadow: 0 0 0 1px rgb(0 0 0 / 0.25); }
+.cmp:has(.handle:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
+.cmp .handle::after { content: ""; position: absolute; top: 50%; left: 50%; width: 30px; height: 30px; margin: -15px 0 0 -15px; border-radius: 50%; background: #fff; box-shadow: 0 1px 4px rgb(0 0 0 / 0.35); }
+.cmp .handle::before { content: "◂ ▸"; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); z-index: 1; font: 600 11px/1 var(--mono); color: #222; white-space: nowrap; }
+.cmp .tag { position: absolute; top: 10px; font: 600 11px/1 var(--mono); letter-spacing: 0.06em; text-transform: uppercase; color: #fff; background: rgb(0 0 0 / 0.45); padding: 5px 7px; border-radius: 2px; pointer-events: none; }
+.cmp .tag.l { left: 10px; }
+.cmp .tag.r { right: 10px; }
+
+figcaption, .credit { font: 400 12px/1.4 var(--mono); color: var(--muted); margin-top: 8px; }
+.pair { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 32px; align-items: center; }
+.pair > .prose, .pair > .fig { min-width: 0; }
+.seg.seg-wide { flex-wrap: wrap; overflow: visible; }
+.stack::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink) 10%, transparent); pointer-events: none; }
+@media (max-width: 760px) {
+  .pair { grid-template-columns: minmax(0, 1fr); }
+  .seg button { min-height: 40px; padding: 10px 12px; }
+  .media-head > button { min-height: 40px; }
+}
+@media (max-width: 540px) {
+  .media-head { flex-wrap: wrap; }
+  .media-head .seg { width: 100%; }
+  #changeStrip .media-head { flex-wrap: nowrap; }
+  #changeStrip .media-head .seg { width: auto; }
+}
+@media (max-width: 420px) {
+  .seg:not(.seg-wide) { flex-wrap: nowrap; max-width: 100%; overflow-x: auto; scrollbar-width: none; }
+  .seg button { flex: none; white-space: nowrap; padding: 10px 9px; }
+}
+.nw { white-space: nowrap; }
+.fig-cap { text-wrap: pretty; }
+code { white-space: nowrap; }
+.pads { display: flex; flex-wrap: wrap; gap: 8px; }
+.pads button.busy { opacity: 0.6; }
 </style>
 </head>
 <body>
@@ -146,7 +188,7 @@ footer { font: 400 13px/1.6 var(--mono); color: var(--muted); border-top: 1px so
     <div class="hero-text">
       <div class="eyebrow"><a href="../">Codevember 2026</a> · <b>Day 9</b> · Membrane</div>
       <h1>How Membrane <span class="holo">squeezes</span></h1>
-      <p class="lede">Soft jelly bodies packed into a thin glass shell. Turn the shell and they tumble, slide and squeeze against each other and the walls. Here is how a body keeps its volume but not its shape, how the walls drag it along as they turn, and how jelly is drawn without ever being drawn.</p>
+      <p class="lede">Soft jelly bodies packed into a thin glass shell. Turn the shell and they tumble, slide and squeeze against each other and the walls.</p>
       <a class="live" href="./">See it live <svg viewBox="0 0 12 12" width="11" height="11" aria-hidden="true"><path d="M3 1.8v8.4c0 .5.5.8.9.5l6.6-4.2a.6.6 0 0 0 0-1L3.9 1.3c-.4-.3-.9 0-.9.5z" fill="currentColor"/></svg></a>
     </div>
     <figure>
@@ -155,106 +197,123 @@ footer { font: 400 13px/1.6 var(--mono); color: var(--muted); border-top: 1px so
     </figure>
   </header>
 
-  <!-- 1. The idea -->
   <section>
     <div class="col prose">
       <div class="eyebrow">The idea</div>
       <h2>Jelly in a glass box</h2>
-      <p>Day 9 is shot like cast resin on a pale floor: a frosted block with deep colour inside, sharp where it meets the surface and dissolving into a soft glow further in. The prompt was Membrane, so what is inside is soft: a dozen jelly bodies, each with a skin, packed into a hollow shell that you can pick up and turn.</p>
-      <p>Turn it and the bodies tumble and slide, flatten against the walls and bulge into the gaps between each other, and settle again under their own weight. Beads, dice, rings or a single dark core float inside each body and push its skin around from within. The shell is a rounded cube, slab, tower, sphere, capsule, torus, T, L, cross or peanut; the bodies are balls, cushions, pills and five-lobed gumdrops.</p>
-      <p>Two halves make it work: a soft-body solver that runs in a worker, and a renderer that lays the jelly over the frame as a volume, in the <a href="../modules/pipeline/explainer.html">shared pipeline</a>'s composite hook rather than as its meshes, then sphere-traces the glass from the same distance field the physics collides with.</p>
+      <p>Day 9 is shot like cast resin on a pale floor: a frosted block with deep colour inside, sharp where it touches the glass and dissolving into a soft glow further in. The prompt was Membrane, so each jelly body is a thin skin held round by the pressure inside it, a dozen of them packed into a hollow glass shell you can pick up and turn.</p>
+      <p>Two halves make it work: a soft-body solver that runs in a worker, and a renderer that lays the jelly over the frame as a volume, in the <a href="../modules/pipeline/explainer.html">shared pipeline</a>'s composite pass, then traces the glass from the same distance field the physics collides with.</p>
+    </div>
+    <div class="pair">
+      <div class="media" data-swap>
+        <div class="seg seg-wide" role="group" aria-label="Look">
+          <button type="button" aria-pressed="true" data-cap="Ruby, the default: deep reds; where a body's dark core sits near the front, it goes nearly grey-black.">Ruby</button>
+          <button type="button" aria-pressed="false" data-cap="Blush: pale pinks and lilacs, milky and soft.">Blush</button>
+          <button type="button" aria-pressed="false" data-cap="Mint: milky sea-greens, glowing softly from within.">Mint</button>
+          <button type="button" aria-pressed="false" data-cap="Peach: warm oranges, heavily milked.">Peach</button>
+          <button type="button" aria-pressed="false" data-cap="Pebbles: clear jelly, each body holding a dark stone, like pebbles set in ice.">Pebbles</button>
+          <button type="button" aria-pressed="false" data-cap="Tide: soft blues, with warm amber bodies among them.">Tide</button>
+        </div>
+        <div class="stack">
+          <img class="on" src="explainer/look-ruby.jpg" width="900" height="900" loading="lazy" alt="Jelly bodies in the ruby look, packed in a frosted shell.">
+          <img src="explainer/look-blush.jpg" width="900" height="900" loading="lazy" alt="Jelly bodies in the blush look, packed in a frosted shell.">
+          <img src="explainer/look-mint.jpg" width="900" height="900" loading="lazy" alt="Jelly bodies in the mint look, packed in a frosted shell.">
+          <img src="explainer/look-peach.jpg" width="900" height="900" loading="lazy" alt="Jelly bodies in the peach look, packed in a frosted shell.">
+          <img src="explainer/look-pebbles.jpg" width="900" height="900" loading="lazy" alt="Jelly bodies in the pebbles look, packed in a frosted shell.">
+          <img src="explainer/look-tide.jpg" width="900" height="900" loading="lazy" alt="Jelly bodies in the tide look, packed in a frosted shell.">
+        </div>
+        <p class="fig-cap" data-cap aria-live="polite"></p>
+        <p class="credit">Day 9, six of its seven looks in the cube, each with its own frost, haze and jelly settings.</p>
+      </div>
+      <div class="prose">
+        <h3>What to watch</h3>
+        <p><strong>The squeeze</strong>: bodies flatten against the walls and bulge into the gaps between each other, then settle under their own weight.</p>
+        <p><strong>The frost</strong>: a body pressed against the glass reads sharp; one further in is only a glow.</p>
+        <p><strong>The floaters</strong>: beads, dice, rings or a single core inside each body push its skin around from within, but never through.</p>
+        <p><strong>The shadow</strong>: the key light coloured by the jelly it crossed (greenish under Mint, warm under Peach), softer the further the bodies are from the floor.</p>
+      </div>
     </div>
   </section>
 
-  <!-- 2. Soft bodies -->
   <section>
     <div class="col prose">
-      <div class="eyebrow">Soft bodies · <b>soft.js</b></div>
+      <div class="eyebrow">The bodies · <b>9/soft.js</b> · <b>9/physics.worker.js</b></div>
       <h2>A skin of particles, held round by pressure</h2>
-      <p>Each body is a shell of particles: the vertices of a subdivided icosahedron, scaled so it holds the volume of a unit ball, then pushed into a cushion (a superellipsoid), a pill or a gumdrop. The particles carry no orientation and no springs to a centre; four kinds of constraint hold the shell together, solved position by position (XPBD) many times a frame.</p>
-      <p><b>Edges</b> keep neighbouring particles at their rest distance. <b>Volume</b> is the pressure: the shell's enclosed volume, summed over its triangles, is pushed back to the rest volume along its gradient, so a body squashed one way bulges another. <b>Shape matching</b> finds the rotation that best fits the rest shape onto the particles (the polar decomposition, by Müller's iterative method, warm-started from last substep's rotation) and pulls every particle a little toward it, which keeps a shell from tangling or turning inside out. <b>Bending</b> pulls each particle toward the mean of its neighbours plus its rotated rest offset from that mean, so the skin keeps its local curvature and squashes without creasing.</p>
-      <p>The figure is the same solver in two dimensions: rings of 24 particles, one heavy core in each, in a box you can turn. Drag it round.</p>
+      <p>Each body is a skin of particles, the vertices of a subdivided icosahedron, pushed into a ball, a cushion, a pill or a gumdrop. There are no springs to a centre: four kinds of constraint hold the skin together, solved by moving particle positions directly, in eight short substeps every 1/60&nbsp;s. Edges and volume use XPBD (extended position-based dynamics, below); shape matching and bending pull a share of the way toward a target.</p>
+      <p><b>Edges</b> keep neighbouring particles at their rest distance. <b>Volume</b> is the pressure: the skin's enclosed volume, summed over its triangles, is pushed back to the rest volume, so a body squashed one way bulges another. <b>Shape matching</b> finds the rotation that best fits the rest shape onto the particles and pulls every particle a little toward it, which keeps a skin from tangling or turning inside out. <b>Bending</b> keeps the skin's local curvature, so it squashes without creasing.</p>
+      <p>The figure is the same solver in two dimensions: rings of particles, a heavy core in each, in a box you can turn. Drag it round.</p>
     </div>
     <div class="fig">
       <div class="fig-head"><h3>Five bodies in a turning box</h3>
         <div class="controls">
           <label>Softness <input id="sS" type="range" min="0" max="1" step="0.01" value="0.6"><output id="sSo">0.60</output></label>
-          <label>Skin <input id="sK" type="range" min="0" max="0.3" step="0.01" value="0.12"><output id="sKo">0.12</output></label>
+          <label>Skin thickness <input id="sK" type="range" min="0" max="0.3" step="0.01" value="0.12"><output id="sKo">0.12</output></label>
           <label>Tumble <input id="sT" type="range" min="0" max="4" step="0.05" value="0.8"><output id="sTo">0.80</output></label>
           <label><input id="sP" type="checkbox"> Particles</label>
-          <button id="sNew" type="button" class="ghost">New set</button>
-          <button id="sRun" type="button" class="ghost">Pause</button>
+          <span style="display:flex;gap:8px"><button id="sNew" type="button" class="ghost">New set</button><button id="sRun" type="button" class="ghost">Pause</button></span>
         </div>
       </div>
       <canvas id="softCanvas" class="grab" aria-label="A rounded square box turning slowly, holding five translucent red rings with dark cores. The rings squash against the walls and each other and slide as the box turns; drag to turn it by hand."></canvas>
       <div class="readout" id="sOut"></div>
-      <p class="fig-cap">Particles shows the shell's particles, each with the radius it collides with, and the dashed skin around each core. The 2D rings use an area constraint where the day uses volume. Softness moves the same settings as in the day, together: compliances, shape stiffness, bending and gravity, with constants tuned for 2D.</p>
+      <p class="fig-cap">Particles shows each skin's particles, each with the radius it collides with, and, dashed around each core, how far it stays inside its body's skin (Skin thickness). The 2D rings use an area constraint where the day uses volume. Softness moves the same settings as in the day: compliances (how far each constraint gives), shape stiffness, bending and gravity, with constants tuned for 2D.</p>
     </div>
     <div class="formula">
-      <span class="c">// XPBD: each constraint C(x) = 0 moves its particles along its gradient, over a substep h</span><br>
+      <span class="c">// XPBD, for edges and volume: each constraint C(x) = 0 moves its particles along its gradient, over a substep h</span><br>
       λ = −C / (Σ<sub>i</sub> w<sub>i</sub> |∇<sub>i</sub>C|² + α / h²) &nbsp;&nbsp; Δx<sub>i</sub> = λ w<sub>i</sub> ∇<sub>i</sub>C<br>
       <span class="c">// edge: C = |x<sub>i</sub> − x<sub>j</sub>| − L &nbsp;&nbsp; volume: C = Σ<sub>triangles</sub> x<sub>a</sub> · (x<sub>b</sub> × x<sub>c</sub>) / 6 − V<sub>0</sub></span><br>
-      <span class="c">// shape matching and bending: a fixed share of the way to their goal, converted per substep</span><br>
-      k<sub>substep</sub> = 1 − (1 − k)<sup>1 / substeps</sup>
+      <span class="c">// α: the constraint's compliance, how far it may give (0 = rigid); over h² it gives the same stiffness at any substep count</span>
     </div>
     <div class="facts">
-      <div class="fact"><b>Softness</b><span>One slider drives them all. Soft bodies keep their volume but let go of their shape: less shape matching and bending, more edge compliance, and a little more gravity, so they slump and bulge into the gaps.</span></div>
-      <div class="fact"><b>Shells</b><span>An icosahedron with each face split into 16 triangles: 162 particles on desktop, 92 on phones, and one level fewer for the smallest bodies.</span></div>
-      <div class="fact"><b>Fixed substeps</b><span>Eight substeps per 1/60 s on desktop and five on phones, each of the same length at any frame rate. Time left over carries to the next frame; a slow frame gets at most half again as many, and drops the rest.</span></div>
-      <div class="fact"><b>Crushed bodies firm up</b><span>Each body measures how far it sits from its best-fit rest shape. Past a normal squash, its shape matching stiffens until it recovers, so a body under a heap is never flattened for good.</span></div>
+      <div class="fact"><b>Softness</b><span>One slider sets how far every constraint gives: soft bodies keep their volume but let go of their shape, so they slump and bulge into the gaps.</span></div>
+      <div class="fact"><b>Floaters</b><span>Beads and cores are heavier particles that collide with their own body's skin from a skin's thickness away, so they bulge the jelly from inside and never poke through.</span></div>
+      <div class="fact"><b>Crushed bodies firm up</b><span>A body that sits far from its best-fit rest shape stiffens until it recovers, so one under a heap is never flattened for good.</span></div>
+      <div class="fact"><b>A watchdog</b><span>The solver runs in a worker, one step behind: the page draws the last state it got back while the next is solved. If a hard flick sets a body thrashing, the page firms everything up for a moment, then eases back.</span></div>
     </div>
   </section>
 
-  <!-- 3. Floaters -->
   <section>
     <div class="col prose">
-      <div class="eyebrow">What floats inside · <b>skin</b></div>
-      <h2>Kept a skin's thickness from the surface</h2>
-      <p>The beads, dice, rings and cores are particles too, heavier than the shell's (a core weighs eight, a bead two), and the physics treats each one as a ball. They collide with each other and with their own body's shell particles, but at a larger distance than they touch: their radius, plus the particle's, plus a skin thickness (a fraction of the body's radius). A floater pressing outward moves the shell before it reaches it, so it bulges the jelly from inside and never pokes through.</p>
-      <p>That alone can be beaten by a hard knock, so there is a backstop: each substep, a floater is pulled back inside the body's rest shape, placed by the same best-fit rotation as shape matching and shrunk by the skin. The floaters also shrink to fit the room inside the skin: loosely packed, together filling no more than about a third of it, none wider than most of it. Their meshes, drawn by the pipeline with matte materials, fit inside each ball.</p>
-    </div>
-  </section>
-
-  <!-- 4. Container -->
-  <section>
-    <div class="col prose">
-      <div class="eyebrow">The walls · <b>container.js</b></div>
+      <div class="eyebrow">The walls · <b>9/container.js</b> · <b>9/soft.js</b></div>
       <h2>A field that turns, with friction</h2>
-      <p>The shell is a signed distance field: up to two rounded boxes (which also make the sphere and the capsule) or a torus, joined plainly or with a smooth minimum (the peanut is two balls blended into a waist). The same field is written in JavaScript for the physics and in GLSL for the glass and the floor's shadow, so what you see is exactly what the bodies touch.</p>
-      <p>The volume turns about its centre. Every particle near a wall is carried into the volume's own frame, the field and its gradient are sampled there, and a particle inside the wall is pushed back out along the normal. Then friction, which is what makes turning the shell feel like turning a box of jelly rather than spinning a glass around still contents: the slide along the wall over the substep is measured against the wall's own motion, ω × r. Below a static threshold the slide is undone entirely, so a body resting on a wall goes where the wall goes; above it, only a kinetic share is. Velocity into the wall, again relative to the wall, is removed after the substep.</p>
-      <p>Most particles are nowhere near a wall. A particle that finds itself well inside remembers how far, and skips the field until it could have travelled that far, counting down by its own possible travel plus the wall's at each substep.</p>
+      <p>The shell is a signed distance field: up to two rounded boxes or a torus, joined plainly or with a smooth minimum (the peanut is two balls blended into a waist). The same field is written in JavaScript for the physics and in GLSL for the glass and the floor's shadow, so what you see is exactly what the bodies touch.</p>
+      <p>Friction is what makes turning the shell feel like turning a box of jelly rather than spinning a glass around still contents. A particle inside the wall is pushed back out along the field's gradient, in the shell's own turning frame. Its slide along the wall is then measured against the wall's own motion: if it is less than a share of how far the wall pushed it back (Coulomb's static friction), it is undone entirely, so a body resting on a wall goes where the wall goes; otherwise only part of it is.</p>
     </div>
-    <div class="formula">
-      <span class="c">// slide along the wall this substep, relative to the wall (pen: how far it was pushed back out)</span><br>
-      s = (x − x<sub>prev</sub>) − (ω × r) h, &nbsp; tangential part only<br>
-      |s| &lt; 0.4 · pen &nbsp;→ undo all of it &nbsp;&nbsp;<span class="c">// static</span><br>
-      otherwise &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;→ undo min(1, 0.25 · pen / |s|) of it &nbsp;&nbsp;<span class="c">// kinetic</span>
-    </div>
-    <div class="col prose">
-      <h3>Shells against shells</h3>
-      <p>Bodies collide particle against particle: two shell particles of different bodies can't come closer than the sum of their radii, which are a little over half an edge, so the shells are closed to each other. Candidate pairs are gathered once a frame, not once a substep, from a spatial hash: cells as wide as the largest contact plus a margin for the frame's fastest travel, in a power-of-two table about twice the particle count (so clearing it costs as little as filling it), and each pair of neighbouring cells visited once, from the particle's own cell and the 13 cells ahead of it. The substeps then only resolve that list.</p>
+    <div class="pair">
+      <div class="media" data-swap>
+        <div class="seg seg-wide" role="group" aria-label="Shell">
+          <button type="button" aria-pressed="true" data-cap="A rounded cube, the default.">Cube</button>
+          <button type="button" aria-pressed="false" data-cap="A sphere: one rounded box, rounded all the way.">Sphere</button>
+          <button type="button" aria-pressed="false" data-cap="A torus: the bodies pack round the ring, and its shadow is a ring too.">Torus</button>
+          <button type="button" aria-pressed="false" data-cap="A peanut: two balls blended into a waist with a smooth minimum.">Peanut</button>
+          <button type="button" aria-pressed="false" data-cap="A capsule: one rounded box, stretched.">Capsule</button>
+          <button type="button" aria-pressed="false" data-cap="An L: two rounded boxes joined.">L</button>
+        </div>
+        <div class="stack">
+          <img class="on" src="explainer/shell-cube.jpg" width="900" height="900" loading="lazy" alt="Jelly bodies settled in a cube shell.">
+          <img src="explainer/shell-sphere.jpg" width="900" height="900" loading="lazy" alt="Jelly bodies settled in a sphere shell.">
+          <img src="explainer/shell-torus.jpg" width="900" height="900" loading="lazy" alt="Jelly bodies settled in a torus shell.">
+          <img src="explainer/shell-peanut.jpg" width="900" height="900" loading="lazy" alt="Jelly bodies settled in a peanut shell.">
+          <img src="explainer/shell-capsule.jpg" width="900" height="900" loading="lazy" alt="Jelly bodies settled in a capsule shell.">
+          <img src="explainer/shell-ell.jpg" width="900" height="900" loading="lazy" alt="Jelly bodies settled in an L-shaped shell.">
+        </div>
+        <p class="fig-cap" data-cap aria-live="polite"></p>
+        <p class="credit">Day 9, each shell in the ruby look, settled.</p>
+      </div>
+      <div class="prose">
+        <h3>Skin against skin</h3>
+        <p>Bodies collide particle against particle: two skin particles of different bodies can't come closer than the sum of their radii, which are a little over half an edge, so no gap between neighbouring particles lets another body's skin through.</p>
+        <p>Candidate pairs are gathered once a frame from a spatial hash (a grid of buckets each particle is dropped into), and the substeps only resolve that list. Most particles are nowhere near a wall, so a particle well inside remembers how far, and skips the field until it could have travelled that far.</p>
+      </div>
     </div>
   </section>
 
-  <!-- 5. Worker and watchdog -->
   <section>
     <div class="col prose">
-      <div class="eyebrow">Off the main thread · <b>physics.worker.js</b></div>
-      <h2>One step behind, and a watchdog</h2>
-      <p>The solver runs in a Web Worker. Each frame the page sends the time that has passed, the spin, the panel's physics settings, each body's scale, and any bodies added or removed; the worker steps and sends back the particles and every body's centre and rotation, with the buffers transferred rather than copied. The page draws the last state it received, one step behind. Frames that arrive while the worker is still busy add their time to the next step. Recordings, whose virtual clock a worker can't follow frame by frame, step the same solver on the main thread instead.</p>
-      <p>The page only rebuilds the skins when a new state arrives. Each shell is pushed out by its particle radius along its normals, then smoothed by one level of Loop subdivision, applied as a fixed stencil worked out once per shell (every new vertex is a fixed weighted sum of old ones), so a 162-particle shell becomes a 642-vertex skin with a few multiply-adds per vertex.</p>
-      <p>A soft solver can get restless: a hard flick or a tight squeeze can set a body thrashing or crush it out of shape. The worker reports the fastest particle (relative to the spinning walls) and the most deformed body. When either passes its limit, the page firms everything up for a moment: softness drops to a fifth and damping rises. It eases in over a few frames, holds for half a second after things calm down, and eases back to the panel's softness over about a second. Bodies swelling in move fast on purpose, so only their shape is watched then. The figure above runs the same watchdog; Softness at 1 and a fast drag can trip it.</p>
-    </div>
-  </section>
-
-  <!-- 6. Jelly -->
-  <section>
-    <div class="col prose">
-      <div class="eyebrow">The jelly · <b>render.js</b></div>
+      <div class="eyebrow">The jelly · <b>9/render.js</b></div>
       <h2>Drawing jelly without drawing it</h2>
-      <p>The bodies are never drawn as surfaces by the pipeline. The pipeline renders the floor and the floaters, and hands its lit image and depth to the day's own passes (its composite hook), which lay the jelly over it.</p>
-      <p>Two passes draw the skins. The first keeps the nearest surface: its normal and distance from the eye. The second draws every skin again, both sides, adding into one target: a back face adds its distance from the eye and a front face subtracts it. Along any pixel's ray, each body contributes back minus front, which is the length of jelly that ray crosses, however many bodies it goes through and in whatever order they are drawn. Each body's contribution is weighted by its absorption (the log of its colour, times Colour), so the target holds the optical depth per channel, and the plain thickness in alpha. Distances are clipped at the depth of whatever is opaque, so a floater cuts the ray short, and taken from a reference distance so half floats keep them precise.</p>
-      <p>Aim the ray through the bodies below. Front faces are marked −, back faces +; fragments behind the floater are clipped to its depth.</p>
+      <p>The bodies are never drawn as surfaces by the pipeline. It renders the floor and the floaters, and hands its lit image and depth to the day's own passes, which lay the jelly over it.</p>
+      <p>Two passes draw the skins. The first keeps the nearest surface: its normal and distance. The second draws every skin again, both sides, adding into one target: a back face adds its distance from the eye and a front face subtracts it. Along any pixel's ray, each body contributes back minus front, the length of jelly that ray crosses, however many bodies it goes through and in whatever order they are drawn. Weighted by each body's absorption, the target holds, per colour channel, how much light the jelly soaks up along the ray, its optical depth τ. Absorption is −ln(colour) × density, so one unit of jelly passes exactly its colour and twice as much passes the square: thick ruby goes deep red, thin edges stay pale. A fragment behind a floater is clamped to the floater's depth, so jelly hidden behind it adds nothing.</p>
+      <p>Move the pointer over the figure, or touch it, to aim the ray. Front faces are marked −, back faces +.</p>
     </div>
     <div class="fig">
       <div class="fig-head"><h3>One ray, the additive pass</h3>
@@ -266,21 +325,36 @@ footer { font: 400 13px/1.6 var(--mono); color: var(--muted); border-top: 1px so
       <div class="strip-label">What the eye sees, one row</div>
       <canvas id="rowCanvas" aria-label="One row of pixels across the bodies: the backdrop seen through the jelly, darker and redder where more jelly is crossed, dark where a floater is hit."></canvas>
       <div class="readout" id="tOut"></div>
-      <div class="legend"><span style="color:var(--accent)"><i></i>jelly crossed</span><span style="color:var(--stage-ink)"><i class="dash"></i>clipped by a floater</span><span style="color:var(--core)"><span class="dot"></span>floater</span></div>
+      <div class="legend"><span><i style="color:var(--accent)"></i>jelly crossed</span><span><i class="dash" style="color:var(--stage-ink)"></i>clipped by a floater</span><span><span class="dot" style="color:var(--core)"></span>floater</span></div>
       <p class="fig-cap">Each pixel of the row is the backdrop, or the floater, times e<sup>−τ</sup>, where τ is the sum the additive pass holds. The day adds scattering (Milk) on top, in the jelly's own colour.</p>
     </div>
     <div class="col prose">
-      <p>A full-screen pass then shades the jelly. What's behind is the pipeline's image, shifted by the surface's slope for refraction (a little more in red and less in blue at high Refraction), scaled by a smoothed thickness, because the raw one drops at every floater's outline and would draw lines there. It is blurred by how much jelly it crosses, then absorbed: e<sup>−τ</sup>. Milk scatters light out of the ray and back in, in the colour recovered from the jelly's own absorption per unit length: the studio's ambient light from all round, the key light scattered forward, and a glow of the backdrop carried through. A dielectric specular sits on top, from the nearest surface's normal.</p>
+      <p>A full-screen pass then shades the jelly. What's behind is the pipeline's image, shifted by the surface's slope for refraction, blurred by how much jelly it crosses, then absorbed: e<sup>−τ</sup>. Milk scatters light out of the ray and back in, in the jelly's own colour, and a glossy reflection off the skin sits on top.</p>
     </div>
   </section>
 
-  <!-- 7. Pyramids -->
   <section>
     <div class="col prose">
-      <div class="eyebrow">Blur · <b>Gaussian pyramids</b></div>
+      <div class="eyebrow">The frost · <b>9/render.js</b></div>
       <h2>Sharp against the wall, a glow further in</h2>
-      <p>The frosted look is a blur that depends on distance: a body pressed against the wall reads sharp, one further in is a soft glow. Every pixel needs its own blur radius, so the blur is read from a Gaussian pyramid: the image halved again and again, each level made from the one above with a 13-tap filter, so level <i>i</i> is blurred by about 2<sup><i>i</i></sup> pixels. A pixel takes the two levels around log<sub>2</sub> of its radius and mixes them.</p>
-      <p>The levels are packed into one atlas texture. One texture and no branching per level keeps the shaders small for the Direct3D compiler behind ANGLE. Coarse levels are magnified a lot, so they are read with a cubic B-spline built from four bilinear taps, which stays smooth where bilinear would show blocks. Four images get a pyramid each: the pipeline's frame, the jelly's optical depth, the finished jelly, and the light map for the shadow.</p>
+      <p>The satin finish (Frost) blurs each pixel by how far behind the wall its jelly is: the radius is Frost times that distance, measured on screen. Every pixel needs its own radius, so the blur is read from a Gaussian pyramid: the image halved again and again, level <i>i</i> blurred by about 2<sup><i>i</i></sup> pixels. A pixel mixes the two levels around log<sub>2</sub> of its radius, and coarse levels are read with a smooth cubic filter (four bilinear taps) so they don't show blocks.</p>
+    </div>
+    <div class="pair">
+      <div class="media">
+        <div class="cmp" tabindex="-1">
+          <img src="explainer/frost-satin.jpg" width="900" height="900" loading="lazy" alt="Through satin glass the bodies pressed against the wall read sharp and the ones further in dissolve into a glow.">
+          <img class="before" src="explainer/frost-clear.jpg" width="900" height="900" loading="lazy" alt="Through clear glass every body reads sharp, however far in.">
+          <span class="tag l">Clear</span><span class="tag r">Satin</span>
+          <div class="handle" role="slider" tabindex="0" aria-label="Compare a clear shell with a satin one" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50"></div>
+        </div>
+        <p class="credit">Day 9, the same frozen moment: clear (Frost 0, Haze 0) and satin (Frost 0.4, Haze 0.8).</p>
+      </div>
+      <div class="prose">
+        <h3>One blur at any radius</h3>
+        <p>An exact Gaussian per pixel would cost a loop of taps that grows with the radius. The pyramid costs two of those smooth reads, at most eight bilinear taps, at any radius.</p>
+        <p>Four images get a pyramid each: the pipeline's frame, the jelly's optical depth, the finished jelly, and the jelly's thickness seen from the light, for the shadow (below), which is how the shadow softens with distance too.</p>
+        <p>Haze is the other half of the satin: scattering in the glass itself, so each stretch of wall dims what's behind it and adds a little studio and key light, a milky sheen.</p>
+      </div>
     </div>
     <div class="fig">
       <div class="fig-head"><h3>A row through frosted glass</h3>
@@ -290,18 +364,16 @@ footer { font: 400 13px/1.6 var(--mono); color: var(--muted); border-top: 1px so
       </div>
       <canvas id="pyrCanvas" aria-label="Rows of pixels: the distance of each body behind the wall, the sharp row, five pyramid levels each half as wide as the one above, a reference blur, and the pyramid's blur, in which the body touching the wall stays sharp and the far one becomes a glow."></canvas>
       <div class="readout" id="pOut"></div>
-      <p class="fig-cap">The radius is Frost times the distance from the inside of the wall to the jelly, in pixels at that distance. The reference is an exact Gaussian per pixel, which would cost a loop of taps that grows with the radius; the pyramid costs two bicubic reads, so at most eight bilinear taps, at any radius.</p>
+      <p class="fig-cap">The reference row is an exact Gaussian per pixel; the pyramid's blend of two levels keeps up with it at any radius.</p>
     </div>
   </section>
 
-  <!-- 8. Glass -->
   <section>
     <div class="col prose">
-      <div class="eyebrow">The shell · <b>render.js, volumeFragment</b></div>
+      <div class="eyebrow">The glass · <b>9/render.js</b></div>
       <h2>Thin glass, traced from the field</h2>
-      <p>The shell is not a mesh. A full-screen pass sphere-traces its distance field per pixel, starting from a bounding sphere; where a ray just misses, how close it came antialiases the silhouette. The step count is a uniform, so ANGLE's Direct3D backend keeps the loop a loop instead of unrolling it.</p>
-      <p>The walls are thin slabs, and that choice is what keeps the image clean. A ray through a slab with parallel faces comes out parallel to how it went in, shifted by a fraction of the wall's thickness. So each wall only tints and reflects (Fresnel at both of its faces, and no total internal reflection, since the inner face reflects as much as the outer one at the same angle), and the eye ray crosses the inside straight, in register with the jelly image, which is in screen space. A thick refracting block would bend every ray away from the jelly image, and leave marks along the inner outline.</p>
-      <p>Where a ray grazes the wall and comes out again without reaching the inside, it is the rim: a long path through glass, bent like a lens, tinted and darkened. Move the pointer over the figure to aim.</p>
+      <p>The shell is not a mesh: a full-screen pass sphere-traces its distance field per pixel. The walls are thin slabs, and that choice keeps the image clean. A ray through a slab with parallel faces comes out parallel to how it went in, shifted a little, so each wall only tints and reflects, and the eye ray carries on straight through the inside, landing on the same pixel of the jelly image, which was drawn in screen space. A thick refracting block would bend every ray off that pixel.</p>
+      <p>Where a ray grazes the wall and comes out again without reaching the inside, it is the rim: a long path through glass, bent like a lens, tinted and darkened. Move the pointer over the figure, or touch it, to aim.</p>
     </div>
     <div class="fig">
       <div class="fig-head"><h3>A ray through the wall</h3>
@@ -311,36 +383,46 @@ footer { font: 400 13px/1.6 var(--mono); color: var(--muted); border-top: 1px so
       </div>
       <canvas id="glassCanvas" aria-label="A cross-section of a rounded glass shell with a thin wall. A ray from the eye on the left enters the wall and refracts. Through the face of the wall its exact path runs close to the straight one the shader uses; near the silhouette, where the straight ray only crosses glass, it is the rim."></canvas>
       <div class="readout" id="gOut"></div>
-      <div class="legend"><span style="color:var(--accent)"><i></i>exact path (Snell)</span><span style="color:var(--stage-ink)"><i class="dash"></i>the shader's straight ray</span><span style="color:var(--glass)"><i></i>glass</span></div>
+      <div class="legend"><span><i style="color:var(--accent)"></i>exact path (Snell)</span><span><i class="dash" style="color:var(--stage-ink)"></i>the shader's straight ray</span><span><i style="color:var(--glass)"></i>glass</span></div>
       <p class="fig-cap">Through the face of a wall the exact ray and the straight one barely part. Toward the silhouette the wall curves under the ray and the exact ray turns more and more. Where the straight ray would cross only glass, the shader stops treating it as straight and shades the rim as bent, tinted glass.</p>
     </div>
     <div class="col prose">
-      <p>Inside, the ray crosses straight to the jelly: its distance comes from the jelly pass, and the jelly is read from its pyramid at a blur of Frost times the distance from the inner wall, which is the satin finish. Haze is scattering in the walls' material: Beer–Lambert over each stretch of glass, dimming what's behind and adding the studio and the key light scattered in. Where the ray misses the jelly it reaches the far wall, which reflects a little of the inside back and passes the rest through to the backdrop.</p>
+      <h3>A coloured shadow, and a shutter</h3>
+      <p>The shadow on the floor is the key light coloured by the jelly it crossed: the skins are drawn once more from the light with the same signed trick, so each texel holds the jelly's optical depth toward the light, read at a blur that grows with the gap to the bodies, as a penumbra does.</p>
+      <p>Most of what moves turns with the shell, so one angular velocity stands in for the motion blur: each pixel is streaked along <i>ω</i> × (<i>P</i> − <i>c</i>) over the shutter, where <i>ω</i> is the shell's spin, <i>c</i> the centre it turns about and <i>P</i> the point the pixel shows.</p>
     </div>
   </section>
 
-  <!-- 9. Shadow and motion blur -->
   <section>
     <div class="col prose">
-      <div class="eyebrow">The floor · <b>light map</b> · and the spin</div>
-      <h2>A coloured shadow, and a shutter</h2>
-      <p>The shadow on the sweep is the key light coloured by the jelly it crossed. The skins are drawn once more from the light, orthographically, with the same signed trick: front faces subtract their distance along the light and back faces add it, weighted by absorption, so each texel of a 512 × 512 map (256 on phones) holds the jelly's optical depth toward the light. It is turned into transmittance, with milk scattering part of the light out, and given its own pyramid. The floor reads it at a blur of the light's angular size times the gap to the bodies, so the shadow softens with distance the way a penumbra does.</p>
-      <p>The shell's share is marched through the same field from each floor point toward the light, as a soft shadow: a thin shell loses a little light at its surfaces. The bodies, as spheres, also darken the floor near them by how opaque they are and bounce their colour onto it, and the field gives the floor a soft contact shadow under the shell.</p>
-      <p>The image is then streaked by the spin, as a camera shutter would. Everything that moves turns with the volume, so one angular velocity describes all the motion: each pixel's velocity is ω × (P − c) at the depth of what it shows, the shell's surface or the jelly, and the image is gathered along it with nine taps over the shutter. Pixels off the volume assume the near half of it, so a silhouette smears outward over the backdrop.</p>
-    </div>
-    <div class="formula">
-      <span class="c">// per pixel: P is what it shows, c the volume's centre, shutter = Motion blur / 60 s</span><br>
-      v = ω × (P − c) · shutter &nbsp;&nbsp;<span class="c">// projected from P − v/2 to P + v/2, nine taps</span>
-    </div>
-  </section>
-
-  <!-- 10. Changing shape -->
-  <section>
-    <div class="col prose">
-      <div class="eyebrow">A new one · <b>main.js</b></div>
+      <div class="eyebrow">The change · <b>9/main.js</b> · <b>9/container.js</b></div>
       <h2>Shrink, morph, swell</h2>
-      <p>A change never cuts. The old bodies shrink away over half a second, their particles following the shrinking rest shape, and are removed. Meanwhile the volume morphs into its next shape over 1.4 seconds: the physics and the glass both mix the two fields with a smoothstep, so the walls push the contents along as they move. After 0.45 seconds the new set appears at 30% of its size, each body with a small random delay, and swells to full size over about a second, pushing the others aside as it grows.</p>
-      <p>The new set is sized to fill the target shape: the shape's volume and the largest ball that fits in it are estimated on a 28³ grid, and the bodies' sizes, drawn with some variety, are scaled until together they take up Fill of that volume. In a narrow shape the biggest is capped by the shape's width, so more bodies are added to make up the fill. Each is placed where it fits at its starting size, inside both the morphing shape and the target, away from the others.</p>
+      <p>A change never cuts. The old bodies shrink away over half a second, their particles following the shrinking rest shape. Meanwhile the shell morphs into its next shape: the physics and the glass both mix the two fields, so the walls push the contents along as they move. Before the old set is quite gone, the new one appears all at once at under a third of its size, and each body starts to swell after its own short random delay, pushing the others aside as it grows.</p>
+    </div>
+    <div class="pair">
+      <div class="media" id="changeStrip">
+        <div class="media-head">
+          <button type="button" class="ghost" id="changePlay" aria-pressed="false">Play</button>
+          <div class="seg" role="group" aria-label="Moment of the change" id="changeStep">
+            <button type="button" aria-pressed="true">Before</button><button type="button" aria-pressed="false">Shrink</button><button type="button" aria-pressed="false">Morph</button><button type="button" aria-pressed="false">Swell</button><button type="button" aria-pressed="false">Settle</button><button type="button" aria-pressed="false">After</button>
+          </div>
+        </div>
+        <div class="stack">
+          <img class="on" src="explainer/change-0.jpg" width="900" height="900" loading="lazy" alt="Before: the ruby set settled in its cube.">
+          <img src="explainer/change-1.jpg" width="900" height="900" loading="lazy" alt="0.05 s: the old bodies start to shrink away.">
+          <img src="explainer/change-2.jpg" width="900" height="900" loading="lazy" alt="0.7 s: the cube rounds toward a peanut; the new bodies appear, small, deep in the frost.">
+          <img src="explainer/change-3.jpg" width="900" height="900" loading="lazy" alt="1 s: the shell is nearly a peanut; the new bodies, still growing, drop into a heap.">
+          <img src="explainer/change-4.jpg" width="900" height="900" loading="lazy" alt="2 s: fully grown; the top body still rolling into place.">
+          <img src="explainer/change-5.jpg" width="900" height="900" loading="lazy" alt="After: the new set at rest in its peanut.">
+        </div>
+        <p class="fig-cap" id="changeCap" aria-live="polite"></p>
+        <p class="credit">Day 9, ruby in a cube changing to mint in a peanut, frozen at each moment.</p>
+      </div>
+      <div class="prose">
+        <h3>Sized to fill</h3>
+        <p>The new set is sized to fill the target shape: its volume and the largest ball that fits in it are estimated on a grid, and the bodies, picked at random sizes (Variety), are scaled until together they take up the Fill fraction of it.</p>
+        <p>In a narrow shape the biggest body is capped by the shape's width, so more bodies are added to make up the fill. Each is placed where it fits at its starting size, inside both the morphing shape and the target, away from the others.</p>
+      </div>
     </div>
     <div class="fig">
       <div class="fig-head"><h3>A slice through the change</h3>
@@ -348,7 +430,7 @@ footer { font: 400 13px/1.6 var(--mono); color: var(--muted); border-top: 1px so
           <label>From <select id="mA"></select></label>
           <label>To <select id="mB"></select></label>
           <label>Time <input id="mT" type="range" min="0" max="2.2" step="0.01" value="0.7"><output id="mTo">0.70 s</output></label>
-          <button id="mPlay" type="button" class="ghost">Play</button>
+          <button id="mPlay" type="button" class="ghost" aria-pressed="false">Play</button>
         </div>
       </div>
       <canvas id="morphCanvas" aria-label="A slice through the middle of the volume as it morphs from one shape to another: the old bodies shrink away while the wall moves, and the new ones swell in."></canvas>
@@ -357,38 +439,50 @@ footer { font: 400 13px/1.6 var(--mono); color: var(--muted); border-top: 1px so
     </div>
   </section>
 
-  <!-- 11. Sound -->
   <section>
     <div class="col prose">
-      <div class="eyebrow">Sound · <b>sound.js</b></div>
+      <div class="eyebrow">Sound · <b>9/sound.js</b></div>
       <h2>Heard through jelly and glass</h2>
-      <p>Every sound is a one-shot cut from CC0 recordings on freesound.org, played with a random variant, pitch and pan. The page watches each body's centre between physics states: a sudden change of velocity is a knock, played as a rubber marble, with a deep voop under a firmer one and a low wobbling jelly bounce under the hardest. Beads knocking about inside their body play the marble too. While everything rests, a body now and then squishes softly, panned to where it sits. A change of shape plays a suction pop as the old set leaves and squelches played backwards as the new one swells in, and swinging the volume round fast, or onto a new axis, gives a swoosh.</p>
-      <p>Everything goes through a soft low-pass and a short, dark echo, convolved with a room impulse the page generates itself (a few early reflections, then a noise tail that darkens as it decays), as if heard from inside. Sixteen voices at most; the shape change's sounds always get one. The samples download while the page loads; the audio context is created on load and plays at once if the browser allows it, otherwise from the first click, tap or key, with a pill under the hint saying so until then.</p>
+      <p>Every sound is a one-shot cut from CC0 recordings on freesound.org, played with a random variant, pitch and pan. The page watches each body's centre between physics states: a sudden change of velocity is a knock. Every knock plays a rubber marble; a firmer one adds a deep voop beneath it, and the hardest also a low, wobbling jelly bounce. Beads knocking about inside their body play the marble too. While everything rests, a body now and then squishes softly, panned to where it sits.</p>
+      <p>A change plays a suction pop as the old set leaves and squelches played backwards as the new one swells in, and swinging the shell round fast gives a swoosh. Everything is muffled by a soft low-pass and given a short, dark echo, as if heard through jelly and glass. The echo is a room impulse the page builds itself: a few early reflections, then a noise tail that darkens as it decays.</p>
+    </div>
+    <div class="fig">
+      <div class="fig-head"><h3>The day's sounds, through the jelly or dry</h3>
+        <div class="seg" role="group" aria-label="Processing" id="soundMode"><button type="button" aria-pressed="true" data-mode="through">Through jelly</button><button type="button" aria-pressed="false" data-mode="dry">Dry</button></div>
+      </div>
+      <div class="pads" id="soundPads">
+        <button type="button" class="ghost" data-kind="marble">Knock</button>
+        <button type="button" class="ghost" data-kind="deep">Deep voop</button>
+        <button type="button" class="ghost" data-kind="bounce">Hard bounce</button>
+        <button type="button" class="ghost" data-kind="squish">Resting squish</button>
+        <button type="button" class="ghost" data-kind="stretch">Old set leaves</button>
+        <button type="button" class="ghost" data-kind="swell">New set swells</button>
+        <button type="button" class="ghost" data-kind="swoosh">Swoosh</button>
+      </div>
+      <p class="fig-cap">Each button plays one of the day's samples at the pitch the page uses for it, a variant chosen at random. Dry skips the low-pass and the echo, to hear what they add. The deep voop is the resting squish's clips, pitched well down. In the day a hard knock plays Knock, Deep voop and Hard bounce together.</p>
     </div>
   </section>
 
-  <!-- 13. Controls -->
   <section>
     <div class="col prose">
       <div class="eyebrow">Using it</div>
       <h2>Controls</h2>
     </div>
     <ul class="keys col">
-      <li>Drag to turn the volume (it keeps spinning a little when let go, and tumbles slowly by itself when left alone). Scroll or pinch to zoom.</li>
+      <li><b>Drag</b> turns the shell (it keeps spinning a little when let go, and tumbles slowly by itself when left alone). Scroll or pinch to zoom.</li>
       <li><b>Space</b> pauses; while paused, dragging orbits the camera instead.</li>
       <li><b>Look</b>: the palette, which also sets the frost, haze and jelly sliders to suit it.</li>
       <li><b>Container</b>: Shape (morphs), Visible, Walls, Frost, Haze, Tumble, Motion blur.</li>
       <li><b>Bodies</b>: Count, Variety, Fill, Softness, the mix of Spheres, Cushions, Pills and Gumdrops, Floaters, Skin thickness.</li>
       <li><b>Jelly</b>: Colour, Milk, Scatter, Refraction. <b>Light</b>: Colour, Brightness, Key light.</li>
-      <li><b>R</b> makes a new one, <b>M</b> or the speaker button toggles sound, <b>F</b> goes fullscreen, <b>Tab</b> hides the panel, <b>P</b> saves a screenshot (<b>Shift+P</b> at 2×).</li>
-      <li>Auto change (on by default) brings a new one every 12 seconds (<b>Change every</b>, 5–60 s); randomizing, pausing or any interaction starts the count over.</li>
+      <li><b>R</b> randomises: a new look and shell, and a new set of bodies swells in; <b>M</b> or the speaker button toggles sound, <b>F</b> goes fullscreen, <b>Tab</b> hides the panel, <b>P</b> saves a screenshot (<b>Shift+P</b> at 2×).</li>
+      <li><b>Auto change</b>: randomises every 12&nbsp;s (<b>Change every</b>, <span class="nw">5–60&nbsp;s</span>); randomizing, pausing or any interaction starts the count over.</li>
     </ul>
   </section>
+
   <footer class="col">
-    <div class="meta">
-        <span><b>three.js</b> r187</span><span>WebGL2</span><span>soft bodies in a worker</span><span>desktop and phones</span><span>made in <b>Claude Code</b> with Opus 5.5</span>
-      </div>
-    Day 9 of <a href="../">Codevember 2026</a> by Jaume Sanchez Elias. See it live at <a href="https://spite.github.io/codevember-2026/9/">spite.github.io/codevember-2026/9</a>; the source is in <a href="https://github.com/spite/codevember-2026/tree/main/9">9/ of the codevember-2026 repository</a>. The floor and floaters are rendered with the <a href="../modules/pipeline/explainer.html">photographic pipeline</a>. Sounds are CC0 recordings from freesound.org, credited in the day's README.
+    <div class="meta"><span><b>three.js</b> r187</span><span>WebGL2</span><span>soft bodies in a worker</span><span>desktop and phones</span><span>made in <b>Claude Code</b> with Opus 5.5</span></div>
+    Day 9 of <a href="../">Codevember 2026</a> by Jaume Sanchez Elias. Source in <span class="mono">9/</span> of the <a href="https://github.com/spite/codevember-2026/tree/main/9">codevember-2026 repository</a>; how the floor and floaters are lit and rendered is in the <a href="../modules/pipeline/explainer.html">pipeline explainer</a>. Sounds are CC0 recordings from freesound.org, credited in the day's README.
   </footer>
 </main>
 
@@ -750,7 +844,7 @@ footer { font: 400 13px/1.6 var(--mono); color: var(--muted); border-top: 1px so
     bind("sK", (x) => { S.skin = x; });
     bind("sT", (x) => { S.spin = x; });
     $("sP").addEventListener("change", (e) => { S.particles = e.target.checked; v.paint(); });
-    $("sNew").addEventListener("click", () => { sim = makeSim(S); v.paint(); readout(); });
+    $("sNew").addEventListener("click", () => { sim = makeSim(S); if (!run.running) for (let i = 0; i < 150; i++) sim.step(1 / 60); v.paint(); readout(); });
     $("sRun").addEventListener("click", () => { run.running = !run.running; $("sRun").textContent = run.running ? "Pause" : "Play"; });
     if (reduce) { run.running = false; $("sRun").textContent = "Play"; for (let i = 0; i < 150; i++) sim.step(1 / 60); }
     readout();
@@ -791,7 +885,7 @@ footer { font: 400 13px/1.6 var(--mono); color: var(--muted); border-top: 1px so
       return { frags, tau, thick, scene, opaque };
     }
     const shade = (r) => {
-      const behind = r.opaque === "floater" ? hex(CORE) : hex(css("--backdrop"));
+      const behind = r.opaque === "floater" ? hex(CORE) : hex("#ebe6e0");
       return behind.map((c, k) => c * Math.exp(-r.tau[k]));
     };
     let geo = null;
@@ -834,20 +928,25 @@ footer { font: 400 13px/1.6 var(--mono); color: var(--muted); border-top: 1px so
       }
       ctx.lineCap = "butt";
       ctx.font = font(12, 600); ctx.textAlign = "center"; ctx.textBaseline = "middle";
-      for (const f of r.frags) {
-        const p = P(f.t);
+      const q0 = P(0), q1 = P(1), sx = X(q1) - X(q0), sy = Y(q1) - Y(q0), sl = Math.hypot(sx, sy) || 1, nx = -sy / sl, ny = sx / sl;
+      const marks = [...r.frags].sort((m, n) => m.t - n.t).map((f) => ({ f, x: X(P(f.t)), y: Y(P(f.t)) }));
+      for (let i = 1; i < marks.length; i++) {
+        const m = marks[i - 1], n = marks[i];
+        if (Math.hypot(n.x - m.x, n.y - m.y) < 14) { m.x -= nx * 9; m.y -= ny * 9; n.x += nx * 9; n.y += ny * 9; }
+      }
+      for (const { f, x: mx, y: my } of marks) {
         ctx.fillStyle = f.clipped ? css("--stage") : css("--ink");
         ctx.strokeStyle = f.clipped ? css("--stage-ink") : css("--ink");
         ctx.lineWidth = 1.2;
-        ctx.beginPath(); ctx.arc(X(p), Y(p), 7, 0, 2 * Math.PI); ctx.fill(); ctx.stroke();
+        ctx.beginPath(); ctx.arc(mx, my, 7, 0, 2 * Math.PI); ctx.fill(); ctx.stroke();
         ctx.fillStyle = f.clipped ? css("--stage-ink") : css("--stage");
-        ctx.fillText(f.front ? "−" : "+", X(p), Y(p) + 0.5);
+        ctx.fillText(f.front ? "−" : "+", mx, my + 0.5);
       }
       ctx.textAlign = "left"; ctx.textBaseline = "alphabetic";
       ctx.fillStyle = css("--stage-ink");
       ctx.beginPath(); ctx.arc(X(eye), Y(eye), 5, 0, 2 * Math.PI); ctx.fill();
       ctx.font = font(11); ctx.fillText("eye", X(eye) - 10, Y(eye) + 20);
-      ctx.textAlign = "right"; ctx.fillText("backdrop", W - 6, 16); ctx.textAlign = "left";
+      if (W - X([backX, 0]) > ctx.measureText("backdrop").width + 12) { ctx.textAlign = "right"; ctx.fillText("backdrop", W - 6, 16); ctx.textAlign = "left"; } else { ctx.save(); ctx.translate(W - 6, 8); ctx.rotate(Math.PI / 2); ctx.textAlign = "left"; ctx.fillText("backdrop", 0, 0); ctx.restore(); }
       const c = shade(r);
       const list = [...r.frags].sort((a, b) => a.t - b.t).map((f) => `${f.front ? "−" : "+"}${Math.abs(f.s).toFixed(2)}`).join(" ");
       $("tOut").innerHTML = `<span>Fragments <b>${list || "none"}</b></span><span>Thickness <b>${r.thick.toFixed(2)}</b></span><span>τ <b>${r.tau.map((t) => t.toFixed(2)).join(" · ")}</b></span><span>Pixel <span class="swatch" style="background:${rgb(c)}"></span></span>`;
@@ -898,7 +997,7 @@ footer { font: 400 13px/1.6 var(--mono); color: var(--muted); border-top: 1px so
     ];
     const FAR = 1.6;
     function signal() {
-      const back = hex(css("--backdrop"));
+      const back = hex("#ebe6e0");
       const col = [], depth = [];
       for (let i = 0; i < N; i++) {
         const u = (i + 0.5) / N;
@@ -935,7 +1034,7 @@ footer { font: 400 13px/1.6 var(--mono); color: var(--muted); border-top: 1px so
       return out;
     }
     const radiusOf = (d) => F.frost * d * 110;
-    const v = setup($("pyrCanvas"), () => 12 + 50 + 3 * 46 + LEVELS * 16 + 22, (ctx, W, H) => {
+    const v = setup($("pyrCanvas"), () => 12 + 50 + 3 * 46 + LEVELS * 16 + 4, (ctx, W, H) => {
       ctx.fillStyle = css("--stage"); ctx.fillRect(0, 0, W, H);
       const { col, depth } = signal(), levels = pyramid(col);
       const pw = W / N;
@@ -958,7 +1057,7 @@ footer { font: 400 13px/1.6 var(--mono); color: var(--muted); border-top: 1px so
       for (let l = 1; l <= LEVELS; l++) {
         const src = levels[l], lw = W / src.length;
         for (let j = 0; j < src.length; j++) { ctx.fillStyle = rgb(src[j]); ctx.fillRect(j * lw, y, lw + 0.5, 12); }
-        ctx.fillStyle = css("--stage-ink"); ctx.fillText(`level ${l}`, W - 58, y + 6);
+        ctx.fillStyle = css("--stage"); ctx.fillRect(W - 62, y, 62, 12); ctx.fillStyle = css("--stage-ink"); ctx.fillText(`level ${l}`, W - 58, y + 6);
         y += 16;
       }
       y += 2;
@@ -1235,23 +1334,200 @@ footer { font: 400 13px/1.6 var(--mono); color: var(--muted); border-top: 1px so
     });
     for (const id of ["mA", "mB"]) for (const k of Object.keys(SHAPES)) $(id).add(new Option(k, k));
     $("mA").value = M.a; $("mB").value = M.b;
-    const tIn = bind("mT", (x) => { M.t = x; v.redraw(); }, (x) => `${(+x).toFixed(2)} s`);
+    const tIn = bind("mT", (x) => { stopM(); M.t = x; v.redraw(); }, (x) => `${(+x).toFixed(2)} s`);
     $("mA").addEventListener("change", (e) => { M.a = e.target.value; rebuild(); v.redraw(); });
     $("mB").addEventListener("change", (e) => { M.b = e.target.value; rebuild(); v.redraw(); });
-    let playing = false, t0 = 0;
+    let playing = false, t0 = 0, raf = 0;
+    function stopM() { playing = false; cancelAnimationFrame(raf); raf = 0; $("mPlay").textContent = "Play"; $("mPlay").setAttribute("aria-pressed", "false"); }
     const show = (t) => { M.t = t; tIn.value = t; $("mTo").textContent = `${t.toFixed(2)} s`; v.redraw(); };
     const step = (now) => {
+      raf = 0;
       if (!playing) return;
       const t = Math.min(2.2, (now - t0) / 1000);
       show(t);
-      if (t < 2.2) requestAnimationFrame(step);
-      else { playing = false; $("mPlay").textContent = "Play"; }
+      if (t < 2.2) raf = requestAnimationFrame(step);
+      else stopM();
     };
     $("mPlay").addEventListener("click", () => {
       if (reduce) { show(2.2); return; }
-      playing = true; t0 = performance.now(); $("mPlay").textContent = "Playing";
-      requestAnimationFrame(step);
+      if (playing) return stopM();
+      playing = true; t0 = performance.now(); $("mPlay").textContent = "Stop"; $("mPlay").setAttribute("aria-pressed", "true");
+      raf = requestAnimationFrame(step);
     });
+  }
+  /* ---------- Stacked and compared renders: no lightbox, they take their own clicks ---------- */
+  const unzoom = () => {
+    for (const img of document.querySelectorAll(".stack img, .cmp img")) {
+      img.classList.remove("zoomable"); img.removeAttribute("tabindex"); img.removeAttribute("role"); img.removeAttribute("title");
+    }
+  };
+  for (const box of document.querySelectorAll(".stack, .cmp")) box.addEventListener("click", (e) => e.stopPropagation(), true);
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", unzoom); else unzoom();
+
+  /* ---------- Segmented image sets ---------- */
+  for (const box of document.querySelectorAll("[data-swap]")) {
+    const btns = [...box.querySelectorAll(".seg button")], stacks = [...box.querySelectorAll(".stack")], cap = box.querySelector("[data-cap]:not(button)");
+    const pick = (i) => {
+      btns.forEach((b, j) => b.setAttribute("aria-pressed", String(i === j)));
+      for (const st of stacks) [...st.children].forEach((im, j) => im.classList.toggle("on", i === j));
+      cap.textContent = btns[i].dataset.cap;
+    };
+    btns.forEach((b, i) => b.addEventListener("click", () => pick(i)));
+    box.pick = pick;
+    pick(Math.max(0, btns.findIndex((b) => b.getAttribute("aria-pressed") === "true")));
+  }
+
+  /* ---------- Drag to compare ---------- */
+  for (const box of document.querySelectorAll(".cmp")) {
+    const handle = box.querySelector(".handle"), l = box.querySelector(".tag.l").textContent, r = box.querySelector(".tag.r").textContent;
+    handle.setAttribute("aria-valuemin", "0"); handle.setAttribute("aria-valuemax", "100");
+    const set = (p) => {
+      p = Math.max(0, Math.min(100, p));
+      box.style.setProperty("--pos", p + "%");
+      handle.setAttribute("aria-valuenow", String(Math.round(p)));
+      handle.setAttribute("aria-valuetext", `${Math.round(p)} % ${l}, ${Math.round(100 - p)} % ${r}`);
+    };
+    const fromEvent = (e) => { const b = box.getBoundingClientRect(); set(((e.clientX - b.left) / b.width) * 100); };
+    let drag = null;
+    box.addEventListener("pointerdown", (e) => {
+      if (e.button > 0) return;
+      drag = { id: e.pointerId, x: e.clientX, y: e.clientY, live: e.pointerType === "mouse" };
+      if (drag.live) { box.setPointerCapture(e.pointerId); fromEvent(e); e.preventDefault(); }
+    });
+    box.addEventListener("pointermove", (e) => {
+      if (!drag || e.pointerId !== drag.id) return;
+      // On touch, a mostly horizontal move takes over; vertical ones keep scrolling the page.
+      if (!drag.live && Math.abs(e.clientX - drag.x) > 6 && Math.abs(e.clientX - drag.x) > Math.abs(e.clientY - drag.y)) { drag.live = true; box.setPointerCapture(e.pointerId); }
+      if (drag.live) fromEvent(e);
+    });
+    const end = (e) => { if (drag && e.pointerId === drag.id) { if (!drag.live && e.type === "pointerup") fromEvent(e); drag = null; } };
+    box.addEventListener("pointerup", end); box.addEventListener("pointercancel", end);
+    handle.addEventListener("keydown", (e) => {
+      const p = +handle.getAttribute("aria-valuenow"), step = e.shiftKey ? 10 : 2;
+      const k = { ArrowLeft: p - step, ArrowDown: p - step, ArrowRight: p + step, ArrowUp: p + step, PageDown: p - 20, PageUp: p + 20, Home: 0, End: 100 }[e.key];
+      if (k !== undefined) { set(k); e.preventDefault(); }
+    });
+    set(parseFloat(box.style.getPropertyValue("--pos")) || 50);
+  }
+
+  /* ---------- Change strip ---------- */
+  {
+    const steps = [...document.querySelectorAll("#changeStep button")], imgs = [...document.querySelectorAll("#changeStrip .stack img")];
+    const cap = document.getElementById("changeCap"), play = document.getElementById("changePlay");
+    const CAPS = ["Before: the ruby set settled in its cube.", "0.05 s: the old bodies start to shrink away.", "0.7 s: the cube rounds toward a peanut; the new bodies appear, small, deep in the frost.", "1 s: the shell is nearly a peanut; the new bodies, still growing, drop into a heap.", "2 s: fully grown; the top body still rolling into place.", "After: the new set at rest in its peanut."];
+    let at = Math.max(0, steps.findIndex((b) => b.getAttribute("aria-pressed") === "true")), timer = 0;
+    const show = () => {
+      steps.forEach((b, i) => b.setAttribute("aria-pressed", String(i === at)));
+      imgs.forEach((im, i) => im.classList.toggle("on", i === at));
+      cap.textContent = CAPS[at];
+      const seg = steps[at].parentElement, sb = steps[at];
+      if (seg.scrollWidth > seg.clientWidth) seg.scrollTo({ left: sb.offsetLeft - seg.offsetLeft - (seg.clientWidth - sb.offsetWidth) / 2 });
+    };
+    const stop = () => { clearInterval(timer); timer = 0; play.textContent = "Play"; play.setAttribute("aria-pressed", "false"); };
+    steps.forEach((b, i) => b.addEventListener("click", () => { stop(); at = i; show(); }));
+    play.addEventListener("click", () => {
+      if (timer) return stop();
+      play.textContent = "Stop"; play.setAttribute("aria-pressed", "true");
+      at = 0; show();
+      let k = 0; timer = setInterval(() => { k = (k + 1) % 8; if (k > 5) return; at = k; show(); }, 700);
+    });
+    show();
+  }
+
+  /* ---------- Sound: the day's samples through its muffle and echo ---------- */
+  {
+    const SETS = { squish: 3, stretch: 3, swell: 5, bounce: 2, marble: 5, swoosh: 4 };
+    const KINDS = {
+      marble: { set: "marble", gain: 0.8 },
+      deep: { set: "squish", gain: 0.8, rate: 0.5 },
+      bounce: { set: "bounce", gain: 0.9, rate: 0.95 },
+      squish: { set: "squish", gain: 0.3, rate: 0.5 },
+      stretch: { set: "stretch", gain: 1 },
+      swell: { set: "swell", gain: 1 },
+      swoosh: { set: "swoosh", gain: 0.8 },
+    };
+    let ctx = null, master = null, dryG = null, wetG = null, plainG = null, loading = null;
+    const buffers = {};
+    const roomImpulse = (seconds) => {
+      const n = Math.round(ctx.sampleRate * seconds), ir = ctx.createBuffer(2, n, ctx.sampleRate);
+      for (let c = 0; c < 2; c++) {
+        const d = ir.getChannelData(c);
+        let lp = 0;
+        for (let i = 0; i < n; i++) {
+          const t = i / ctx.sampleRate;
+          const k = Math.exp(-2 * Math.PI * (3000 * Math.exp(-t * 4) + 300) / ctx.sampleRate);
+          lp = (1 - k) * (Math.random() * 2 - 1) + k * lp;
+          d[i] = lp * Math.exp(-t * 6) * 2;
+        }
+        for (const [at, g] of [[0.011, 0.5], [0.019, 0.35], [0.031, 0.25], [0.047, 0.18]]) d[Math.round((at + c * 0.003) * ctx.sampleRate)] += g;
+      }
+      return ir;
+    };
+    const init = () => {
+      if (loading) return loading;
+      ctx = new AudioContext();
+      const comp = ctx.createDynamicsCompressor();
+      comp.threshold.value = -14; comp.ratio.value = 4;
+      master = ctx.createGain(); master.gain.value = 0.85;
+      const muffle = ctx.createBiquadFilter();
+      muffle.type = "lowpass"; muffle.frequency.value = 3500; muffle.Q.value = 0.5;
+      const room = ctx.createConvolver(); room.buffer = roomImpulse(0.9);
+      dryG = ctx.createGain(); wetG = ctx.createGain(); plainG = ctx.createGain();
+      master.connect(muffle).connect(dryG).connect(comp);
+      muffle.connect(room).connect(wetG).connect(comp);
+      master.connect(plainG).connect(comp);
+      comp.connect(ctx.destination);
+      setThrough();
+      loading = Promise.all(Object.entries(SETS).flatMap(([name, n]) => Array.from({ length: n }, (_, i) =>
+        fetch(`sounds/${name}-${i}.mp3`).then((r) => { if (!r.ok) throw r.status; return r.arrayBuffer(); }).then((b) => ctx.decodeAudioData(b)).then((b) => ((buffers[name] ??= [])[i] = b)).catch(() => {})))).then(() => {
+        if (!Object.keys(buffers).length) {
+          for (const b of document.querySelectorAll("#soundPads button")) b.disabled = true;
+          document.querySelector("#soundPads + .fig-cap").textContent = "Couldn't load the sounds.";
+        }
+      });
+      return loading;
+    };
+    let through = true;
+    function setThrough() {
+      if (!ctx) return;
+      const t = ctx.currentTime;
+      dryG.gain.setTargetAtTime(through ? 0.85 : 0, t, 0.02);
+      wetG.gain.setTargetAtTime(through ? 0.4 : 0, t, 0.02);
+      plainG.gain.setTargetAtTime(through ? 0 : 0.85, t, 0.02);
+    }
+    const play = (kind) => {
+      const k = KINDS[kind], list = (buffers[k.set] || []).filter(Boolean);
+      if (!list.length) return;
+      const src = ctx.createBufferSource();
+      src.buffer = list[Math.floor(Math.random() * list.length)];
+      src.playbackRate.value = (k.rate || 1) * (0.9 + Math.random() * 0.2);
+      const g = ctx.createGain(); g.gain.value = k.gain;
+      const p = ctx.createStereoPanner(); p.pan.value = Math.random() * 1.2 - 0.6;
+      src.connect(g).connect(p).connect(master);
+      src.start();
+    };
+    let pending = null;
+    for (const b of document.querySelectorAll("#soundPads button")) {
+      b.addEventListener("click", async () => {
+        const wait = init();
+        if (ctx.state !== "running") ctx.resume();
+        pending = b;
+        b.classList.add("busy");
+        await wait;
+        b.classList.remove("busy");
+        if (pending !== b) return;
+        pending = null;
+        play(b.dataset.kind);
+      });
+    }
+    for (const b of document.querySelectorAll("#soundMode button")) {
+      b.addEventListener("click", () => {
+        through = b.dataset.mode === "through";
+        for (const o of document.querySelectorAll("#soundMode button")) o.setAttribute("aria-pressed", String(o === b));
+        setThrough();
+      });
+    }
+    document.addEventListener("visibilitychange", () => { if (ctx && document.hidden) ctx.suspend(); });
   }
 })();
 </script>
