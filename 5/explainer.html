@@ -83,8 +83,8 @@ section { display: flex; flex-direction: column; gap: 24px; }
 .fig-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 24px; align-items: baseline; }
 .fig-cap { font-size: 14.5px; line-height: 1.5; color: var(--muted); max-width: 70ch; }
 .fig canvas { display: block; width: 100%; max-width: 100%; touch-action: pan-y; border-radius: 3px; background: var(--stage); }
-.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-.pair > div { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.duo { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.duo > div { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
 .controls { display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: center; font: 400 13px/1.2 var(--mono); color: var(--muted); }
 .controls label { display: flex; gap: 10px; align-items: center; }
 .controls output { color: var(--ink); min-width: 3ch; font-variant-numeric: tabular-nums; }
@@ -124,8 +124,58 @@ footer { font: 400 13px/1.6 var(--mono); color: var(--muted); border-top: 1px so
   main { gap: 56px; }
 }
 @media (max-width: 520px) {
-  .pair { grid-template-columns: minmax(0, 1fr); }
+  .duo { grid-template-columns: minmax(0, 1fr); }
 }
+/* Renders: segmented sets and drag-to-compare */
+.media { display: flex; flex-direction: column; gap: 10px; min-width: 0; width: 100%; max-width: 560px; }
+.media-head { display: flex; gap: 8px; align-items: center; min-width: 0; }
+.media-head .seg { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; min-width: 0; }
+.media-head .seg button { flex: none; white-space: nowrap; padding-left: 8px; padding-right: 8px; }
+.media-head > button { flex: none; }
+.seg { display: inline-flex; flex-wrap: wrap; gap: 2px; padding: 2px; border-radius: 4px; background: var(--panel); align-self: flex-start; }
+.fig .seg { background: var(--bg); }
+.seg button { background: transparent; color: var(--muted); font-weight: 400; padding: 7px 11px; }
+.seg button[aria-pressed="true"] { background: var(--ink); color: var(--bg); font-weight: 600; }
+button.ghost { background: transparent; color: var(--ink); box-shadow: inset 0 0 0 1px var(--line); }
+.stack { position: relative; border-radius: 2px; overflow: hidden; }
+.stack img { display: block; width: 100%; height: auto; }
+.stack img + img { position: absolute; inset: 0; }
+.stack img:not(.on) { opacity: 0; visibility: hidden; }
+.cmp { position: relative; border-radius: 2px; overflow: hidden; touch-action: pan-y; user-select: none; -webkit-user-select: none; cursor: ew-resize; --pos: 50%; }
+.cmp img { display: block; width: 100%; height: auto; pointer-events: none; -webkit-user-drag: none; }
+.cmp .before { position: absolute; inset: 0; clip-path: inset(0 calc(100% - var(--pos)) 0 0); }
+.cmp .handle { position: absolute; top: 0; bottom: 0; left: var(--pos); width: 2px; margin-left: -1px; background: #fff; box-shadow: 0 0 0 1px rgb(0 0 0 / 0.25); }
+.cmp:has(.handle:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
+.cmp .handle::after { content: ""; position: absolute; top: 50%; left: 50%; width: 30px; height: 30px; margin: -15px 0 0 -15px; border-radius: 50%; background: #fff; box-shadow: 0 1px 4px rgb(0 0 0 / 0.35); }
+.cmp .handle::before { content: "◂ ▸"; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); z-index: 1; font: 600 11px/1 var(--mono); color: #222; white-space: nowrap; }
+.cmp .tag { position: absolute; top: 10px; font: 600 11px/1 var(--mono); letter-spacing: 0.06em; text-transform: uppercase; color: #fff; background: rgb(0 0 0 / 0.45); padding: 5px 7px; border-radius: 2px; pointer-events: none; }
+.cmp .tag.l { left: 10px; }
+.cmp .tag.r { right: 10px; }
+
+figcaption, .credit { font: 400 12px/1.4 var(--mono); color: var(--muted); margin-top: 8px; }
+.pair { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 32px; align-items: center; }
+.pair > .prose, .pair > .fig { min-width: 0; }
+.seg.seg-wide { flex-wrap: wrap; overflow: visible; }
+.stack::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink) 10%, transparent); pointer-events: none; }
+@media (max-width: 760px) {
+  .pair { grid-template-columns: minmax(0, 1fr); }
+  .seg button { min-height: 40px; padding: 10px 12px; }
+  .media-head > button { min-height: 40px; }
+}
+@media (max-width: 540px) {
+  .media-head { flex-wrap: wrap; }
+  .media-head .seg { width: 100%; }
+  #growStrip .media-head { flex-wrap: nowrap; }
+  #growStrip .media-head .seg { width: auto; }
+  .seg button { padding-left: 9px; padding-right: 9px; }
+}
+@media (max-width: 420px) {
+  .seg:not(.seg-wide) { flex-wrap: nowrap; max-width: 100%; overflow-x: auto; scrollbar-width: none; }
+  .seg button { flex: none; white-space: nowrap; padding: 10px 9px; }
+}
+.nw { white-space: nowrap; }
+.fig-cap { text-wrap: pretty; }
+code { white-space: nowrap; }
 </style>
 </head>
 <body>
@@ -134,34 +184,59 @@ footer { font: 400 13px/1.6 var(--mono); color: var(--muted); border-top: 1px so
     <div class="hero-text">
       <div class="eyebrow"><a href="../">Codevember 2026</a> · <b>Day 5</b> · Moss</div>
       <h1>How Moss <span class="grow">grows</span></h1>
-      <p class="lede">A sculpture that nobody carved: a reaction left to run inside a sphere, a torus or a minimal surface until it settles into tunnels and ridges. Then moss finds the best spots on it and spreads. Here is how the stone is grown, how it becomes a mesh, and how the moss is made of slices.</p>
+      <p class="lede">A sculpture nobody carved: a chemical reaction left to run inside a sphere, a torus or a minimal surface until it settles into tunnels and ridges. Then moss finds the best spots on it and spreads outward from them.</p>
       <a class="live" href="./">See it live <svg viewBox="0 0 12 12" width="11" height="11" aria-hidden="true"><path d="M3 1.8v8.4c0 .5.5.8.9.5l6.6-4.2a.6.6 0 0 0 0-1L3.9 1.3c-.4-.3-.9 0-.9.5z" fill="currentColor"/></svg></a>
     </div>
     <figure>
       <img src="../screenshots/5.jpg" width="1080" height="1080" alt="A pale stone sphere carved into deep, folded ridges and channels, most of it overgrown with cushions of bumpy green moss, floating against a misty grey-green backdrop." fetchpriority="high" decoding="async">
-      <figcaption>A carved stone sphere, mostly overgrown.</figcaption>
+      <figcaption>Pale stone grown into folded ridges, its tops and open faces under cushions of moss, from the live page.</figcaption>
     </figure>
   </header>
 
-  <!-- The idea -->
   <section>
     <div class="col prose">
       <div class="eyebrow">The idea</div>
       <h2>Stone grown by chemistry, then overgrown</h2>
-      <p>Day 5's prompt was Moss. A stone sculpture is grown by reaction-diffusion, then slowly overgrown by moss that spreads from its best spots outward.</p>
-      <p>The shapes are simple solids (sphere, egg, pebble, torus, Suzanne) and implicit surfaces with structure inside (gyroids, Schwarz P, Neovius, the tanglecube). The reaction hollows the shape into a lattice, grows coral over a solid core, fills it like a sponge, or only erodes grooves into its skin. Four species of moss grow in patches and small islands.</p>
-      <p>Gray-Scott reaction-diffusion runs on the GPU in a 128³ volume and is meshed in a worker with surface nets. The moss is a displaced mat plus instanced fur shells cut from a 3D Voronoi of shoots, so it casts shadows and gets AO like the stone. The stone is shaded per pixel, and the <a href="../modules/pipeline/explainer.html">shared pipeline</a>'s studio is overcast, with mist.</p>
+      <p>A reaction between two chemicals runs on the GPU in a 3D volume, confined to a shape, and where one of them collects there is stone; the rest is carved away. The result is meshed on a worker while it is still growing, so a new sculpture takes shape in a couple of seconds.</p>
+      <p>Then the moss arrives. It ranks every point of the surface by how good a home it is and spreads from the best spots outward, as a mat with a canopy of shoots drawn as stacked slices. The stone under it is weathered per pixel, and the whole scene sits in the <a href="../modules/pipeline/explainer.html">shared pipeline</a>'s overcast studio, with mist.</p>
+    </div>
+    <div class="pair">
+      <div class="media" data-swap>
+        <div class="seg" role="group" aria-label="Shape">
+          <button type="button" aria-pressed="true" data-cap="Sphere: the reaction hollows it into a ball of tunnels.">Sphere</button>
+          <button type="button" aria-pressed="false" data-cap="Torus: the same reaction confined to a ring.">Torus</button>
+          <button type="button" aria-pressed="false" data-cap="Suzanne: Blender's monkey head, grown like any other shape.">Suzanne</button>
+          <button type="button" aria-pressed="false" data-cap="Gyroid: one side of a minimal surface, cut to a ball; only about one period fits, so it reads as a curved shell.">Gyroid</button>
+          <button type="button" aria-pressed="false" data-cap="Schwarz P: another periodic minimal surface, cut to a rounded cube.">Schwarz P</button>
+          <button type="button" aria-pressed="false" data-cap="Tanglecube: an algebraic surface, a rounded cube frame with a hole through every face.">Tanglecube</button>
+        </div>
+        <div class="stack">
+          <img class="on" src="explainer/shape-sphere.jpg" width="900" height="900" loading="lazy" alt="A sphere grown into a ball of tunnels and ridges, its outside mostly mossy.">
+          <img src="explainer/shape-torus.jpg" width="900" height="900" loading="lazy" alt="A ring-shaped sculpture of tunnels, mostly overgrown.">
+          <img src="explainer/shape-suzanne.jpg" width="900" height="900" loading="lazy" alt="Suzanne, the monkey head, grown in reaction-diffusion stone.">
+          <img src="explainer/shape-gyroid.jpg" width="900" height="900" loading="lazy" alt="A gyroid cut to a ball, open like a shell, patterned and mossy.">
+          <img src="explainer/shape-schwarz.jpg" width="900" height="900" loading="lazy" alt="A Schwarz P network of tubes and openings.">
+          <img src="explainer/shape-tanglecube.jpg" width="900" height="900" loading="lazy" alt="A tanglecube, a cube-shaped frame of rounded corners and tubes.">
+        </div>
+        <p class="fig-cap" data-cap aria-live="polite"></p>
+        <p class="credit">Day 5, the same stone and moss on six of the twelve shapes.</p>
+      </div>
+      <div class="prose">
+        <h3>What to watch</h3>
+        <p><strong>The form</strong>: tunnels, worms and pores, different every seed.</p>
+        <p><strong>The growth</strong>: a coarse form sharpening into tunnels, then moss creeping over it from the best spots outward.</p>
+        <p><strong>The moss</strong>: a soft canopy that casts shadows and catches light like a real cushion.</p>
+        <p><strong>The stone</strong>: pits, grooves, worn ridges, grime in the hollows and rosettes of lichen.</p>
+      </div>
     </div>
   </section>
 
-  <!-- 1. Reaction-diffusion -->
   <section>
     <div class="col prose">
-      <div class="eyebrow">The stone · <b>rd.js</b></div>
+      <div class="eyebrow">The stone · <b>5/rd.js</b></div>
       <h2>Two chemicals in a box</h2>
-      <p>Gray-Scott is the simplest recipe for growth that looks alive. Two substances, <i>U</i> and <i>V</i>, fill a volume. <i>U</i> is fed in everywhere at a steady rate; <i>V</i> feeds on it, two molecules of <i>V</i> turning one of <i>U</i> into more <i>V</i>, and is removed at its own rate. Both diffuse, <i>U</i> twice as fast. From a few random seeds of <i>V</i>, spots, worms and mazes appear and spread until they fill the space, and which of them depends only on the feed and kill rates.</p>
-      <p>The day runs it in 3D, in a 128³ volume (96³ on phones). WebGL2 cannot render into a 3D texture slice by slice cheaply, so the volume is a 2D atlas: one tile per z slice, sixteen tiles across and eight down. A single full-screen draw advances every voxel, reading its neighbours across tiles. The day takes 2600 steps. The steps per frame adapt to what the device keeps up with, from 4 to 400, and a change of shape spreads them over at least 2.2 seconds so the previews below read as the form growing.</p>
-      <p>The reaction runs only inside a shape. Outside it, <i>U</i> is marked as −1, and a neighbour there is read as the voxel itself: no flux through the edge. A wall of fixed values would line the surface with a skin of pattern; zero flux lets the pattern run straight out through it, so the tunnels open onto the surface as they would in a sponge.</p>
+      <p>Gray-Scott is the simplest recipe for growth that looks alive. Two substances, <i>U</i> and <i>V</i>, fill a volume. <i>U</i> is fed in everywhere at a steady rate. <i>V</i> consumes it, two molecules of <i>V</i> turning one of <i>U</i> into a third, and is removed at its own rate. Both diffuse, <i>U</i> twice as fast. From blobs of <i>V</i>, placed wherever a noise offset by the seed passes a threshold, spots, worms and mazes appear and spread until they fill the space, and which of them depends only on the feed and kill rates.</p>
+      <p>The day runs it in 3D. WebGL2 renders into only one slice of a 3D texture per draw, so the volume is a 2D atlas with one tile per slice, and a single full-screen draw advances every voxel. The reaction runs only inside a shape, and nothing flows across its edge. Pinning the edge to fixed values would line the surface with a skin of pattern; sealing it lets the tunnels meet the surface head-on and open through it, as in a sponge.</p>
     </div>
     <div class="formula">
       <span class="c">// per voxel, per step</span><br>
@@ -176,29 +251,74 @@ footer { font: 400 13px/1.6 var(--mono); color: var(--muted); border-top: 1px so
           <label>Pattern <select id="rPat"><option>worms</option><option>sponge</option><option>coral</option><option>pores</option></select></label>
           <label>Scale <input id="rScale" type="range" min="0.3" max="0.6" step="0.01" value="0.55"><output id="rScaleo">0.55</output></label>
           <label>Erosion <input id="rEro" type="range" min="0" max="0.15" step="0.005" value="0.05"><output id="rEroo">0.050</output></label>
-          <button id="rGo" type="button" class="ghost">Regrow</button>
+          <button id="rGo" type="button" class="ghost">Run again</button>
         </div>
       </div>
-      <div class="pair">
+      <div class="duo">
         <div><div class="strip-label">V, as it reacts</div><canvas id="rdCanvas" aria-label="A square slice of the volume: inside a circular shape, bright green worm-like stripes of the chemical V grow from random seeds and spread until they fill the region where the reaction runs."></canvas></div>
-        <div><div class="strip-label">The solid, after packing</div><canvas id="packCanvas" aria-label="The same slice as solid stone: pale, embossed regions where the pattern and the shape say there is stone, dark where there is air."></canvas></div>
+        <div><div class="strip-label">The solid it leaves</div><canvas id="packCanvas" aria-label="The same slice as solid stone: pale, embossed regions where the pattern and the shape say there is stone, dark where there is air."></canvas></div>
       </div>
       <div class="readout" id="rOut"></div>
-      <div class="legend"><span style="color:var(--moss)"><span class="sw"></span>V</span><span style="color:#5c5a4e"><span class="sw"></span>inside, no reaction</span><span style="color:var(--stone)"><span class="sw"></span>stone</span></div>
-      <p class="fig-cap">The same equations in 2D, on a grid the size of one slice of the day's volume, with its feed and kill rates and the same seeding. A 2D slice through a 3D lattice shows islands where the real one is connected above and below the cut. Lattice runs the reaction in a skin under the surface, so the middle stays empty; solid only lets it erode grooves Erosion deep.</p>
+      <div class="legend"><span><span class="sw" style="background:#b8dc48"></span>V</span><span><span class="sw" style="background:#5c5a4e"></span>inside, no reaction</span><span><span class="sw" style="background:var(--stone)"></span>stone</span></div>
+      <p class="fig-cap">The same equations in 2D, on a grid the size of one slice of the day's volume, with the day's feed and kill rates and the same seeding. A 2D slice through a 3D lattice shows islands where the real one is connected above and below the cut. Structure and Erosion, below, decide which of it stays stone; Erosion only matters for Solid.</p>
+    </div>
+    <div class="pair">
+      <div class="media" data-swap>
+        <div class="seg" role="group" aria-label="Pattern">
+          <button type="button" aria-pressed="true" data-cap="Worms: long branching stripes that join into a maze of tunnels.">Worms</button>
+          <button type="button" aria-pressed="false" data-cap="Sponge: a denser, more connected network.">Sponge</button>
+          <button type="button" aria-pressed="false" data-cap="Coral: thick lobes with narrow gaps.">Coral</button>
+          <button type="button" aria-pressed="false" data-cap="Pores: spots inverted, so each one is a round hole.">Pores</button>
+        </div>
+        <div class="stack">
+          <img class="on" src="explainer/pattern-worms.jpg" width="900" height="900" loading="lazy" alt="Stone carved into long winding tunnels.">
+          <img src="explainer/pattern-sponge.jpg" width="900" height="900" loading="lazy" alt="Stone carved into a dense sponge of holes.">
+          <img src="explainer/pattern-coral.jpg" width="900" height="900" loading="lazy" alt="Stone with thick coral-like lobes.">
+          <img src="explainer/pattern-pores.jpg" width="900" height="900" loading="lazy" alt="Stone pitted with round holes.">
+        </div>
+        <p class="fig-cap" data-cap aria-live="polite"></p>
+        <p class="credit">Day 5, one shape and structure, the pattern swapped.</p>
+      </div>
+      <div class="prose">
+        <h3>Four points in one plane</h3>
+        <p>Worms, sponge and coral are three points in the plane of feed and kill rates, each settling into its own kind of pattern. Pores takes the rates that split into spots and inverts them, so each spot becomes a hole.</p>
+        <p>A slow noise over the body nudges the rates by a few percent, so the pattern is denser in one place and looser in another, like stone that formed unevenly. Scale multiplies both diffusion rates, which spaces the pattern out, but only so far before an explicit step goes unstable. Pattern size goes further by running the reaction on a grid up to 2.5× coarser and resampling it, so the holes come out larger while the rate per voxel stays stable. The same scaling, by the grid's size squared, lets a phone's smaller grid grow the same sculpture.</p>
+      </div>
     </div>
   </section>
 
-  <!-- 2. Packing and structures -->
   <section>
     <div class="col prose">
-      <div class="eyebrow">From chemistry to solid · <b>pack</b></div>
-      <h2>Where there is <i>V</i>, there is air</h2>
-      <p>When the reaction is done, one more pass turns it into a signed distance, in voxels, negative inside the stone. <i>V</i> is blurred by a voxel, compared with an iso level and scaled, so a voxel with little <i>V</i> is stone and one with a lot is a tunnel. That is then combined with the shape's own distance by smooth minimum and maximum, a voxel and a half wide, so every edge where pattern meets surface is rounded rather than cut.</p>
-      <p>The four structures are four ways of combining them. <b>Lattice</b> intersects the pattern with a hollow skin of the shape, so the result is a shell of tunnels around an empty middle. <b>Coral</b> grows the pattern over a solid core, a smaller copy of the shape. <b>Sponge</b> lets it fill the whole body. <b>Solid</b> keeps the shape whole and lets the pattern carve its surface only as deep as Erosion. The implicit shapes, the gyroid and its relatives, always get a thin solid core under the pattern too, so their tubes and sheets stay chunky instead of fraying into threads.</p>
+      <div class="eyebrow">The solid · <b>5/rd.js</b></div>
+      <h2>Where there is <i>V</i>, there is stone</h2>
+      <p>When the reaction is done, one more pass turns it into a signed distance: a voxel rich in <i>V</i> is stone, one with little is a tunnel (pores flips this, so its spots become holes). That is combined with the shape's own distance through a smooth minimum or maximum, so every edge where pattern meets surface is rounded rather than cut.</p>
+    </div>
+    <div class="pair">
+      <div class="media" data-swap>
+        <div class="seg" role="group" aria-label="Structure">
+          <button type="button" aria-pressed="true" data-cap="Lattice: a hollow skin, nothing inside.">Lattice</button>
+          <button type="button" aria-pressed="false" data-cap="Coral: the pattern only near the surface, over a solid core.">Coral</button>
+          <button type="button" aria-pressed="false" data-cap="Sponge: holes all the way through.">Sponge</button>
+          <button type="button" aria-pressed="false" data-cap="Solid: a full body; at the default Erosion its rim is only slightly grooved.">Solid</button>
+        </div>
+        <div class="stack">
+          <img class="on" src="explainer/structure-cut-lattice.jpg" width="900" height="900" loading="lazy" alt="Cut in half: a hollow skin of tunnels around an empty middle.">
+          <img src="explainer/structure-cut-coral.jpg" width="900" height="900" loading="lazy" alt="Cut in half: a ring of pattern around a solid core.">
+          <img src="explainer/structure-cut-sponge.jpg" width="900" height="900" loading="lazy" alt="Cut in half: porous all the way through.">
+          <img src="explainer/structure-cut-solid.jpg" width="900" height="900" loading="lazy" alt="Cut in half: a full disc, its rim slightly bumpy.">
+        </div>
+        <p class="fig-cap" data-cap aria-live="polite"></p>
+        <p class="credit">Day 5, one sphere cut in half for this page (the day never shows a cut), the structure swapped.</p>
+      </div>
+      <div class="prose">
+        <h3>Four ways to combine</h3>
+        <p><strong>Lattice</strong> intersects the pattern with a hollow skin of the shape, a skin of tunnels around an empty middle. <strong>Coral</strong> grows the pattern over a solid core. <strong>Sponge</strong> lets it fill the whole body. <strong>Solid</strong> keeps the shape whole, and the pattern only carves its surface as deep as Erosion.</p>
+        <p>The minimal surfaces, the tanglecube and the Goursat surface keep a solid core: the pattern only cuts a thin skin into them, so their tubes and sheets stay chunky instead of fraying into threads.</p>
+      </div>
     </div>
     <div class="formula">
-      <span class="c">// distances in voxels; s: the shape, negative inside; smax/smin with k = 1.5</span><br>
+      <span class="c">// distances in voxels; s: the shape, negative inside; wall: skin thickness</span><br>
+      <span class="c">// iso, gain: where V turns to stone, and how sharply</span><br>
       rd = (iso − blur(V)) · gain &nbsp;&nbsp;<span class="c">// −rd for pores</span><br>
       lattice: d = smax(smax(rd, s), −s − wall)<br>
       coral: &nbsp;&nbsp;d = smin(smax(rd, s), s + wall)<br>
@@ -206,34 +326,52 @@ footer { font: 400 13px/1.6 var(--mono); color: var(--muted); border-top: 1px so
       solid: &nbsp;&nbsp;d = smax(s, smin(rd, s + erosion))
     </div>
     <div class="facts">
-      <div class="fact"><b>Patterns</b><span>Worms (F 0.029, k 0.057), sponge (0.042, 0.0615) and coral (0.055, 0.062) are three points in the feed and kill plane. Pores uses mitosis spots (0.0367, 0.0649) and inverts them, so each spot becomes a hole.</span></div>
-      <div class="fact"><b>Pattern size</b><span>Diffusion per step cannot grow much before the explicit update goes unstable. To make holes up to 2.5× bigger, the reaction runs on a coarser grid, with the seeds and diffusion scaled to match, and the pack pass resamples it trilinearly onto the full one.</span></div>
-      <div class="fact"><b>Variation</b><span>A slow noise over the body nudges feed and kill by a few percent, so the pattern is denser in one place and looser in another, like stone that formed unevenly.</span></div>
-      <div class="fact"><b>A better Laplacian</b><span>On a grid this coarse the 7-point stencil turns patterns blocky, lined up with the axes. A 19-point one, faces plus edges, is close enough to isotropic that worms turn freely.</span></div>
-      <div class="fact"><b>16 bits over two bytes</b><span>The distance is packed into the red and green bytes of an 8-bit target, clamped to ±8 voxels, and read back asynchronously: an 8-bit target reads back the same way on every device.</span></div>
-      <div class="fact"><b>Suzanne</b><span>The one shape with no formula: a 64³ distance field baked offline from the mesh, its sign from the winding number, dilated and blurred so the ears survive and the creases round off.</span></div>
+      <div class="fact"><b>A rounder Laplacian</b><span>On a grid this coarse the usual 7-point stencil lines patterns up with the axes. A 19-point one, faces plus edges, is close enough to isotropic that worms turn freely.</span></div>
+      <div class="fact"><b>Suzanne</b><span>The one shape with no formula: a distance field baked offline from the mesh, dilated and blurred so the ears survive and the creases round off.</span></div>
+      <div class="fact"><b>Turned, then overgrown</b><span>The sculpture hangs at a random turn from the seed (Tumble runs from upright at 0 to the full turn at 1). The turn is baked into the mesh before the moss is ranked, so the moss always settles on what faces up. Suzanne stays upright, facing the camera.</span></div>
     </div>
   </section>
 
-  <!-- 3. Meshing -->
   <section>
     <div class="col prose">
-      <div class="eyebrow">The mesh · <b>mesher.worker.js</b></div>
+      <div class="eyebrow">The mesh · <b>5/mesher.worker.js</b></div>
       <h2>Meshed while it grows</h2>
-      <p>The field goes to a worker, which builds the mesh with surface nets: one vertex per cell of the voxel lattice whose corners disagree on the sign, placed at the mean of the points where its edges cross zero, and one quad for every lattice edge that crosses. Surface nets gives a closed, well-shaped mesh with far fewer slivers than marching cubes. Three rounds of smoothing then move each vertex toward its neighbours along the surface only, and step it back onto the zero level, so the form keeps its shape while the voxel steps melt away.</p>
-      <p>A reaction this size leaves crumbs: tiny pieces that the pattern cut free. A union-find over the triangles drops every connected piece smaller than four percent of the largest. Nothing floats.</p>
-      <p>The worker also bakes what the shading will need. A <b>curvature</b> per vertex, from the umbrella operator smoothed over a few rings, tells ridges from hollows. An <b>occlusion</b> per vertex marches six directions around the normal through the field itself, with steps that grow by half each time and switch to halved copies of the field (keeping the most solid value) further out, so a deep tunnel is dark even where the screen-space AO cannot see into it.</p>
-      <p>A change of shape should not mean staring at a loading bar. While the reaction runs, the field is read back at half resolution every hundred milliseconds or so and meshed as a preview, on two workers so the previews overlap. The sculpture is seen growing out of noise into its final form in a couple of seconds, and only the last, full-resolution mesh gets the moss.</p>
+      <p>A change of shape shouldn't mean staring at a loading bar. While the reaction runs, the field is read back now and then at half resolution and meshed as a preview on up to two workers, so the sculpture is seen rising out of noise into its final form. The field is packed to 16 bits over two 8-bit channels and read back asynchronously, so a frame never waits on the GPU. Only the last, full-resolution mesh gets the moss.</p>
+    </div>
+    <div class="pair">
+      <div class="media" id="growStrip">
+        <div class="media-head">
+          <button type="button" class="ghost" id="growPlay" aria-pressed="false">Play</button>
+          <div class="seg" role="group" aria-label="Stage of growth" id="growStep">
+            <button type="button" aria-pressed="true">Blobs</button><button type="button" aria-pressed="false">Worms</button><button type="button" aria-pressed="false">Stone</button><button type="button" aria-pressed="false">Moss</button><button type="button" aria-pressed="false">Spread</button><button type="button" aria-pressed="false">Grown</button>
+          </div>
+        </div>
+        <div class="stack">
+          <img class="on" src="explainer/grow-0.jpg" width="900" height="900" loading="lazy" alt="The reaction early on: rough blobs and holes.">
+          <img src="explainer/grow-1.jpg" width="900" height="900" loading="lazy" alt="A third of the way: the holes stretching into worms.">
+          <img src="explainer/grow-2.jpg" width="900" height="900" loading="lazy" alt="The finished stone, bare and pale.">
+          <img src="explainer/grow-3.jpg" width="900" height="900" loading="lazy" alt="The first patches of moss on the outer ridges.">
+          <img src="explainer/grow-4.jpg" width="900" height="900" loading="lazy" alt="Moss over most of the outer ridges.">
+          <img src="explainer/grow-5.jpg" width="900" height="900" loading="lazy" alt="Moss over almost all of the outside.">
+        </div>
+        <p class="fig-cap" id="growCap" aria-live="polite"></p>
+        <p class="credit">Day 5, one egg from a fixed camera.</p>
+      </div>
+      <div class="prose">
+        <h3>Surface nets, then cleanup</h3>
+        <p>The worker meshes the field with surface nets: one vertex per voxel cell that the surface passes through, at the mean of its edge crossings, and one quad per crossing edge. It gives a closed, well-shaped mesh with fewer slivers than marching cubes. Three rounds of smoothing move each vertex halfway toward its neighbours, only along the surface, then step it back onto the field's zero level, so the voxel steps melt while the form stays where the field put it.</p>
+        <p>A reaction this size leaves crumbs, tiny pieces the pattern cut free, so every piece much smaller than the largest is dropped, and no crumbs float.</p>
+        <p>The worker also bakes what the shading needs: a curvature per vertex, which tells ridges from hollows, and an occlusion marched through the field itself along six directions, with steps that grow as they go, so a deep tunnel is dark even where screen-space AO can't see into it.</p>
+      </div>
     </div>
   </section>
 
-  <!-- 4. Where the moss goes -->
   <section>
     <div class="col prose">
-      <div class="eyebrow">The moss · <b>where it grows</b></div>
+      <div class="eyebrow">The cover · <b>5/mesher.worker.js</b> · <b>5/materials.js</b></div>
       <h2>Best spots first</h2>
-      <p>Moss settles where water and light stay: on tops, on faces that look out rather than into a tunnel, in the open. The mesher gives every vertex a score from those three, its height-facing normal counting most, plus a large-scale noise so the cover breaks into patches rather than a neat cap. Then it throws the score away and keeps the <b>rank</b>: the vertex's place in the sorted list, from 0 to 1.</p>
-      <p>The rank is what makes the controls exact. Overgrowth of 0.6 covers the vertices ranked above 0.4: six tenths of the surface, whatever the shape. Growth over time sweeps the same threshold down from 1, so the moss spreads from the best spots outward. Just ahead of the front, the stone is stained green.</p>
+      <p>Moss settles where water and light stay: on tops, on faces that look out rather than into a tunnel, in the open (the baked occlusion). The mesher scores every vertex on those three, plus a large-scale noise so the cover breaks into patches rather than a neat cap. Then it throws the score away and keeps the <strong>rank</strong>: the vertex's place in the sorted list, from 0 to 1.</p>
+      <p>The rank is what makes the controls exact. Overgrowth of 0.6 covers the vertices ranked above 0.4, six tenths of the surface whatever the shape: surface nets put about one vertex in each voxel the surface crosses, so a fraction of the vertices is very nearly the same fraction of the area. Growing over time sweeps the same threshold down from 1, so the moss spreads from the best spots outward, staining the stone green just ahead of its front. At the front only about one shoot in eight is up, and short; the rest rise as the cover fills in.</p>
     </div>
     <div class="fig">
       <div class="fig-head"><h3>A cross-section, ranked and overgrown</h3>
@@ -247,27 +385,44 @@ footer { font: 400 13px/1.6 var(--mono); color: var(--muted); border-top: 1px so
       </div>
       <canvas id="mossCanvas" aria-label="A lumpy stone outline in cross-section. Green cushions of moss cover its top and its most open faces, thickest at the best-ranked spots, with a green stain just beyond where the moss ends."></canvas>
       <div class="readout" id="mOut"></div>
-      <div class="legend"><span style="color:#4f5e18"><span class="sw"></span>species 1</span><span style="color:#5d7a3c"><span class="sw"></span>species 2</span><span style="color:#66881c"><span class="sw"></span>species 3</span><span style="color:#9cc02a"><span class="sw"></span>species 4</span><span style="color:var(--accent2)"><span class="sw"></span>rank, high</span></div>
-      <p class="fig-cap">The moss is drawn five times as thick as in the day. Its thickness swells in cushions, one dome per cell of a Voronoi over the surface, and is fuller towards the best-ranked spots, so a patch is thin at its edge and deep in its middle.</p>
+      <div class="legend"><span><span class="sw" style="background:#4f5e18"></span>species 1</span><span><span class="sw" style="background:#5d7a3c"></span>species 2</span><span><span class="sw" style="background:#66881c"></span>species 3</span><span><span class="sw" style="background:#9cc02a"></span>species 4</span><span><span class="sw" style="background:var(--accent2)"></span>rank, high</span></div>
+      <p class="fig-cap">The moss is drawn five times as thick as in the day. Its thickness swells in cushions, one dome per cell of a Voronoi over the surface, and is fuller toward the best-ranked spots, so a patch is thin at its edge and deep in its middle.</p>
     </div>
-    <div class="col prose">
-      <p>The triangles are sorted too. The worker puts them in 32 bins by rank, highest first, so the moss draws only a prefix of the index buffer: at 30 percent cover, the shells skip seven tenths of the mesh without a single discarded fragment. Four species, each with its own colour, height and leaf shape, sit in large patches with small islands of another one inside.</p>
+    <div class="pair">
+      <div class="media" data-swap>
+        <div class="seg" role="group" aria-label="Moss">
+          <button type="button" aria-pressed="true" data-cap="Forest: deep green cushions.">Forest</button>
+          <button type="button" aria-pressed="false" data-cap="Lime: bright yellow-green.">Lime</button>
+          <button type="button" aria-pressed="false" data-cap="Blue-green: cooler, grey-green tones.">Blue-green</button>
+          <button type="button" aria-pressed="false" data-cap="Autumn: olive and ochre, drying out.">Autumn</button>
+        </div>
+        <div class="stack">
+          <img class="on" src="explainer/moss-forest.jpg" width="900" height="900" loading="lazy" alt="Close-up of deep green moss cushions on stone.">
+          <img src="explainer/moss-lime.jpg" width="900" height="900" loading="lazy" alt="Close-up of bright lime-green moss.">
+          <img src="explainer/moss-bluegreen.jpg" width="900" height="900" loading="lazy" alt="Close-up of cool blue-green moss.">
+          <img src="explainer/moss-autumn.jpg" width="900" height="900" loading="lazy" alt="Close-up of olive and ochre moss.">
+        </div>
+        <p class="fig-cap" data-cap aria-live="polite"></p>
+        <p class="credit">Day 5, close on a mossy patch, the moss palette swapped.</p>
+      </div>
+      <div class="prose">
+        <h3>Four species</h3>
+        <p>Four species, each with its own colour, height and leaf shape, sit in large patches with small islands of another inside. The Moss palette sets their four colours.</p>
+              </div>
     </div>
   </section>
 
-  <!-- 5. Shells -->
   <section>
     <div class="col prose">
-      <div class="eyebrow">The moss · <b>fur shells</b></div>
+      <div class="eyebrow">The shoots · <b>5/materials.js</b></div>
       <h2>A forest in slices</h2>
-      <p>Moss is millions of shoots a millimetre across. No mesh could hold them, so the day draws them the way fur is often drawn: as shells. The sculpture's mesh is drawn again, instanced, up to 26 times, each copy pushed a little further out along its normals. Each shell is a slice through a 3D field of shoots, and keeps only the fragments where its slice cuts a shoot. Stacked, the slices read as a canopy.</p>
-      <p>The shoots are a tileable 3D Voronoi, baked once into a 64³ texture with eight cells per side: each cell is a shoot, the texture holds how close a point is to its stem, plus a random height and tint. A shoot is fat at the base and thin near its tip, and leaves come out of it as lobes, cut by the angle around the stem, from three to seven per species. Near the top the slice drifts downhill, so the tips droop over the edge of a cushion.</p>
-      <p>The bottom 40 percent of the thickness is not shells at all: the sculpture itself is displaced out by that much where the moss grows, a dense mat that the canopy stands on. Shells, mat and stone all render through the pipeline, so the moss casts soft shadows and takes AO and GI like any other surface.</p>
+      <p>Moss is millions of shoots a millimetre across. No mesh could hold them, so the day draws them the way fur is often drawn: as shells. The sculpture's mesh is drawn again, instanced, up to a couple of dozen times, each copy pushed a little further out along its normals. Each shell keeps only the fragments that land on a shoot. Stacked, the slices read as a canopy.</p>
+      <p>The shoots are a tileable 3D Voronoi baked once into a texture, each cell a shoot with its own height. Every shell looks it up at its fragment's rest point on the stone, not its lifted position, so the same cell lies under that spot in every shell and stacks into one stem; a 3D texture gives cells over any curved surface without UVs. How wide the stem is at each height, and the lobes of its leaves, is a formula of the shell's height. Near the top the shoots lean downhill on a slope, so tips droop over the edge of a cushion. Under the shells, the sculpture itself is pushed out by the lower 40&nbsp;% of the moss's height into a dense mat, its normal tilted over each cushion so it shades as a dome. Shells, mat and stone all render through the pipeline, so the moss casts soft shadows and takes AO and GI like any other surface.</p>
     </div>
     <div class="fig">
       <div class="fig-head"><h3>Shells over a mat, side on</h3>
         <div class="controls">
-          <label>Layers <input id="sL" type="range" min="2" max="26" step="1" value="8"><output id="sLo">8</output></label>
+          <label>Shells <input id="sL" type="range" min="2" max="26" step="1" value="8"><output id="sLo">8</output></label>
           <label>Lean <input id="sLean" type="range" min="0" max="1.5" step="0.01" value="0.4"><output id="sLeano">0.40</output></label>
           <label><input id="sJit" type="checkbox" checked> Jitter</label>
           <label><input id="sRef" type="checkbox" checked> True shoots</label>
@@ -275,70 +430,168 @@ footer { font: 400 13px/1.6 var(--mono); color: var(--muted); border-top: 1px so
       </div>
       <canvas id="shellCanvas" aria-label="A side view of moss on a flat stone: a dark mat, then horizontal rows of short dashes, one row per shell, where each shell cuts a shoot. Faintly behind them, the continuous silhouettes of the shoots with their leaves."></canvas>
       <div class="readout" id="sOut"></div>
-      <p class="fig-cap">The shells used per tier: 6 on low, 8 on medium (phones), 18 on high and 26 for captures. With few layers, the gaps between them show as stripes. Jitter evaluates each fragment at a slice moved by up to half a layer, at random, so the stripes break into a fine grain that the pipeline's temporal accumulation then smooths.</p>
+      <p class="fig-cap">Side on to a face sloping to the right: droop follows the slope, and on a flat top the shoots stand straight. The day draws up to 8 shells on phones and 18 on desktops, fewer when the moss is small on screen. With few shells, the gaps between them show as stripes. Jitter moves each fragment's slice by up to half a gap, by a hash of its point on the stone, so the stripes break into a fine grain that stays put, and the pipeline's jittered, accumulated frames average it out.</p>
     </div>
     <div class="facts">
-      <div class="fact"><b>One layer per pixel</b><span>Shading 26 layers of alpha-tested moss would multiply the lighting cost by 26. Instead a depth-only copy of the shells, the same program with its colour output compiled away, runs first; the lit shells then draw with an equal depth test, so each pixel shades only the one layer it sees.</span></div>
-      <div class="fact"><b>Half the layers for light</b><span>The shadow map and the prepass for AO and velocity draw every other layer. Nobody can count the layers in a soft shadow.</span></div>
-      <div class="fact"><b>Fewer when small</b><span>The number of layers follows how many pixels deep the moss is on screen: zoomed out, a dozen layers would land on the same pixel.</span></div>
-      <div class="fact"><b>Velvet in the distance</b><span>Once a shoot covers only a few pixels, its slice is replaced by a soft solid canopy, which is what moss looks like from a metre away and which does not shimmer.</span></div>
-      <div class="fact"><b>Lit from inside</b><span>A fragment counts how much moss lies above it towards the key light and darkens by that much, a self-shadow that the shadow map is too coarse to give. The young tips are paler, have a sheen and let a little light through.</span></div>
+      <div class="fact"><b>One shell per pixel</b><span>Shading every alpha-tested shell would multiply the lighting cost. A depth-only copy of the shells runs first, and the lit shells then draw with an equal depth test, so each pixel shades only the one shell it sees.</span></div>
+      <div class="fact"><b>Only where it has grown</b><span>The mesher sorts triangles into bins by rank, best first, so at Overgrowth 0.3 the shells draw only the first few bins and most of the mesh is never rasterised for them.</span></div>
+      <div class="fact"><b>Fewer when small</b><span>The number of shells how many pixels deep the moss is on screen, and the shadow map and prepass draw every other one. Once a shoot covers only a few pixels, its slice turns into a soft solid canopy, which is what moss looks like from a metre away.</span></div>
+      <div class="fact"><b>Shadowed by itself</b><span>A fragment darkens by how much moss lies above it toward the key, a self-shadow the shadow map is too coarse to give. Young tips are paler, have a sheen and, on desktop, let a little light through.</span></div>
     </div>
   </section>
 
-  <!-- 6. Stone -->
   <section>
     <div class="col prose">
-      <div class="eyebrow">The stone's skin · <b>materials.js</b></div>
+      <div class="eyebrow">The stone's skin · <b>5/materials.js</b></div>
       <h2>Weathered, per pixel</h2>
-      <p>A grown form with a perfect surface looks like plastic. The stone is shaded per pixel from noise in the sculpture's own space, so its detail turns with it, and every layer of detail fades out once a pixel covers half of its period, so nothing aliases at a distance. Weathering sets how far it has all gone.</p>
+      <p>A grown form with a perfect surface looks like plastic. The stone is shaded per pixel from noise in the sculpture's own space, so its detail turns with it, and each scale of detail fades out before it can alias. Weathering sets how old the stone looks.</p>
     </div>
-    <div class="facts">
-      <div class="fact"><b>Relief</b><span>A slow swell, grit and fine grain from simplex noise with analytic gradients, plus solution grooves where a warped noise crosses its midpoint and scattered pits from a Voronoi. They bend the normal along the surface only; the mesh never moves.</span></div>
-      <div class="fact"><b>Colour</b><span>Mineral mottling, pale bleached patches, faint strata in height, and darker pits and grooves, over one of four stones: bone, limestone, bark or clay.</span></div>
-      <div class="fact"><b>Wear and grime</b><span>The baked curvature wears the ridges paler and smoother and leaves grime in the hollows. Streaks run down the steep sides.</span></div>
-      <div class="fact"><b>Lichen</b><span>Crustose rosettes on open, upward stone, where the moss is not: grey-green, pale grey or, rarely, ochre, tinted from the stone so they sit in its light, with lobed ragged edges, a dark margin, cracked areoles, and a rim that stands slightly proud.</span></div>
-      <div class="fact"><b>Damp</b><span>Hollows and the stone near moss go darker, greener and a little glossier as the moss grows.</span></div>
-      <div class="fact"><b>Turned, then grown</b><span>The sculpture hangs at a random turn from the seed (Tumble scales it back to upright). The turn is baked into the mesh before the moss is ranked, so the moss always settles on what faces up.</span></div>
+    <div class="pair">
+      <div class="media">
+        <div class="cmp" tabindex="-1">
+          <img src="explainer/weather-high.jpg" width="900" height="900" loading="lazy" alt="Weathered: grey-green grime in the hollows, small ochre and pale lichen crusts on the flats.">
+          <img class="before" src="explainer/weather-low.jpg" width="900" height="900" loading="lazy" alt="The same stone unweathered: even and pale.">
+          <span class="tag l">Weathering 0</span><span class="tag r">Weathering 1</span>
+          <div class="handle" role="slider" tabindex="0" aria-label="Compare unweathered and weathered stone" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50"></div>
+        </div>
+        <p class="credit">Day 5, the same stone at Weathering 0 and 1.</p>
+      </div>
+      <div class="prose">
+        <h3>Relief, wear and lichen</h3>
+        <p>Noise at several scales bends the normal, from a slow swell to grit, grooves dissolved by rain and scattered pits; the mesh never moves. Mineral mottling, bleached patches and faint strata colour it.</p>
+        <p>The baked curvature wears ridges paler and smoother and leaves grime in the hollows, and streaks run down the steep sides. Crust lichen, the flat kind that grows into the stone, settles on open stone that doesn't face down, where the moss isn't: grey-green, pale grey or, rarely, ochre rosettes with a dark margin and cracked plates. As the moss grows, occluded hollows everywhere go darker, greener and a little glossier, as if damp.</p>
+      </div>
     </div>
-  </section>
-
-  <!-- 7. The room -->
-  <section>
+    <div class="pair">
+      <div class="media" data-swap>
+        <div class="seg" role="group" aria-label="Stone">
+          <button type="button" aria-pressed="true" data-cap="Bone: pale and warm.">Bone</button>
+          <button type="button" aria-pressed="false" data-cap="Limestone: a cooler, darker grey.">Limestone</button>
+          <button type="button" aria-pressed="false" data-cap="Bark: dark and brown.">Bark</button>
+          <button type="button" aria-pressed="false" data-cap="Clay: a dusty pink-brown.">Clay</button>
+        </div>
+        <div class="stack">
+          <img class="on" src="explainer/stone-bone.jpg" width="900" height="900" loading="lazy" alt="A sculpture in pale, bone-coloured stone.">
+          <img src="explainer/stone-limestone.jpg" width="900" height="900" loading="lazy" alt="A sculpture in grey limestone.">
+          <img src="explainer/stone-bark.jpg" width="900" height="900" loading="lazy" alt="A sculpture in dark, bark-brown stone.">
+          <img src="explainer/stone-clay.jpg" width="900" height="900" loading="lazy" alt="A sculpture in dusty pink-brown clay.">
+        </div>
+        <p class="fig-cap" data-cap aria-live="polite"></p>
+        <p class="credit">Day 5, one sculpture, the stone swapped.</p>
+      </div>
+      <div class="prose">
+        <h3>Four stones</h3>
+        <p>Stone picks the base colour and roughness: pale bone, grey limestone, dark bark or pinkish clay. The weathering above runs the same on all of them, so grime and lichen read darker on the pale stones and lighter on bark.</p>
+      </div>
+    </div>
     <div class="col prose">
-      <div class="eyebrow">The room</div>
-      <h2>Overcast, with mist</h2>
-      <p>The light is a soft, overcast studio, a large key from above with a cool fill, through the shared photographic pipeline: PCSS shadows, screen-space AO and one bounce of indirect light, AgX tonemapping. The sculpture hovers over the floor, and its contact shadow softens with height through an analytic occluder that follows it.</p>
-      <p>The mist is the pipeline's composite pass, a full-screen shader over the lit image before bloom. It reads the depth buffer, rebuilds each pixel's position, and fades it toward a gradient of mist with distance, plus a layer that pools on the floor and thins with height. The far backdrop dissolves; the sculpture stays sharp. Depth of field is shallow by default, focused on the sculpture's front, so the moss on its far side goes soft as in a macro shot.</p>
+      <h3>Overcast, with mist</h3>
+      <p>The light is a soft overcast studio, a large key from above with a soft grey-green fill. The sculpture hovers over the floor, and its contact shadow softens with height.</p>
+      <p>The mist is a full-screen pass over the lit image that reads the depth buffer and fades each pixel toward a gradient of mist with distance, plus a layer that pools on the floor. The far backdrop dissolves while the sculpture stays clear of the mist. Depth of field is shallow, focused on the sculpture's front, so the moss on its far side goes soft as in a macro shot.</p>
     </div>
   </section>
 
-  <!-- 8. Controls -->
   <section>
     <div class="col prose">
       <div class="eyebrow">Using it</div>
       <h2>Controls</h2>
     </div>
     <ul class="keys col">
-      <li>Drag to orbit, scroll or pinch to zoom.</li>
-      <li><b>Form</b>: Shape, Structure, Pattern, Scale, Pattern size, Erosion, Variation, Tumble.</li>
+      <li><b>Drag</b> orbits; scroll or pinch zooms.</li>
+      <li><b>Form</b>: Shape, Structure, Pattern; <b>Scale</b> and <b>Pattern size</b>, how wide the pattern is; <b>Erosion</b>, how deep Solid is grooved; <b>Variation</b>, how unevenly it forms; <b>Tumble</b>, upright to any turn.</li>
       <li><b>Stone</b>: Stone and Weathering.</li>
-      <li><b>Moss</b>: palette, Overgrowth, Depth, Shoots, Grow time, Regrow.</li>
-      <li><b>Scene</b>: Spin, Float, Aperture and Focus.</li>
-      <li><b>Auto change</b> (on by default) brings a new sculpture every 15 s without input (<b>Change every</b>, 5–60 s), counted once the last one is built.</li>
-      <li><b>R</b> randomises, <b>Space</b> pauses, <b>Tab</b> hides the panel, <b>F</b> goes fullscreen, <b>P</b> saves a screenshot (<b>Shift+P</b> at 2×). <b>Regrow</b> in the panel grows the moss again.</li>
+      <li><b>Moss</b>: the palette; <b>Overgrowth</b>, the fraction covered; <b>Depth</b>, how thick; <b>Shoots</b>, how big; <b>Grow time</b>, how long it takes to spread. <b>G</b> or <b>Regrow</b> grows it again.</li>
+      <li><b>Scene</b>: <b>Spin</b>; <b>Float</b>, the gap over the floor; <b>Aperture</b> and <b>Focus</b> for the depth of field.</li>
+      <li><b>Auto change</b>: a new sculpture every 15&nbsp;s without input (<b>Change every</b>, <span class="nw">5–60&nbsp;s</span>), counted once the last one is built.</li>
+      <li><b>R</b> randomises, <b>Space</b> pauses, <b>Tab</b> hides the panel, <b>F</b> goes fullscreen, <b>P</b> saves a screenshot (<b>Shift+P</b> at 2×).</li>
     </ul>
   </section>
+
   <footer class="col">
-    <div class="meta">
-        <span><b>three.js</b> r187</span><span>WebGL2</span><span>3D reaction-diffusion</span><span>fur shells</span><span>desktop and phones</span><span>made in <b>Claude Code</b> with Opus 5.5</span>
-      </div>
-    Day 5 of <a href="../">Codevember 2026</a> by Jaume Sanchez Elias. See it live at <a href="https://spite.github.io/codevember-2026/5/">spite.github.io/codevember-2026/5</a>; the source is in <a href="https://github.com/spite/codevember-2026/tree/main/5">5/ of the codevember-2026 repository</a>. Rendered with the <a href="../modules/pipeline/explainer.html">photographic pipeline</a>.
+    <div class="meta"><span><b>three.js</b> r187</span><span>3D reaction-diffusion</span><span>fur shells</span><span>desktop and phones</span><span>made in <b>Claude Code</b> with Opus 5.5</span></div>
+    Day 5 of <a href="../">Codevember 2026</a> by Jaume Sanchez Elias. Source in <span class="mono">5/</span> of the <a href="https://github.com/spite/codevember-2026/tree/main/5">codevember-2026 repository</a>; how it is lit and rendered is in the <a href="../modules/pipeline/explainer.html">pipeline explainer</a>.
   </footer>
 </main>
 
 <script>
 (() => {
+  /* ---------- Stacked and compared renders: no lightbox, they take their own clicks ---------- */
+  const unzoom = () => {
+    for (const img of document.querySelectorAll(".stack img, .cmp img")) {
+      img.classList.remove("zoomable"); img.removeAttribute("tabindex"); img.removeAttribute("role"); img.removeAttribute("title");
+    }
+  };
+  for (const box of document.querySelectorAll(".stack, .cmp")) box.addEventListener("click", (e) => e.stopPropagation(), true);
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", unzoom); else unzoom();
+
+  /* ---------- Segmented image sets ---------- */
+  for (const box of document.querySelectorAll("[data-swap]")) {
+    const btns = [...box.querySelectorAll(".seg button")], stacks = [...box.querySelectorAll(".stack")], cap = box.querySelector("[data-cap]:not(button)");
+    const pick = (i) => {
+      btns.forEach((b, j) => b.setAttribute("aria-pressed", String(i === j)));
+      for (const st of stacks) [...st.children].forEach((im, j) => im.classList.toggle("on", i === j));
+      cap.textContent = btns[i].dataset.cap;
+    };
+    btns.forEach((b, i) => b.addEventListener("click", () => pick(i)));
+    box.pick = pick;
+    pick(Math.max(0, btns.findIndex((b) => b.getAttribute("aria-pressed") === "true")));
+  }
+
+  /* ---------- Drag to compare ---------- */
+  for (const box of document.querySelectorAll(".cmp")) {
+    const handle = box.querySelector(".handle"), l = box.querySelector(".tag.l").textContent, r = box.querySelector(".tag.r").textContent;
+    handle.setAttribute("aria-valuemin", "0"); handle.setAttribute("aria-valuemax", "100");
+    const set = (p) => {
+      p = Math.max(0, Math.min(100, p));
+      box.style.setProperty("--pos", p + "%");
+      handle.setAttribute("aria-valuenow", String(Math.round(p)));
+      handle.setAttribute("aria-valuetext", `${Math.round(p)} % ${l}, ${Math.round(100 - p)} % ${r}`);
+    };
+    const fromEvent = (e) => { const b = box.getBoundingClientRect(); set(((e.clientX - b.left) / b.width) * 100); };
+    let drag = null;
+    box.addEventListener("pointerdown", (e) => {
+      if (e.button > 0) return;
+      drag = { id: e.pointerId, x: e.clientX, y: e.clientY, live: e.pointerType === "mouse" };
+      if (drag.live) { box.setPointerCapture(e.pointerId); fromEvent(e); e.preventDefault(); }
+    });
+    box.addEventListener("pointermove", (e) => {
+      if (!drag || e.pointerId !== drag.id) return;
+      // On touch, a mostly horizontal move takes over; vertical ones keep scrolling the page.
+      if (!drag.live && Math.abs(e.clientX - drag.x) > 6 && Math.abs(e.clientX - drag.x) > Math.abs(e.clientY - drag.y)) { drag.live = true; box.setPointerCapture(e.pointerId); }
+      if (drag.live) fromEvent(e);
+    });
+    const end = (e) => { if (drag && e.pointerId === drag.id) { if (!drag.live && e.type === "pointerup") fromEvent(e); drag = null; } };
+    box.addEventListener("pointerup", end); box.addEventListener("pointercancel", end);
+    handle.addEventListener("keydown", (e) => {
+      const p = +handle.getAttribute("aria-valuenow"), step = e.shiftKey ? 10 : 2;
+      const k = { ArrowLeft: p - step, ArrowDown: p - step, ArrowRight: p + step, ArrowUp: p + step, PageDown: p - 20, PageUp: p + 20, Home: 0, End: 100 }[e.key];
+      if (k !== undefined) { set(k); e.preventDefault(); }
+    });
+    set(parseFloat(box.style.getPropertyValue("--pos")) || 50);
+  }
+
+  /* ---------- Growth strip ---------- */
+  {
+    const steps = [...document.querySelectorAll("#growStep button")], imgs = [...document.querySelectorAll("#growStrip .stack img")];
+    const cap = document.getElementById("growCap"), play = document.getElementById("growPlay");
+    const CAPS = ["The reaction a tenth of the way in: rough blobs of V, already stone, meshed as a low-resolution preview.", "A third of the way: the blobs stretch into worms.", "Finished: the full-resolution stone, bare.", "The moss starts on the best-ranked spots: upward, open ridges, broken into patches by noise.", "Half the surface covered: nearly all the outside is green, because the bare half is inside the tunnels.", "Overgrowth reached: seven tenths covered; what is left bare is deep inside."];
+    let at = Math.max(0, steps.findIndex((b) => b.getAttribute("aria-pressed") === "true")), timer = 0;
+    const show = () => {
+      steps.forEach((b, i) => b.setAttribute("aria-pressed", String(i === at)));
+      imgs.forEach((im, i) => im.classList.toggle("on", i === at));
+      cap.textContent = CAPS[at];
+    };
+    const stop = () => { clearInterval(timer); timer = 0; play.textContent = "Play"; play.setAttribute("aria-pressed", "false"); };
+    steps.forEach((b, i) => b.addEventListener("click", () => { stop(); at = i; show(); }));
+    play.addEventListener("click", () => {
+      if (timer) return stop();
+      play.textContent = "Stop"; play.setAttribute("aria-pressed", "true");
+      at = 0; show();
+      let k = 0; timer = setInterval(() => { k = (k + 1) % 8; if (k > 5) return; at = k; show(); }, 800);
+    });
+    show();
+  }
+
   const css = (n) => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const $ = (id) => document.getElementById(id);
@@ -524,10 +777,11 @@ footer { font: 400 13px/1.6 var(--mono); color: var(--muted); border-top: 1px so
       ctx.imageSmoothingEnabled = true;
       ctx.drawImage(buf, 0, 0, W, H);
     });
-    let out = null, outCtx = null;
+    let out = null, outCtx = null, draft = false;
     const right = setup($("packCanvas"), 1, (ctx, W, H) => {
       pack();
-      const n = Math.max(64, Math.round(W * Math.min(1.5, devicePixelRatio || 1)));
+      // While it grows, the solid draws at a lower resolution.
+      const n = draft ? 2 * G : Math.max(64, Math.round(W * Math.min(1.5, devicePixelRatio || 1)));
       if (!out || out.width !== n) { out = document.createElement("canvas"); out.width = out.height = n; outCtx = out.getContext("2d"); }
       const im = outCtx.createImageData(n, n), bg = rgb(parseInt(css("--stage").slice(1), 16));
       const px = n / G, L = [-0.45, 0.55, 0.7], ll = Math.hypot(...L);
@@ -555,15 +809,23 @@ footer { font: 400 13px/1.6 var(--mono); color: var(--muted); border-top: 1px so
       $("rOut").innerHTML = `<span>Step <b>${R.steps}</b> of ${STEPS}</span><span>Feed <b>${p.feed}</b></span><span>Kill <b>${p.kill}</b></span><span>Reacting cells <b>${live.length.toLocaleString("en")}</b></span>`;
     };
     const draw = () => { left.redraw(); right.redraw(); readout(); };
-    const anim = whileVisible($("rdCanvas"), () => {
+    const anim = whileVisible($("rdCanvas").closest(".duo"), () => {
       if (R.steps >= STEPS) return false;
       run(26);
+      draft = R.steps < STEPS;
       draw();
+      draft = false;
     });
+    let gen = 0;
     const restart = (newSeed) => {
       if (newSeed) R.seed++;
       reset();
-      if (reduce) run(STEPS);
+      const g = ++gen;
+      if (reduce) {
+        const chunk = () => { if (g !== gen) return; run(200); if (R.steps < STEPS) setTimeout(chunk); else draw(); };
+        draw(); chunk();
+        return;
+      }
       draw();
       anim.kick();
     };
@@ -572,6 +834,9 @@ footer { font: 400 13px/1.6 var(--mono); color: var(--muted); border-top: 1px so
     $("rPat").addEventListener("change", (e) => { R.pattern = e.target.value; restart(); });
     bind("rScale", (x) => { R.scale = x; restart(); });
     bind("rEro", (x) => { R.erosion = x; right.redraw(); }, (x) => (+x).toFixed(3));
+    const eroOn = () => { $("rEro").disabled = R.structure !== "solid"; };
+    $("rStruct").addEventListener("change", eroOn);
+    eroOn();
     $("rGo").addEventListener("click", () => restart(true));
     restart();
   }
@@ -619,7 +884,7 @@ footer { font: 400 13px/1.6 var(--mono); color: var(--muted); border-top: 1px so
       order.forEach((v, r) => (rank[v] = r / (NB - 1)));
       B = { P, N, rank, species, cushion };
     }
-    const v = setup($("mossCanvas"), (w) => clamp(w * 0.6, 300, 560), (ctx, W, H) => {
+    const v = setup($("mossCanvas"), (w) => clamp(w * 0.62, 300, 700), (ctx, W, H) => {
       const g = M.cover * (1 - (1 - M.progress) ** 2.2);
       const sc = Math.min(W / 2.7, H / 2.6), cx = W / 2, cy = H / 2 + 0.03 * sc;
       const X = (p) => cx + p[0] * sc, Y = (p) => cy - p[1] * sc;
@@ -666,22 +931,22 @@ footer { font: 400 13px/1.6 var(--mono); color: var(--muted); border-top: 1px so
       }
       let covered = 0;
       for (let i = 0; i < NB; i++) if (rank[i] > 1 - g) covered++;
-      $("mOut").innerHTML = `<span>Growth <b>${g.toFixed(2)}</b></span><span>Vertices covered <b>${((100 * covered) / NB).toFixed(1)}%</b></span>`;
+      $("mOut").innerHTML = `<span>Grow progress <b>${g.toFixed(2)}</b></span><span>Vertices covered <b>${((100 * covered) / NB).toFixed(1)}\u00a0%</b></span>`;
     });
-    bind("mCover", (x) => { M.cover = x; M.progress = 1; v.redraw(); });
+    bind("mCover", (x) => { M.cover = x; playing = false; cancelAnimationFrame(raf); M.progress = 1; v.redraw(); });
     bind("mDepth", (x) => { M.depth = x; v.redraw(); });
     $("mRank").addEventListener("change", (e) => { M.rank = e.target.checked; v.redraw(); });
-    let t0 = 0, playing = false;
+    let t0 = 0, playing = false, raf = 0;
     const step = (now) => {
       if (!playing) return;
       M.progress = Math.min(1, (now - t0) / 3200);
       v.redraw();
-      if (M.progress < 1) requestAnimationFrame(step);
+      if (M.progress < 1) raf = requestAnimationFrame(step);
       else playing = false;
     };
     $("mGrow").addEventListener("click", () => {
       if (reduce) { M.progress = 1; v.redraw(); return; }
-      playing = true; t0 = performance.now(); requestAnimationFrame(step);
+      cancelAnimationFrame(raf); playing = true; t0 = performance.now(); raf = requestAnimationFrame(step);
     });
     $("mNew").addEventListener("click", () => { M.seed++; build(); v.redraw(); });
     build();
@@ -720,7 +985,8 @@ footer { font: 400 13px/1.6 var(--mono); color: var(--muted); border-top: 1px so
       let c = lerp3(stem, base, smoothstep(0.25, 0.75, tt));
       return lerp3(c, base.map((v, i) => Math.min(255, v * [1.2, 1.25, 0.7][i])), smoothstep(0.75, 1, tt));
     };
-    let refImg = null;
+    const refCanvas = document.createElement("canvas");
+    let refKey = "";
     const v = setup($("shellCanvas"), (w) => clamp(w * 0.45, 260, 400), (ctx, W, H) => {
       ctx.fillStyle = css("--stage"); ctx.fillRect(0, 0, W, H);
       const base = H - 34, Hm = base - 22, cell = clamp(W / 22, 28, 46);
@@ -728,21 +994,23 @@ footer { font: 400 13px/1.6 var(--mono); color: var(--muted); border-top: 1px so
       const dpr = Math.min(2, devicePixelRatio || 1);
       // The true shoots: every height, faint.
       if (S.ref) {
-        const w = Math.round(W), h = Math.round(Hm * (1 - BODY));
-        refImg = new ImageData(w, h);
-        for (let y = 0; y < h; y++) {
-          const t = 1 - (y + 0.5) / h;
+        const h = Math.round(Hm * (1 - BODY)), w = Math.round(W * dpr), hp = Math.round(h * dpr), key = `${w}x${hp}:${S.lean}`;
+        if (refKey !== key) {
+        refKey = key;
+        const refImg = new ImageData(w, hp);
+        for (let y = 0; y < hp; y++) {
+          const t = 1 - (y + 0.5) / hp;
           for (let x = 0; x < w; x++) {
-            const tt = shoot((x + 0.5) / cell, t);
+            const tt = shoot((x + 0.5) / dpr / cell, t);
             if (tt === null) continue;
             const c = colour(tt), o = (y * w + x) * 4;
             refImg.data[o] = c[0]; refImg.data[o + 1] = c[1]; refImg.data[o + 2] = c[2]; refImg.data[o + 3] = 120;
           }
         }
-        const tmp = document.createElement("canvas");
-        tmp.width = w; tmp.height = h;
-        tmp.getContext("2d").putImageData(refImg, 0, 0);
-        ctx.drawImage(tmp, 0, yOf(1), W, h);
+        refCanvas.width = w; refCanvas.height = hp;
+        refCanvas.getContext("2d").putImageData(refImg, 0, 0);
+        }
+        ctx.drawImage(refCanvas, 0, yOf(1), W, h);
       }
       // Stone below, the displaced mat on it.
       ctx.fillStyle = toCss(STONE.map((c) => c * 0.8)); ctx.fillRect(0, base, W, H - base);
@@ -753,7 +1021,7 @@ footer { font: 400 13px/1.6 var(--mono); color: var(--muted); border-top: 1px so
       for (let i = 0; i < S.L; i++) {
         const t = (S.L - i) / S.L, y = yOf(t);
         for (let x = 0; x < W; x += step) {
-          const te = S.jitter ? t + (hash(Math.round(x * dpr), i, 31) - 0.5) / S.L : t;
+          const te = S.jitter ? t + (hash(Math.round(x * dpr), 0, 31) - 0.5) / S.L : t;
           const tt = shoot((x + 0.5) / cell, clamp(te, 0, 1));
           if (tt === null) continue;
           ctx.fillStyle = toCss(colour(tt));
@@ -764,7 +1032,7 @@ footer { font: 400 13px/1.6 var(--mono); color: var(--muted); border-top: 1px so
       ctx.fillText("stone", 8, base + 17);
       ctx.fillStyle = "rgba(255,255,255,0.7)";
       ctx.fillText("mat", 8, (yOf(0) + base) / 2);
-      $("sOut").innerHTML = `<span>Shells <b>${S.L}</b> over the top ${Math.round(100 * (1 - BODY))}% of the moss</span><span>Gap between shells <b>${((Hm * (1 - BODY)) / S.L).toFixed(1)} px</b></span>`;
+      $("sOut").innerHTML = `<span>Shells <b>${S.L}</b> over the top ${Math.round(100 * (1 - BODY))}\u00a0% of the moss</span><span>Gap between shells <b>${((Hm * (1 - BODY)) / S.L).toFixed(1)}\u00a0px</b></span>`;
     });
     bind("sL", (x) => { S.L = x; v.redraw(); }, (x) => String(x));
     bind("sLean", (x) => { S.lean = x; v.redraw(); });
