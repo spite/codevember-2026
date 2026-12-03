@@ -1,29 +1,37 @@
-<!doctype html><html><head><meta charset=utf8><script src="../modules/theme.js"></script><script src="../modules/page.js"></script><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<script src="../modules/theme.js"></script><script src="../modules/page.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>How Fold Folds</title>
-<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="How day 1 of Codevember 2026 folds paper polyhedra: nets searched over spanning trees, creases that are exact circular fillets, one flat net melting into the next, Conway solids grown from a tetrahedron, and paper shading that reads as paper.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=JetBrains+Mono:wght@400;600&display=swap">
 <style>
-/* Layout: one reading column on Day 1's pale studio grey; figures break out wider on lighter paper panels. */
+/* One reading column on Day 1's pale studio grey; figures break out wider on lighter paper panels. */
 :root {
   --bg: #d2d1ce; --panel: #e3e2de; --ink: #1d1d22; --muted: #5b5a56; --line: #b4b2ac;
   --accent: #c43a2b; --accent-soft: #e2705f; --second: #1f3f78; --ground: #c4c2bd;
   --display: "Bricolage Grotesque", "Avenir Next", "Segoe UI", system-ui, sans-serif;
   --body: "Literata", Georgia, "Times New Roman", serif;
   --mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  color-scheme: light;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) { --bg: #141416; --panel: #1e1e21; --ink: #ebe9e4; --muted: #a19e97; --line: #37363a; --accent: #ef6a54; --accent-soft: #f59a8a; --second: #8aa9e2; --ground: #27272b; color-scheme: dark; }
 }
 :root[data-theme="dark"] { --bg: #141416; --panel: #1e1e21; --ink: #ebe9e4; --muted: #a19e97; --line: #37363a; --accent: #ef6a54; --accent-soft: #f59a8a; --second: #8aa9e2; --ground: #27272b; color-scheme: dark; }
 * { box-sizing: border-box; }
+html { scroll-padding-top: env(safe-area-inset-top, 0px); }
 body {
-  background: var(--bg); color: var(--ink); font: 400 17px/1.62 var(--body);
+  margin: 0; background: var(--bg); color: var(--ink); font: 400 17px/1.62 var(--body);
   padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
-  padding-block: 0 64px;
+  padding-top: env(safe-area-inset-top, 0px); padding-bottom: max(64px, env(safe-area-inset-bottom, 0px));
 }
-main { max-width: 1060px; margin: 0 auto; display: flex; flex-direction: column; gap: 72px; }
+img { max-width: 100%; }
+main { max-width: 1060px; margin: 0 auto; display: flex; flex-direction: column; gap: 80px; }
 .col { max-width: 680px; }
 h1, h2, h3 { font-family: var(--display); text-wrap: balance; margin: 0; line-height: 1.05; }
 h1 { font-weight: 800; font-size: clamp(44px, 9vw, 104px); letter-spacing: -0.035em; }
@@ -34,7 +42,7 @@ p { margin: 0; }
 .eyebrow { font: 600 12px/1 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
 .eyebrow b { color: var(--accent); font-weight: 600; }
 code, .mono { font-family: var(--mono); font-size: 0.84em; }
-code { background: color-mix(in srgb, var(--ink) 7%, transparent); padding: 0.08em 0.35em; border-radius: 3px; }
+code { white-space: nowrap; background: color-mix(in srgb, var(--ink) 7%, transparent); padding: 0.08em 0.35em; border-radius: 3px; }
 a { color: var(--accent); }
 section { display: flex; flex-direction: column; gap: 24px; }
 
@@ -43,14 +51,15 @@ section { display: flex; flex-direction: column; gap: 24px; }
 .hero .lede { font-size: 20px; line-height: 1.5; max-width: 34ch; }
 .hero-text { display: flex; flex-direction: column; gap: 24px; min-width: 0; }
 .hero h1 .drip { color: var(--accent); }
-.hero figure { margin: 0; position: relative; }
+.hero figure { margin: 0; }
 .hero img { display: block; width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; border-radius: 2px; }
-.hero figcaption { font: 400 12px/1.4 var(--mono); color: var(--muted); margin-top: 8px; }
+figcaption, .credit { font: 400 12px/1.4 var(--mono); color: var(--muted); margin-top: 8px; }
+.credit a { color: inherit; }
 .meta { display: flex; flex-wrap: wrap; gap: 8px 20px; font: 400 13px/1.3 var(--mono); color: var(--muted); }
 .meta span b { color: var(--ink); font-weight: 600; }
 
 /* Figures */
-.fig { background: var(--panel); border-radius: 4px; padding: 24px; display: flex; flex-direction: column; gap: 16px; }
+.fig { background: var(--panel); border-radius: 4px; padding: 24px; display: flex; flex-direction: column; gap: 16px; min-width: 0; }
 .fig-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 24px; align-items: baseline; }
 .fig-cap { font-size: 14.5px; line-height: 1.5; color: var(--muted); max-width: 70ch; }
 .fig svg, .fig canvas { display: block; width: 100%; height: auto; max-width: 100%; }
@@ -58,191 +67,233 @@ section { display: flex; flex-direction: column; gap: 24px; }
 .controls { display: flex; flex-wrap: wrap; gap: 12px 28px; align-items: center; font: 400 13px/1.2 var(--mono); color: var(--muted); }
 .controls label { display: flex; gap: 10px; align-items: center; }
 .controls output { color: var(--ink); min-width: 4ch; font-variant-numeric: tabular-nums; }
-input[type="range"] { accent-color: var(--accent); width: 160px; }
+input[type="range"] { accent-color: var(--accent); width: 150px; max-width: 40vw; }
 button {
   font: 600 13px/1 var(--mono); color: var(--bg); background: var(--ink); border: 0; border-radius: 3px;
   padding: 9px 14px; cursor: pointer;
 }
-button.ghost { background: transparent; color: var(--ink); box-shadow: inset 0 0 0 1px var(--line); }
-button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-.two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px; }
-.legend { display: flex; flex-wrap: wrap; gap: 6px 18px; font: 400 12.5px/1.2 var(--mono); color: var(--muted); }
-.legend i { display: inline-block; width: 18px; height: 0; border-top: 2px solid currentColor; vertical-align: middle; margin-right: 6px; }
-.readout { display: flex; flex-wrap: wrap; gap: 6px 22px; font: 400 13px/1.3 var(--mono); color: var(--muted); font-variant-numeric: tabular-nums; }
-.readout b { color: var(--ink); font-weight: 600; }
-.stage { color: var(--accent); font-weight: 600; }
+button:focus-visible, input:focus-visible, [role="slider"]:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px; align-items: start; }
+.pair { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 32px; align-items: center; }
+.pair > .prose { min-width: 0; }
 
-/* SVG text and strokes, from tokens */
+/* SVG text from tokens */
 .t { font: 400 12px var(--mono); fill: var(--muted); }
 .t-ink { font: 600 12.5px var(--mono); fill: var(--ink); }
-.ink { stroke: var(--ink); }
-.muted-s { stroke: var(--muted); }
-.line-s { stroke: var(--line); }
 
-/* Bake diagram */
-.bake { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px; }
-.bake-col { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
-.bake-col h3 { font-size: 15px; }
-.pass { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 3px; background: var(--bg); font: 400 13px/1.2 var(--mono); }
-.chips { display: flex; gap: 4px; flex-wrap: wrap; justify-content: flex-end; }
-.chip { font: 600 10.5px/1 var(--mono); padding: 4px 6px; border-radius: 2px; background: var(--accent); color: var(--bg); letter-spacing: 0.04em; }
-.chip.read { background: transparent; color: var(--muted); box-shadow: inset 0 0 0 1px var(--line); }
-.bake-src { padding: 12px; border-radius: 3px; box-shadow: inset 0 0 0 1.5px var(--accent); font: 400 13px/1.45 var(--mono); }
-.bake-src b { color: var(--accent); }
+/* Renders: segmented sets and drag-to-compare */
+.media { display: flex; flex-direction: column; gap: 10px; min-width: 0; width: 100%; max-width: 560px; }
+.media-head { display: flex; gap: 8px; align-items: center; min-width: 0; }
+.media-head .seg { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; min-width: 0; }
+.media-head .seg button { flex: none; white-space: nowrap; padding-left: 8px; padding-right: 8px; }
+.media-head > button { flex: none; }
+.seg { display: inline-flex; flex-wrap: wrap; gap: 2px; padding: 2px; border-radius: 4px; background: var(--panel); align-self: flex-start; }
+.fig .seg { background: var(--bg); }
+.seg button { background: transparent; color: var(--muted); font-weight: 400; padding: 7px 11px; }
+.seg button[aria-pressed="true"] { background: var(--ink); color: var(--bg); font-weight: 600; }
+button.ghost { background: transparent; color: var(--ink); box-shadow: inset 0 0 0 1px var(--line); }
+.stack { position: relative; border-radius: 2px; overflow: hidden; }
+.stack img { display: block; width: 100%; height: auto; }
+.stack img + img { position: absolute; inset: 0; }
+.stack img:not(.on) { opacity: 0; visibility: hidden; }
+.cmp { position: relative; border-radius: 2px; overflow: hidden; touch-action: pan-y; user-select: none; -webkit-user-select: none; cursor: ew-resize; --pos: 50%; }
+.cmp img { display: block; width: 100%; height: auto; pointer-events: none; -webkit-user-drag: none; }
+.cmp .before { position: absolute; inset: 0; clip-path: inset(0 calc(100% - var(--pos)) 0 0); }
+.cmp .handle { position: absolute; top: 0; bottom: 0; left: var(--pos); width: 2px; margin-left: -1px; background: #fff; box-shadow: 0 0 0 1px rgb(0 0 0 / 0.25); }
+.cmp:has(.handle:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
+.cmp .handle::after { content: ""; position: absolute; top: 50%; left: 50%; width: 30px; height: 30px; margin: -15px 0 0 -15px; border-radius: 50%; background: #fff; box-shadow: 0 1px 4px rgb(0 0 0 / 0.35); }
+.cmp .handle::before { content: "◂ ▸"; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); z-index: 1; font: 600 11px/1 var(--mono); color: #222; white-space: nowrap; }
+.cmp .tag { position: absolute; top: 10px; font: 600 11px/1 var(--mono); letter-spacing: 0.06em; text-transform: uppercase; color: #fff; background: rgb(0 0 0 / 0.45); padding: 5px 7px; border-radius: 2px; pointer-events: none; }
+.cmp .tag.l { left: 10px; }
+.cmp .tag.r { right: 10px; }
 
-/* Table */
-table { border-collapse: collapse; width: 100%; font: 400 13.5px/1.35 var(--mono); font-variant-numeric: tabular-nums; }
-th, td { text-align: right; padding: 9px 12px; border-bottom: 1px solid var(--line); white-space: nowrap; }
-th:first-child, td:first-child { text-align: left; }
-th { font-weight: 600; color: var(--muted); font-size: 12px; letter-spacing: 0.04em; text-transform: uppercase; }
-td b { color: var(--accent); }
-
-/* Finishes */
-.swatches { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; }
-.sw { display: flex; flex-direction: column; gap: 8px; font: 400 12px/1.35 var(--mono); color: var(--muted); }
-.sw .ball { aspect-ratio: 1; border-radius: 50%; max-width: 100%; }
-.sw b { color: var(--ink); font: 700 14px/1 var(--display); }
-
-.facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
+.facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; }
 .fact { background: var(--panel); border-radius: 4px; padding: 14px 16px; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
 .fact b { font: 700 15px/1.2 var(--display); }
 .fact span { font-size: 14px; line-height: 1.45; color: var(--muted); }
 .fact code { font-size: 12.5px; }
-.formula { font: 400 14px/1.6 var(--mono); background: var(--panel); border-radius: 4px; padding: 14px 16px; overflow-x: auto; white-space: nowrap; }
-.formula .c { color: var(--muted); }
-footer { font: 400 13px/1.5 var(--mono); color: var(--muted); border-top: 1px solid var(--line); padding-top: 20px; }
+footer { font: 400 13px/1.6 var(--mono); color: var(--muted); border-top: 1px solid var(--line); padding-top: 20px; }
 .keys { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 6px 24px; font-size: 15px; line-height: 1.45; margin: 0; padding: 0; list-style: none; }
+.swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 16px 12px; }
+.sw { display: flex; flex-direction: column; gap: 4px; font: 400 11px/1.3 var(--mono); color: var(--muted); min-width: 0; }
+.sw .chip { aspect-ratio: 1; border-radius: 2px; box-shadow: 0 1px 2px rgb(0 0 0 / 0.18), 0 6px 14px -6px rgb(0 0 0 / 0.3); margin-bottom: 4px; }
+.sw b { color: var(--ink); font: 700 13px/1.2 var(--display); }
+canvas.sim { touch-action: none; cursor: grab; border-radius: 2px; background: color-mix(in srgb, var(--ground) 55%, transparent); }
+canvas.sim.dragging { cursor: grabbing; }
 .keys li { padding: 6px 0; border-bottom: 1px solid var(--line); }
 .keys b { font: 600 13px/1 var(--mono); }
 
 @media (max-width: 760px) {
   .hero { grid-template-columns: minmax(0, 1fr); padding-top: 28px; gap: 28px; }
-  .two, .bake { grid-template-columns: minmax(0, 1fr); }
-  .swatches { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .two, .pair { grid-template-columns: minmax(0, 1fr); }
   .fig { padding: 16px; }
-  main { gap: 56px; }
+  main { gap: 60px; }
+  .seg button { min-height: 40px; padding: 10px 12px; }
+  .media-head > button { min-height: 40px; }
+}
+/* A wide diagram that scrolls sideways fades out at the edge it continues past. */
+.scroll.more-r { mask-image: linear-gradient(to right, #000 82%, transparent); -webkit-mask-image: linear-gradient(to right, #000 82%, transparent); }
+.scroll.more-l { mask-image: linear-gradient(to left, #000 82%, transparent); -webkit-mask-image: linear-gradient(to left, #000 82%, transparent); }
+.scroll.more-l.more-r { mask-image: linear-gradient(to right, transparent, #000 18%, #000 82%, transparent); -webkit-mask-image: linear-gradient(to right, transparent, #000 18%, #000 82%, transparent); }
+.scroll-hint { display: none; font: 400 12px/1.2 var(--mono); color: var(--muted); margin-top: -8px; }
+.scroll.more-l + .scroll-hint, .scroll.more-r + .scroll-hint { display: block; }
+@media (max-width: 540px) {
+  .media-head { flex-wrap: wrap; }
+  .media-head .seg { width: 100%; }
+}
+@media (max-width: 420px) {
+  .seg { flex-wrap: nowrap; max-width: 100%; overflow-x: auto; scrollbar-width: none; }
+  .seg button { flex: none; white-space: nowrap; padding: 10px 9px; }
 }
 @media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; } }
 </style>
-
+</head>
+<body>
 <main>
   <header class="hero">
     <div class="hero-text">
       <div class="eyebrow"><a href="../">Codevember 2026</a> · <b>Day 1</b> · Fold</div>
       <h1>How Fold <span class="drip">folds</span></h1>
-      <p class="lede">Paper polyhedra fold up from flat nets, float and bump into each other, then unfold, melt into a new net and fold into a new solid. Every crease is an exact circular fillet, and every flat net is a real unfolding of the solid it becomes.</p>
+      <p class="lede">Paper polyhedra unfold into flat nets, melt into the net of another solid and fold back up. Every net is a real unfolding of its solid, every crease is an exact circular fillet, and the paper is shaded to read as paper under a studio light.</p>
       <a class="live" href="./">See it live <svg viewBox="0 0 12 12" width="11" height="11" aria-hidden="true"><path d="M3 1.8v8.4c0 .5.5.8.9.5l6.6-4.2a.6.6 0 0 0 0-1L3.9 1.3c-.4-.3-.9 0-.9.5z" fill="currentColor"/></svg></a>
     </div>
     <figure>
       <img width="1080" height="1080" src="explainer/hero.jpg" alt="Coloured paper polyhedra floating above a pale grey studio floor." fetchpriority="high" decoding="async">
-      <figcaption>The gallery frame of Day 1.</figcaption>
+      <figcaption>Eight solids from the mixed set, mid-float: rounded creases, bowed faces and one soft shadow pooled on the floor.</figcaption>
     </figure>
   </header>
 
-  <!-- The idea -->
   <section>
     <div class="col prose">
       <div class="eyebrow">The idea</div>
       <h2>Paper solids that fold themselves</h2>
-      <p>Day 1's prompt was Fold. A handful of paper polyhedra float in a pale studio. Each one unfolds into a flat net, the net melts into the net of the next solid, and it folds back up with rounded creases, bowed faces and softly rounded peaks.</p>
-      <p>The solids grow from a tetrahedron by Conway operators: the Platonic and Archimedean solids, their duals, pyramids pushed out of every face or dimpled into it, and star solids. Each is a convex hull in Ammo with zero gravity and a spring pulling it home, so the shapes drift and bump into each other: drag one to throw it, tap empty space to scatter them. The paper is egg white, white with a coloured accent, or mixed origami colours.</p>
-      <p>The work splits three ways: finding a net that unfolds without overlapping, building the folded paper with an exact fillet at every crease, and morphing one flat net into the next. The <a href="../modules/pipeline/explainer.html">shared pipeline</a> renders the paper, with a fibre texture baked once.</p>
+      <p>A handful of paper polyhedra float in zero gravity in a pale studio. Drag one to throw it; tap empty space to scatter them. Every change of shape plays the same three acts, shown step by step below.</p>
+      <p>It is rendered like a product shot through the <a href="../modules/pipeline/explainer.html">shared pipeline</a>; this page covers what is particular to Fold: the nets, the creases, the morph, the solids and the paper.</p>
     </div>
-  </section>
-
-  <section>
-    <div class="col prose">
-      <div class="eyebrow">The solids · <b>modules/polyhedra/solids.js</b></div>
-      <h2>Every solid grows from a tetrahedron</h2>
-      <p>The solids are built with Conway operators, which only describe topology. <em>Ambo</em> puts a vertex at every edge midpoint. <em>Truncate</em> cuts every edge at a third and two thirds. <em>Gyro</em> turns each n-gon into n pentagons. <em>Kis</em> raises a pyramid on every face. <em>Reciprocal</em> swaps faces and vertices exactly: each face plane becomes the vertex at its pole about the unit sphere. Each Conway step is followed by Hart's canonicalization: every pass nudges each edge so its closest point to the origin moves toward the unit sphere, recentres the solid, and pulls every vertex halfway onto each of its face planes, for up to 40 000 passes until nothing moves by more than 10⁻¹². Reciprocals need none, because the polar reciprocal of a canonical solid is already canonical.</p>
-      <p>Day 1 offers the five Platonic solids, the cuboctahedron, the truncated tetrahedron, octahedron, dodecahedron and icosahedron, the rhombic dodecahedron, the triakis tetrahedron and the small stellated dodecahedron; the library builds all thirteen Archimedean and thirteen Catalan solids and four Kepler–Poinsot stars. Each solid is built once on first use and cached per face variant, so shapes of one kind share the solid while each searches its own net. Kis is applied after scaling to circumradius 1, so pyramid shapes reach past it, to about 1.15 on a dodecahedron.</p>
-      <p>Star solids such as the small stellated dodecahedron have faces that pass through each other. For those, only the outer visible surface is kept. Each face is cut by every other face's plane, cells hidden behind another face are dropped, and the rest are welded back together.</p>
-    </div>
-    <div class="fig">
-      <div class="fig-head"><h3>Where each solid comes from</h3></div>
-      <div class="scroll"><svg id="familySvg" viewBox="0 0 900 330" role="img" aria-label="A family tree: the tetrahedron leads through ambo to the octahedron and cube, and through gyro to the icosahedron and dodecahedron; Archimedean solids come from truncate and ambo, and Catalan solids are their reciprocals."></svg></div>
-      <p class="fig-cap">Conway steps (ambo, gyro, truncate) are followed by canonicalization; reciprocals are exact. Archimedean solids come from truncate, ambo, ambo∘ambo and truncate∘ambo of T, O, C, D and I; the snubs are reciprocal(canon(gyro C or D)). The Catalan solids are their reciprocals: each has the same number of edges as its partner, crossing it at right angles where both touch the midsphere.</p>
-    </div>
-    <div class="facts">
-      <div class="fact"><b>Plain</b><span>The solid as it is, scaled to circumradius 1.</span></div>
-      <div class="fact"><b>Pyramids</b><span><code>kis(solid, 0.35)</code>: an apex 0.35 above every face centroid. On a cube the apex reaches 0.93 from the centre.</span></div>
-      <div class="fact"><b>Inverted</b><span><code>kis(solid, −0.18)</code>: the apex is pushed in, so every face becomes a shallow dimple with valley creases.</span></div>
-      <div class="fact"><b>Mixed</b><span>Each shape picks one of the three at random from the seed.</span></div>
+    <div class="pair">
+      <div class="media" id="foldStrip" data-swap>
+        <div class="media-head">
+          <button type="button" class="ghost" id="stripPlay" aria-pressed="false">Play</button>
+          <div class="seg" role="group" aria-label="Step of the transition">
+            <button type="button" aria-pressed="true" data-cap="Before: four solids from the mixed set, folded.">Before</button>
+            <button type="button" aria-pressed="false" data-cap="Unfolding, 0.55 s in: the deepest hinges are already flat, the ones next to the root still folded.">Unfold</button>
+            <button type="button" aria-pressed="false" data-cap="Flat: each solid lies as its net, drawn at 60&nbsp;% size; top right, the star of hexagons of a truncated icosahedron.">Nets</button>
+            <button type="button" aria-pressed="false" data-cap="Morph, 0.5 s in: the nets are most of the way to rounded squares.">Square</button>
+            <button type="button" aria-pressed="false" data-cap="Morph, 1.45 s in: halfway from the squares to truncated-octahedron nets, the colour already changed.">Morph</button>
+            <button type="button" aria-pressed="false" data-cap="Refolding, 1.0 s of 1.8 s: hinges next to the root have closed; the deepest have yet to start.">Refold</button>
+            <button type="button" aria-pressed="false" data-cap="After: the new truncated octahedra, folded.">After</button>
+          </div>
+        </div>
+        <div class="stack">
+          <img class="on" src="explainer/fold-1-folded.jpg" width="900" height="900" loading="lazy" alt="Four blue paper solids floating over a soft shadow, folded, a small tetrahedron among them.">
+          <img src="explainer/fold-2-unfolding.jpg" width="900" height="900" loading="lazy" alt="The same solids half unfolded, flaps of faces opening out like petals.">
+          <img src="explainer/fold-3-nets.jpg" width="900" height="900" loading="lazy" alt="Four flat paper nets floating where the solids were, one a snowflake-like star of hexagons.">
+          <img src="explainer/fold-3b-morph-square.jpg" width="900" height="900" loading="lazy" alt="Four flat blue sheets, close to rounded squares.">
+          <img src="explainer/fold-4-morph.jpg" width="900" height="900" loading="lazy" alt="Three flat sheets, pink and white, with wavy outlines growing into new nets.">
+          <img src="explainer/fold-5-refolding.jpg" width="900" height="900" loading="lazy" alt="Pink and white nets half folded, hexagon faces curling up into solids.">
+          <img src="explainer/fold-6-folded.jpg" width="900" height="900" loading="lazy" alt="Three pink and one white truncated octahedra, folded and floating.">
+        </div>
+        <p class="fig-cap" data-cap aria-live="polite"></p>
+        <p class="credit">Day 1 at capture quality, paused at each step of one change.</p>
+      </div>
+      <div class="prose">
+        <h3>One change of shape</h3>
+        <p>Changing the solid, faces, colours, count or size, or turning a phone, plays all three acts: the old shapes unfold in 1.1&nbsp;s, the flat nets morph in 1.8&nbsp;s, and the new solids fold up in 1.8&nbsp;s.</p>
+      </div>
     </div>
   </section>
 
   <section>
     <div class="col prose">
       <div class="eyebrow">The net · <b>modules/polyhedra/net.js</b></div>
-      <h2>Finding the least-overlapping net</h2>
-      <p>To unfold a solid, cut some edges and keep the rest as hinges, so the faces form a tree. Flattening each face onto its parent by rotating it about their shared edge lays the whole solid in a plane. Most trees overlap. The net search tries about 30 of them and keeps the one with the fewest overlapping face pairs, then the smallest radius:</p>
+      <h2>Every net is a real unfolding</h2>
+      <p>To unfold a solid, cut some of its edges and keep the rest as hinges, so the faces form a tree. Turn each face flat onto its parent about their shared edge and the whole solid lies in a plane.</p>
+      <p>The catch is that two faces can land on top of each other. All 384 of a cube's trees lie flat, but on the larger Archimedean solids and the pyramid and star variants many overlap. So each shape tries about 30 trees from three strategies and keeps the one with the fewest overlapping faces, then the most compact.</p>
     </div>
     <div class="facts">
-      <div class="fact"><b>12 greedy trees</b><span>From shuffled roots. A heap pops the candidate face nearest the root; one that would overlap is set aside, and placed only when nothing else fits. Placed faces are bucketed in a grid, so each candidate is tested only against its neighbours.</span></div>
-      <div class="fact"><b>6 breadth-first trees</b><span>Half of them with a shuffled neighbour order.</span></div>
-      <div class="fact"><b>Steepest-edge trees</b><span>For a random direction, every vertex but the top one cuts its steepest edge. The root is the middle of the tree's longest path, which keeps the fold shallow.</span></div>
-      <div class="fact"><b>Overlap test</b><span>Faces shrunk by 0.5 % (so touching does not count), a box check, then a separating-axis test on their triangles. Scoring a tree stops early once it can't beat the best so far.</span></div>
+      <div class="fact"><b>Greedy</b><span>From a random root, grow nearest face first; set aside any face that would overlap until nothing else fits.</span></div>
+      <div class="fact"><b>Breadth-first</b><span>Ring by ring out from the root, for a compact net.</span></div>
+      <div class="fact"><b>Steepest edge</b><span>Pick a random “up”; every vertex but the highest cuts its steepest edge. The classic rule that often unfolds a convex solid cleanly.</span></div>
+    </div>
+    <div class="col prose">
+      <p>Faces that merely touch don't count: each is shrunk by 0.5&nbsp;% before the test.</p>
     </div>
     <div class="fig">
       <div class="fig-head"><h3>A cube folding from its net</h3>
         <div class="controls">
-          <label for="foldT">Fold <input id="foldT" type="range" min="0" max="1" step="0.002" value="0.55"><output id="foldTOut">0.55</output></label>
-          <button id="foldPlay" type="button">Play</button>
+          <button id="foldPlay" type="button" aria-pressed="false">Play</button>
+          <label for="foldT">Fold <input id="foldT" type="range" min="0" max="1" step="0.002" value="0.2"><output id="foldTOut">0.20</output></label>
         </div>
       </div>
-      <canvas id="cubeCanvas" width="900" height="420" aria-label="A cross-shaped cube net folding up into a cube, hinge by hinge."></canvas>
-      <p class="fig-cap">Each child face turns about its hinge by <code>φ = f·θ</code>, where θ is the hinge's full angle (90° on a cube). Transforms compose from the root face outward. Hinges deeper in the tree start later, which the next chart shows.</p>
+      <canvas id="cubeCanvas" width="900" height="420" role="img" aria-label="A cross-shaped cube net folding up into a cube, hinge by hinge."></canvas>
+      <p class="fig-cap">Each face turns about the hinge to its parent by <code>φ = f × θ</code>, where θ is the hinge's full angle (90° on a cube) and f its progress from 0 to 1. A face carries its children with it.</p>
     </div>
     <div class="col prose">
-      <h3>Timing</h3>
-      <p>A hinge at depth d moves with <code>f = easeInOutCubic(clamp((t − 0.6·delay) / 0.4))</code>, with delay running from 0 next to the root to 1 at the deepest hinge. So the first hinges fold during the first 40 % of the animation and the last ones during the final 40 %. A flat net is drawn at 60 % of its size and grows back to full size by t = 0.625. At t = 0.65 the body becomes solid again for the physics.</p>
+      <p>Hinges deeper in the tree start later: those next to the root fold over the first 40&nbsp;% of the animation, the deepest over the last 40&nbsp;%, each on a cubic ease (chart below). A flat net spans several times its solid's width; it is drawn at 60&nbsp;% size and grows back to full size by t = 0.625, where t runs from 0 to 1 over the refold.</p>
     </div>
     <div class="fig">
-      <div class="fig-head"><h3>One change of shape</h3></div>
-      <div class="scroll"><svg id="timingSvg" viewBox="0 0 860 330" role="img" aria-label="Timeline of unfold, morph and refold, and curves of hinge progress at five depths, net scale, peak rounding and the solid threshold."></svg></div>
-      <p class="fig-cap">Changing Solid, Faces, Colors, Count or Size (or turning a phone between portrait and landscape) unfolds the old shapes (1.1 s), morphs the flat nets into the new ones (1.8 s), then folds them up (1.8 s). A change made during a transition, or while paused, waits for it.</p>
-    </div>
-    <div class="col prose">
-      <p>When a transition starts, every shape becomes kinematic wherever it has drifted to: it can't be grabbed and its velocity is zeroed. Once the old shapes are flat and the new geometry is built, the new shapes are created flat, kinematic and hidden at their homes, and one sheet per pair of old and new shape morphs between them. If the new layout has more shapes, a sheet grows from a point; if fewer, one shrinks to nothing. A kinematic shape turns by the same small rotation as its home orientation each frame, so when the refold passes 0.65 and it turns dynamic it sits exactly on its home pose with zero speed, and nothing jumps. If a build step fails, the transition is dropped and the new layout appears folded at once.</p>
-      <p>The geometry is built by generators that yield between stages: after each greedy tree, every four steepest-edge attempts, each tree scored, every batch of about 6000 face vertices, and every 24 rows of the morph grid. Each frame of the unfold gives the builder 5 ms minus what that frame's fold update took, never less than 0.5 ms, so on a slow device the flat nets wait longer instead of a frame stalling. Each new buffer is also drawn once, empty, a frame before it is needed, so three.js uploads it then and the upload never lands on the frame where a sheet or shape first appears.</p>
-      <p>A flat net lies in the shape's own plane. At fold 0 it is rotated so its root face points up, turned so its long principal axis runs along X, and centred; as it folds, that frame slerps back to the solid's own. The paper's texture coordinates are the flat net's X and Z in this frame, so the grain runs across the whole net like one sheet and stays attached to the paper as it folds. The morph sheet uses the same coordinates, so the grain never jumps between net, sheet and solid.</p>
+      <div class="fig-head"><h3>Inside one transition</h3></div>
+      <div class="scroll"><svg id="timingSvg" viewBox="0 0 860 362" role="img" aria-label="Timeline of unfold, morph and refold, and curves of hinge progress at five depths, net scale, peak rounding and the solid threshold."></svg></div>
+      <p class="fig-cap">The refold, t from 0 to 1. Hinge curves run from the root (left, strongest) to the deepest hinge (right, faintest). Peaks round over the last 40&nbsp;%.</p>
     </div>
   </section>
 
   <section>
     <div class="col prose">
-      <div class="eyebrow">The paper · <b>modules/polyhedra/FoldedPaper.js</b></div>
+      <div class="eyebrow">The crease · <b>modules/polyhedra/FoldedPaper.js</b></div>
       <h2>Creases are exact fillets</h2>
-      <p>Real paper never folds to a knife edge. Each hinge is a strip of 6 segments (4 on phones) that bends as an exact circular arc. The faces on either side retreat from the hinge line by a distance a, and the strip joins them with an arc of radius <code>a · cot(φ/2)</code>, where φ is the current fold angle. When the fold is flat the strip is a straight band of width 2a. Fully folded, the radius is nominally 0.072 of the mean edge on every hinge whatever its angle, because a is chosen as <code>0.072·ē·tan(θ/2)</code>. That is 0.12 × the Crease slider, varied ±35 % per hinge, and capped so the taper fits inside small faces and sharp corners. While a hinge closes, its offset factor goes from a looser 0.103 to 0.072.</p>
+      <p>Real paper never folds to a knife edge. Each hinge is a narrow strip that bends as an exact circular arc: the faces on both sides pull back from the hinge line by a distance a, and the strip joins them with an arc of radius <code>a × cot(φ/2)</code>, where φ is the current fold angle.</p>
+      <p>Flat, the strip is a straight band 2a wide; as the fold closes, the arc tightens. a is chosen per hinge so that, fully folded, every crease ends at the same radius whatever its angle: 7.2&nbsp;% of the mean edge at the default Crease of 0.6, before each hinge's own variation (below).</p>
     </div>
     <div class="fig">
       <div class="fig-head"><h3>A crease in cross-section</h3>
-        <div class="controls"><label for="creaseA">Fold angle <input id="creaseA" type="range" min="2" max="90" step="1" value="60"><output id="creaseAOut">60°</output></label></div>
+        <div class="controls">
+          <label for="creaseA">Fold angle <input id="creaseA" type="range" min="2" max="90" step="1" value="60"><output id="creaseAOut">60°</output></label>
+          <label for="creaseC">Crease <input id="creaseC" type="range" min="0" max="1" step="0.01" value="0.6"><output id="creaseCOut">0.60</output></label>
+        </div>
       </div>
       <div class="scroll"><svg id="creaseSvg" viewBox="0 0 760 320" role="img" aria-label="Two faces of paper meeting at a hinge, joined by a circular arc whose radius shrinks as the fold closes."></svg></div>
-      <p class="fig-cap">A cube hinge (θ = 90°), drawn about 5× larger than the paper around it. The dots are the strip's 7 vertex columns at angles φ·j/6. Their normals are the parent face's normal rotated by the same angle, so the shading is smooth across the fold.</p>
+      <p class="fig-cap">A cube hinge (θ = 90°); lengths in ē, the solid's mean edge. Each dot is a vertex of the strip with its own normal, so shading turns smoothly across the fold. While a hinge moves, its radius starts looser and tightens, so even Crease 0 rounds while folding and closes to a knife edge.</p>
+    </div>
+    <div class="pair">
+      <div class="media">
+        <div class="cmp" id="cmpCrease" style="--pos: 50%">
+          <img src="explainer/crease-rounded.jpg" width="1600" height="1600" loading="lazy" alt="Close-up of a blue paper cube mid-fold, one hinge at 81° of its 90°, at Crease 0.6: the lit top face rolls into the shaded side through a broad rounded band, and the corners curve.">
+          <img class="before" src="explainer/crease-sharp.jpg" width="1600" height="1600" loading="lazy" alt="The same frame at Crease 0: the top face and the side meet in a hard line, and the corners are sharp.">
+          <div class="handle" role="slider" tabindex="0" aria-label="Compare Crease 0 and Crease 0.6"></div>
+          <span class="tag l">Crease 0</span><span class="tag r">Crease 0.6</span>
+        </div>
+        <p class="fig-cap">Drag to compare. The same frame of a cube mid-fold, the hinge in front 90&nbsp;% of the way through its fold (81° of 90°). At Crease 0 the folding radius has eased almost to nothing, about 1.5&nbsp;% of the edge, so the faces meet in a hard line and the light flips from one to the next. At 0.6 the arc is about 11&nbsp;% of the edge, and the light rolls from the top face into the side.</p>
+        <p class="credit">Day 1, close up on a cube hinge as it folds.</p>
+      </div>
+      <div class="prose">
+        <p>Each hinge's radius varies by ±35&nbsp;% from its seed, so the creases on one shape aren't machine-identical. The pull-back is capped twice: at 0.3 of the smaller face's inradius, and tighter at narrow corners so the tapered ends stay inside them (about 9&nbsp;% of the edge on a cube). Small faces and sharp corners still fit their fillets.</p>
+      </div>
     </div>
     <div class="col prose">
-      <p>Along the edge, the fillet tapers to nothing at both ends, so the faces still meet at the corners and the solid closes. The strip has 8 rows; the outer three at each end follow <code>sin(π/2 · min(1, s/0.2))</code>. Cut edges get the same rows, so the faces on both sides of a seam share their boundary points exactly.</p>
+      <p>Along the edge, the fillet tapers to nothing at both ends, so the faces still meet at the corners and the solid closes. Cut edges get the same rows of points, left on the edge itself, so the faces on either side of a seam share their boundary exactly.</p>
     </div>
     <div class="fig">
       <div class="fig-head"><h3>One hinge from above</h3></div>
       <div class="scroll"><svg id="taperSvg" viewBox="0 0 760 220" role="img" aria-label="A hinge strip seen from above, widest in the middle and pinching to points at both vertices, with the faces pulled back to meet it."></svg></div>
+      <p class="fig-cap">The strip pinches to a point at each vertex over the outer fifth of the edge, on a quarter sine.</p>
     </div>
     <div class="two">
       <div class="prose">
         <h3>Bowed faces</h3>
-        <p>Each face is a centre vertex and 8 rings (fewer on small faces), denser toward the rim. A face bows outward like a slightly pillowed sheet: the height is <code>smoothstep(B)</code>, where B is the product of the distances to each edge line, normalised to 1 at the centroid. It is 0 on every edge, so the bow never fights the creases, and its gradient is exact, so the normals are too. The amplitude is 0.012 of the mean edge times 0.5–1, randomised per face, and eases in with the fold, so flat nets are flat.</p>
-        <h3>No thickness</h3>
-        <p>The paper is a single surface drawn from both sides. FoldedPaper can build a back sheet and stitch the cut edges with a rim, but Day 1 leaves that thickness at 0. Instead, once the fold passes 0.85, back faces darken by 75 % and lose their sheen, so a glimpse through a seam reads as the dim inside of a closed shape.</p>
+        <p>Each face bows out a little, like a pillowed sheet. Its height is a smoothstep of the product of its distances to every edge, so it is 0 on every edge and never fights the creases, and the normals come from its exact gradient. The bow peaks at 1.2&nbsp;% of the mean edge, times a random 0.5–1 per face.</p>
         <h3>Rounded peaks</h3>
-        <p>Convex corners are softened once the fold is 60 % done. Within 0.4 of the shortest edge from the tip, points sink along the corner normal by <code>(√(z² + D²) − z) · window</code>, where z is the depth below the tip and D = 0.04 of the mean edge. The tip itself sinks by exactly D and the window fades the effect out smoothly.</p>
+        <p>Once the fold is 60&nbsp;% done, convex corners soften. Points near a tip sink along the corner normal by <code>√(z² + D²) − z</code>, where z is the depth below the tip: a hyperbola that leaves the faces flat further down and blunts the tip by exactly D, 4&nbsp;% of the mean edge.</p>
+        <h3>No thickness</h3>
+        <p>The paper is one surface drawn from both sides. From fold 0.85 to fully folded, back faces fade to a quarter of their brightness and lose their sheen, so a glimpse through a seam reads as the dim inside of a closed shape.</p>
       </div>
       <div class="fig">
         <div class="fig-head"><h3>Face rings and bow height</h3></div>
-        <canvas id="bowCanvas" width="600" height="600" aria-label="A pentagon face with concentric rings of vertices and a heat map of its bow height, highest at the centre and zero on the edges."></canvas>
+        <canvas id="bowCanvas" width="600" height="600" role="img" aria-label="A pentagon face with concentric rings of vertices and a heat map of its bow height, highest at the centre and zero on the edges."></canvas>
+        <p class="fig-cap">A pentagon's vertex rings, denser toward the rim, over its bow height.</p>
         <div class="fig-head"><h3>Peak profile</h3></div>
-        <div class="scroll"><svg id="peakSvg" viewBox="0 0 420 200" role="img" aria-label="Cross-section of a pointed corner and the rounded profile it is sunk to."></svg></div>
+        <div class="scroll"><svg id="peakSvg" viewBox="0 0 420 172" role="img" aria-label="Cross-section of a pointed corner and the rounded profile it is sunk to."></svg></div>
+        <p class="fig-cap">A corner in section: only the tip is blunted; a short way down, the faces are flat again.</p>
       </div>
     </div>
   </section>
@@ -250,16 +301,113 @@ footer { font: 400 13px/1.5 var(--mono); color: var(--muted); border-top: 1px so
   <section>
     <div class="col prose">
       <div class="eyebrow">The morph · <b>modules/polyhedra/NetMorph.js</b></div>
-      <h2>One net melts into another</h2>
-      <p>Between the unfold and the refold, the flat net of the old shape turns into the net of the new one. Both nets become signed distance fields on a 96-cell grid: the union of exact polygon distances for every face. The blend goes through a rounded square with the mean of the two areas. The field is lerped from net A to the square, held, then lerped to net B, and inflated slightly mid-blend (<code>− bulge·4u(1 − u)</code>) so the sheet stays in one piece. Marching squares turns the field into a mesh each frame. Position, rotation and colour are eased from the old shape's pose to the new shape's live pose at the same time.</p>
-      <p>The 96 cells span the longer side of both nets' combined bounds plus a 5 % margin. Inside a face the distance is the largest of its edge-plane distances; outside it is the exact distance to the nearest edge. Each half of the morph is smoothstep-eased over 40 % of the time, and the inflation is 0.05 of the nets' shorter extent, peaking halfway through each half and zero at both nets and at the square. Grid points are shared between cells, and only the used part of each buffer is re-uploaded.</p>
+      <h2>One net melts into the next</h2>
+      <p>Between unfold and refold, the old net turns into the new one. Both nets become signed distance fields on a grid 96 cells across: each cell holds its distance to the net's outline, negative inside. Blending straight between two unrelated nets tears the sheet into islands, so the morph passes through a rounded square of their mean area: net A to the square over the first 40&nbsp;%, a hold, then on to net B over the last 40&nbsp;%.</p>
+      <p>Through each leg the field is inflated, most at its midpoint, by up to 5&nbsp;% of the nets' shorter extent, which keeps the sheet in one piece, and marching squares traces its zero contour into a mesh every frame. Meanwhile position, rotation and colour ease from the old shape to the new one.</p>
     </div>
     <div class="fig">
       <div class="fig-head"><h3>A cube net becoming a tetrahedron net</h3>
-        <div class="controls"><label for="morphT">Morph <input id="morphT" type="range" min="0" max="1" step="0.005" value="0.25"><output id="morphTOut">0.25</output></label></div>
+        <div class="controls"><button id="morphPlay" type="button" aria-pressed="false">Play</button><label for="morphT">Morph <input id="morphT" type="range" min="0" max="1" step="0.005" value="0.25"><output id="morphTOut">0.25</output></label></div>
       </div>
-      <canvas id="morphCanvas" width="900" height="380" aria-label="A flat sheet changing from a cross-shaped cube net through a rounded square into a triangular tetrahedron net."></canvas>
-      <p class="fig-cap">The faint outlines are the two nets. The sheet holds the rounded square between t = 0.4 and 0.6.</p>
+      <canvas id="morphCanvas" width="900" height="380" role="img" aria-label="A flat sheet changing from a cross-shaped cube net through a rounded square into a triangular tetrahedron net."></canvas>
+      <p class="fig-cap">The faint outlines are the two nets, and the grid is the paper's grain, fixed to the sheet; the sheet holds the rounded square from t = 0.4 to 0.6. The Square and Morph steps of the strip above show the same in paper.</p>
+    </div>
+    <div class="col prose">
+      <h3>The grain stays on the paper</h3>
+      <p>A flat net is laid out in its own frame: root face up, long principal axis along X, centred. The paper's texture coordinates are the net's X and Z in that frame, so the grain runs across the whole net like one sheet, and stays attached to each face as it folds. The morph sheet uses the same coordinates, so the grain never jumps between net, sheet and solid.</p>
+    </div>
+  </section>
+
+  <section>
+    <div class="col prose">
+      <div class="eyebrow">The solids · <b>modules/polyhedra/solids.js</b></div>
+      <h2>Every solid grows from a tetrahedron</h2>
+      <p>Every solid is a recipe of Conway operators applied to a tetrahedron. Each operator rewrites only the solid's connectivity: <em>ambo</em> puts a vertex at every edge midpoint, <em>truncate</em> cuts every edge at a third and two thirds, <em>gyro</em> turns each n-gon into n pentagons, <em>kis</em> raises a pyramid on every face. None of them says where the vertices go.</p>
+      <p>Positions come from Hart's canonicalization, run once on the result of each recipe. A canonical solid has every face flat and every edge touching the unit sphere, with the touch points centred on the origin. The method nudges edges toward the sphere and vertices toward their face planes, up to 40&nbsp;000 passes, until nothing moves. <em>Reciprocal</em> needs none: each face plane becomes a vertex at its pole about the unit sphere, and the reciprocal of a canonical solid is already canonical.</p>
+    </div>
+    <div class="fig">
+      <div class="fig-head"><h3>Where each solid comes from</h3></div>
+      <div class="scroll"><svg id="familySvg" viewBox="0 0 900 530" role="img" aria-label="A family tree of rendered paper solids: the tetrahedron leads through ambo to the octahedron, its reciprocal the cube, the cuboctahedron and its reciprocal the rhombic dodecahedron; and through gyro to the dodecahedron, its reciprocal the icosahedron, and the small stellated dodecahedron of pentagrams through the icosahedron's vertices."></svg></div>
+      <p class="fig-cap">Top: what each operator does to one square face. Below, one path to each family, rendered in day 1's paper. The cuboctahedron is ambo of the cube and the rhombic dodecahedron its reciprocal; the other Archimedean solids are truncate, ambo∘ambo and truncate∘ambo of the Platonic ones, and the snubs reciprocals of the canonicalized gyro cube and gyro dodecahedron. gyro(T) already has the dodecahedron's twelve pentagons. The small stellated dodecahedron joins every second neighbour of each icosahedron vertex into a pentagram.</p>
+    </div>
+    <div class="col prose">
+      <p>The library builds all five Platonic, thirteen Archimedean and thirteen Catalan solids and the four Kepler–Poinsot stars; day 1 offers 13 of them. A star's faces pass through each other, so only its outer surface is kept.</p>
+    </div>
+    <div class="pair">
+      <div class="media" data-swap>
+        <div class="seg" role="group" aria-label="Faces">
+          <button type="button" aria-pressed="true" data-cap="Plain: the solid as it is, scaled to circumradius 1.">Plain</button>
+          <button type="button" aria-pressed="false" data-cap="Pyramids, kis(solid, 0.35): an apex 0.35 above every face centroid, about 1.15 from the centre on a dodecahedron.">Pyramids</button>
+          <button type="button" aria-pressed="false" data-cap="Inverted, kis(solid, −0.18): every face becomes a shallow dimple with valley creases.">Inverted</button>
+        </div>
+        <div class="stack">
+          <img class="on" src="explainer/faces-plain.jpg" width="900" height="900" loading="lazy" alt="A pale blue paper dodecahedron with softly rounded edges.">
+          <img src="explainer/faces-pyramids.jpg" width="900" height="900" loading="lazy" alt="The dodecahedron with a low five-sided pyramid raised on every face.">
+          <img src="explainer/faces-inverted.jpg" width="900" height="900" loading="lazy" alt="The dodecahedron with every face pushed in to a shallow star-shaped dimple.">
+        </div>
+        <p class="fig-cap" data-cap aria-live="polite"></p>
+        <p class="credit">Day 1, one dodecahedron in each face variant.</p>
+      </div>
+      <div class="prose">
+        <h3>Faces</h3>
+        <p>Every solid comes in three face variants, and Mixed lets the seed pick one per shape. Pyramids raise an apex 0.35 above each face's centre, with the solid scaled to circumradius 1: on the dodecahedron and icosahedron the apexes reach past the original corners (to about 1.15); on the tetrahedron, cube and octahedron they stay inside them.</p>
+        <p>Inverted faces fold along valleys (grooves) as well as mountains (ridges): the spokes of each dimple are valleys, which the paper shades darker (see the creases, below).</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="col prose">
+      <div class="eyebrow">The paper · <b>modules/materials/paper.js</b></div>
+      <h2>Shaded to read as paper</h2>
+      <p>Paper is matte, faintly fibrous and a little translucent, and it catches light along its folds. Each of those is a term in the material.</p>
+    </div>
+    <div class="pair">
+      <div class="media">
+        <div class="cmp" id="cmpPaper">
+          <img src="explainer/paper-on.jpg" width="1200" height="1200" loading="lazy" alt="A half-unfolded white paper solid lit from behind with the paper material: fibre texture on the raking-lit top face, and flaps that glow warm with the shadows of the faces behind them showing through.">
+          <img class="before" src="explainer/paper-off.jpg" width="1200" height="1200" loading="lazy" alt="The same solid with plain PBR: smooth, even white faces and opaque flaps, like matte plastic.">
+          <div class="handle" role="slider" tabindex="0" aria-label="Compare plain PBR and the paper material"></div>
+          <span class="tag l">plain PBR</span><span class="tag r">paper</span>
+        </div>
+        <p class="fig-cap">Drag to compare. Without the paper terms the sheet reads as matte plastic; with them, fibre catches the raking key on the top face and the backlit flaps glow warm, the shadows of the faces behind showing through.</p>
+        <p class="credit">Day 1, a dodecahedron with inverted faces, halfway through its unfold.</p>
+      </div>
+      <div class="prose">
+        <p><strong>Fibre.</strong> A height map and a tone map photographed from real paper tile across the sheet every 0.35 units. The height's slope bumps the normal, from 0.6× as strong facing the key to 1.4× where the key rakes across the surface, the way fibres catch a low light; slope finer than a pixel becomes roughness instead of shimmer.</p>
+        <p><strong>Mottling.</strong> Real sheets are faintly cloudy where the pulp settled unevenly (papermakers call it formation). Two octaves of noise vary the albedo by ±3.5&nbsp;% and the roughness around 0.85.</p>
+        <p><strong>Sheen and translucency.</strong> A soft white sheen (0.3) lifts the grazing edges, and a warm diffuse transmission (0.25) lets the key light through a sheet lit from behind, so open flaps glow.</p>
+      </div>
+    </div>
+    <div class="col prose">
+      <h3>The creases change the paper</h3>
+      <p>The bump fades out across fillets. Mountain folds are burnished up to 0.08 smoother, broken up by the grain, the way a creased ridge goes slightly glossy. Valley folds are shut in: their fillet loses 15&nbsp;% of its ambient light, and a soft occlusion gradient runs into the faces beside them, deeper for sharper bends: <code>1 − Crease × √bend</code> at the edge (0.4 for a right-angle valley at the default Crease), gone 80&nbsp;% of the way to each face's centre.</p>
+    </div>
+    <div class="pair">
+      <div class="media" data-swap>
+        <div class="seg" role="group" aria-label="Colors">
+          <button type="button" aria-pressed="true" data-cap="White: every shape egg-white paper.">White</button>
+          <button type="button" aria-pressed="false" data-cap="Accents: 15–40&nbsp;% white, the rest in one or two hues, here violet.">Accents</button>
+          <button type="button" aria-pressed="false" data-cap="Colorful: 0–25&nbsp;% white, the rest cycling a shuffled list of 16 origami colours.">Colorful</button>
+        </div>
+        <div class="stack">
+          <img class="on" src="explainer/paper-white.jpg" width="900" height="900" loading="lazy" alt="Seven egg-white paper solids floating over a soft shadow in a grey studio.">
+          <img src="explainer/paper-accents.jpg" width="900" height="900" loading="lazy" alt="The same seven solids: five in violet paper, two in white.">
+          <img src="explainer/paper-colorful.jpg" width="900" height="900" loading="lazy" alt="The same seven solids in blue, violet, charcoal, leaf green, yellow, teal and white paper.">
+        </div>
+        <p class="fig-cap" data-cap aria-live="polite"></p>
+        <p class="credit">Day 1, one layout in each colour mode.</p>
+      </div>
+      <div class="prose">
+        <h3>The studio</h3>
+        <p>The backdrop is a seamless cyc, a floor sweeping up into a round wall, lit by the shared procedural studio: a softbox key from the upper left, a fill and a dim surround (baked as described in the <a href="../modules/pipeline/explainer.html">pipeline explainer</a>). Paper is matte, so the softbox shows as a broad sheen, never a hard highlight.</p>
+        <p>The light bounce lets coloured paper tint its neighbours and the floor, and AgX at exposure 1.8 keeps white paper white, neither grey nor clipped.</p>
+      </div>
+    </div>
+    <div class="fig">
+      <div class="fig-head"><h3>The papers</h3></div>
+      <div class="swatches" id="paperSwatches"></div>
+      <p class="fig-cap">Egg white and the 16 origami colours, each shown as a sheet folded once, lit side and shade side. They are saturated enough for the bounce to tint neighbours and the floor. White is always the minority in the coloured modes, at most one less than half the shapes.</p>
     </div>
   </section>
 
@@ -267,88 +415,80 @@ footer { font: 400 13px/1.5 var(--mono); color: var(--muted); border-top: 1px so
     <div class="col prose">
       <div class="eyebrow">The float · <b>modules/physics/</b></div>
       <h2>Zero gravity, springs home</h2>
-      <p>Each folded solid is a Bullet convex hull made from its folded vertices (at most 256 support points), with mass = radius³, restitution from the Bounce slider and friction 0.5. Gravity is zero. Every body is pulled to its home position and orientation by critically damped springs, <code>F = m·(k·(home − x) − 2√k·v)</code> with k = 2.5 for position and 1.5 for rotation. A slow drift made of products of sines nudges each body with random phases, so the group never settles. Spin turns the home orientation itself, so the shapes keep turning even while they fold.</p>
-      <p>While a shape folds or unfolds it is kinematic: it follows the animation and still pushes the others, but nothing pushes it. Its collision shape is always the folded solid's hull, never the flat net, and the morph sheets have no physics. It becomes dynamic again at a fold of 0.65.</p>
-      <p>Dragging grabs a folded shape at the point you touched, with a stiff spring (k = 60) toward the pointer on a camera-facing plane. While it is held, the home spring and torque are off, so it tumbles about the grabbed point. Letting go adds an impulse of 0.6 × mass × the smoothed pointer velocity (capped at 12). A quick tap on empty space (under 6 px and 300 ms) sends a burst outward from under the pointer, falling off as <code>1 / (1 + (d / 0.8)²)</code>, so the shapes nearest the tap get the strongest push. Hovering nudges nearby shapes along the view ray.</p>
-      <p>There is a floor plane at y = −3.1. Homes are kept at least one radius plus 0.2 above it, chosen by rejection sampling up to 60 points in an ellipsoid and keeping the first that clears every placed shape by 0.05, or the best one tried. Bullet steps at a fixed 1/120 s with up to 4 substeps, frames longer than 1/30 s are clamped, and linear and angular damping are 0.08 and 0.12. The rotation spring is scaled by the body's mean inertia instead of its mass. Paused frames don't step at all, and the grab spring is skipped then so force can't pile up.</p>
+      <p>Each folded solid is a Bullet convex hull of its folded vertices, with mass radius³ and no gravity. Critically damped springs pull it to its home position (k = 2.5, the Home spring slider) and orientation (a fixed k = 1.5). A slow drift force keeps the group from settling, and Spin turns each home orientation, so shapes keep turning even while they fold.</p>
+      <p>Dragging grabs a shape at the touched point with a stiff spring (k = 60) toward the pointer; while held, the home spring is off, so it tumbles about the grab. Letting go throws it at 0.6 × the pointer's velocity. A tap on empty space kicks the nearby shapes away from you along the tap's ray, a little outward from the point and with some spin, hardest for the nearest.</p>
+      <p>A folding shape follows its animation and pushes its neighbours, but nothing pushes it; at fold 0.65 it rejoins the physics at its home pose, so nothing jumps.</p>
+    </div>
+    <div class="fig">
+      <div class="fig-head"><h3>Throw them around</h3>
+        <div class="controls">
+          <button id="simSound" type="button" class="ghost" aria-pressed="false">Sound off</button>
+          <label for="simHome">Home spring <input id="simHome" type="range" min="0.2" max="6" step="0.01" value="2.5"><output id="simHomeOut">2.5</output></label>
+          <label for="simBounce">Bounce <input id="simBounce" type="range" min="0" max="0.9" step="0.01" value="0.35"><output id="simBounceOut">0.35</output></label>
+          <label for="simDrift">Drift <input id="simDrift" type="range" min="0" max="4" step="0.01" value="1.5"><output id="simDriftOut">1.5</output></label>
+        </div>
+      </div>
+      <canvas id="simCanvas" class="sim" width="900" height="420" role="img" aria-label="An interactive sandbox of paper shapes floating around their home positions: drag one to throw it, tap empty space for a burst."></canvas>
+      <p class="fig-cap">Drag a shape to throw it; tap empty space to scatter the ones nearby. The day's forces in two dimensions, at its defaults: mass radius³, a critically damped spring to each dashed home (and to its turning orientation), the slow drift, a k = 60 grab spring at the touched point, and 0.6 × the pointer's velocity on release. The real tap also pushes into the scene, which a flat view can't show. With sound on, collisions tap as in the day.</p>
     </div>
     <div class="fig">
       <div class="fig-head"><h3>How fast each spring settles</h3></div>
       <div class="scroll"><svg id="springSvg" viewBox="0 0 760 240" role="img" aria-label="Critically damped spring responses for stiffness 60, 2.5 and 1.5."></svg></div>
-      <p class="fig-cap"><code>x(t) = (1 + ωt)·e^(−ωt)</code> with ω = √k: no overshoot, so a thrown shape glides back without bouncing past home.</p>
+      <p class="fig-cap"><code>F = m × (k × (home − x) − 2√k × v)</code> gives <code>x(t) = (1 + ωt) × e^(−ωt)</code> with ω = √k: no overshoot, so a thrown shape glides back without swinging past home.</p>
     </div>
-  </section>
-
-  <section>
-    <div class="col prose">
-      <div class="eyebrow">The look · <b>modules/materials/paper.js</b></div>
-      <h2>Photographed paper, baked once</h2>
-      <p>The paper texture comes from two photographed maps, a height map and a tone map. They are baked once into a single tiling texture, 0.35 world units per repeat: height in red, tone in green and the height's slope in blue and alpha. The shader adds a large-scale formation mottle, lifts roughness where the slope varies faster than a pixel can show, and bumps the normal more at grazing angles to the key light, the way paper fibres catch a raking light.</p>
-      <p>The creases change the paper too. The bump fades out across fillets, and mountain folds are burnished up to 0.08 smoother, broken up by the grain. Concave edges get two kinds of shading. The fillet strip of a valley fold is darkened by up to 15 %. And every vertex stores its distance to the nearest concave edge of its face (as a fraction of the face's inradius) and that edge's bend; the shader darkens occlusion by Crease·√bend at the edge and fades it out by 0.8 of the inradius, so a soft gradient runs into each valley. The bend is eased with the fold in the vertex shader. Only solids with concave edges get this: inverted faces, the stellated dodecahedron, and pyramids that meet in a valley.</p>
-      <p>The paper is a single double-sided sheet with sheen 0.3 and a little diffuse transmission (0.25), so thin paper glows where light hits its back.</p>
-    </div>
-    <div class="swatches" id="paperSwatches"></div>
-    <div class="col prose">
-      <p>The palettes: <strong>white</strong> is all egg-white paper; <strong>accents</strong> keeps 15–40 % white and colours the rest from one or two hues; <strong>colorful</strong> keeps 0–25 % white and cycles a shuffled list of 16 origami colours, a few of which are shown above. White is always a minority, capped at one less than half the shapes.</p>
-      <h3>The studio</h3>
-      <p>The visible backdrop is a lathe: a floor disc out to radius 10, a quarter-circle sweep of radius 5, then a wall. It catches the floor shadow, a soft emissive fill that rises up the sweep, and a contact darkening pool under each shape computed from its bounding sphere. The camera is kept 1.2 units inside it. Lighting comes from a procedural studio baked into an environment map: a key softbox, a fill and a dim surround. The key's reflection is already in the environment, so its direct specular is turned off to avoid a double highlight. The key comes from (−0.6, 0.85, 0.2) at intensity 17, with a fill of 0.4, a floor of 0.4 and a wall of 0.5. The backdrop casts no shadow and is drawn after the shapes, so its shading is skipped where they cover it.</p>
-      <p>The shadow camera is fitted by hand every frame. The fit box starts as the whole layout region, then grows to cover every visible shape and sheet, and each of its corners is projected along the light onto the floor before the shadow map is fitted to the result. Because the region is fixed, the shadow frustum and the soft penumbra stay steady while shapes drift.</p>
-      <p>Each folded shape is also a soft analytic sphere occluder at its centre, 0.8 of its radius, growing in only over the last 15 % of the fold because an open net would shade itself. Every paper surface uses these spheres for contact darkening between neighbours, <code>exp(−2.2·occ)</code> with <code>occ = r²/max(d², r²) × cos</code>, faded out by 4 radii. The floor adds a denser pool under each low shape, <code>1 − 0.6·k²·exp(−2d²)</code> with <code>k = r / (r + gap)</code>.</p>
-      <p>The image uses exposure 1.8, bloom 0.02, vignette 0.12 and grain 0.025. Indirect light has a 2.4-unit radius and intensity 1.2; AO has power 1.3 and a floor of 0.18, so open flaps keep some light. On every resize the camera moves to the distance that frames the spread plus 1.6 units at that aspect ratio, capped at 14.</p>
-    </div>
-    <div class="scroll">
-      <table>
-        <thead><tr><th>Budget</th><th>Mouse</th><th>Touch / portrait</th></tr></thead>
-        <tbody>
-          <tr><td>Crease segments</td><td>6</td><td>4</td></tr>
-          <tr><td>Face rings</td><td>up to 8</td><td>up to 4</td></tr>
-          <tr><td>Layout spread (x, y, z)</td><td>3.4, 2.0, 1.3</td><td>1.7, 2.6, 1.2 in portrait</td></tr>
-          <tr><td>Pipeline tier</td><td>high: MSAA 4, 2 GI slices</td><td>medium: MSAA 2, 1 GI slice</td></tr>
-        </tbody>
-      </table>
-    </div>
-    <p class="fig-cap col">Crease segments and rings follow a coarse pointer, because folding updates every vertex on the CPU; the tall spread applies to any window taller than wide. Rotating a phone changes the layout, so the shapes unfold and refold into the new arrangement. A capture tier for gallery renders (<code>?capture</code>) uses MSAA 4, 3 GI slices, a 4096 shadow map and 16 accumulated samples.</p>
   </section>
 
   <section>
     <div class="col prose">
       <div class="eyebrow">The sound · <b>1/sound.js</b></div>
       <h2>Paper you can hear</h2>
-      <p>The sound is 24 one-shot paper samples: 10 creases, 2 opens, 4 rustles and 8 taps, all CC0 from freesound.org. The samples download while the page loads, as one of its loading steps. The audio context is created on load and plays at once if the browser allows it; otherwise it starts on the first pointer, touch, click or key, and until then a pill under the hint says to click anywhere for sound. All voices go through one gain into a gentle compressor (threshold −18 dB, ratio 3), with at most 10 at once. Each play picks a random variant of its set, never the same as last time, at a playback rate of 0.9 to 1.1, from a random source separate from the seed, so sound never shifts the layout.</p>
-      <p>A transition plays an open when it starts and one crease per old shape, scattered over the first 80 % of the unfold. Up to five rustles play as the sheets begin to morph, and one crease per new shape is scattered over the refold. Each sound is panned by its shape's horizontal position on screen. Collisions play taps: harder hits are louder and lower. A pair stays silent for 0.08 s after a tap. Pausing suspends the audio, so scheduled sounds freeze with the animation; M or the speaker button mutes.</p>
+      <p>The sound is 24 one-shot paper samples (10 creases, 2 opens, 4 rustles and 8 taps), CC0 from freesound.org and credited in the <a href="https://github.com/spite/codevember-2026/tree/main/1">README</a>. A change is scored like many hands at work: an open as it starts, one crease per shape scattered over the unfold, up to five rustles as the sheets begin to morph, and one crease per new shape over the refold, louder than the first. Each is panned to its shape's place on screen.</p>
+      <p>Every play picks a variant of its set other than the last one, at a rate of 0.9–1.1, from a random source separate from the seed, so sound never shifts the layout. Pausing suspends the audio, so scheduled sounds freeze with the animation; M mutes.</p>
     </div>
     <div class="fig">
-      <div class="fig-head"><h3>From a collision to a tap</h3></div>
+      <div class="fig-head"><h3>One change, as a score</h3>
+        <div class="controls">
+          <button id="scorePlay" type="button" aria-pressed="false">Play</button>
+          <button id="scoreNew" type="button" class="ghost">Another change</button>
+          <label for="scoreN">Shapes <input id="scoreN" type="range" min="3" max="12" step="1" value="6"><output id="scoreNOut">6</output></label>
+        </div>
+      </div>
+      <div class="scroll"><svg id="scoreSvg" viewBox="0 0 760 280" role="img" aria-label="Sounds of one transition against time and stereo pan: an open at the start, creases scattered over the unfold, rustles at the start of the morph and creases over the refold."></svg></div>
+      <p class="fig-cap">Play hears it with the day's own samples, panned as on screen. Time runs left to right through the 4.7&nbsp;s change; height is where each sound sits in the stereo field, from its shape's place on screen. Dot size is gain. Each crease lands at <code>0.8 × duration × (i + random) / n</code>, one per slot, so they never bunch up.</p>
+    </div>
+    <div class="fig">
+      <div class="fig-head"><h3>From a collision to a tap</h3>
+        <div class="controls"><button type="button" class="ghost" data-impulse="0.05">Brush</button><button type="button" class="ghost" data-impulse="0.4">Knock</button><button type="button" class="ghost" data-impulse="8">Throw</button></div>
+      </div>
       <div class="scroll"><svg id="tapSvg" viewBox="0 0 760 250" role="img" aria-label="Tap sound gain and playback rate against collision impulse on a log scale."></svg></div>
-      <p class="fig-cap"><code>g = min(1, log10(impulse / 0.02) / 2.5)</code>, gain <code>0.15 + 0.6·g</code>, rate <code>1.1 − 0.2·g</code> (shaded: the random ±10 %). Impulses under 0.02 are ignored, and a tap needs g above 0.05.</p>
+      <p class="fig-cap">Click anywhere on the chart, or a button, to hear a tap of that strength. Collision impulses span orders of magnitude, so they map to a tap on a log scale: <code>g = min(1, log₁₀(impulse / 0.02) / 2.5)</code>, gain <code>0.15 + 0.6 × g</code>, rate <code>1.1 − 0.2 × g</code> (shaded: the random ±10&nbsp;%). Harder hits are louder and lower. Impulses under 0.02 are ignored, a tap needs g above 0.05, and a pair stays silent for 0.08&nbsp;s after a tap.</p>
     </div>
   </section>
 
-  <!-- Controls -->
   <section>
     <div class="col prose">
       <div class="eyebrow">Using it</div>
       <h2>Controls</h2>
     </div>
     <ul class="keys col">
-      <li>Drag a shape to grab and throw it; tap empty space for a burst. Drag elsewhere to orbit; scroll or pinch to zoom, between 4 and 14 units.</li>
-      <li><b>Solid</b>: one of thirteen solids, or mixed, which draws from the five Platonic solids plus the truncated dodecahedron and icosahedron.</li>
+      <li>Drag a shape to grab and throw it; tap empty space for a burst. Drag elsewhere to orbit; scroll or pinch to zoom.</li>
+      <li><b>Solid</b>: one of 13 solids, or mixed, which draws from the five Platonic solids plus the truncated dodecahedron and truncated icosahedron.</li>
       <li><b>Faces</b>: plain, pyramids, inverted or mixed. <b>Colors</b>: white, accents or colorful.</li>
-      <li><b>Count</b>: 3 to 12 shapes (default 7). <b>Size</b>: the mean radius (default 0.85), each shape 0.75 to 1.2 times that. These start a transition to a new layout.</li>
-      <li><b>Home spring</b>, <b>Bounce</b>, <b>Drift</b> and <b>Spin</b> change the physics live: the pull home, the restitution of the shapes and floor, the wandering force, and how fast each home orientation turns.</li>
-      <li><b>Crease</b>: the fillet radius and the depth of the valley shading. Every shape is rebuilt in place a quarter second after the slider stops.</li>
+      <li><b>Count</b>: 3 to 12 shapes. <b>Size</b>: the base radius, each shape 0.75 to 1.2 times that.</li>
+      <li><b>Home spring</b>, <b>Bounce</b>, <b>Drift</b> and <b>Spin</b> change the physics live.</li>
+      <li><b>Crease</b>: the fillet radius and the depth of the valley shading; shapes rebuild in place once the slider stops.</li>
       <li><b>R</b> randomises; <b>M</b> or the speaker button toggles sound.</li>
-      <li><b>Auto change</b> (on by default) randomises by itself every 15 s without input (<b>Change every</b>, 5–60 s). The count waits while a transition runs or a new layout is still building, and starts over on any input.</li>
+      <li><b>Auto change</b> randomises every 15 s without input (<b>Change every</b>, 5–60 s), waiting while a transition runs.</li>
       <li><b>Space</b> pauses, <b>F</b> toggles fullscreen, <b>Tab</b> hides the panel, <b>P</b> saves a screenshot (<b>Shift+P</b> at 2×).</li>
     </ul>
     <div class="col prose">
-      <p>Every random choice in a layout comes from the seed. While a layout is planned, Math.random is swapped for a generator seeded with the page seed plus ":layout", covering the solids, sizes, homes, orientations, spin axes, colours, face variants and a per-shape seed. That per-shape seed drives the shape's net search, crease jitter and face bow, so two cubes in one layout fold from different nets, and a link with the same seed rebuilds the same scene. The url carries the seed plus any setting that differs from what the seed gives. On load the shapes appear already folded; only later changes animate.</p>
+      <p>Every random choice in a layout comes from the seed: solids, sizes, homes, orientations, colours, face variants, and a per-shape seed for its net search, crease jitter and face bow. Two cubes in one layout fold from different nets, and a link with the same seed rebuilds the same scene.</p>
     </div>
   </section>
 
   <footer class="col">
     <div class="meta"><span><b>three.js</b> r187</span><span>Ammo.js physics</span><span>desktop and phones</span><span>made in <b>Claude Code</b> with Opus 5.5</span></div>
-    Day 1 of <a href="../">Codevember 2026</a> by Jaume Sanchez Elias. Rendered with the repo's shared photographic pipeline: soft shadows, screen-space AO and one bounce of indirect light, MSAA, bloom and AgX tonemapping. See it live at <a href="https://spite.github.io/codevember-2026/1/">spite.github.io/codevember-2026/1</a>; the source is in <a href="https://github.com/spite/codevember-2026/tree/main/1">1/ of the codevember-2026 repository</a> and <span class="mono">modules/polyhedra/</span>. How the shared pipeline renders all of this is on the <a href="../modules/pipeline/explainer.html">rendering pipeline explainer</a>.
+    Day 1 of <a href="../">Codevember 2026</a> by Jaume Sanchez Elias. Source in <span class="mono">1/</span> and <span class="mono">modules/polyhedra/</span> of the <a href="https://github.com/spite/codevember-2026">codevember-2026 repository</a>; how it is lit and rendered is in the <a href="../modules/pipeline/explainer.html">pipeline explainer</a>.
   </footer>
 </main>
 
@@ -371,7 +511,7 @@ footer { font: 400 13px/1.5 var(--mono); color: var(--muted); border-top: 1px so
   // Canvas sized to its box at device pixel ratio; draw(ctx, w, h) in CSS pixels.
   function fitCanvas(c, aspect, draw) {
     const go = () => {
-      const w = c.clientWidth || 600, h = Math.round(w * aspect), d = Math.min(2, devicePixelRatio || 1);
+      const w = c.clientWidth || 600, h = Math.round(w * (typeof aspect === "function" ? aspect(w) : aspect)), d = Math.min(2, devicePixelRatio || 1);
       c.width = Math.round(w * d); c.height = Math.round(h * d); c.style.height = h + "px";
       const ctx = c.getContext("2d"); ctx.setTransform(d, 0, 0, d, 0, 0); draw(ctx, w, h);
     };
@@ -383,41 +523,104 @@ footer { font: 400 13px/1.5 var(--mono); color: var(--muted); border-top: 1px so
   const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
   const clamp01 = (x) => Math.max(0, Math.min(1, x));
   const sstep = (a, b, x) => { const t = clamp01((x - a) / (b - a)); return t * t * (3 - 2 * t); };
+  // Play/Pause button that sweeps a 0–1 slider back and forth over `secs`, calling tick(dt) each frame.
+  function pingPong(btn, slider, secs, tick) {
+    let raf = 0, last = 0, dir = 1;
+    const frame = (now) => {
+      const dt = last ? Math.min(0.05, (now - last) / 1000) : 0; last = now;
+      let v = +slider.value + dir * dt / secs;
+      if (v >= 1) { v = 1; dir = -1; } else if (v <= 0) { v = 0; dir = 1; }
+      slider.value = v; tick(dt); raf = requestAnimationFrame(frame);
+    };
+    const stop = () => { cancelAnimationFrame(raf); raf = 0; btn.textContent = "Play"; btn.setAttribute("aria-pressed", "false"); };
+    btn.addEventListener("click", () => { if (raf) return stop(); last = 0; raf = requestAnimationFrame(frame); btn.textContent = "Pause"; btn.setAttribute("aria-pressed", "true"); });
+    slider.addEventListener("pointerdown", stop);
+  }
+
+  // Narrow columns get a narrower viewBox, so a figure fits without scrolling and its text stays legible.
+  const narrow = (svg) => (svg.parentElement.clientWidth || 800) < 600;
+  const onWidth = (svg, draw) => { let was = null; new ResizeObserver(() => { const n = narrow(svg); if (n !== was) { was = n; draw(); } }).observe(svg.parentElement); };
 
   /* ---------- Conway family ---------- */
   {
     const svg = document.getElementById("familySvg");
     const draw = () => {
       svg.textContent = "";
-      const accent = css("--accent"), muted = css("--muted"), line = css("--line"), bg = css("--bg");
-      const N = {
-        T: [70, 165, "tetrahedron"], O: [290, 70, "octahedron"], C: [500, 70, "cube"], gT: [290, 260, "gyro(T)"], I: [500, 260, "icosahedron"], Dd: [710, 260, "dodecahedron"],
-        A: [760, 70, "Archimedean"], K: [800, 180, "Catalan"],
+      const small = narrow(svg);
+      svg.setAttribute("viewBox", small ? "0 0 480 740" : "0 0 900 420");
+      const accent = css("--accent"), muted = css("--muted"), line = css("--line"), bg = css("--bg"), ink = css("--ink");
+      // Operator glyphs: one square face (dashed) and the edges each operator makes from it.
+      const lerp = (p, q, t) => [p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t];
+      const ops = [
+        ["ambo", "corners cut at edge midpoints"],
+        ["truncate", "edges cut at thirds"],
+        ["gyro", "each n-gon to n pentagons"],
+        ["kis", "a pyramid on the face"],
+      ];
+      ops.forEach(([name, what], k) => {
+        const cx = small ? 120 + (k % 2) * 240 : 112 + k * 225, cy = small ? 44 + Math.floor(k / 2) * 110 : 44, r = 30;
+        const Q = [[cx - r, cy - r], [cx + r, cy - r], [cx + r, cy + r], [cx - r, cy + r]];
+        el("polygon", { points: Q.map((p) => p.join(",")).join(" "), fill: "none", stroke: muted, "stroke-width": 1.2, "stroke-dasharray": "3 3" }, svg);
+        const path = (pts, close = true) => el("path", { d: "M" + pts.map((p) => p.join(",")).join(" L") + (close ? " Z" : ""), fill: "none", stroke: accent, "stroke-width": 2, "stroke-linejoin": "round" }, svg);
+        const E = (i, t) => lerp(Q[i], Q[(i + 1) % 4], t);
+        if (name === "ambo") path([0, 1, 2, 3].map((i) => E(i, 0.5)));
+        else if (name === "truncate") path([0, 1, 2, 3].flatMap((i) => [E(i, 1 / 3), E(i, 2 / 3)]));
+        else if (name === "gyro") {
+          path(Q);
+          for (let i = 0; i < 4; i++) {
+            path([[cx, cy], E(i, 1 / 3)], false);
+            for (const t of [1 / 3, 2 / 3]) { const p = E(i, t); el("circle", { cx: p[0], cy: p[1], r: 2.6, fill: accent }, svg); }
+          }
+        } else { path(Q); for (const p of Q) path([[cx, cy], p], false); }
+        el("circle", { cx, cy, r: name === "gyro" || name === "kis" ? 2.6 : 0, fill: accent }, svg);
+        const t1 = el("text", { x: cx, y: cy + r + 20, class: "t-ink", "text-anchor": "middle" }, svg); t1.textContent = name;
+        const t2 = el("text", { x: cx, y: cy + r + 36, class: "t", "text-anchor": "middle" }, svg); t2.textContent = what;
+      });
+      el("line", small ? { x1: 20, x2: 460, y1: 250, y2: 250, stroke: line } : { x1: 20, x2: 880, y1: 140, y2: 140, stroke: line }, svg);
+      // Each solid as a render, its name and its family under it.
+      const N = small ? {
+        T: [240, 330], O: [120, 520], C: [120, 700], Co: [120, 880], Rd: [120, 1060], D: [360, 520], I: [360, 700], S: [360, 880],
+      } : {
+        T: [80, 340], O: [260, 250], C: [440, 250], Co: [620, 250], Rd: [800, 250], D: [260, 440], I: [440, 440], S: [620, 440],
       };
-      const edge = (a, b, label, dy = -8) => {
-        const [x1, y1] = N[a], [x2, y2] = N[b], ang = Math.atan2(y2 - y1, x2 - x1);
-        const sx = x1 + Math.cos(ang) * 62, sy = y1 + Math.sin(ang) * 20, ex = x2 - Math.cos(ang) * 62, ey = y2 - Math.sin(ang) * 20;
+      const info = {
+        T: ["tetrahedron", "Platonic", "tetrahedron"], O: ["octahedron", "Platonic", "octahedron"], C: ["cube", "Platonic", "cube"],
+        D: ["dodecahedron", "Platonic", "dodecahedron"], I: ["icosahedron", "Platonic", "icosahedron"],
+        Co: ["cuboctahedron", "Archimedean", "cuboctahedron"], Rd: ["rhombic dodec.", "Catalan", "rhombicDodecahedron"],
+        S: ["small stellated", "Kepler–Poinsot", "smallStellatedDodecahedron"],
+      };
+      svg.setAttribute("viewBox", small ? "0 0 480 1150" : "0 0 900 530");
+      const hw = small ? 45 : 46, hh = hw;
+      const marker = (x, y, ang) => el("path", { d: `M${x},${y} l${-9 * Math.cos(ang - 0.4)},${-9 * Math.sin(ang - 0.4)} M${x},${y} l${-9 * Math.cos(ang + 0.4)},${-9 * Math.sin(ang + 0.4)}`, stroke: muted, "stroke-width": 1.4, fill: "none" }, svg);
+      // Arrow from card a to card b, starting and ending just outside both; the label sits off the line on `side`.
+      const edge = (a, b, label, side = 1) => {
+        const [x1, y1] = N[a], [x2, y2] = N[b], ang = Math.atan2(y2 - y1, x2 - x1), c = Math.cos(ang), sn = Math.sin(ang);
+        const out = Math.min(Math.abs(c) > 1e-6 ? hw / Math.abs(c) : 1e9, Math.abs(sn) > 1e-6 ? hh / Math.abs(sn) : 1e9) + 6;
+        let sx = x1 + c * out, sy = y1 + sn * out;
+        // Arrows that leave downward start below the card's name and family.
+        if (sn > 0.5) { sy = y1 + hh + 42; sx = x1 + ((sy - y1) * c) / sn; }
+        const ex = x2 - c * out, ey = y2 - sn * out;
         el("line", { x1: sx, y1: sy, x2: ex, y2: ey, stroke: muted, "stroke-width": 1.4 }, svg);
-        el("path", { d: `M${ex},${ey} l${-9 * Math.cos(ang - 0.4)},${-9 * Math.sin(ang - 0.4)} M${ex},${ey} l${-9 * Math.cos(ang + 0.4)},${-9 * Math.sin(ang + 0.4)}`, stroke: muted, "stroke-width": 1.4, fill: "none" }, svg);
-        const t = el("text", { x: (sx + ex) / 2, y: (sy + ey) / 2 + dy, class: "t", "text-anchor": "middle" }, svg); t.textContent = label;
+        marker(ex, ey, ang);
+        const nx = sn * side, ny = -c * side, mx = (sx + ex) / 2 + nx * 10, my = (sy + ey) / 2 + ny * 10 + 4;
+        const t = el("text", { x: mx, y: my, class: "t", "text-anchor": nx > 0.5 ? "start" : nx < -0.5 ? "end" : "middle" }, svg); t.textContent = label;
       };
-      edge("T", "O", "ambo");
+      edge("T", "O", "ambo", small ? -1 : 1);
+      edge("T", "D", "gyro", 1);
       edge("O", "C", "reciprocal");
-      edge("T", "gT", "gyro", 18);
-      edge("gT", "I", "reciprocal", 18);
-      edge("I", "Dd", "reciprocal", 18);
-      edge("C", "A", "truncate, ambo…");
-      edge("A", "K", "reciprocal", -4);
+      edge("C", "Co", "ambo");
+      edge("Co", "Rd", "reciprocal");
+      edge("D", "I", "reciprocal");
+      edge("I", "S", "pentagrams");
       for (const k in N) {
-        const [x, y, name] = N[k], hot = k === "A" || k === "K";
-        el("rect", { x: x - 62, y: y - 20, width: 124, height: 40, rx: 4, fill: bg, stroke: hot ? accent : line, "stroke-width": hot ? 2 : 1.2 }, svg);
-        const t = el("text", { x, y: y + 4, class: "t-ink", "text-anchor": "middle" }, svg); t.textContent = name;
+        const [x, y] = N[k], [name, fam, file] = info[k];
+        el("image", { href: `explainer/solid-${file}.jpg`, x: x - hw, y: y - hh, width: 2 * hw, height: 2 * hh, preserveAspectRatio: "xMidYMid slice" }, svg);
+        el("rect", { x: x - hw, y: y - hh, width: 2 * hw, height: 2 * hh, rx: 2, fill: "none", stroke: fam === "Platonic" ? line : accent, "stroke-width": fam === "Platonic" ? 1 : 2 }, svg);
+        const t = el("text", { x, y: y + hh + 18, class: "t-ink", "text-anchor": "middle" }, svg); t.textContent = name;
+        const f = el("text", { x, y: y + hh + 33, class: "t", "text-anchor": "middle" }, svg); f.textContent = fam;
       }
-      const note = el("text", { x: 760, y: 36, class: "t", "text-anchor": "middle" }, svg); note.textContent = "of T, O, C, D, I";
-      const note2 = el("text", { x: 820, y: 215, class: "t", "text-anchor": "middle" }, svg); note2.textContent = "rhombic dodeca, triakis…";
-      const note3 = el("text", { x: 70, y: 210, class: "t", "text-anchor": "middle" }, svg); note3.textContent = "(±1, ±1, ±1), even minus signs";
     };
-    redrawers.push(draw); draw();
+    redrawers.push(draw); draw(); onWidth(svg, draw);
   }
 
   /* ---------- Cube net fold ---------- */
@@ -440,9 +643,7 @@ footer { font: 400 13px/1.5 var(--mono); color: var(--muted); border-top: 1px so
     const rot = (u, a) => { const [x, y, z] = u, c2 = Math.cos(a), s = Math.sin(a), t = 1 - c2; return [t * x * x + c2, t * x * y - s * z, t * x * z + s * y, 0, t * x * y + s * z, t * y * y + c2, t * y * z - s * x, 0, t * x * z - s * y, t * y * z + s * x, t * z * z + c2, 0, 0, 0, 0, 1]; };
     const app = (M, p) => [M[0] * p[0] + M[1] * p[1] + M[2] * p[2] + M[3], M[4] * p[0] + M[5] * p[1] + M[6] * p[2] + M[7], M[8] * p[0] + M[9] * p[1] + M[10] * p[2] + M[11]];
     let yaw = 0.6;
-    const draw = (ctx, w, h) => {
-      const t = +slider.value; document.getElementById("foldTOut").value = t.toFixed(2);
-      ctx.clearRect(0, 0, w, h);
+    const pose = (t) => {
       const M = [];
       F.forEach((f, i) => {
         if (f.parent < 0) { M[i] = I4(); return; }
@@ -453,14 +654,30 @@ footer { font: 400 13px/1.5 var(--mono); color: var(--muted); border-top: 1px so
         const R = mul(tr(a[0], 0, a[1]), mul(rot(u, phi), tr(-a[0], 0, -a[1])));
         M[i] = mul(M[f.parent], R);
       });
+      return M;
+    };
+    const radiusAt = (t, k) => {
+      const M = pose(t), P = F.flatMap((f, i) => f.poly.map(([x, z]) => app(M[i], [x, 0, z])));
+      const c3 = [0, 1, 2].map((j) => P.reduce((a, p) => a + p[j], 0) / P.length);
+      return k * Math.max(...P.map((p) => Math.hypot(p[0] - c3[0], p[1] - c3[1], p[2] - c3[2])));
+    };
+    const frameR = Math.max(radiusAt(0, 0.6), radiusAt(1, 1));
+    const draw = (ctx, w, h) => {
+      const t = +slider.value; document.getElementById("foldTOut").value = t.toFixed(2);
+      ctx.clearRect(0, 0, w, h);
+      const M = pose(t);
       const scale = 0.6 + 0.4 * ease(Math.min(1, 1.6 * t));
       const cy = Math.cos(yaw), sy2 = Math.sin(yaw), tilt = 0.62;
+      const all = F.flatMap((f, i) => f.poly.map(([x, z]) => app(M[i], [x, 0, z])));
+      const ctr = [0, 1, 2].map((k) => all.reduce((a, p) => a + p[k], 0) / all.length);
+      // Framed on the largest the shape gets (the net at 60 %, or the cube), so the net's growth shows.
+      const rad = frameR, fit = Math.min(w * 0.46, (h - 34) * 0.5) / rad;
       const view = (p) => {
-        let x = p[0] * scale, y = p[1] * scale, z = (p[2] - 0.5 * (1 - t)) * scale;
+        const x = (p[0] - ctr[0]) * scale, y = (p[1] - ctr[1]) * scale, z = (p[2] - ctr[2]) * scale;
         const xr = x * cy - z * sy2, zr = x * sy2 + z * cy;
         const yr = y * Math.cos(tilt) - zr * Math.sin(tilt), zz = y * Math.sin(tilt) + zr * Math.cos(tilt);
-        const d = 6, s = Math.min(w, h * 1.6) * 0.17 * d / (d + zz);
-        return [w / 2 + xr * s, h * 0.58 - yr * s, zz];
+        const d = 6 * rad, s = fit * d / (d + zz);
+        return [w / 2 + xr * s, (h - 34) / 2 + 6 - yr * s, zz];
       };
       const light = [-0.4, 0.8, 0.45], ll = Math.hypot(...light);
       const faces = F.map((f, i) => {
@@ -480,18 +697,11 @@ footer { font: 400 13px/1.5 var(--mono); color: var(--muted); border-top: 1px so
       }
       ctx.fillStyle = css("--muted"); ctx.font = `400 12px ${css("--mono")}`;
       const k1 = ease(clamp01(t / 0.4)), k2 = ease(clamp01((t - 0.6) / 0.4));
-      ctx.fillText(`depth-1 hinges ${(k1 * 90).toFixed(0)}°   depth-2 hinge ${(k2 * 90).toFixed(0)}°   scale ${scale.toFixed(2)}`, 12, h - 12);
+      ctx.fillText(w < 520 ? `depth 1: ${(k1 * 90).toFixed(0)}°  depth 2: ${(k2 * 90).toFixed(0)}°  ×${scale.toFixed(2)}` : `depth-1 hinges ${(k1 * 90).toFixed(0)}°   depth-2 hinge ${(k2 * 90).toFixed(0)}°   scale ${scale.toFixed(2)}`, 12, h - 12);
     };
-    const go = fitCanvas(c, 0.46, draw);
+    const go = fitCanvas(c, (w) => (w < 560 ? 0.8 : 0.5), draw);
     slider.addEventListener("input", go);
-    let raf = 0, last = 0, dir = 1;
-    const tick = (now) => {
-      const dt = last ? Math.min(0.05, (now - last) / 1000) : 0; last = now;
-      let v = +slider.value + dir * dt / 1.8;
-      if (v >= 1) { v = 1; dir = -1; } else if (v <= 0) { v = 0; dir = 1; }
-      slider.value = v; yaw += dt * 0.25; go(); raf = requestAnimationFrame(tick);
-    };
-    play.addEventListener("click", () => { if (raf) { cancelAnimationFrame(raf); raf = 0; play.textContent = "Play"; } else { last = 0; raf = requestAnimationFrame(tick); play.textContent = "Pause"; } });
+    pingPong(play, slider, 1.8, (dt) => { yaw += dt * 0.25; go(); });
   }
 
   /* ---------- Timing chart ---------- */
@@ -499,18 +709,23 @@ footer { font: 400 13px/1.5 var(--mono); color: var(--muted); border-top: 1px so
     const svg = document.getElementById("timingSvg");
     const draw = () => {
       svg.textContent = "";
+      const small = narrow(svg), W = small ? 480 : 860, R = W - 40;
+      svg.setAttribute("viewBox", `0 0 ${W} ${small ? 402 : 362}`);
       const accent = css("--accent"), second = css("--second"), muted = css("--muted"), line = css("--line"), ink = css("--ink");
-      // timeline bar
-      const tot = 1.1 + 1.8 + 1.8, bx0 = 60, bx1 = 820, bw = bx1 - bx0;
+      const tot = 1.1 + 1.8 + 1.8, bx0 = 60, bw = R - bx0;
       let x = bx0;
-      for (const [name, dur, col] of [["unfold 1.1 s", 1.1, second], ["morph 1.8 s", 1.8, muted], ["refold 1.8 s", 1.8, accent]]) {
+      for (const [name, dur, col] of [["unfold", 1.1, second], ["morph", 1.8, muted], ["refold", 1.8, accent]]) {
         const ww = (dur / tot) * bw;
         el("rect", { x, y: 14, width: ww - 4, height: 22, rx: 3, fill: col, "fill-opacity": 0.85 }, svg);
-        const tt = el("text", { x: x + 8, y: 30, class: "t-ink", style: `fill:${css("--bg")}` }, svg); tt.textContent = name;
+        const tt = el("text", { x: x + 8, y: 30, class: "t-ink", style: `fill:${css("--bg")}` }, svg); tt.textContent = small ? name : `${name} ${dur} s`;
         x += ww;
       }
-      const X = (t) => 60 + t * 760, Y = (v) => 300 - v * 220;
-      for (const v of [0, 0.5, 1]) { el("line", { x1: 60, x2: 820, y1: Y(v), y2: Y(v), stroke: line }, svg); const e = el("text", { x: 52, y: Y(v) + 4, class: "t", "text-anchor": "end" }, svg); e.textContent = v; }
+      const X = (t) => 60 + t * (R - 60), Y = (v) => 300 - v * 220;
+      // The plot below zooms into the refold segment.
+      const rx0 = bx0 + ((1.1 + 1.8) / tot) * bw;
+      for (const [a, b] of [[rx0, X(0)], [R - 4, R]]) el("line", { x1: a, y1: 38, x2: b, y2: 62, stroke: muted, "stroke-dasharray": "2 3" }, svg);
+      { const e = el("text", { x: R, y: 336, class: "t", "text-anchor": "end" }, svg); e.textContent = "refold t"; }
+      for (const v of [0, 0.5, 1]) { el("line", { x1: 60, x2: R, y1: Y(v), y2: Y(v), stroke: line }, svg); const e = el("text", { x: 52, y: Y(v) + 4, class: "t", "text-anchor": "end" }, svg); e.textContent = v; }
       for (const t of [0, 0.2, 0.4, 0.6, 0.8, 1]) { const e = el("text", { x: X(t), y: 320, class: "t", "text-anchor": "middle" }, svg); e.textContent = t.toFixed(1); }
       const curve = (fn, attrs) => { let d = ""; for (let i = 0; i <= 200; i++) { const t = i / 200; d += (i ? "L" : "M") + X(t).toFixed(1) + "," + Y(fn(t)).toFixed(1); } el("path", { d, fill: "none", ...attrs }, svg); };
       [0, 0.25, 0.5, 0.75, 1].forEach((dl, i) => curve((t) => ease(clamp01((t - 0.6 * dl) / 0.4)), { stroke: accent, "stroke-width": 2, "stroke-opacity": 0.35 + 0.65 * (1 - i / 4) }));
@@ -518,62 +733,147 @@ footer { font: 400 13px/1.5 var(--mono); color: var(--muted); border-top: 1px so
       curve((t) => ease(clamp01((t - 0.6) / 0.4)), { stroke: ink, "stroke-width": 1.5, "stroke-dasharray": "2 4" });
       for (const [t, lab] of [[0.625, "full size"], [0.65, "solid again"]]) { el("line", { x1: X(t), x2: X(t), y1: Y(0), y2: Y(1.04), stroke: muted, "stroke-dasharray": "3 3" }, svg); const e = el("text", { x: X(t) + (t > 0.63 ? 6 : -6), y: Y(1.06) - (t > 0.63 ? 0 : 12), class: "t", "text-anchor": t > 0.63 ? "start" : "end" }, svg); e.textContent = lab; }
       const lg = [[accent, "hinges, root to deepest", ""], [second, "net scale 0.6 → 1", "6 4"], [ink, "peak rounding", "2 4"]];
-      lg.forEach(([col, txt, dash], i) => { el("line", { x1: 70, x2: 96, y1: 64 + i * 18, y2: 64 + i * 18, stroke: col, "stroke-width": 2, "stroke-dasharray": dash }, svg); const e = el("text", { x: 104, y: 68 + i * 18, class: "t" }, svg); e.textContent = txt; });
+      // Legend under the axis: one row when wide, stacked when narrow.
+      let lx = 60;
+      lg.forEach(([col, txt, dash], i) => {
+        const ly = small ? 350 + i * 20 : 350;
+        if (small) lx = 60;
+        el("line", { x1: lx, x2: lx + 26, y1: ly - 4, y2: ly - 4, stroke: col, "stroke-width": 2, "stroke-dasharray": dash }, svg);
+        const e = el("text", { x: lx + 34, y: ly, class: "t" }, svg); e.textContent = txt;
+        lx += 34 + txt.length * 7.4 + 28;
+      });
     };
-    redrawers.push(draw); draw();
+    redrawers.push(draw); draw(); onWidth(svg, draw);
   }
 
   /* ---------- Crease cross-section ---------- */
   {
-    const svg = document.getElementById("creaseSvg"), ang = document.getElementById("creaseA");
+    const svg = document.getElementById("creaseSvg"), ang = document.getElementById("creaseA"), amt = document.getElementById("creaseC");
     const draw = () => {
       svg.textContent = "";
-      const phiDeg = +ang.value; document.getElementById("creaseAOut").value = `${phiDeg}°`;
+      const phiDeg = +ang.value, crease = +amt.value;
+      document.getElementById("creaseAOut").value = `${phiDeg}°`;
+      document.getElementById("creaseCOut").value = crease.toFixed(2);
       const ink = css("--ink"), accent = css("--accent"), muted = css("--muted");
+      const small = narrow(svg), vx = small ? 150 : 0, vw = small ? 500 : 760;
+      svg.setAttribute("viewBox", `${vx} 0 ${vw} 320`);
       const theta = Math.PI / 2, phi = (phiDeg * Math.PI) / 180, f = phi / theta;
-      const a = (0.103 + (0.072 - 0.103) * f) * Math.tan(theta / 2); // in mean-edge units
-      const S = 1400, H = [380, 230]; // hinge point on screen
-      const L = 0.16;
-      // parent face along -x from the hinge; child rotated by phi (folding up)
-      const P = (s) => [H[0] - s * S, H[1]];
-      const dirC = [Math.cos(Math.PI - phi), -Math.sin(Math.PI - phi)];
+      // Fillet radius per mean edge, eased from the looser folding value to the final one.
+      const cr = 0.12 * crease, fcr = Math.max(0.1, 1.43 * cr);
+      // offMax of a cube hinge: tan(0.4 × 90°) × 0.2 × 2/π.
+      const a = Math.min((fcr + (cr - fcr) * f) * Math.tan(theta / 2), 0.0925);
+      const S = 1100, H = [400, 230], L = 0.14;
       const kr = phi > 1e-3 ? a / Math.tan(phi / 2) : 1e9;
       const pts = [];
       for (let j = 0; j <= 6; j++) {
         const al = (phi * j) / 6;
-        // start at A = hinge - a along parent (towards +x), arc bends upward
         const x = -a + kr * Math.sin(al), y = kr * (1 - Math.cos(al));
         pts.push([H[0] + x * S, H[1] - y * S]);
       }
       const end = pts[6];
-      const childEnd = [end[0] - dirC[0] * -L * S, end[1] - dirC[1] * -L * S];
-      const cx = Math.cos(phi), sy = Math.sin(phi);
-      const cEnd = [end[0] + cx * L * S, end[1] - sy * L * S];
-      el("line", { x1: P(L)[0], y1: H[1], x2: pts[0][0], y2: pts[0][1], stroke: ink, "stroke-width": 3 }, svg);
+      const cEnd = [end[0] + Math.cos(phi) * L * S, end[1] - Math.sin(phi) * L * S];
+      const pStart = pts[0][0] - L * S;
+      el("path", { d: `M${H[0] - (a + L) * S},${H[1]} L${H[0]},${H[1]} L${H[0] + Math.cos(phi) * (a + L) * S},${H[1] - Math.sin(phi) * (a + L) * S}`, fill: "none", stroke: muted, "stroke-width": 1, "stroke-dasharray": "3 4" }, svg);
+      el("line", { x1: pStart, y1: H[1], x2: pts[0][0], y2: pts[0][1], stroke: ink, "stroke-width": 3 }, svg);
       el("path", { d: "M" + pts.map((p) => p.join(",")).join(" L"), fill: "none", stroke: accent, "stroke-width": 3 }, svg);
       el("line", { x1: end[0], y1: end[1], x2: cEnd[0], y2: cEnd[1], stroke: ink, "stroke-width": 3 }, svg);
-      // sharp fold for reference
-      el("path", { d: `M${P(L)[0]},${H[1]} L${H[0]},${H[1]} L${H[0] + Math.cos(phi) * L * S},${H[1] - Math.sin(phi) * L * S}`, fill: "none", stroke: muted, "stroke-width": 1, "stroke-dasharray": "3 4" }, svg);
       pts.forEach((p) => el("circle", { cx: p[0], cy: p[1], r: 3.5, fill: accent }, svg));
-      if (phi > 0.05 && kr < 1) {
+      const lab = (x, y, s2, anchor = "start") => { const e = el("text", { x, y, class: "t", "text-anchor": anchor }, svg); e.textContent = s2; };
+      if (a < 1e-4) lab(H[0] + 10, H[1] + 22, "r = 0: a knife edge");
+      else if (phi > 0.05 && kr < 1) {
         const cc = [H[0] - a * S, H[1] - kr * S];
         el("line", { x1: cc[0], y1: cc[1], x2: pts[0][0], y2: pts[0][1], stroke: muted, "stroke-dasharray": "2 3" }, svg);
-        const t = el("text", { x: cc[0] - 8, y: cc[1] - 6, class: "t", "text-anchor": "end" }, svg); t.textContent = `r = a·cot(φ/2) = ${kr.toFixed(3)}`;
+        lab(cc[0] - 8, cc[1] - 6, small ? `r = ${kr.toFixed(3)} ē` : `r = a × cot(φ/2) = ${kr.toFixed(3)} ē`, "end");
       }
-      const lab = (x, y, s2, anchor = "start") => { const e = el("text", { x, y, class: "t", "text-anchor": anchor }, svg); e.textContent = s2; };
-      lab(P(L)[0], H[1] + 22, "parent face");
-      lab(Math.min(740, cEnd[0] + 6), Math.max(16, cEnd[1] - 6), "child face", cEnd[0] > 640 ? "end" : "start");
-      lab(pts[0][0] - 4, H[1] + 44, `a = ${a.toFixed(3)} ē`, "end");
-      lab(20, 300, "dashed: a knife-edge fold at the same angle", "start");
+      lab(Math.max(vx + 8, pStart), H[1] + 22, "parent face");
+      const edgeR = vx + vw - 140;
+      lab(cEnd[0] > edgeR ? Math.min(vx + vw - 60, cEnd[0] - 6) : cEnd[0] + 6, Math.max(16, cEnd[1] - 6), "child face", cEnd[0] > edgeR ? "end" : "start");
+      if (a >= 1e-4) lab(pts[0][0] - 4, H[1] + 44, `a = ${a.toFixed(3)} ē`, "end");
+      lab(vx + 20, 306, "dashed: a knife-edge fold at the same angle");
     };
-    ang.addEventListener("input", draw); redrawers.push(draw); draw();
+    ang.addEventListener("input", draw); amt.addEventListener("input", draw); redrawers.push(draw); draw(); onWidth(svg, draw);
   }
+
+  /* ---------- Stacked and compared renders: no lightbox, they take their own clicks ---------- */
+  const unzoom = () => {
+    for (const img of document.querySelectorAll(".stack img, .cmp img")) {
+      img.classList.remove("zoomable"); img.removeAttribute("tabindex"); img.removeAttribute("role"); img.removeAttribute("title");
+    }
+  };
+  for (const box of document.querySelectorAll(".stack, .cmp")) box.addEventListener("click", (e) => e.stopPropagation(), true);
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", unzoom); else unzoom();
+
+  /* ---------- Segmented image sets ---------- */
+  for (const box of document.querySelectorAll("[data-swap]")) {
+    const btns = [...box.querySelectorAll(".seg button")], stacks = [...box.querySelectorAll(".stack")], cap = box.querySelector("[data-cap]:not(button)");
+    const pick = (i) => {
+      btns.forEach((b, j) => b.setAttribute("aria-pressed", String(i === j)));
+      for (const st of stacks) [...st.children].forEach((im, j) => im.classList.toggle("on", i === j));
+      cap.textContent = btns[i].dataset.cap;
+      box.dataset.at = i;
+    };
+    btns.forEach((b, i) => b.addEventListener("click", () => { box.dispatchEvent(new Event("userpick")); pick(i); }));
+    box.pick = pick;
+    pick(0);
+  }
+
+  /* ---------- Fold strip playback ---------- */
+  {
+    const box = document.getElementById("foldStrip"), play = document.getElementById("stripPlay");
+    const n = box.querySelectorAll(".seg button").length;
+    let timer = 0;
+    const stop = () => { clearInterval(timer); timer = 0; play.textContent = "Play"; play.setAttribute("aria-pressed", "false"); };
+    play.addEventListener("click", () => {
+      if (timer) return stop();
+      play.textContent = "Pause"; play.setAttribute("aria-pressed", "true");
+      const step = () => box.pick((+box.dataset.at + 1) % n);
+      if (+box.dataset.at === n - 1) box.pick(0);
+      timer = setInterval(step, 1300);
+    });
+    box.addEventListener("userpick", stop);
+  }
+
+  /* ---------- Drag to compare ---------- */
+  for (const box of document.querySelectorAll(".cmp")) {
+    const handle = box.querySelector(".handle"), l = box.querySelector(".tag.l").textContent, r = box.querySelector(".tag.r").textContent;
+    handle.setAttribute("aria-valuemin", "0"); handle.setAttribute("aria-valuemax", "100");
+    const set = (p) => {
+      p = Math.max(0, Math.min(100, p));
+      box.style.setProperty("--pos", p + "%");
+      handle.setAttribute("aria-valuenow", String(Math.round(p)));
+      handle.setAttribute("aria-valuetext", `${Math.round(p)} % ${l}, ${Math.round(100 - p)} % ${r}`);
+    };
+    const fromEvent = (e) => { const b = box.getBoundingClientRect(); set(((e.clientX - b.left) / b.width) * 100); };
+    let drag = null;
+    box.addEventListener("pointerdown", (e) => {
+      if (e.button > 0) return;
+      drag = { id: e.pointerId, x: e.clientX, y: e.clientY, live: e.pointerType === "mouse" };
+      if (drag.live) { box.setPointerCapture(e.pointerId); fromEvent(e); e.preventDefault(); }
+    });
+    box.addEventListener("pointermove", (e) => {
+      if (!drag || e.pointerId !== drag.id) return;
+      // On touch, a mostly horizontal move takes over; vertical ones keep scrolling the page.
+      if (!drag.live && Math.abs(e.clientX - drag.x) > 6 && Math.abs(e.clientX - drag.x) > Math.abs(e.clientY - drag.y)) { drag.live = true; box.setPointerCapture(e.pointerId); }
+      if (drag.live) fromEvent(e);
+    });
+    const end = (e) => { if (drag && e.pointerId === drag.id) { if (!drag.live && e.type === "pointerup") fromEvent(e); drag = null; } };
+    box.addEventListener("pointerup", end); box.addEventListener("pointercancel", end);
+    handle.addEventListener("keydown", (e) => {
+      const p = +handle.getAttribute("aria-valuenow"), step = e.shiftKey ? 10 : 2;
+      const k = { ArrowLeft: p - step, ArrowDown: p - step, ArrowRight: p + step, ArrowUp: p + step, PageDown: p - 20, PageUp: p + 20, Home: 0, End: 100 }[e.key];
+      if (k !== undefined) { set(k); e.preventDefault(); }
+    });
+    set(parseFloat(box.style.getPropertyValue("--pos")) || 50);
+  }
+
 
   /* ---------- Taper ---------- */
   {
     const svg = document.getElementById("taperSvg");
     const draw = () => {
       svg.textContent = "";
+      const small = narrow(svg);
+      svg.setAttribute("viewBox", small ? "0 0 420 220" : "0 0 760 220");
       const ink = css("--ink"), accent = css("--accent"), muted = css("--muted"), panel = css("--bg");
       const rows = [0, 0.0667, 0.1333, 0.2, 0.8, 0.8667, 0.9333, 1], prof = (s) => Math.sin((Math.PI / 2) * Math.min(1, Math.min(s, 1 - s) / 0.2));
       const x0 = 60, x1 = 700, y = 110, A = 34;
@@ -588,10 +888,10 @@ footer { font: 400 13px/1.5 var(--mono); color: var(--muted); border-top: 1px so
       const lab = (x, yy, s2, a = "start") => { const e = el("text", { x, y: yy, class: "t", "text-anchor": a }, svg); e.textContent = s2; };
       lab(x0 + 8, 40, "parent face, pulled back from the hinge");
       lab(x0 + 8, 190, "child face");
-      lab(390, y + 4, "crease strip, 8 rows", "middle");
-      lab(x0, y + 26, "vertex", "middle"); lab(x1, y + 26, "vertex", "middle");
+      lab(small ? 250 : 390, y + A + 20, small ? "crease strip, 8 rows (half shown)" : "crease strip, 8 rows", "middle");
+      lab(x0 - 8, y + 4, "vertex", "end"); lab(x1 + 8, y + 4, "vertex", "start");
     };
-    redrawers.push(draw); draw();
+    redrawers.push(draw); draw(); onWidth(svg, draw);
   }
 
   /* ---------- Bowed face ---------- */
@@ -622,12 +922,14 @@ footer { font: 400 13px/1.5 var(--mono); color: var(--muted); border-top: 1px so
       ctx.drawImage(tmp, 0, 0, w, h);
       // rings and spokes
       ctx.strokeStyle = css("--ink"); ctx.lineWidth = 0.8; ctx.globalAlpha = 0.55;
-      const bound = []; P.forEach((p, i) => { const q = P[(i + 1) % 5]; for (let k = 0; k < 4; k++) bound.push([p[0] + (q[0] - p[0]) * k / 4, p[1] + (q[1] - p[1]) * k / 4]); });
+      // Boundary points at the crease rows along each edge, clustered toward the corners.
+      const rowS = [0, 1 / 15, 2 / 15, 0.2, 0.8, 13 / 15, 14 / 15];
+      const bound = []; P.forEach((p, i) => { const q = P[(i + 1) % 5]; for (const k of rowS) bound.push([p[0] + (q[0] - p[0]) * k, p[1] + (q[1] - p[1]) * k]); });
       for (let r = 1; r <= 8; r++) { const t = 1 - (1 - r / 8) ** 2; ctx.beginPath(); bound.forEach((b, k) => { const x = cx + (b[0] - cx) * t, y = cy + (b[1] - cy) * t; k ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }); ctx.closePath(); ctx.stroke(); }
       for (const b of bound) { ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(b[0], b[1]); ctx.stroke(); }
       ctx.globalAlpha = 1;
       ctx.fillStyle = css("--muted"); ctx.font = `400 12px ${css("--mono")}`; ctx.textAlign = "center";
-      ctx.fillText("darker = higher bow, 0 on every edge", w / 2, h - 10);
+      ctx.fillText("stronger blue = higher bow, 0 on every edge", w / 2, h - 10);
     };
     fitCanvas(c, 1, draw);
   }
@@ -647,8 +949,8 @@ footer { font: 400 13px/1.5 var(--mono); color: var(--muted); border-top: 1px so
         el("path", { d: b, fill: "none", stroke: accent, "stroke-width": 3 }, svg);
       }
       el("circle", { cx: tx, cy: ty, r: 3, fill: ink }, svg);
-      const t = el("text", { x: tx + 14, y: ty + D * S + 4, class: "t" }, svg); t.textContent = "tip sinks by D = 0.04 ē";
-      const t2 = el("text", { x: 20, y: 190, class: "t" }, svg); t2.textContent = "dashed: the sharp corner";
+      const t = el("text", { x: tx + 12, y: ty - 10, class: "t" }, svg); t.textContent = "tip sinks by D = 0.04 ē";
+      const t2 = el("text", { x: 20, y: 160, class: "t" }, svg); t2.textContent = "dashed: the sharp corner";
     };
     redrawers.push(draw); draw();
   }
@@ -683,7 +985,7 @@ footer { font: 400 13px/1.5 var(--mono); color: var(--muted); border-top: 1px so
       const t = +slider.value; document.getElementById("morphTOut").value = t.toFixed(2);
       ctx.clearRect(0, 0, w, h);
       const ink = css("--ink"), accent = css("--accent");
-      const s = Math.min(w / 6.5, h / 4.4), cx = w / 2, cy = h / 2;
+      const s = Math.min(w / (w < 560 ? 4.4 : 6.5), h / 4.4), cx = w / 2, cy = h / 2;
       const d = Math.min(2, devicePixelRatio || 1), step = 2, W = Math.ceil(w / step), Hh = Math.ceil(h / step);
       const img = ctx.createImageData(W, Hh);
       const smooth = (x) => sstep(0, 1, x);
@@ -698,14 +1000,20 @@ footer { font: 400 13px/1.5 var(--mono); color: var(--muted); border-top: 1px so
       }
       const tmp = document.createElement("canvas"); tmp.width = W; tmp.height = Hh; tmp.getContext("2d").putImageData(img, 0, 0);
       ctx.imageSmoothingEnabled = true; ctx.drawImage(tmp, 0, 0, W * step, Hh * step);
+      // The grain: a grid fixed in the net's frame, drawn only on the sheet.
+      ctx.save(); ctx.globalCompositeOperation = "source-atop"; ctx.strokeStyle = ink; ctx.globalAlpha = 0.16; ctx.lineWidth = 1;
+      ctx.beginPath();
+      for (let g = -4; g <= 4; g += 0.35) { ctx.moveTo(cx + g * s, 0); ctx.lineTo(cx + g * s, h); ctx.moveTo(0, cy + g * s); ctx.lineTo(w, cy + g * s); }
+      ctx.stroke(); ctx.restore();
       ctx.strokeStyle = ink; ctx.globalAlpha = 0.25; ctx.lineWidth = 1;
       for (const P of [...netA, ...netB]) { ctx.beginPath(); P.forEach(([x, y], k) => (k ? ctx.lineTo(cx + x * s, cy + y * s) : ctx.moveTo(cx + x * s, cy + y * s))); ctx.closePath(); ctx.stroke(); }
       ctx.globalAlpha = 1;
       ctx.fillStyle = css("--muted"); ctx.font = `400 12px ${css("--mono")}`;
       ctx.fillText(t < 0.4 ? "cube net → rounded square" : t <= 0.6 ? "holding the rounded square" : "rounded square → tetrahedron net", 12, h - 12);
     };
-    const go = fitCanvas(c, 0.42, draw);
+    const go = fitCanvas(c, (w) => (w < 560 ? 0.75 : 0.42), draw);
     slider.addEventListener("input", go);
+    pingPong(document.getElementById("morphPlay"), slider, 3.6, go);
   }
 
   /* ---------- Springs ---------- */
@@ -713,32 +1021,149 @@ footer { font: 400 13px/1.5 var(--mono); color: var(--muted); border-top: 1px so
     const svg = document.getElementById("springSvg");
     const draw = () => {
       svg.textContent = "";
-      const accent = css("--accent"), second = css("--second"), muted = css("--muted"), line = css("--line"), ink = css("--ink");
-      const X = (t) => 60 + (t / 4) * 680, Y = (v) => 200 - v * 170;
-      for (const v of [0, 0.5, 1]) { el("line", { x1: 60, x2: 740, y1: Y(v), y2: Y(v), stroke: line }, svg); const e = el("text", { x: 52, y: Y(v) + 4, class: "t", "text-anchor": "end" }, svg); e.textContent = v; }
+      const small = narrow(svg), W = small ? 460 : 760, R = W - 20;
+      svg.setAttribute("viewBox", `0 0 ${W} 240`);
+      const accent = css("--accent"), second = css("--second"), line = css("--line"), ink = css("--ink");
+      const X = (t) => 60 + (t / 4) * (R - 60), Y = (v) => 200 - v * 170;
+      for (const v of [0, 0.5, 1]) { el("line", { x1: 60, x2: R, y1: Y(v), y2: Y(v), stroke: line }, svg); const e = el("text", { x: 52, y: Y(v) + 4, class: "t", "text-anchor": "end" }, svg); e.textContent = v; }
       for (const t of [0, 1, 2, 3, 4]) { const e = el("text", { x: X(t), y: 222, class: "t", "text-anchor": "middle" }, svg); e.textContent = `${t} s`; }
-      [[60, ink, "grab k = 60"], [2.5, accent, "home k = 2.5"], [1.5, second, "rotation k = 1.5"]].forEach(([k, col, lab], i) => {
+      const lx = R - 210;
+      [[60, ink, "grab, k = 60"], [2.5, accent, "home position, k = 2.5"], [1.5, second, "home rotation, k = 1.5"]].forEach(([k, col, lab], i) => {
         const w = Math.sqrt(k); let d = "";
         for (let j = 0; j <= 300; j++) { const t = (4 * j) / 300; d += (j ? "L" : "M") + X(t).toFixed(1) + "," + Y((1 + w * t) * Math.exp(-w * t)).toFixed(1); }
         el("path", { d, fill: "none", stroke: col, "stroke-width": 2.4 }, svg);
-        el("line", { x1: 560, x2: 586, y1: 30 + i * 18, y2: 30 + i * 18, stroke: col, "stroke-width": 2.4 }, svg);
-        const e = el("text", { x: 594, y: 34 + i * 18, class: "t" }, svg); e.textContent = lab;
+        el("line", { x1: lx, x2: lx + 26, y1: 52 + i * 18, y2: 52 + i * 18, stroke: col, "stroke-width": 2.4 }, svg);
+        const e = el("text", { x: lx + 34, y: 56 + i * 18, class: "t" }, svg); e.textContent = lab;
       });
       const e = el("text", { x: 66, y: 24, class: "t" }, svg); e.textContent = "distance left to home";
     };
-    redrawers.push(draw); draw();
+    redrawers.push(draw); draw(); onWidth(svg, draw);
+  }
+
+  /* ---------- Paper sound: the day's samples, played only on a click ---------- */
+  const paperSound = (() => {
+    const SETS = { crease: 10, open: 2, rustle: 4, tap: 8 };
+    let ctx = null, master = null, ready = null;
+    const buffers = {}, last = {}, live = new Set();
+    const load = () => {
+      if (ready) return ready;
+      ctx = new AudioContext();
+      const comp = ctx.createDynamicsCompressor();
+      comp.threshold.value = -18; comp.ratio.value = 3;
+      master = ctx.createGain(); master.gain.value = 0.8;
+      master.connect(comp).connect(ctx.destination);
+      ready = Promise.all(Object.entries(SETS).flatMap(([name, n]) => Array.from({ length: n }, (_, i) =>
+        fetch(`sounds/${name}-${i}.mp3`).then((r) => r.arrayBuffer()).then((b) => ctx.decodeAudioData(b))
+          .then((buf) => { (buffers[name] ??= [])[i] = buf; }).catch(() => {}))));
+      return ready;
+    };
+    // Same as the day: a variant other than the last one, rate ±10 %, panned, at `at` seconds on the context clock.
+    const play = (name, { gain = 1, pan = 0, rate = 1, at = 0 } = {}) => {
+      const list = (buffers[name] || []).filter(Boolean);
+      if (!list.length) return;
+      let i = Math.floor(Math.random() * list.length);
+      if (list.length > 1 && i === last[name]) i = (i + 1) % list.length;
+      last[name] = i;
+      const src = ctx.createBufferSource(), g = ctx.createGain(), pn = ctx.createStereoPanner();
+      src.buffer = list[i]; src.playbackRate.value = rate * (0.9 + Math.random() * 0.2);
+      g.gain.value = Math.min(1, gain); pn.pan.value = pan;
+      src.connect(g).connect(pn).connect(master);
+      src.onended = () => live.delete(src); live.add(src);
+      src.start(Math.max(ctx.currentTime, at));
+    };
+    const stop = () => { for (const s of live) try { s.stop(); } catch {} live.clear(); };
+    return { start: async () => { await load(); await ctx.resume(); return ctx; }, play, stop, now: () => ctx.currentTime };
+  })();
+
+  /* ---------- Sound score ---------- */
+  {
+    const svg = document.getElementById("scoreSvg"), slider = document.getElementById("scoreN"), playBtn = document.getElementById("scorePlay");
+    const UNFOLD = 1.1, MORPH = 1.8, REFOLD = 1.8, TOT = UNFOLD + MORPH + REFOLD;
+    let events = [], X = null, head = null, raf = 0, t0 = 0;
+    // Same schedule as main.js; pans stand in for the shapes' screen positions.
+    const plan = () => {
+      const n = +slider.value, r = Math.random;
+      const pans = () => Array.from({ length: n }, () => (r() * 2 - 1) * 0.8);
+      const crease = (t0, dur, gain, P) => P.map((pan, i) => ({ kind: "crease", t: t0 + (dur * 0.8 * (i + r())) / n, pan, gain }));
+      const old = pans(), neu = pans();
+      events = [{ kind: "open", t: 0, pan: 0, gain: 0.45 }, ...crease(0, UNFOLD, 0.5, old),
+        ...old.slice(0, 5).map((pan, i) => ({ kind: "rustle", t: UNFOLD + i * 0.12 * r() + i * 0.05, pan, gain: 0.45 })),
+        ...crease(UNFOLD + MORPH, REFOLD, 0.65, neu)];
+    };
+    const draw = () => {
+      svg.textContent = "";
+      document.getElementById("scoreNOut").value = slider.value;
+      const small = narrow(svg), W = small ? 480 : 760, R = W - 20, x0 = small ? 40 : 60;
+      svg.setAttribute("viewBox", `0 0 ${W} 280`);
+      const accent = css("--accent"), second = css("--second"), line = css("--line"), ink = css("--ink");
+      X = (t) => x0 + (t / TOT) * (R - x0);
+      const Y = (pan) => 150 - pan * 95;
+      let x = 0;
+      for (const [name, dur] of [["unfold", UNFOLD], ["morph", MORPH], ["refold", REFOLD]]) {
+        el("rect", { x: X(x), y: 40, width: X(x + dur) - X(x) - 3, height: 220, fill: ink, "fill-opacity": 0.04 }, svg);
+        const t = el("text", { x: X(x) + 6, y: 30, class: "t" }, svg); t.textContent = small ? name : `${name} ${dur} s`;
+        x += dur;
+      }
+      el("line", { x1: x0, x2: R, y1: Y(0), y2: Y(0), stroke: line, "stroke-dasharray": "3 4" }, svg);
+      for (const [p, l] of [[1, "R"], [0, "C"], [-1, "L"]]) { const e = el("text", { x: x0 - 10, y: Y(p) + 4, class: "t", "text-anchor": "end" }, svg); e.textContent = l; }
+      const mark = (kind, cx, cy, rr) =>
+        kind === "crease" ? el("circle", { cx, cy, r: rr, fill: accent, "fill-opacity": 0.75 }, svg)
+        : kind === "rustle" ? el("circle", { cx, cy, r: rr, fill: "none", stroke: second, "stroke-width": 2.4 }, svg)
+        : el("rect", { x: cx - rr * 0.7, y: cy - rr * 0.7, width: rr * 1.4, height: rr * 1.4, fill: ink, transform: `rotate(45 ${cx} ${cy})` }, svg);
+      for (const ev of events) ev.node = mark(ev.kind, X(ev.t), Y(ev.pan), 4 + 9 * ev.gain);
+      let lx = x0;
+      for (const kind of ["open", "crease", "rustle"]) {
+        mark(kind, lx + 6, 270, 6);
+        const e = el("text", { x: lx + 18, y: 274, class: "t" }, svg); e.textContent = kind;
+        lx += 18 + kind.length * 7.4 + 24;
+      }
+      { const e = el("text", { x: R, y: 274, class: "t", "text-anchor": "end" }, svg); e.textContent = `${TOT.toFixed(1)} s`; }
+      head = el("line", { x1: x0, x2: x0, y1: 40, y2: 260, stroke: ink, "stroke-width": 1.5, visibility: raf ? "visible" : "hidden" }, svg);
+    };
+    // Playhead: sounds still ahead are dimmed, the ones heard stay full.
+    const frame = () => {
+      const t = paperSound.now() - t0;
+      head.setAttribute("x1", X(Math.max(0, t))); head.setAttribute("x2", X(Math.max(0, t)));
+      for (const ev of events) ev.node.style.opacity = t >= ev.t ? 1 : 0.3;
+      if (t > TOT + 0.6) return stop();
+      raf = requestAnimationFrame(frame);
+    };
+    const stop = () => {
+      cancelAnimationFrame(raf); raf = 0; paperSound.stop();
+      playBtn.textContent = "Play"; playBtn.setAttribute("aria-pressed", "false");
+      if (head) head.setAttribute("visibility", "hidden");
+      for (const ev of events) if (ev.node) ev.node.style.opacity = 1;
+    };
+    playBtn.addEventListener("click", async () => {
+      if (raf) return stop();
+      playBtn.textContent = "Stop"; playBtn.setAttribute("aria-pressed", "true");
+      await paperSound.start();
+      t0 = paperSound.now() + 0.1;
+      for (const ev of events) paperSound.play(ev.kind, { gain: ev.gain, pan: ev.pan, at: t0 + ev.t });
+      head.setAttribute("visibility", "visible");
+      raf = requestAnimationFrame(frame);
+    });
+    const replan = () => { stop(); plan(); draw(); };
+    slider.addEventListener("input", replan);
+    document.getElementById("scoreNew").addEventListener("click", replan);
+    plan(); redrawers.push(draw); draw(); onWidth(svg, draw);
   }
 
   /* ---------- Tap sound ---------- */
   {
     const svg = document.getElementById("tapSvg");
+    const g = (I) => Math.max(0, Math.min(1, Math.log10(I / 0.02) / 2.5));
+    let hit = null, X = null, I2x = null;
     const draw = () => {
       svg.textContent = "";
-      const acc = css("--accent"), sec = css("--second"), line = css("--line"), muted = css("--muted");
-      const lx0 = Math.log10(0.01), lx1 = Math.log10(20), X = (I) => 60 + ((Math.log10(I) - lx0) / (lx1 - lx0)) * 680, Y = (v) => 210 - v * 170;
-      for (const v of [0, 0.5, 1]) { el("line", { x1: 60, x2: 740, y1: Y(v), y2: Y(v), stroke: line }, svg); const e = el("text", { x: 52, y: Y(v) + 4, class: "t", "text-anchor": "end" }, svg); e.textContent = v; }
+      const small = narrow(svg), W = small ? 480 : 760, R = W - 20;
+      svg.setAttribute("viewBox", `0 0 ${W} 250`);
+      const acc = css("--accent"), sec = css("--second"), line = css("--line"), muted = css("--muted"), ink = css("--ink");
+      const lx0 = Math.log10(0.01), lx1 = Math.log10(20), Y = (v) => 210 - v * 170;
+      X = (I) => 60 + ((Math.log10(I) - lx0) / (lx1 - lx0)) * (R - 60);
+      I2x = (x) => Math.pow(10, lx0 + ((x - 60) / (R - 60)) * (lx1 - lx0));
+      for (const v of [0, 0.5, 1]) { el("line", { x1: 60, x2: R, y1: Y(v), y2: Y(v), stroke: line }, svg); const e = el("text", { x: 52, y: Y(v) + 4, class: "t", "text-anchor": "end" }, svg); e.textContent = v; }
       for (const I of [0.01, 0.1, 1, 10]) { const e = el("text", { x: X(I), y: 230, class: "t", "text-anchor": "middle" }, svg); e.textContent = I; }
-      const g = (I) => Math.max(0, Math.min(1, Math.log10(I / 0.02) / 2.5));
       const samples = []; for (let i = 0; i <= 300; i++) { const I = Math.pow(10, lx0 + ((lx1 - lx0) * i) / 300); if (I >= 0.0267) samples.push(I); }
       const path = (fn) => samples.map((I, k) => (k ? "L" : "M") + X(I).toFixed(1) + "," + Y(fn(I)).toFixed(1)).join("");
       const hi = samples.map((I, k) => (k ? "L" : "M") + X(I).toFixed(1) + "," + Y((1.1 - 0.2 * g(I)) * 1.1).toFixed(1)).join("");
@@ -747,27 +1172,204 @@ footer { font: 400 13px/1.5 var(--mono); color: var(--muted); border-top: 1px so
       el("path", { d: path((I) => 1.1 - 0.2 * g(I)), fill: "none", stroke: sec, "stroke-width": 2.4 }, svg);
       el("path", { d: path((I) => 0.15 + 0.6 * g(I)), fill: "none", stroke: acc, "stroke-width": 2.4 }, svg);
       el("rect", { x: 60, y: Y(1.22), width: X(0.0267) - 60, height: Y(0) - Y(1.22), fill: muted, "fill-opacity": 0.12 }, svg);
-      const lab = (x, y, t, a = "start") => { const e = el("text", { x, y, class: "t", "text-anchor": a }, svg); e.textContent = t; };
-      lab(66, Y(1.1), "silent"); lab(X(4), Y(0.72) + 16, "gain"); lab(X(4), Y(0.92) - 12, "playback rate"); lab(740, 246, "collision impulse (log)", "end");
+      const lab = (x, y, t, a = "start") => { const e = el("text", { x, y, class: "t", "text-anchor": a }, svg); e.textContent = t; return e; };
+      lab(66, Y(1.1), "silent"); lab(X(small ? 1 : 4), Y(small ? 0.4 : 0.72) + 16, "gain"); lab(X(small ? 2 : 4), Y(0.92) - 12, "playback rate"); lab(R, 246, "collision impulse (log)", "end");
+      if (hit) {
+        const x = X(hit), gg = g(hit), audible = gg > 0.05;
+        el("line", { x1: x, x2: x, y1: Y(0), y2: Y(1.2), stroke: ink, "stroke-width": 1.2, "stroke-dasharray": "3 3" }, svg);
+        if (audible) {
+          el("circle", { cx: x, cy: Y(0.15 + 0.6 * gg), r: 5, fill: acc }, svg);
+          el("circle", { cx: x, cy: Y(1.1 - 0.2 * gg), r: 5, fill: sec }, svg);
+        }
+        const right = x > (R + 60) / 2;
+        lab(x + (right ? -8 : 8), Y(1.2) + 10, audible ? `impulse ${hit < 1 ? hit.toFixed(2) : hit.toFixed(1)}: gain ${(0.15 + 0.6 * gg).toFixed(2)}, rate ${(1.1 - 0.2 * gg).toFixed(2)}` : `impulse ${hit.toFixed(3)}: silent`, right ? "end" : "start");
+      }
     };
-    redrawers.push(draw); draw();
+    const tap = async (I) => {
+      hit = I; draw();
+      const gg = g(I);
+      if (gg <= 0.05) return;
+      await paperSound.start();
+      paperSound.play("tap", { gain: 0.15 + 0.6 * gg, rate: 1.1 - 0.2 * gg });
+    };
+    svg.style.cursor = "pointer";
+    svg.addEventListener("click", (e) => {
+      const pt = new DOMPoint(e.clientX, e.clientY).matrixTransform(svg.getScreenCTM().inverse());
+      tap(Math.min(20, Math.max(0.01, I2x(pt.x))));
+    });
+    for (const b of document.querySelectorAll("[data-impulse]")) b.addEventListener("click", () => tap(+b.dataset.impulse));
+    redrawers.push(draw); draw(); onWidth(svg, draw);
+  }
+
+  /* ---------- Physics sandbox ---------- */
+  {
+    const c = document.getElementById("simCanvas"), ctx = c.getContext("2d");
+    const ui = (id, digits) => { const i = document.getElementById(id), o = document.getElementById(id + "Out"); const v = () => +i.value; i.addEventListener("input", () => (o.value = (+i.value).toFixed(digits))); return v; };
+    const homeK = ui("simHome", 2), bounce = ui("simBounce", 2), drift = ui("simDrift", 2);
+    const soundBtn = document.getElementById("simSound");
+    let soundOn = false;
+    soundBtn.addEventListener("click", async () => {
+      soundOn = !soundOn; soundBtn.textContent = soundOn ? "Sound on" : "Sound off"; soundBtn.setAttribute("aria-pressed", String(soundOn));
+      if (soundOn) await paperSound.start();
+    });
+    const COLS = ["#f0ebe0", "#d8432f", "#ebc23c", "#356cb8", "#2f9a8a", "#e2879d", "#6a4c9c", "#7fae5e"];
+    const WW = 9, HH = 4.2;
+    // World: x in [-4.5, 4.5], y in [-2.1, 2.1]; homes on a jittered grid, like the day's layout.
+    const bodies = [];
+    for (let i = 0; i < 8; i++) {
+      const col = i % 4, row = Math.floor(i / 4), r = 0.42 + Math.random() * 0.26;
+      const home = [-3.5 + col * 2.1 + (Math.random() - 0.5) * 0.5 + row * 0.6, row ? -0.95 : 0.95 + (Math.random() - 0.5) * 0.3];
+      bodies.push({ x: home[0], y: home[1], vx: 0, vy: 0, a: Math.random() * 6, w: 0, r, m: r ** 3, I: 0.4 * r ** 5, home, homeA: Math.random() * 6,
+        rate: (Math.random() < 0.5 ? -1 : 1) * (0.2 + Math.random() * 0.3), sides: 3 + Math.floor(Math.random() * 4), col: COLS[i], ph: [Math.random() * 6, Math.random() * 6, Math.random() * 6] });
+    }
+    let grab = null, clock = 0, lastPair = new Map(), visible = true, raf = 0, last = 0;
+    const view = () => { const w = c.clientWidth, h = c.clientHeight, s = Math.min(w / WW, h / HH); return { w, h, s }; };
+    const toWorld = (e) => { const b = c.getBoundingClientRect(), { w, h, s } = view(); return [(e.clientX - b.left - w / 2) / s, -(e.clientY - b.top - h / 2) / s]; };
+    const step = (dt) => {
+      clock += dt;
+      const k = homeK(), kd = 2 * Math.sqrt(k), e = bounce(), D = drift();
+      for (const b of bodies) {
+        b.homeA += 0.3 * b.rate * dt;
+        let fx = 0, fy = 0, tq = 0;
+        if (b !== grab?.b) {
+          fx += b.m * ((b.home[0] - b.x) * k - b.vx * kd); fy += b.m * ((b.home[1] - b.y) * k - b.vy * kd);
+          let da = b.homeA - b.a; da = Math.atan2(Math.sin(da), Math.cos(da));
+          tq += b.I * (da * 1.5 - b.w * 2 * Math.sqrt(1.5));
+        } else {
+          // Grab spring at the touched point: force toward the pointer, torque from the lever arm.
+          const ca = Math.cos(b.a - grab.a0), sa = Math.sin(b.a - grab.a0), px = b.x + grab.ox * ca - grab.oy * sa, py = b.y + grab.ox * sa + grab.oy * ca;
+          const vpx = b.vx - b.w * (py - b.y), vpy = b.vy + b.w * (px - b.x);
+          const gx = b.m * (60 * (grab.p[0] - px) - 2 * Math.sqrt(60) * vpx), gy = b.m * (60 * (grab.p[1] - py) - 2 * Math.sqrt(60) * vpy);
+          fx += gx; fy += gy; tq += (px - b.x) * gy - (py - b.y) * gx - b.I * b.w * 3;
+        }
+        const t = clock, p = b.ph;
+        fx += D * b.m * Math.sin(t * 0.83 + p[0]) * Math.sin(t * 0.29 + p[1]);
+        fy += D * b.m * Math.sin(t * 0.97 + p[1]) * Math.sin(t * 0.37 + p[2]);
+        b.vx += (fx / b.m) * dt; b.vy += (fy / b.m) * dt; b.w += (tq / b.I) * dt;
+        const damp = Math.pow(1 - 0.05, dt); b.vx *= damp; b.vy *= damp; b.w *= damp;
+        b.x += b.vx * dt; b.y += b.vy * dt; b.a += b.w * dt;
+      }
+      for (let i = 0; i < bodies.length; i++) for (let j = i + 1; j < bodies.length; j++) {
+        const A = bodies[i], B = bodies[j], dx = B.x - A.x, dy = B.y - A.y, d = Math.hypot(dx, dy), min = (A.r + B.r) * 0.9;
+        if (d >= min || d < 1e-6) continue;
+        const nx = dx / d, ny = dy / d, over = min - d, im = 1 / A.m + 1 / B.m;
+        A.x -= (nx * over) / A.m / im; A.y -= (ny * over) / A.m / im; B.x += (nx * over) / B.m / im; B.y += (ny * over) / B.m / im;
+        const vn = (B.vx - A.vx) * nx + (B.vy - A.vy) * ny;
+        if (vn >= 0) continue;
+        const jn = (-(1 + e) * vn) / im;
+        A.vx -= (jn * nx) / A.m; A.vy -= (jn * ny) / A.m; B.vx += (jn * nx) / B.m; B.vy += (jn * ny) / B.m;
+        // A glancing hit sets both spinning.
+        const vt = (B.vx - A.vx) * -ny + (B.vy - A.vy) * nx;
+        A.w += vt * 0.3 / A.r; B.w += vt * 0.3 / B.r;
+        // Same mapping as the day's collision taps, on this sandbox's impulse scale.
+        const key = i * 16 + j, g = Math.min(1, Math.log10(jn / 0.02) / 2.5);
+        if (soundOn && g > 0.05 && clock - (lastPair.get(key) ?? -1) > 0.08) {
+          lastPair.set(key, clock);
+          paperSound.play("tap", { gain: 0.15 + 0.6 * g, rate: 1.1 - 0.2 * g, pan: Math.max(-1, Math.min(1, ((A.x + B.x) / 2 / (WW / 2)) * 0.8)) });
+        }
+      }
+    };
+    const draw = () => {
+      const { w, h, s } = view(), d = Math.min(2, devicePixelRatio || 1);
+      if (c.width !== Math.round(w * d)) { c.width = Math.round(w * d); c.height = Math.round(h * d); }
+      ctx.setTransform(d, 0, 0, d, 0, 0); ctx.clearRect(0, 0, w, h);
+      const S = (x, y) => [w / 2 + x * s, h / 2 - y * s], ink = css("--ink"), muted = css("--muted");
+      ctx.setLineDash([3, 4]); ctx.lineWidth = 1;
+      for (const b of bodies) {
+        const [hx, hy] = S(...b.home), [bx, by] = S(b.x, b.y);
+        ctx.strokeStyle = muted; ctx.globalAlpha = 0.6;
+        ctx.beginPath(); ctx.arc(hx, hy, b.r * s * 0.9, 0, 7); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(hx, hy); ctx.lineTo(bx, by); ctx.stroke();
+      }
+      ctx.setLineDash([]); ctx.globalAlpha = 1;
+      for (const b of bodies) {
+        const [bx, by] = S(b.x, b.y), R = b.r * s;
+        const P = Array.from({ length: b.sides }, (_, k) => { const t = b.a + (k * 2 * Math.PI) / b.sides; return [bx + R * Math.cos(t), by - R * Math.sin(t)]; });
+        // Each facet shaded by its angle to a light from the upper left, like a folded solid.
+        P.forEach((p, k) => {
+          const q = P[(k + 1) % b.sides], mid = (Math.atan2(-(p[1] + q[1]) / 2 + by, (p[0] + q[0]) / 2 - bx)), lit = 0.5 + 0.5 * Math.cos(mid - 2.3);
+          ctx.beginPath(); ctx.moveTo(bx, by); ctx.lineTo(...p); ctx.lineTo(...q); ctx.closePath();
+          ctx.fillStyle = b.col; ctx.fill();
+          ctx.fillStyle = `rgba(0,0,0,${(0.32 * (1 - lit)).toFixed(3)})`; ctx.fill();
+          ctx.fillStyle = `rgba(255,255,255,${(0.18 * lit).toFixed(3)})`; ctx.fill();
+        });
+      }
+      if (grab) {
+        const b = grab.b, ca = Math.cos(b.a - grab.a0), sa = Math.sin(b.a - grab.a0);
+        const [px, py] = S(b.x + grab.ox * ca - grab.oy * sa, b.y + grab.ox * sa + grab.oy * ca), [qx, qy] = S(...grab.p);
+        ctx.strokeStyle = ink; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(qx, qy); ctx.stroke();
+        ctx.fillStyle = ink; ctx.beginPath(); ctx.arc(px, py, 3.5, 0, 7); ctx.fill();
+      }
+    };
+    const frame = (now) => {
+      const dt = last ? Math.min(0.05, (now - last) / 1000) : 1 / 60; last = now;
+      const n = Math.max(1, Math.round(dt * 120));
+      for (let i = 0; i < n; i++) step(dt / n);
+      draw();
+      raf = visible ? requestAnimationFrame(frame) : 0;
+    };
+    // Runs only while on screen.
+    new IntersectionObserver(([en]) => { visible = en.isIntersecting; if (visible && !raf) { last = 0; raf = requestAnimationFrame(frame); } }).observe(c);
+    raf = requestAnimationFrame(frame);
+    const fit = () => (c.style.height = Math.round(c.clientWidth * (c.clientWidth < 560 ? 0.75 : 0.47)) + "px");
+    new ResizeObserver(fit).observe(c); fit();
+    let trail = [];
+    c.addEventListener("pointerdown", (e) => {
+      const p = toWorld(e);
+      const b = bodies.find((b) => Math.hypot(b.x - p[0], b.y - p[1]) < b.r);
+      if (b) {
+        grab = { b, p, ox: p[0] - b.x, oy: p[1] - b.y, a0: b.a, id: e.pointerId };
+        trail = [[performance.now(), ...p]];
+        c.setPointerCapture(e.pointerId); c.classList.add("dragging");
+      } else {
+        // Burst: kick nearby shapes away from the tap, hardest for the nearest, with an off-centre spin.
+        for (const o of bodies) {
+          const dx = o.x - p[0], dy = o.y - p[1], d = Math.hypot(dx, dy), f = Math.max(0, 1 - d / 2.4) ** 2;
+          if (f <= 0) continue;
+          const kick = 5 * f; o.vx += (dx / d) * kick; o.vy += (dy / d) * kick; o.w += (Math.random() - 0.5) * 6 * f / o.r;
+        }
+      }
+      e.preventDefault();
+    });
+    c.addEventListener("pointermove", (e) => {
+      if (!grab || e.pointerId !== grab.id) return;
+      grab.p = toWorld(e); trail.push([performance.now(), ...grab.p]); while (trail.length > 2 && trail[0][0] < performance.now() - 80) trail.shift();
+    });
+    const release = (e) => {
+      if (!grab || e.pointerId !== grab.id) return;
+      const [t0, x0, y0] = trail[0], [t1, x1, y1] = trail[trail.length - 1], dt = Math.max(0.016, (t1 - t0) / 1000);
+      if (e.type === "pointerup") { grab.b.vx += 0.6 * (x1 - x0) / dt; grab.b.vy += 0.6 * (y1 - y0) / dt; }
+      grab = null; c.classList.remove("dragging");
+    };
+    c.addEventListener("pointerup", release); c.addEventListener("pointercancel", release);
   }
 
   /* ---------- Paper swatches ---------- */
   {
     const box = document.getElementById("paperSwatches");
-    for (const [name, hex] of [["egg white", "#f0ebe0"], ["vermilion", "#d8432f"], ["yellow", "#ebc23c"], ["navy", "#1f3f78"], ["teal", "#2f9a8a"]]) {
+    const papers = [["egg white", "#f0ebe0"], ["vermilion", "#d8432f"], ["orange", "#ec8a2c"], ["yellow", "#ebc23c"], ["blue", "#356cb8"], ["teal", "#2f9a8a"], ["pink", "#e2879d"], ["violet", "#6a4c9c"], ["navy", "#1f3f78"], ["leaf green", "#7fae5e"], ["magenta", "#c23f6e"], ["sky", "#8fb8d8"], ["ochre", "#c98a4b"], ["crimson", "#b8322e"], ["mint", "#9fc5a8"], ["kraft", "#d9b98f"], ["charcoal", "#3a3a40"]];
+    for (const [name, hex] of papers) {
       const d = document.createElement("div"); d.className = "sw";
-      const ball = document.createElement("div"); ball.className = "ball";
-      ball.style.background = `linear-gradient(135deg, color-mix(in srgb, ${hex} 80%, white) 0 49.5%, color-mix(in srgb, ${hex} 78%, black) 50.5% 100%)`;
-      ball.style.borderRadius = "3px";
-      d.append(ball);
-      const b = document.createElement("b"); b.textContent = name; d.append(b);
-      const s = document.createElement("span"); s.textContent = hex; d.append(s);
-      box.append(d);
+      const chip = document.createElement("div"); chip.className = "chip";
+      // A sheet folded along its diagonal: the lit half, a soft crease, the half turned away from the key.
+      chip.style.background = `linear-gradient(135deg, color-mix(in srgb, ${hex} 88%, white) 0 47%, color-mix(in srgb, ${hex} 92%, white) 49.5%, color-mix(in srgb, ${hex} 80%, black) 50.5%, color-mix(in srgb, ${hex} 86%, black) 100%)`;
+      const b = document.createElement("b"); b.textContent = name;
+      const sp = document.createElement("span"); sp.textContent = hex;
+      d.append(chip, b, sp); box.append(d);
     }
+  }
+
+  /* ---------- Sideways-scrolling figures: fade the edge they continue past ---------- */
+  for (const box of document.querySelectorAll(".scroll")) {
+    const mark = () => {
+      const max = box.scrollWidth - box.clientWidth;
+      box.classList.toggle("more-r", max > 2 && box.scrollLeft < max - 2);
+      box.classList.toggle("more-l", max > 2 && box.scrollLeft > 2);
+    };
+    box.addEventListener("scroll", mark, { passive: true });
+    new ResizeObserver(mark).observe(box);
   }
 })();
 </script>
-
-</body></html>
+</body>
+</html>
