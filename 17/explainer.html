@@ -21,9 +21,6 @@
   --accent2: #d99a12;
   --stage: #15130f;
   --stage-ink: #8f8676;
-  --crust: #f2b10c;
-  --crust2: #e07a0a;
-  --core: #2a2520;
   --display: "Bricolage Grotesque", "Avenir Next", "Segoe UI", system-ui, sans-serif;
   --body: "Literata", Georgia, "Times New Roman", serif;
   --mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
@@ -31,13 +28,13 @@
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     --bg: #12100d; --panel: #1b1814; --ink: #efe9df; --muted: #a79e8f; --line: #342e26;
-    --accent: #f0a540; --accent2: #ffc35a; --stage: #0b0a08; --stage-ink: #8f8676; --core: #3a332b;
+    --accent: #f0a540; --accent2: #ffc35a; --stage: #0b0a08; --stage-ink: #8f8676;
     color-scheme: dark;
   }
 }
 :root[data-theme="dark"] {
   --bg: #12100d; --panel: #1b1814; --ink: #efe9df; --muted: #a79e8f; --line: #342e26;
-  --accent: #f0a540; --accent2: #ffc35a; --stage: #0b0a08; --stage-ink: #8f8676; --core: #3a332b;
+  --accent: #f0a540; --accent2: #ffc35a; --stage: #0b0a08; --stage-ink: #8f8676;
   color-scheme: dark;
 }
 * { box-sizing: border-box; }
@@ -95,25 +92,11 @@ button {
 }
 button.ghost { background: transparent; color: var(--ink); box-shadow: inset 0 0 0 1px var(--line); }
 button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-.legend { display: flex; flex-wrap: wrap; gap: 6px 18px; font: 400 12.5px/1.2 var(--mono); color: var(--muted); }
-.legend i { display: inline-block; width: 18px; height: 0; border-top: 2px solid currentColor; vertical-align: middle; margin-right: 6px; }
-.legend .dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: currentColor; vertical-align: middle; margin-right: 6px; }
 .readout { display: flex; flex-wrap: wrap; gap: 6px 22px; font: 400 13px/1.3 var(--mono); color: var(--muted); font-variant-numeric: tabular-nums; }
 .readout b { color: var(--ink); font-weight: 600; }
 
-.items { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; }
-.item { background: var(--panel); border-radius: 4px; overflow: hidden; display: flex; flex-direction: column; min-width: 0; }
-.item img { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; background: var(--stage); }
-.item > div { padding: 16px 18px 18px; display: flex; flex-direction: column; gap: 10px; }
-.item h3 { font-size: 20px; }
-.item p { font-size: 15px; line-height: 1.55; color: var(--muted); }
-.facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
-.fact { background: var(--panel); border-radius: 4px; padding: 14px 16px; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
-.fact b { font: 700 15px/1.2 var(--display); }
-.fact span { font-size: 14px; line-height: 1.45; color: var(--muted); }
-.fact code { font-size: 12.5px; }
-.formula { font: 400 14px/1.6 var(--mono); background: var(--panel); border-radius: 4px; padding: 14px 16px; overflow-x: auto; white-space: nowrap; }
-.formula .c { color: var(--muted); }
+.formula { font: 400 14px/1.6 var(--mono); background: var(--panel); border-radius: 4px; padding: 14px 16px; overflow-x: auto; }
+.formula .c { display: block; margin-top: 6px; font-size: 12.5px; line-height: 1.5; color: var(--muted); }
 .keys { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 6px 24px; font-size: 15px; line-height: 1.45; margin: 0; padding: 0; list-style: none; }
 .keys li { padding: 6px 0; border-bottom: 1px solid var(--line); }
 .keys b { font: 600 13px/1 var(--mono); }
@@ -124,6 +107,36 @@ footer { font: 400 13px/1.6 var(--mono); color: var(--muted); border-top: 1px so
   .fig { padding: 16px; }
   main { gap: 56px; }
 }
+.fig canvas.grab { touch-action: none; cursor: grab; }
+.prose ul { margin: 0; padding-left: 1.2em; display: flex; flex-direction: column; gap: 4px; }
+
+/* Renders: segmented sets and drag-to-compare */
+.media { display: flex; flex-direction: column; gap: 10px; min-width: 0; width: 100%; max-width: 560px; }
+.seg { display: inline-flex; flex-wrap: wrap; gap: 2px; padding: 2px; border-radius: 4px; background: var(--panel); align-self: flex-start; }
+.fig .seg { background: var(--bg); }
+.seg button { background: transparent; color: var(--muted); font-weight: 400; padding: 7px 11px; }
+.seg button[aria-pressed="true"] { background: var(--ink); color: var(--bg); font-weight: 600; }
+.stack { position: relative; border-radius: 2px; overflow: hidden; }
+.stack img { display: block; width: 100%; height: auto; }
+.stack img + img { position: absolute; inset: 0; }
+.stack img:not(.on) { opacity: 0; visibility: hidden; }
+
+figcaption, .credit { font: 400 12px/1.4 var(--mono); color: var(--muted); margin-top: 8px; }
+.pair { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 32px; align-items: center; }
+.pair > .prose, .pair > .fig { min-width: 0; }
+.seg.seg-wide { flex-wrap: wrap; overflow: visible; }
+.stack::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink) 10%, transparent); pointer-events: none; }
+@media (max-width: 760px) {
+  .pair { grid-template-columns: minmax(0, 1fr); }
+  .seg button { min-height: 40px; padding: 10px 12px; }
+}
+@media (max-width: 420px) {
+  .seg:not(.seg-wide) { flex-wrap: nowrap; max-width: 100%; overflow-x: auto; scrollbar-width: none; }
+  .seg button { flex: none; white-space: nowrap; padding: 10px 9px; }
+}
+.nw { white-space: nowrap; }
+.fig-cap { text-wrap: pretty; }
+code { white-space: nowrap; }
 </style>
 </head>
 <body>
@@ -132,7 +145,7 @@ footer { font: 400 13px/1.6 var(--mono); color: var(--muted); border-top: 1px so
     <div class="hero-text">
       <div class="eyebrow"><a href="../">Codevember 2026</a> · <b>Day 17</b> · Kelp</div>
       <h1>How Kelp <span class="glow">sways</span></h1>
-      <p class="lede">A giant kelp forest seen from the reef, looking up into the sun. Here is how thirty thousand blades are grown and moved by a sea that swells and surges, and how the water is lit: the sun bent at the surface, caustics focused by its waves, light passing amber through the blades, and shafts that break behind them.</p>
+      <p class="lede">A giant kelp forest seen from the reef, looking up into the sun. Here is how its 32,000 blades are laid along fronds grown from the tip, how an exact swell and a coarse fluid move them, and how the water is lit: one model for its light, caustics focused by the waves, amber light through every blade, and shafts that break behind them.</p>
       <a class="live" href="./">See it live <svg viewBox="0 0 12 12" width="11" height="11" aria-hidden="true"><path d="M3 1.8v8.4c0 .5.5.8.9.5l6.6-4.2a.6.6 0 0 0 0-1L3.9 1.3c-.4-.3-.9 0-.9.5z" fill="currentColor"/></svg></a>
     </div>
     <figure>
@@ -141,78 +154,125 @@ footer { font: 400 13px/1.6 var(--mono); color: var(--muted); border-top: 1px so
     </figure>
   </header>
 
-  <!-- 1. The idea -->
   <section>
     <div class="col prose">
       <div class="eyebrow">The idea</div>
       <h2>A photograph from the reef</h2>
-      <p>The day is built around one photograph: the classic shot of a California kelp forest from the bottom, columns of giant kelp rising to a canopy at the surface, the sun breaking through in shafts, and every blade between the camera and the sun glowing gold. The camera stays fixed on that view; the sea does the moving.</p>
-      <p>Unlike most days this month, it doesn't use the shared rendering pipeline. Underwater light is mostly about what happens in the water between things, so the day has its own small renderer built around that, and borrows the pipeline's bloom and final pass (exposure, AgX, vignette, grain) for the finish.</p>
+      <p>The day is built around one photograph: a California kelp forest from the bottom, columns of giant kelp rising to a canopy at the surface, the sun breaking through in shafts, and every blade between the camera and the sun glowing gold. The camera stays fixed on that view, 22 metres down; the sea does the moving.</p>
+      <p>It doesn't use the shared <a href="../modules/pipeline/explainer.html">rendering pipeline</a>. Light under water is mostly about what happens in the water between things, so the day has its own renderer built around that, and borrows the pipeline's bloom and final pass (exposure, AgX, vignette, grain) for the finish.</p>
     </div>
   </section>
 
-  <!-- 2. The kelp -->
   <section>
     <div class="col prose">
-      <div class="eyebrow">The kelp · <b>kelpBuilder.js, forest.worker.js</b></div>
-      <h2>Three kinds of kelp, grown in a worker</h2>
-      <p><b>Giant kelp</b> (<i>Macrocystis</i>) grows in bundles of stipes from a holdfast on the rock. Each stipe is a thin stalk that wanders up to the surface and, if it is old enough, carries on along it as the canopy. Blades grow from its tip, so along a frond they are crowded and small near the top and long and worn lower down, where old fronds have shed some. Every blade sits on a small pear-shaped gas bladder: a wedge base, widest about a third up, pointed when young and blunt when old, with ruffled margins, bending over from its bladder and hanging downstream.</p>
-      <p><b>Bull kelp</b> (<i>Nereocystis</i>) is a single whip of a stipe that swells into a bulb under the surface, with two bunches of long ribbons streaming from it. <b>Palm kelp</b> (<i>Pterygophora</i>) stands on the reef: a short woody stipe with two rows of narrow dark blades. The reef itself is a field of boulders, and every plant stands on it.</p>
-      <p>All of it is one mesh of about two million triangles, built in a web worker so a new forest never stalls the page, together with a coarser copy for the shadow map and the layout the physics needs.</p>
+      <div class="eyebrow">The kelp · <b>17/kelpBuilder.js</b> · <b>17/forest.worker.js</b></div>
+      <h2>A forest grown from its tips</h2>
+      <p>The whole forest is one mesh, built in a web worker: on desktops about 1.9 million triangles and 32,000 blades on 362 stipes (the stalks the blades grow on), with a coarser copy of half a million triangles for the shadow map. Each plant seeds its own random generator from one draw of the forest's, so a change inside one plant never moves the others. The shadow copy draws the same numbers in the same order, so its blades match the main mesh's one for one and the same physics moves both.</p>
+      <p>A giant kelp frond, a stipe with its blades, grows at its tip, so the builder walks each one from the tip down. Every node takes exactly twenty random numbers, used or not, so a node that uses fewer (a shed one, say) never shifts the draws of the nodes below it. Its size is set by its distance from the tip, d: each node grows to <code>1 − e<sup>−d/0.8</sup></code> of its full size: about 70% at one metre from the tip and 95% by 2.4 m. Internodes go from 3 cm at the tip to about 20 cm, and blades from about an eighth of their length to full size. Each node puts its blade out on the opposite side from the last, either side of a plane that turns 1.6 radians per metre of stipe, so the blades spiral round the frond. Young blades point on toward the tip; mature ones hang. Older plants have shed nodes low down, more the older they are, and a few old blades are dying back.</p>
     </div>
-    <div class="items">
-      <article class="item"><img src="explainer/hero.jpg" alt="A column of giant kelp close up: many long blades on thin stalks, some glowing gold against the light, some dark." loading="lazy"><div>
-        <h3>A column of fronds</h3>
-        <p>Dense, overlapping blades on stalked bladders. The ones between the camera and the sun glow; the ones in another blade's shadow stay dark brown.</p>
-      </div></article>
-      <article class="item"><img src="explainer/canopy.jpg" alt="The canopy seen from just below the surface: a gold mass of blades against the bright, rippled surface." loading="lazy"><div>
-        <h3>The canopy</h3>
-        <p>Fronds that reach the surface run along it downstream, a gold mass against Snell's window.</p>
-      </div></article>
-      <article class="item"><img src="explainer/bull.jpg" alt="Long gold kelp blades streaming across the frame near the surface." loading="lazy"><div>
-        <h3>Near the surface</h3>
-        <p>Up here the blades get the most light and the most motion: they stream with the surge and ripple along their length.</p>
-      </div></article>
-      <article class="item"><img src="explainer/palm.jpg" alt="The rocky reef with a few palm kelp stalks standing on it, giant kelp columns behind." loading="lazy"><div>
-        <h3>The reef</h3>
-        <p>Boulders under a blanket of caustics, with palm kelp standing on them and the giant kelp's holdfasts among them.</p>
-      </div></article>
+    <div class="fig">
+      <div class="fig-head"><h3>Growing a frond from its tip</h3>
+        <div class="controls">
+          <label>length <input id="gL" type="range" min="1" max="9" step="0.1" value="7"><output id="gLo"></output></label>
+          <label>plant age <input id="gA" type="range" min="0" max="1" step="0.01" value="0.5"><output id="gAo"></output></label>
+          <button id="gSeed" class="ghost">Another frond</button>
+        </div>
+      </div>
+      <canvas id="frondCanvas" aria-label="A kelp stalk lying across the frame, its tip at the right. Blades on small bladders alternate above and below it, tiny and close together at the tip, long and spaced out further back, and darker and worn toward the left, where some are missing and only a scar dot remains."></canvas>
+      <div class="readout"><span>blades <b id="gN"></b></span><span>shed <b id="gS"></b></span><span>dying back <b id="gD"></b></span></div>
+      <p class="fig-cap">The day's walk down a frond, laid on its side with the tip at the right; each blade is drawn foreshortened by the turning plane, darker where it faces away. Lengthen the frond and the nodes at the tip keep their places, sides and sizes (only their ages shift): the draws run from the tip, so growing only adds nodes below. Age the plant and more of the lower nodes are shed (the dots) and old blades wear blunt.</p>
+    </div>
+    <div class="col prose">
+      <p>Every blade starts on a gas bladder, a stalk 7 mm thick swelling to a bead about 18 mm in radius when mature, and bends from where it leaves it toward where it hangs: mostly down and out in mid-water, trailing downstream along the surface in the canopy. The bend is integrated along the centre line in 48 steps, so the blade never stretches however far it turns; some bend right past the bladder, others arch over toward the tip. Its cross-section curls on a circular arc that keeps its width, more toward the tip, and its margins, longer than the midline, buckle into ruffles half a metre or so long, out of step on the two sides. The ruffles' wavelength is tied to the mesh's rows (18 per metre, 26 on the young plant by the lens), so on the high tier each ruffle spans at least six and a half rows (two and a half on the lowest) and never breaks up into moiré.</p>
+      <p>The outline is a wedge widest 26 to 42% of the way up. Its width is <code>sin(π u<sup>k</sup>)</code>, with u the distance along the blade and <code>k = ln 0.5 / ln p</code>: sin(πx) peaks at x = ½, and u<sup>k</sup> = ½ exactly at u = p, so the widest point lands exactly at p. Worn blades lose up to 30% of their tip and end on a rounded cap.</p>
+      <p>The stipes of a plant start splayed on its holdfast and wind about 150° round the plant's centre line on the way up, so neighbours cross, each with its own slow meander. About 60% reach the surface and carry on downstream along it for a few metres as canopy, shortened where they would cross the sun: the canopy frames the sun in the opening view.</p>
+    </div>
+    <div class="pair">
+      <div class="media" data-swap>
+        <div class="seg seg-wide" role="group" aria-label="Close-up">
+          <button type="button" aria-pressed="true" data-cap="The growing tip of a giant kelp frond, from below: young blades curve on toward the tip in silhouette, the top one showing the fine spines along its margin.">Tip</button>
+          <button type="button" aria-pressed="false" data-cap="Closer on the same tip: gas bladders where the blades join the stipe; the one lit from behind, lower right, glows amber.">Bladders</button>
+          <button type="button" aria-pressed="false" data-cap="Old blades low on a plant: broad, worn and wavy, spotted with epiphytes, the one in front glowing amber where the sun comes through.">Old blades</button>
+          <button type="button" aria-pressed="false" data-cap="Bull kelp: a whip of a stipe swelling into one float under the surface, its ribbons streaming downstream.">Bull</button>
+          <button type="button" aria-pressed="false" data-cap="Palm kelp standing on the reef in front of the forest: short stiff stipes with narrow blades along their upper third.">Palm</button>
+          <button type="button" aria-pressed="false" data-cap="A giant kelp holdfast from rock level: a bundle of stipes rising from a ring of root-like haptera that splay down to the rock behind a rise in the reef.">Holdfast</button>
+        </div>
+        <div class="stack">
+          <img class="on" src="explainer/close-tip.jpg" width="900" height="900" loading="lazy" alt="A dark kelp stipe rising from the lower right into curved young blades in silhouette, tiny spines along the top one's edge, against the bright rippled surface.">
+          <img src="explainer/close-tip-bladders.jpg" width="900" height="900" loading="lazy" alt="Close on a kelp tip: small dark gas bladders where the blades join the stipe, one glowing amber at lower right, a large dark blade in front.">
+          <img src="explainer/close-oldblade.jpg" width="900" height="900" loading="lazy" alt="A tangle of broad, worn kelp blades spotted with dark specks, one glowing amber against the light.">
+          <img src="explainer/close-bull.jpg" width="900" height="900" loading="lazy" alt="A thin dark stalk rising to a small amber bulb under the rippled surface, long yellow ribbons streaming from it.">
+          <img src="explainer/close-palm.jpg" width="900" height="900" loading="lazy" alt="Short dark stalks on the rock, each with a few narrow blades, the forest glowing behind.">
+          <img src="explainer/close-holdfast-low.jpg" width="900" height="900" loading="lazy" alt="A bundle of dark stalks rising from a ring of thin root-like haptera that splay down behind a dark rise of rock.">
+        </div>
+        <p class="fig-cap" data-cap aria-live="polite"></p>
+        <p class="credit">Day 17: the composed forest, paused, with the camera moved in close and the probe sphere hidden.</p>
+      </div>
+      <div class="prose">
+        <h3>Three kinds</h3>
+        <p><b>Bull kelp</b> is one whip of a stipe swelling into a float 11 to 15 cm across, with about 28 ribbons in two bunches, each 1.7 to 3.6 m long, streaming from it. <b>Palm kelp</b> grows in stands of three to five on the reef: stiff stipes up to 1.4 m tall with two rows of narrow blades on their upper third. Young giant kelp dot the reef in front. The plants near the camera stand on holdfasts: low mounds with root-like haptera reaching down to the rock.</p>
+      </div>
+    </div>
+    <div class="col prose">
+      <p>The reef is a height field of layered noise with boulders and cobbles on jittered grids, each one cut by three sloping planes so it reads as broken rock rather than a blob. The first forest is composed by hand for the fixed camera: three big plants of 12, 10 and 8 stipes, a young one by the lens framing the left of the picture, five bull kelp floating at set depths, eight more giants behind them and 66 in the far forest. R and auto change build new forests from it in the worker: each plant moved, leaned and resized, the layout mirrored half the time.</p>
+      <p>The builder also writes what the physics needs: fourteen nodes per stipe and, for each blade, its rest direction and length, taken from the chord (the straight line from base to tip) of the curve it drew. A forest the physics hasn't touched renders exactly as built.</p>
     </div>
   </section>
 
-  <!-- 3. Motion -->
   <section>
     <div class="col prose">
-      <div class="eyebrow">The sea · <b>fluidSim.js, kelpPhysics.js, kelpVertex.js</b></div>
-      <h2>A steady surge, and now and then a big one</h2>
-      <p>The water is a sum of two things. A swell, evaluated exactly as linear waves over the depth of the reef: one long wave with a ten-second period that sways the whole forest back and forth together, and two small ones that roughen it. On top, a coarse fluid on the CPU (24 × 18 × 24 cells) carries what stirs the water: slow eddies, the probe's wake, the pointer. Every ten to twenty-five seconds a surge passes: a pulse of flow that builds over two seconds, pushes the forest further one way, and eases off over three and a half.</p>
-      <p>The fluid is a stable-fluids solver on that small grid: each 60 Hz step it adds vorticity confinement, so eddies and wakes keep swirling instead of smearing out, advects the field semi-Lagrangian along the total flow (so a wake drifts away with the swell), and projects it divergence-free with a Gauss-Seidel pressure solve. On phones it steps every other frame. Anything in the scene can ask it for the water's velocity at a point: the kelp, the probe and up to 2,400 flakes of marine snow, which drift with it and sink at five centimetres a second.</p>
+      <div class="eyebrow">The sea · <b>17/fluidSim.js</b></div>
+      <h2>A swell computed exactly, a fluid for the rest</h2>
+      <p>The water's motion has two parts. The swell is three linear (Airy) waves of 10, 6.3 and 4.1 seconds over 24.8 m of water, evaluated exactly. Each one's wavenumber is solved from the dispersion relation, which ties a wave's length to its period and the depth, <code>ω² = g k tanh(k d)</code> by thirty fixed-point steps, and the orbital velocity at height h above the floor is <code>a ω cosh(k h) / sinh(k d)</code> across and <code>a ω sinh(k h) / sinh(k d)</code> up and down.</p>
+      <p>The long wave is 130 m long and travels at 13 m/s. At that length 24.8 m of water doesn't count as deep, so it still moves the floor, at 0.31 m/s against 0.57 m/s at the surface. The short ones are deep-water waves, 61 and 26 m long, that die out on the way down. So the holdfasts sway slowly together while the canopy is choppy, and since the long wave is about four times longer than the forest is wide, the whole forest leans as one with a slight lag across it.</p>
     </div>
-    <div class="formula">flow = current + Σ swell<sub>i</sub>(depth) · cos(k<sub>i</sub>·x − ω<sub>i</sub>t) + surge · pulse(t) + stirs<br><span class="c">pulse: smoothstep up over 1.8 s, held 1.2 s, smoothstep down over 3.5 s; a node is pulled by drag · (flow − its velocity)</span></div>
+    <div class="fig">
+      <div class="fig-head"><h3>The swell over the reef</h3>
+        <div class="controls">
+          <label><input id="wv0" type="checkbox" checked> 10 s</label>
+          <label><input id="wv1" type="checkbox" checked> 6.3 s</label>
+          <label><input id="wv2" type="checkbox" checked> 4.1 s</label>
+        </div>
+      </div>
+      <canvas id="waveCanvas" aria-label="A side view of 25 metres of water over the reef, with rows of yellow dots at five heights each tracing an orbit: wide flat ellipses near the floor, rounder ones higher up, flattening again just under the surface. A panel on the right plots each wave's peak speed against height: the long wave's curve reaches the floor, the short waves' fade within the top few metres."></canvas>
+      <div class="readout"><span>10 s wave: λ <b id="wL"></b></span><span>crest speed <b id="wC"></b></span><span>water at the floor <b id="wF"></b></span><span>at the surface <b id="wS"></b></span></div>
+      <p class="fig-cap">Water parcels at five heights moved by the day's three waves, their orbits drawn three times larger. Only the ten-second wave reaches the reef, where its orbits flatten into back-and-forth lines; turn it off and the floor stands nearly still while the top keeps its chop. Within six metres of the surface the day damps vertical motion, since it draws the surface flat, so the top row flattens again. On the right, each wave's peak horizontal speed by height.</p>
+    </div>
+    <div class="col prose">
+      <p>Under the swell runs a current of 5 cm/s, and every 10 to 25 seconds a surge passes: 0.45 to 0.7 m/s more flow, turned up to 23° from the current, rising over 1.8 s, held for 1.2 and easing off over 3.5. The Surge slider scales the swell, the surges, the eddies and the blades' ripples together.</p>
+      <p>Everything else is a coarse fluid on the CPU, 24 × 18 × 24 cells of about 1.4 m, which holds only what differs from the swell and current. Those are added back analytically after every step, so the grid never has to carry the waves and can't damp them. Each step it adds slow travelling eddies (strongest near the surface, damped over about five seconds), vorticity confinement, which spins swirls back up so the coarse grid doesn't smear them away, and semi-Lagrangian advection, where each cell takes its velocity from wherever the total flow carried it from, so a wake drifts off with the swell. A pressure projection then removes the part of the flow that would pile water up or drain it away. It is deliberately partial: ten sweeps on a third of that excess, so the water is only softly incompressible.</p>
+      <p>The probe sphere (58 cm in radius) flies a Lissajous path of three periods, 9.7, 6.5 and 12.8 s, that never quite closes. Within 2.8 m of it the cells are eased toward the exact flow round a sphere moving through frictionless water (potential flow), <code>(R³/2d³)(3(U·r̂)r̂ − U)</code>, with U the sphere's velocity, d the distance from its centre and r̂ the direction to the cell, plus a little entrainment. They are eased, not added to, so the bow wave never builds up past what a sphere makes. The sphere is smaller than one cell, so this near-field flow, pushed out ahead and drawn in behind, carries most of its wake.</p>
+      <p>The pointer stirs the water where its ray crosses a plane 8.5 m out, and again 4.5 m further along the ray. S sends two broad opposed pushes through the forest. On phones the fluid steps at 30 Hz. The 2,400 flakes of marine snow ride the same flow, sinking at 5 cm/s.</p>
+    </div>
+  </section>
+
+  <section>
+    <div class="col prose">
+      <div class="eyebrow">The solver · <b>17/kelpPhysics.js</b> · <b>17/kelpVertex.js</b></div>
+      <h2>Chains that rest where they were built</h2>
+      <p>Each stipe is a Verlet chain of fourteen nodes pinned at its holdfast: each node stores only its position, and its velocity is how far it moved last step. Every 1/60 s step each node keeps 99.5% of that velocity and is pulled by linear drag toward the water's velocity, by a spring toward a target, and by buoyancy.</p>
+      <p>The drag is taken against the flow minus the mean current. The forest was built already leaning downstream in that current, so the current pushes no further, and only the swell, surges and stirs move it.</p>
+      <p>The kinds differ in their numbers. Giant kelp has drag 3, a spring of 0.65 and buoyancy 0.85: heavily overdamped, so it goes wherever the water goes. Bull kelp is limper still, held up by a lift of 3 on its float. Palm kelp has a spring of 12 and little drag, so it quivers back like a stiff stalk.</p>
+    </div>
+    <div class="formula"><span class="nw">a = drag · (flow − current − v) + k · (target − x) + buoyancy</span><br>x′ = x + 0.995 · (x − x<sub>prev</sub>) + a · Δt²<br><span class="c">giant: drag 3, k 0.65, buoyancy 0.85 · bull: drag 3.3, k 0.2, buoyancy 0.15, float +3 · palm: drag 0.9, k 12; then 4 × (blades: sphere, hinge cone, length → stipe; stipes: pin, lengths, sphere, surface)</span></div>
+    <div class="col prose">
+      <p>Buoyancy on a curved stipe would straighten it, so before a forest appears the solver runs it to rest twice, with buoyancy and constraints but no water, sees how far each node drifts, and moves the node's spring target that far the other way. With the current taken out of the drag as well, the built pose is exactly where the stipe settles.</p>
+    </div>
     <div class="fig">
       <div class="fig-head"><h3>A stipe in the surge</h3>
         <div class="controls">
-          <label>surge <input id="mS" type="range" min="0" max="2" step="0.05" value="1"><output id="mSo"></output></label>
+          <label>Surge <input id="mS" type="range" min="0" max="2" step="0.05" value="1"><output id="mSo"></output></label>
+          <label><input id="mBal" type="checkbox" checked> spring aimed past the pose</label>
           <button id="mGo" class="ghost">A big surge</button>
         </div>
       </div>
-      <canvas id="swayCanvas" aria-label="A kelp stipe drawn as a chain rising from the bottom of the frame, swaying left and right in a steady rhythm, with a plot below of the water's speed over time; pressing the button sends a surge that pushes the chain further and shows as a bump in the plot."></canvas>
-      <p class="fig-cap">The same recipe in two dimensions: a chain of nodes pinned at the bottom, dragged toward the water's flow and held up by buoyancy. The steady swell sways it; a surge pushes it further, then it swings back. Below, the flow over the last twenty seconds.</p>
+      <canvas id="swayCanvas" aria-label="A kelp stipe of fourteen nodes rising from the reef and running along the surface, swaying back and forth over a dashed line of its built pose; a plot below shows the water's speed over time, with a bump when a surge passes."></canvas>
+      <p class="fig-cap">A giant kelp stipe with the day's numbers, the surface as a lid; sideways motion drawn twice as large. It sways with the swell about the pose it was built in (dashed), and a surge carries it over before it swings back. Untick the box and the spring aims at the built pose itself: buoyancy then lifts the stipe off it, straight up toward the surface.</p>
     </div>
-  </section>
-
-  <!-- 3b. The solver -->
-  <section>
     <div class="col prose">
-      <div class="eyebrow">The solver · <b>kelpPhysics.js step, solveBlades, solveStipes, balance</b></div>
-      <h2>Constraints, not springs</h2>
-      <p>The kelp is solved with position-based dynamics, the same family of solver as inverse kinematics chains like FABRIK. Nothing in it is a stiff spring that has to be stepped carefully. Each stipe is a chain of fourteen nodes pinned at its holdfast; each simulated blade is one more particle, its tip, hinged to a point on the stipe. A step has two halves.</p>
-      <p><b>Move freely.</b> Every node and tip takes a Verlet step: its velocity is where it is minus where it was, kept at 99.5% per step, plus what the forces give it. The force is drag toward the water, but only toward the part of the flow that differs from the mean current, because the forest was built already leaning into that current; buoyancy lifts each node, and the top node of a giant stipe gets an extra lift from its floating canopy. A weak spring pulls each node back toward a target pose. Blade tips are dragged twenty times more readily than stipes, and spring back toward their rest direction with a hinge stiffness of 2.5 for giant and palm kelp and 0.3 for bull kelp's ribbons.</p>
-      <p><b>Then satisfy the constraints.</b> Four times per step (three on phones), every blade is checked, then every stipe:</p>
-      <p>The blade is pushed clear of the probe sphere; if it has swung more than its kind's limit from its rest direction (1.6 radians for giant kelp, 2.2 for bull, 1.0 for palm), its tip is moved 55% of the way back onto that cone; and it is put back to its length, the tip taking 85% of the correction. Every one of those corrections also pushes the opposite way on the stipe, at the two nodes nearest the blade's base, so blades tug their stipe around as they swing. The stipe is then walked from the holdfast up: the base is pinned back, each segment is restored to its length (the first one moving only its upper node, the rest splitting the correction evenly), nodes inside the probe's reach are pushed out to its surface, and nothing rises above the surface. Stipes with no simulated blades skip the last two iterations; they have nothing pulling on them that needs them.</p>
-      <p>Because each fix moves positions directly, the next Verlet step reads the move as velocity: a blade knocked aside by the sphere carries on swinging and comes back on its own. The kelp's rest pose is the one it was built in. For a curved giant stipe, buoyancy would straighten that, so before the forest appears a few damped static solves find how far buoyancy moves each node and aim its target spring that far past the built pose, then the whole forest is stepped fifteen times so it starts settled.</p>
+      <p>Then come the constraints, four passes a step (three on phones), blades first so their pushes reach the stipes the same step. Of 32,000 blades, about 4,200 are simulated: the giant kelp blades longer than 45 cm on nearer plants, and every near bull kelp ribbon and palm blade (at most 2,400 on phones); the rest lean with their stipes in the vertex shader. Each simulated blade is one more particle, its tip, hinged to the stipe at its base. A blade is pushed clear of the sphere at the nearest point along it, the tip taking between a quarter and all of the push depending on how near the contact is to it, and the stipe a little over half the rest. It is pulled back inside a cone up to 92° from its rest direction (126° for bull, 57° for palm), the tip moving 55% of the way and the stipe 28% the other way. Its length is restored with the tip moving 85% of the way and the stipe 15%.</p>
+      <p>Each stipe is then walked from its holdfast up: base pinned, each segment set to its length (the first moving only its upper node), nodes pushed out of the sphere, nothing above the surface. Because every fix moves positions, the next Verlet step reads it as velocity, and a blade knocked aside carries on swinging and comes back by itself.</p>
     </div>
-    <div class="formula">x′ = x + (x − x<sub>prev</sub>) · 0.995 + a · Δt² &nbsp; a = drag · (flow − current − v) + stiffness · (target − x) + buoyancy<br><span class="c">then 4 × { blades: sphere, hinge cone, length → feed back to stipe; stipes: pin base, segment lengths, sphere, surface }</span></div>
     <div class="fig">
       <div class="fig-head"><h3>Pushing through a stipe</h3>
         <div class="controls">
@@ -220,111 +280,152 @@ footer { font: 400 13px/1.6 var(--mono); color: var(--muted); border-top: 1px so
           <label><input id="pFeed" type="checkbox" checked> blades tug the stipe</label>
         </div>
       </div>
-      <canvas id="pushCanvas" aria-label="A kelp stipe drawn as a chain of nodes with blades on it, standing in water; a sphere moves back and forth through it, and the chain and its blades bend out of the sphere's way, then swing back. Dragging moves the sphere."></canvas>
+      <canvas id="pushCanvas" class="grab" aria-label="A kelp stipe drawn as a chain of nodes with blades on it, standing in water; a sphere moves back and forth through it, and the chain and its blades bend out of the sphere's way, then swing back. Dragging moves the sphere."></canvas>
       <div class="readout"><span>length error <b id="pErr"></b></span><span>blades in contact <b id="pHit"></b></span></div>
-      <p class="fig-cap">One stipe and its blades, solved as in the day: a Verlet step, then a number of passes of sphere, hinge cone and length constraints. Drag on the bench to move the sphere yourself. With one iteration the chain stretches as it is pushed (the length error grows); with four it holds. Untick the feedback and the blades are pushed aside on their own, while the stipe stays put.</p>
+      <p class="fig-cap">One stipe and its blades in still water, with the day's constraints: the sphere's clearances, the 92° hinge cone, the 85/15 length split and the shares fed back into the stipe; damping stands in for the water's drag. Drag across the figure to move the sphere. With one iteration the chain stretches as it is pushed (the length error grows); with four it holds. Untick the feedback and the blades swing aside on their own; the stipe still moves where the sphere touches it.</p>
     </div>
-  </section>
-
-  <!-- 3c. Probe and pointer -->
-  <section>
     <div class="col prose">
-      <div class="eyebrow">The probe and the pointer · <b>main.js lissajous, stirLine; fluidSim.js applyMovingSphere, addImpulse</b></div>
-      <h2>Something to push the kelp around</h2>
-      <p>The sphere, 58 cm in radius, flies a Lissajous path through the forest, three sines of different periods (about 10, 6.5 and 13 seconds), so it loops round without ever quite repeating. It touches the kelp in two ways. Directly, as the collider above: a blade is pushed clear of its radius plus most of its half-width plus 14 cm, measured from the nearest point along the blade, and the tip takes between a quarter and all of the push, more the nearer the contact is to it, the rest going into the stipe; a stipe node is kept 36 cm further out.</p>
-      <p>And through the water, which reaches further. Every step the grid cells within 2.8 m of the sphere are blended toward the flow around a moving sphere: inside it, the water moves with it; outside, it is the potential flow round a sphere, bulging away in front and closing in behind, plus a little drag that carries water along, all fading to nothing at 2.8 m. Blended, not added, so it never builds up past what a sphere would make. That bow wave is what moves the kelp before the sphere arrives, and the wake behind it keeps the fronds swinging after it has gone.</p>
-      <p>Moving the pointer stirs the water too. The pointer's path is cast onto a plane through the forest 8.5 m in front of the camera, and its speed (capped at 6 m/s) is added there as a soft impulse 4.2 m wide, and again 4.5 m deeper along the same ray, so a sweep moves the nearer kelp and the kelp behind it. S, or "Stir the water", sends two broad impulses in opposite directions through the whole forest. "Surge" starts a big surge at once: between 0.45 and 0.7 m/s at its height, turned up to 23° either way from the current.</p>
-    </div>
-  </section>
-
-  <!-- 4. Light in water -->
-  <section>
-    <div class="col prose">
-      <div class="eyebrow">The light · <b>water.js</b></div>
-      <h2>One model for the water</h2>
-      <p>Everything is lit by one model of the water. The sun is bent where it enters (Snell's law) and loses light on its way down, red first; the eye's ray loses it again on its way back, so distant kelp fades to blue. A diffuse light comes down from the bright surface and is scattered toward the eye along every ray, and that in-scatter, integrated in closed form, is what colours the water: brighter looking up toward the surface, darker looking down, deep blue in between. The fog on every surface and the backdrop behind them are the same function, so the forest fades into exactly the water behind it.</p>
-      <p>Looking up, the surface shows Snell's window: inside the critical angle of 48.6° the sky, squeezed into a disc with the sun's glints in it; outside it, the deep water reflected. Both ripple with the same waves that make the caustics.</p>
-    </div>
-  </section>
-
-  <!-- 5. Caustics -->
-  <section>
-    <div class="col prose">
-      <div class="eyebrow">Caustics · <b>water.js Caustics</b></div>
-      <h2>Light focused by the waves</h2>
-      <p>The ripples of light on the reef and the blades are real refraction. A grid laid over a tiling patch of the surface refracts the sun through the wave normals, and each cell lands where its light goes at a focus depth of nine metres. How bright it lands is how much its area shrank on the way, measured with screen-space derivatives as the grid is drawn into a texture (Evan Wallace's method). Everything underwater looks the pattern up along the sun, sharper near the focus depth and blurred further from it by reading a lower mip.</p>
+      <p>Blade tips take up the flow at a drag rate of 20 against a giant stipe's 3, so they follow the water six or seven times faster than the stipes they hang from. Each frame the stipes' node offsets and each blade's rotation, as a quaternion from rest to its current chord, go up as float textures.</p>
+      <p>The vertex shader moves each vertex by its stipe's node offsets, read along a Catmull-Rom curve with the same weights the physics uses to hang its blades, and bends each blade as a circular arc. An arc's chord points along the arc's direction halfway along, so if the blade leaves the stipe at the swing angle minus half its bend, its chord points exactly at the simulated tip. How much of the swing goes into bending is the kind's flex.</p>
     </div>
     <div class="fig">
-      <div class="fig-head"><h3>Caustics in a slice of water</h3>
+      <div class="fig-head"><h3>A blade as an arc</h3>
+        <div class="controls">
+          <label>tip swung by <input id="aA" type="range" min="0" max="125" step="1" value="60"><output id="aAo"></output></label>
+        </div>
+      </div>
+      <div class="seg" role="group" aria-label="Kind" id="aKind"><button type="button" aria-pressed="false" data-kind="palm">Palm, flex 0.3</button><button type="button" aria-pressed="true" data-kind="giant">Giant, flex 0.55</button><button type="button" aria-pressed="false" data-kind="bull">Bull, flex 1</button></div>
+      <canvas id="arcCanvas" aria-label="A blade leaving a stalk, drawn as a gold circular arc. A dashed line marks its rest direction and another the direction of the simulated tip; the arc's chord, a thin line, lies along the second, and a shaded wedge shows how far the tip may swing."></canvas>
+      <div class="readout"><span>total bend <b id="aPhi"></b></span><span>leaves the stipe at <b id="aBase"></b></span><span>chord <b id="aChord"></b> of the length</span></div>
+      <p class="fig-cap">The vertex shader bends each simulated blade by the angle its tip has swung (white ring), clamped to its cone (shaded). A stiff palm blade nearly rotates whole; a bull ribbon leaves its float at its built angle and curls round to meet the tip. Either way the chord points straight at the tip.</p>
+    </div>
+    <div class="col prose">
+      <p>On top of that, ripples run down each blade at its own pace, 12 to 24 cm/s, as a bend and a twist whose size follows the flow past the stipe. Their phase moves only with time: if the flow's speed changed the phase, every gust would squeeze or stretch the ripples. The bend tilts the normal too, which is what sweeps bands of light along the blades.</p>
+    </div>
+  </section>
+
+  <section>
+    <div class="col prose">
+      <div class="eyebrow">The light · <b>17/water.js</b></div>
+      <h2>One model for the water</h2>
+      <p>Every material, the backdrop, the surface, the shafts and the snow use the same few functions for the water.</p>
+      <p>The sun enters at 37° from vertical, refracted from 53° in air, and loses light on its way down. Then it loses more on its way to the eye. The two use separate extinctions (how fast each colour is lost per metre): along the eye's ray red goes first (0.055, 0.04, 0.036 per metre), so distance turns blue, while the light coming down is kept nearly neutral, as a photographer's white balance would restore it, so sunlit kelp stays warm.</p>
+      <p>Diffuse light from the bright surface is scattered toward the eye along every ray, and that in-scatter has a closed form. The light along a ray grows as the ray climbs toward the surface and fades on its way back to the eye, so over a ray of length t it integrates to <code>a<sub>0</sub>(1 − e<sup>−k t</sup>)/k</code> with <code>k = σ − 1.15 σ<sub>L</sub> · rd.y</code>: σ is the eye ray's extinction, σ<sub>L</sub> that of the light coming down (lengthened 1.15× because diffuse light comes down at a slant), rd.y how steeply the ray climbs, and a<sub>0</sub> the diffuse light where the ray starts. Looking up, red's k goes negative: the light brightens toward the surface faster than the water takes it away. The formula still holds, so the code only keeps k away from zero and leaves its sign.</p>
+      <p>The backdrop is that integral to infinity (or to the surface), and the fog on every surface is the same integral cut at the surface's distance, so the forest fades into exactly the water behind it.</p>
+      <p>Looking up, the surface shows Snell's window. Inside the critical angle of 48.6° the whole sky is squeezed into a 97° cone, a circle about 50 m across on the surface from 22 m down, with the sun's glints in it. Outside it the surface reflects the deep. It ripples with the caustics' waves plus two finer layers, faded out before they get too fine for the pixels; together they break the window's edge into a sparkling band.</p>
+      <h3>Light focused by the waves</h3>
+      <p>The surface is twelve sine waves whose wave vectors are whole multiples of 2π/14 m, so the surface, and so its caustics, tile exactly on a 14 m square. Evan Wallace's method makes the caustics. A grid of 192² cells over one and a half tiles is drawn into a 512² float texture, each vertex moved to where the sun refracted through the waves lands at a focus depth of 9 m, measured against where it would land through flat water. Each fragment's brightness is the ratio of its cell's area before and after, from screen-space derivatives, clamped at 24 where a cell collapses to a line. The extra half tile catches light that crosses in from the neighbouring tiles.</p>
+      <p>Everything under water looks the texture up where the sun's ray through it left the surface, reading a blurrier mip the further it is from 9 m.</p>
+    </div>
+    <div class="fig">
+      <div class="fig-head"><h3>Caustics by area</h3>
         <div class="controls">
           <label>waves <input id="cA" type="range" min="0" max="2" step="0.05" value="1"><output id="cAo"></output></label>
-          <label>depth <input id="cD" type="range" min="1" max="20" step="0.5" value="9"><output id="cDo"></output></label>
+          <label>depth <input id="cD" type="range" min="0" max="25" step="0.5" value="9"><output id="cDo"></output></label>
+          <label><input id="cX" type="checkbox"> exact at that depth</label>
         </div>
       </div>
-      <canvas id="causticCanvas" aria-label="A wavy water surface at the top, sunlight rays refracted through it fanning and crossing on their way down, and at a chosen depth a bright, uneven line of light where they bunch together."></canvas>
-      <p class="fig-cap">Rays of sunlight refract at the wavy surface and bunch where the surface curves like a lens. The bright line is the light arriving at the chosen depth: sharp filaments near the focus, softer bands deeper down.</p>
+      <canvas id="causticCanvas" aria-label="A slice of water: a wavy surface at the top, faint sun rays slanting down through it and crossing, a dashed line at nine metres and another at the chosen depth. Below, a plot of the light: sharp spikes at nine metres, smoother bumps at other depths."></canvas>
+      <div class="readout"><span>texture: 14 m tile, 512 texels, 192-cell grid</span><span>mip read <b id="cL"></b></span></div>
+      <p class="fig-cap">A slice along the sun through the day's twelve waves (heights drawn six times larger, depth squeezed about five times). The grid's cells are refracted to 9 m and each lands as bright as it was squeezed narrow. At any other depth the day reads the same 9 m pattern from a blurrier mip; tick "exact" to compare with the light actually refracted to that depth, which sharpens into its own filaments where the waves focus.</p>
     </div>
   </section>
 
-  <!-- 6. Translucency and shadows -->
   <section>
     <div class="col prose">
-      <div class="eyebrow">Blades and shadows · <b>shaders.js createKelpMaterial, shadow.js</b></div>
+      <div class="eyebrow">Blades and shadows · <b>17/shaders.js</b> · <b>17/shadow.js</b></div>
       <h2>Thin sheets the sun shines through</h2>
-      <p>A kelp blade is a thin sheet of tissue: it reflects little, and what it lets through comes out amber, because it absorbs blue first, then green. The side facing the sun gets its reflected light; the other side gets the light through the blade, half spread out and half scattered forward, so a blade between the eye and the sun glows brightest. Seen obliquely the path through it is longer and the colour deeper; thick bases go darker amber, thin tips lemon.</p>
-      <p>The sun's shadow map is drawn from a coarser copy of the forest. Shadows soften with distance to what casts them, and kelp doesn't cast black shadows: light through one blade is amber, and each further layer of blades above takes more of it, which is why the inside of a column glows dark gold rather than going grey. A wide, coarse lookup of the same map darkens whatever lies under the canopy.</p>
+      <p>A blade is a thin sheet of tissue. Under water it hardly reflects: going from water into tissue (relative index 1.08) the Fresnel reflectance head on is 0.15%, against 3% in air. What it lets through comes out lemon to amber, by Beer–Lambert through its thickness, blue absorbed first, then green. The path is longer seen obliquely.</p>
+      <p>A blade grows from its base, so its tip is its oldest tissue: tissue age is the blade's age plus up to 0.45, rising from base to tip. Older tissue is thicker and darker, and so is the base, and each blade has its own thickness and colour.</p>
+      <p>The transmitted light is half spread out and half a forward lobe (Henyey–Greenstein, g = 0.55), so looking into the sun through a blade it is 2.4 times what a matte sheet gives. The glow starts while the sun still only grazes the far side, so blades glow even near edge-on. Bladders are shells lit through their far wall, with a narrower lobe (g = 0.7, 5.2 times), so they glow like amber beads with dark rims.</p>
     </div>
     <div class="fig">
-      <div class="fig-head"><h3>Sunlight through kelp</h3>
+      <div class="fig-head"><h3>Sunlight through a blade</h3>
         <div class="controls">
-          <label>layers <input id="tL" type="range" min="1" max="5" step="1" value="1"><output id="tLo"></output></label>
-          <label>angle <input id="tA" type="range" min="0" max="80" step="1" value="0"><output id="tAo"></output></label>
+          <label>blade age <input id="tAge" type="range" min="0" max="1" step="0.01" value="0.3"><output id="tAgeo"></output></label>
+          <label>seen at <input id="tAng" type="range" min="0" max="78" step="1" value="0"><output id="tAngo"></output></label>
         </div>
       </div>
-      <canvas id="tissueCanvas" aria-label="Swatches of colour from pale lemon to deep amber and brown: sunlight passed through kelp of increasing thickness, more blade layers, and a steeper viewing angle."></canvas>
-      <p class="fig-cap">The colour of sunlight after passing through kelp, from a blade's thin margin to its thick base (left to right), for the number of blade layers and the viewing angle you choose. Blue goes first, then green: the light turns from lemon to amber to brown.</p>
+      <div class="seg" role="group" aria-label="Kind" id="tKind"><button type="button" aria-pressed="true" data-kind="giant">Giant</button><button type="button" aria-pressed="false" data-kind="bull">Bull</button><button type="button" aria-pressed="false" data-kind="palm">Palm</button></div>
+      <canvas id="tissueCanvas" aria-label="Twelve swatches of light through a kelp blade from base to tip, pale lemon at the thin tip to deep amber at the thick base; below, four pairs of swatches for one to four layers, the day's staying amber and a real filter stack turning red."></canvas>
+      <div class="readout"><span>through the base <b id="tBase"></b></span><span>through the tip <b id="tTip"></b></span></div>
+      <p class="fig-cap">Top: what a blade lets through along its length (drawn 1.4× brighter), with the day's tissue ages, thicknesses and absorptions. Age it, or tilt it away from the eye, and the light goes from lemon to amber to almost nothing. Bottom: shadows under one to four layers, brought to the same brightness to compare their colour: the day's stays amber, a real stack of filters drifts to red.</p>
+    </div>
+    <div class="col prose">
+      <p>The lamina is baked once at startup into two tiling textures of 1 mm texels, read in metres from a random offset per blade, so the feature sizes are physical on every blade:</p>
+      <ul>
+        <li>blisters on a 6 mm grid;</li>
+        <li>crinkles about 16 mm apart, in patches;</li>
+        <li>patchy thickness;</li>
+        <li><i>Membranipora</i> colonies 1 to 3 cm across, a white bryozoan crust that shows on old tissue of old plants: each colony has a fixed rank and the threshold falls with age, so older plants keep the same colonies and gain more;</li>
+        <li>epiphyte specks;</li>
+        <li>streaky spore patches on the sporophylls, the short fertile blades at the base of a giant kelp;</li>
+        <li>a mottle.</li>
+      </ul>
+      <p>The margins are cut in a depth pre-pass, by alpha to coverage: an uneven edge, sawtooth spines 1.2 cm apart on young blades, and ragged ends on old ones. The colour pass then runs with an equal depth test, so it lands only on the samples the pre-pass kept and each pixel is shaded once however many blades overlap. Both passes declare an invariant position, so their depths match bit for bit, and the varyings are centroid-sampled, or thin triangles would be shaded at points metres off their edge.</p>
+      <h3>Soft shadows from a coarse copy</h3>
+      <p>The sun's shadow map (2048², 2.5 cm a texel) is drawn from the coarse copy: the stipes and bladders are left out, as they are thinner than a texel, and the blades lose their ruffles. Each receiver finds how far away its blockers are per vertex, not per pixel, so the penumbra, 6 cm wider per metre of gap, varies smoothly over a surface instead of stepping with the shadow texels. It is then filtered with a fixed Vogel spiral of hardware-filtered taps.</p>
+    </div>
+    <div class="pair">
+      <div class="media" data-swap>
+        <div class="seg seg-wide" role="group" aria-label="View">
+          <button type="button" aria-pressed="true" data-cap="?debug=shadow: the sun each surface receives. White where it is open, amber to olive under one or more layers of blades, a dark floor where none comes through.">Shadow</button>
+          <button type="button" aria-pressed="false" data-cap="?debug=caustics: the pattern every surface looks up, on a plaster-white forest: sharp flecks on the fronds, softer streaks on the deeper reef.">Caustics</button>
+          <button type="button" aria-pressed="false" data-cap="?debug=light: the light reaching the surfaces with no water in between. Without the water's blue, the kelp in shade is red-brown and the lit blades orange.">Light</button>
+          <button type="button" aria-pressed="false" data-cap="The final frame, for reference.">Final</button>
+        </div>
+        <div class="stack">
+          <img class="on" src="explainer/debug-shadow.jpg" width="900" height="900" loading="lazy" alt="The forest in tones of amber and olive, white where the sun reaches.">
+          <img src="explainer/debug-caustics.jpg" width="900" height="900" loading="lazy" alt="A white forest streaked with bright caustic lines.">
+          <img src="explainer/debug-light.jpg" width="900" height="900" loading="lazy" alt="The forest in dark red-brown, its backlit blades glowing orange.">
+          <img src="explainer/light-full.jpg" width="900" height="900" loading="lazy" alt="Golden kelp columns rising to the sun.">
+        </div>
+        <p class="fig-cap" data-cap aria-live="polite"></p>
+        <p class="credit">Day 17, the opening frame paused: the day's debug views, untonemapped, then the final image.</p>
+      </div>
+      <div class="prose">
+        <h3>Layers of shade</h3>
+        <p>Kelp doesn't cast black shadows. One blade lets through (0.48, 0.36, 0.05). The map keeps only the nearest blocker, so further layers are counted from the gap below it, one per 2.5 m up to four, each dimming the light by a grey 0.36 rather than by the blade's colour again, which would drift to red (the swatches above). A wide lookup of the same map measures how much canopy is overhead and tints the sky light under it dark gold.</p>
+      </div>
     </div>
   </section>
 
-  <!-- 7. Shafts and frame -->
   <section>
     <div class="col prose">
-      <div class="eyebrow">Shafts and the frame · <b>shafts.js, renderer.js</b></div>
+      <div class="eyebrow">Shafts and the frame · <b>17/shafts.js</b> · <b>17/renderer.js</b></div>
       <h2>Beams that break behind the kelp</h2>
-      <p>The light shafts are the sun scattered toward the eye along every view ray. At half resolution, each ray is marched up to whatever the pixel shows (or the surface), asking the shadow map at every step how much sun gets through the kelp above and the caustic pattern how much the waves focused there. So the beams fan out from the sun, break behind every column and flicker with the surface; under the canopy the water goes dark. The result is blurred and upsampled with the ray lengths as a guide, so thin stalks in front of bright water don't pick up its glow.</p>
-      <p>The kelp's depth is drawn first, so the costly shading runs once per pixel however many layers of blades overlap; positions are computed identically in both passes. The frame then gets the shared pipeline's bloom and final pass, with a gentle softening of the far forest, as small-angle scattering does in water.</p>
+      <p>The shafts are the sun scattered toward the eye along every view ray. At half resolution each ray is marched in 36 steps as far as whatever the pixel shows, the surface or 70 m at most, the steps spaced quadratically so they crowd near the eye, where a beam's edges are widest on screen. At each step it asks how much sun reaches it, through the water above, through the kelp (from the shadow map) and through the caustics.</p>
+      <p>Each shadow lookup is offset within a disc that widens with depth, standing in for the sun's spread, so a single blade's thin shadow washes out of the beams while wide gaps stay. The same march also takes away the diffuse glow wherever kelp overhead shades the water, so the water inside the forest is darker than the open water around it.</p>
+      <p>The scattering is two Henyey–Greenstein lobes (g = 0.82 and 0.25). The result is blurred, then upsampled using the ray lengths to tell near from far; where no low-resolution neighbour matches, as for a thin stalk in front of thirty metres of glowing water, it falls back to the scattering per metre times its own length.</p>
+      <p>A depth-aware half-resolution blur softens what is more than about seven metres away, as small-angle scattering does in water. The frame is warmed a little, its highlights toward cream, and goes through the shared bloom and final pass.</p>
+      <p>The marine snow is lit only by forward scattering of the sun, so it shows toward the light. Each speck is drawn as large as a lens focused at 4 m would blur it, at least a pixel, with its light spread over that area, so specks near the lens open into faint discs and far ones fade instead of sparkling.</p>
     </div>
-    <div class="facts">
-      <div class="fact"><b>About 2M triangles</b><span>Thirty thousand blades, about four thousand of them simulated; a coarser half-million-triangle copy for the shadow map.</span></div>
-      <div class="fact"><b>Fixed steps</b><span>Kelp and water step at 60 Hz on the main thread, so the motion is the same at any frame rate.</span></div>
-      <div class="fact"><b>Phones</b><span>Fewer stipes and blades, lighter meshes, the water stepped at 30 Hz, a smaller shadow map and fewer shaft steps.</span></div>
-      <div class="fact"><b>Randomize</b><span>Silt clouds the water while a new forest is built in the worker: the composed plants moved, leaned, resized and mirrored half the time.</span></div>
-      <div class="fact"><b>Exposure</b><span>Follows the view as a camera would, opening up to 1.9× looking down into the dark and stopping down toward the sun, easing over about half a second.</span></div>
+    <div class="pair">
+      <div class="media" data-swap>
+        <div class="seg seg-wide" role="group" aria-label="Light">
+          <button type="button" aria-pressed="true" data-cap="The opening frame with everything on.">Full</button>
+          <button type="button" aria-pressed="false" data-cap="Caustics at 0: the flecks of focused light on the fronds go, and so do the sharp spokes round the sun, since the shafts are marched through the same pattern.">No caustics</button>
+          <button type="button" aria-pressed="false" data-cap="Light shafts at 0: no sun scattered in the water. The water goes clear, deep blue and much darker; the glints on the kelp stay.">No shafts</button>
+          <button type="button" aria-pressed="false" data-cap="With the shadow map emptied (a test patch; the page has no switch for it): every blade is sunlit to the floor, the reef is bright, and below the spokes round the sun the beams lose their dark gaps and merge into a haze.">No shadows</button>
+          <button type="button" aria-pressed="false" data-cap="With the light through the blades cut (a test patch): the fronds turn to dark silhouettes; what was gold was nearly all light coming through them.">No translucency</button>
+        </div>
+        <div class="stack">
+          <img class="on" src="explainer/light-full.jpg" width="900" height="900" loading="lazy" alt="Golden kelp columns rising to the sun, shafts of light fanning down through blue water.">
+          <img src="explainer/light-nocaustics.jpg" width="900" height="900" loading="lazy" alt="The same frame with flatter, evenly olive fronds and a soft glow instead of spokes round the sun.">
+          <img src="explainer/light-noshafts.jpg" width="900" height="900" loading="lazy" alt="The same frame with clear dark-blue water and no beams.">
+          <img src="explainer/light-noshadows.jpg" width="900" height="900" loading="lazy" alt="The same frame washed bright: yellow-gold kelp all the way down, a pale reef, an even haze of light.">
+          <img src="explainer/light-notranslucency.jpg" width="900" height="900" loading="lazy" alt="The same frame with dark grey-green kelp silhouettes against the shafts.">
+        </div>
+        <p class="fig-cap" data-cap aria-live="polite"></p>
+        <p class="credit">Day 17, the composed forest paused on one frame; only the setting named changes.</p>
+      </div>
+      <div class="prose">
+        <h3>Taking the light apart</h3>
+        <p>One paused frame, one part of the light taken out at a time: the caustics and shafts with their sliders in the Rendering section, the shadows and the light through the blades in a test build. Without the caustics the fronds go flat and the spokes round the sun soften; without the shafts the water clears to a dark blue. Empty the shadow map and everything is sunlit to the floor; cut the light through the blades and the gold forest turns to silhouettes: nearly all of its colour is light that has come through kelp.</p>
+      </div>
     </div>
   </section>
 
-  <!-- 8. A new forest and the tiers -->
-  <section>
-    <div class="col prose">
-      <div class="eyebrow">A new forest · <b>main.js changeForest, updateChange, showForest</b></div>
-      <h2>Silt, then a new forest</h2>
-      <p>R (or the kiosk's auto change, every fifteen seconds) asks the worker for a new forest from a new seed and, at the same moment, stirs up silt: the water clouds over 0.9 s, the same fog every surface and the backdrop use, thickening until nothing shows. The new forest only comes in once the worker has delivered it and the silt has fully closed, so the swap is never seen; its physics is built, balanced and settled for fifteen steps, then the silt clears over 1.6 s. Paused, the new forest simply replaces the old one. The auto change counts again only once the water is clear.</p>
-      <p>The first forest is composed by hand for the fixed view: three big giant kelp plants of 8 to 12 stipes reaching the canopy, a frond close to the lens framing the left of the picture, bull kelp floating at set depths, more giant kelp further back between them and the far forest, and palm kelp on the boulders. A random forest keeps that composition and varies it from the seed: each plant moved, leaned and resized, its stipes and blades redrawn, the whole layout mirrored half the time.</p>
-    </div>
-    <div class="col prose">
-      <div class="eyebrow">Quality tiers · <b>renderer.js TIERS, main.js</b></div>
-      <h2>What a phone gives up</h2>
-      <p>Desktops get high and phones medium; <code>?quality=low</code> goes lower, and <code>?capture</code> renders the high forest with a tier of its own for recordings. Below high, the forest itself is lighter too: medium builds 60% of the plants with meshes at 55% of the detail, low 45% at 40%.</p>
-    </div>
-    <div class="facts">
-      <div class="fact"><b>High</b><span>4× MSAA, a 2048 shadow map, 36 shaft steps at half resolution, a 512 caustic map from a 192² grid; 4 constraint passes, up to 4,500 simulated blades, 2,400 snow flakes.</span></div>
-      <div class="fact"><b>Medium</b><span>2× MSAA, a 1536 shadow map, 20 shaft steps, a 128² caustic grid; the water stepped at 30 Hz, 3 passes, 2,400 simulated blades, 1,200 flakes.</span></div>
-      <div class="fact"><b>Low</b><span>No MSAA, a 1024 shadow map, 14 shaft steps at a third of the resolution, a 256 caustic map from 96², no far-forest softening; 1,600 simulated blades, 700 flakes.</span></div>
-      <div class="fact"><b>Capture</b><span>4× MSAA, a 4096 shadow map, 64 shaft steps at three-quarter resolution, a 1024 caustic map from a 256² grid.</span></div>
-    </div>
-  </section>
-
-  <!-- Controls -->
   <section>
     <div class="col prose">
       <div class="eyebrow">Using it</div>
@@ -332,10 +433,10 @@ footer { font: 400 13px/1.6 var(--mono); color: var(--muted); border-top: 1px so
     </div>
     <ul class="keys col">
       <li>The camera stays on the reef. Move the pointer (drag on touch) to stir the water.</li>
-      <li><b>Surge</b> sets how strong the surges are; <b>Probe sphere</b> turns the flying sphere on or off.</li>
-      <li><b>Stir the water</b> (or <b>S</b>) sends two broad impulses through the forest; the <b>Surge</b> button starts a big surge now.</li>
-      <li><b>Auto change</b> (on by default): a new forest every 15 s (<b>Change every</b>, 5–60 s), counted once the silt has cleared.</li>
-      <li><b>Quality</b>, in the Rendering section: auto (with the tier it picked), high, medium or low; a change reloads the page.</li>
+      <li><b>Surge</b> scales the whole sea's motion; <b>Probe sphere</b> turns the flying sphere on or off.</li>
+      <li><b>Stir the water</b> (or <b>S</b>) sends two broad pushes through the forest; the <b>Surge</b> button starts a big surge now.</li>
+      <li><b>Auto change</b> (on by default): a new forest every 15 s (<b>Change every</b>, 5–60 s), counted from when the last change has finished.</li>
+      <li>The <b>Rendering</b> section: quality (a change reloads the page), exposure, shafts, caustics, bloom, far blur, vignette, grain, and the debug views (also <code>?debug=shadow|caustics|light</code>).</li>
       <li><b>R</b> for a new forest, <b>Space</b> pauses, <b>F</b> goes fullscreen, <b>Tab</b> hides the panel, <b>P</b> saves a screenshot (<b>Shift+P</b> at 2×).</li>
     </ul>
   </section>
@@ -347,11 +448,11 @@ footer { font: 400 13px/1.6 var(--mono); color: var(--muted); border-top: 1px so
     Day 17 of <a href="../">Codevember 2026</a> by Jaume Sanchez Elias. See it live at <a href="https://spite.github.io/codevember-2026/17/">spite.github.io/codevember-2026/17</a>; the source is in <a href="https://github.com/spite/codevember-2026/tree/main/17">17/ of the codevember-2026 repository</a>. Caustics after Evan Wallace's WebGL Water.
   </footer>
 </main>
-
 <script>
 (() => {
   const css = (n) => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
   const $ = (id) => document.getElementById(id);
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
   const font = (px, w = 400) => `${w} ${px}px ${css("--mono") || "monospace"}`;
 
@@ -361,7 +462,7 @@ footer { font: 400 13px/1.6 var(--mono); color: var(--muted); border-top: 1px so
     const fit = (force) => {
       if (force !== true && canvas.clientWidth === lastW) return;
       lastW = canvas.clientWidth;
-      W = canvas.clientWidth || 600; H = Math.round(W * aspect);
+      W = canvas.clientWidth || 600; H = Math.round(typeof aspect === "function" ? aspect(W) : W * aspect);
       const dpr = Math.min(2, devicePixelRatio || 1);
       canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr); canvas.style.height = H + "px";
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -389,106 +490,265 @@ footer { font: 400 13px/1.6 var(--mono); color: var(--muted); border-top: 1px so
     ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
   };
 
-  // 1. A stipe in the surge: a chain of nodes, drag toward the flow, buoyancy, fixed lengths; the flow plotted below.
+  // Growing a frond from its tip: one node at a time, 20 draws each, sizes by distance from the tip.
   {
-    const N = 14, SEG = 1;
-    const S = bind("mS", "mSo", (v) => v.toFixed(2), () => {});
-    let t = 0, surgeStart = -99, nextSurge = 12;
-    const px = new Float32Array(N), py = new Float32Array(N), ox = new Float32Array(N), oy = new Float32Array(N);
-    for (let i = 0; i < N; i++) { px[i] = ox[i] = 0; py[i] = oy[i] = i * SEG; }
-    const hist = [];
-    const pulse = (a) => (a < 0 || a > 6.5 ? 0 : a < 1.8 ? (a / 1.8) ** 2 * (3 - 2 * a / 1.8) : a < 3 ? 1 : 1 - ((a - 3) / 3.5) ** 2 * (3 - 2 * (a - 3) / 3.5));
-    const flowAt = (y, time) => S.value * (0.55 * (0.6 + 0.4 * y / N) * Math.cos(2 * Math.PI * time / 10) + 0.12 * Math.cos(2 * Math.PI * time / 6.3 + 1) + 1.4 * pulse(time - surgeStart)) + 0.08;
-    $("mGo").addEventListener("click", () => (surgeStart = t));
-    const fig = setup($("swayCanvas"), 0.62, (ctx, W, H) => {
-      water(ctx, W, H);
-      const plotH = H * 0.22, top = H - plotH;
-      const scale = (top - 20) / (N * SEG);
-      const x0 = W / 2;
-      ctx.lineCap = "round";
-      ctx.strokeStyle = "#5b3d14"; ctx.lineWidth = 3;
-      ctx.beginPath();
-      for (let i = 0; i < N; i++) { const X = x0 + px[i] * scale, Y = top - 6 - py[i] * scale; i ? ctx.lineTo(X, Y) : ctx.moveTo(X, Y); }
-      ctx.stroke();
-      for (let i = 1; i < N; i++) {
-        const X = x0 + px[i] * scale, Y = top - 6 - py[i] * scale;
-        // A blade on each node, streaming downstream with the chain's lean.
-        const lean = (px[i] - px[i - 1]) * scale, side = i % 2 ? 1 : -1;
-        ctx.strokeStyle = i > N - 4 ? "#e0a32a" : "#b8761a"; ctx.lineWidth = 5;
-        ctx.beginPath(); ctx.moveTo(X, Y);
-        ctx.quadraticCurveTo(X + side * 12 + lean, Y - 6, X + side * 18 + lean * 2.5 + 10, Y + 10);
-        ctx.stroke();
+    const Len = bind("gL", "gLo", (v) => v.toFixed(1) + " m", () => fig.redraw());
+    const Age = bind("gA", "gAo", (v) => v.toFixed(2), () => fig.redraw());
+    let seed = 7;
+    $("gSeed").addEventListener("click", () => { seed = (seed * 1103515245 + 12345) >>> 0; fig.redraw(); });
+    const mulberry = (a) => () => { a |= 0; a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+    const smooth = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+    const outline = (u, peak, full, neck, worn) => {
+      const keep = 1 - 0.3 * worn, cap = 0.08 * worn, k = Math.log(0.5) / Math.log(peak), uu = u * keep;
+      let w = Math.sqrt(smooth(0, neck, uu)) * Math.sin(Math.PI * Math.min(1, uu ** k)) ** full;
+      if (cap > 0 && u > 1 - cap) w *= Math.sqrt(Math.max(0, 1 - ((u - 1 + cap) / cap) ** 2));
+      return w;
+    };
+    const mix3 = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t);
+    const LEMON = [232, 196, 80], AMBER = [184, 118, 26], BROWN = [92, 62, 22], PALE = [205, 190, 128];
+    const fig = setup($("frondCanvas"), (W) => Math.round(Math.max(190, ((W - 40) / 9) * 2.9 + 40)), (ctx, W, H) => {
+      ctx.fillStyle = css("--stage"); ctx.fillRect(0, 0, W, H);
+      const L = +Len.value, age = +Age.value, s = (W - 40) / 9, tipX = W - 20, cy = H / 2 - 6;
+      const X = (d) => tipX - d * s;
+      const rand = mulberry(seed * 7919 + 1);
+      const nodes = [];
+      let plane = 0, flip = false, shed = 0, dying = 0;
+      for (let d = 0.04; d < L - 0.4; ) {
+        const r = Array.from({ length: 20 }, rand);
+        const mature = 1 - Math.exp(-d / 0.8), oldness = smooth(0.45, 1, d / L) * age;
+        const step = 0.03 + (0.2 - 0.03) * mature * (0.45 + 1.1 * r[0]);
+        const angle = plane + (flip ? Math.PI : 0) + (r[1] - 0.5) * 1.8;
+        flip = !flip;
+        if (r[2] < 0.06 + 0.6 * oldness) { nodes.push({ d, shed: true }); shed++; }
+        else {
+          const bladeAge = clamp(0.85 * d / L + 0.3 * age + 0.3 * (r[3] - 0.5), 0, 0.999), sen = bladeAge > 0.75 && r[4] < 0.07;
+          if (sen) dying++;
+          nodes.push({
+            d, angle, mature, bladeAge, sen,
+            len: (0.12 + 0.88 * mature) * (0.7 + 0.6 * r[5]) * (1 - 0.25 * oldness * r[6]),
+            wid: 0.24 * (0.3 + 0.7 * mature) * (0.75 + 0.5 * r[7]),
+            R: (0.0075 + 0.0105 * mature) * (0.85 + 0.3 * r[8]),
+            droop: Math.min(1, (0.25 + 0.75 * mature) * (0.82 + 0.18 * r[9])) * (sen ? 1.3 : 1),
+            peak: 0.26 + 0.16 * r[10], full: 0.75 + 0.5 * r[11], neck: 0.05 + 0.05 * r[12],
+            worn: sen ? 1 : smooth(0.5, 1, bladeAge) * r[13],
+          });
+        }
+        plane += 1.6 * step; d += step;
       }
-      ctx.fillStyle = "rgba(0,0,0,0.35)"; ctx.fillRect(0, top, W, plotH);
-      ctx.strokeStyle = "#ffc35a"; ctx.lineWidth = 1.5; ctx.beginPath();
-      hist.forEach((v, i) => { const X = (i / 1199) * W, Y = top + plotH / 2 - v * plotH * 0.22; i ? ctx.lineTo(X, Y) : ctx.moveTo(X, Y); });
-      ctx.stroke();
-      ctx.fillStyle = "#c9bfae"; ctx.font = font(11); ctx.fillText("flow over the last 20 s", 8, top + 14);
+      const blades = nodes.filter((n) => !n.shed);
+      // Blades turned away from the eye first, darker.
+      blades.sort((a, b) => Math.sin(a.angle) - Math.sin(b.angle));
+      const stipe = () => { ctx.strokeStyle = "#6b4a1c"; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(X(L), cy); ctx.lineTo(X(0), cy); ctx.stroke(); };
+      let drewStipe = false;
+      for (const n of blades) {
+        if (!drewStipe && Math.sin(n.angle) >= 0) { stipe(); drewStipe = true; }
+        const side = Math.cos(n.angle) >= 0 ? 1 : -1, fs = Math.max(0.25, Math.abs(Math.cos(n.angle)));
+        const lx = 1.5 * (1 - n.mature), ly = side, ll = Math.hypot(lx, ly), a0 = Math.atan2(ly / ll, lx / ll);
+        const a1 = Math.atan2(0.4 * side, -1);
+        let turn = a1 - a0; while (turn > Math.PI) turn -= 2 * Math.PI; while (turn < -Math.PI) turn += 2 * Math.PI;
+        turn *= n.droop;
+        const bl = 0.015 + 2.6 * n.R, bx = Math.cos(a0) * bl, by = Math.sin(a0) * bl;
+        const pts = [], STEPS = 24;
+        let cx = bx, cyy = by;
+        for (let k = 0; k <= STEPS; k++) {
+          const u = k / STEPS, th = a0 + turn * (1 - (1 - u) ** 3);
+          const hw = (n.wid / 2) * Math.max(outline(u, n.peak, n.full, n.neck, n.worn), 0.02);
+          pts.push([cx, cyy, th, hw]);
+          cx += (Math.cos(th) * n.len) / STEPS; cyy += (Math.sin(th) * n.len) / STEPS;
+        }
+        const P = (x, y) => [X(n.d) + x * s, cy - y * s * fs];
+        const col = n.sen ? PALE : n.bladeAge < 0.5 ? mix3(LEMON, AMBER, n.bladeAge / 0.5) : mix3(AMBER, BROWN, (n.bladeAge - 0.5) / 0.5);
+        const shade = 0.55 + 0.45 * (0.5 + 0.5 * Math.sin(n.angle));
+        ctx.fillStyle = `rgb(${col.map((v) => Math.round(v * shade))})`;
+        ctx.beginPath();
+        pts.forEach(([x, y, th, hw], k) => { const p = P(x - Math.sin(th) * hw, y + Math.cos(th) * hw); k ? ctx.lineTo(...p) : ctx.moveTo(...p); });
+        for (let k = pts.length - 1; k >= 0; k--) { const [x, y, th, hw] = pts[k]; ctx.lineTo(...P(x + Math.sin(th) * hw, y - Math.cos(th) * hw)); }
+        ctx.fill();
+        const b0 = P(0, 0), b1 = P(bx, by);
+        ctx.strokeStyle = `rgb(${[200, 150, 60].map((v) => Math.round(v * shade))})`; ctx.lineCap = "round";
+        ctx.lineWidth = Math.max(2, 2 * n.R * s * 1.6); ctx.beginPath(); ctx.moveTo(...b0); ctx.lineTo(...b1); ctx.stroke();
+      }
+      if (!drewStipe) stipe();
+      ctx.fillStyle = "#e9d9b8";
+      for (const n of nodes) if (n.shed) { ctx.beginPath(); ctx.arc(X(n.d), cy, 2.2, 0, Math.PI * 2); ctx.fill(); }
+      ctx.fillStyle = css("--stage-ink"); ctx.font = font(11);
+      ctx.textAlign = "right"; ctx.fillText("tip, where nodes start →", W - 8, H - 10);
+      ctx.textAlign = "left"; ctx.fillText("← holdfast", 8, H - 10);
+      for (const d of [0, 1, 2, 3, 4, 5, 6, 7, 8]) if (d <= L) { ctx.fillRect(X(d), 6, 1, 6); ctx.textAlign = "right"; ctx.fillText(d + " m", X(d) - 3, 14); }
+      ctx.textAlign = "left";
+      $("gN").textContent = String(blades.length); $("gS").textContent = String(shed); $("gD").textContent = String(dying);
     });
-    animate($("swayCanvas"), (dt) => {
-      const steps = Math.max(1, Math.round(dt / (1 / 60)));
-      for (let s = 0; s < steps; s++) {
-        const h = 1 / 60; t += h;
-        if (t > nextSurge) { surgeStart = t; nextSurge = t + 10 + Math.random() * 15; }
-        for (let i = 1; i < N; i++) {
-          const vx = (px[i] - ox[i]) / h, vy = (py[i] - oy[i]) / h;
-          ox[i] = px[i]; oy[i] = py[i];
-          const ax = 2.5 * (flowAt(i, t) - vx), ay = 2.5 * (0 - vy) + 0.9;
-          px[i] += vx * h * 0.97 + ax * h * h; py[i] += vy * h * 0.97 + ay * h * h;
-        }
-        for (let it = 0; it < 4; it++) for (let i = 1; i < N; i++) {
-          const dx = px[i] - px[i - 1], dy = py[i] - py[i - 1], d = Math.hypot(dx, dy) || 1, k = (d - SEG) / d;
-          if (i > 1) { px[i - 1] += dx * k * 0.5; py[i - 1] += dy * k * 0.5; px[i] -= dx * k * 0.5; py[i] -= dy * k * 0.5; } else { px[i] -= dx * k; py[i] -= dy * k; }
-        }
-        hist.push(flowAt(N / 2, t)); if (hist.length > 1200) hist.shift();
+  }
+
+  // The swell over the reef: three exact linear waves in 24.8 m of water, water parcels tracing their orbits.
+  {
+    const DEPTH = 24.8, g = 9.81;
+    const SW = [[10, 0.12, 0.75], [6.3, 0.5, 0.12], [4.1, -0.7, 0.05]].map(([T, dir, a], i) => {
+      const w = (2 * Math.PI) / T; let k = (w * w) / g;
+      for (let n = 0; n < 30; n++) k = (w * w) / (g * Math.tanh(k * DEPTH));
+      return { T, dir, a, w, k, i };
+    });
+    const on = [0, 1, 2].map((i) => $("wv" + i));
+    const smooth = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+    const cut = (h) => 1 - 0.7 * smooth(DEPTH - 6, DEPTH, h);
+    // Displacement of a parcel at rest position (x, h): the integral of the code's orbital velocity.
+    const disp = (x, h, t) => {
+      let dx = 0, dy = 0;
+      for (const s of SW) {
+        if (!on[s.i].checked) continue;
+        const ph = s.k * Math.cos(s.dir) * x - s.w * t + 2.1 * s.i, sh = Math.sinh(s.k * DEPTH);
+        dx += -(s.a * Math.cosh(s.k * h) / sh) * Math.sin(ph) * Math.cos(s.dir);
+        dy += (s.a * Math.sinh(s.k * h) / sh) * cut(h) * Math.cos(ph);
       }
+      return [dx, dy];
+    };
+    const LV = [1, 6, 12, 18, 24], XS = [-12, -4, 4, 12], EX = 3;
+    let t = 0;
+    on.forEach((c) => c.addEventListener("change", () => fig.paint()));
+    const s0 = SW[0], sh0 = Math.sinh(s0.k * DEPTH);
+    $("wL").textContent = Math.round((2 * Math.PI) / s0.k) + " m";
+    $("wC").textContent = (s0.w / s0.k).toFixed(1) + " m/s";
+    $("wF").textContent = ((s0.a * s0.w) / sh0).toFixed(2) + " m/s";
+    $("wS").textContent = ((s0.a * s0.w * Math.cosh(s0.k * DEPTH)) / sh0).toFixed(2) + " m/s";
+    const fig = setup($("waveCanvas"), (W) => Math.round(clamp(W * 0.55, 300, 470)), (ctx, W, H) => {
+      water(ctx, W, H);
+      const pw = Math.min(170, W * 0.28), vw = W - pw, top = 26, s = (H - top - 26) / DEPTH, X0 = vw / 2;
+      const X = (x) => X0 + x * (vw / 32), Y = (h) => H - 22 - h * s;
+      ctx.fillStyle = "#3a3328"; ctx.fillRect(0, Y(0), W, H - Y(0));
+      ctx.strokeStyle = "rgba(220,240,255,0.7)"; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(0, Y(DEPTH)); ctx.lineTo(vw, Y(DEPTH)); ctx.stroke();
+      for (const h of LV) for (const x of XS) {
+        const at = (tt) => { const [dx, dy] = disp(x, h, tt); return [X(x) + dx * EX * s, Y(h) - dy * EX * s]; };
+        ctx.strokeStyle = "rgba(255,220,150,0.35)"; ctx.lineWidth = 1; ctx.beginPath();
+        for (let k = 0; k <= 90; k++) { const p = at(t - k * 0.11); k ? ctx.lineTo(...p) : ctx.moveTo(...p); } ctx.stroke();
+        const [px, py] = at(t);
+        ctx.fillStyle = "#ffd27a"; ctx.beginPath(); ctx.arc(px, py, 3, 0, Math.PI * 2); ctx.fill();
+      }
+      // Peak horizontal speed against height, per wave.
+      ctx.fillStyle = "rgba(0,0,0,0.3)"; ctx.fillRect(vw, 0, pw, H);
+      const sx = (pw - 24) / 0.8, P0 = vw + 12, cols = ["#ffd27a", "#7fd0e8", "#e88fb0"];
+      ctx.strokeStyle = "rgba(255,255,255,0.25)"; ctx.beginPath(); ctx.moveTo(P0, Y(0)); ctx.lineTo(P0, Y(DEPTH)); ctx.stroke();
+      SW.forEach((sw) => {
+        ctx.strokeStyle = cols[sw.i]; ctx.globalAlpha = on[sw.i].checked ? 1 : 0.25; ctx.lineWidth = 2; ctx.beginPath();
+        for (let h = 0; h <= DEPTH; h += 0.4) { const v = (sw.a * sw.w * Math.cosh(sw.k * h)) / Math.sinh(sw.k * DEPTH); const px = P0 + v * sx, py = Y(h); h ? ctx.lineTo(px, py) : ctx.moveTo(px, py); }
+        ctx.stroke(); ctx.globalAlpha = 1;
+      });
+      ctx.fillStyle = "#c9bfae"; ctx.font = font(11);
+      ctx.fillText(W < 480 ? "m/s" : "peak speed, m/s", P0, 16);
+      ["10 s", "6.3 s", "4.1 s"].forEach((l, i) => { ctx.fillStyle = cols[i]; ctx.fillText(l, P0 + 30, 46 + i * 14); });
+      ctx.fillStyle = "#c9bfae";
+      for (const v of [0, 0.4, 0.8]) { ctx.textAlign = v === 0.8 ? "right" : "left"; ctx.fillText(String(v), P0 + v * sx - (v === 0.8 ? 0 : 6), H - 6); }
+      ctx.textAlign = "left";
+      ctx.fillText("surface", 8, Y(DEPTH) - 6); ctx.fillText(W < 480 ? `reef · orbits ×${EX}` : `reef, ${DEPTH} m down · orbits drawn ×${EX}`, 8, H - 6);
+    });
+    animate($("waveCanvas"), (dt) => { if (reduce) return; t += dt; fig.paint(); });
+  }
+
+  // A stipe in the surge: the day's Verlet chain, drag against the flow minus the current, a target spring aimed past the built pose.
+  {
+    const N = 14, DEPTH = 24.8, LID = DEPTH - 0.1, STEP = 1 / 60, CURRENT = 0.05, DRAG = 3, K = 0.65, BUOY = 0.85;
+    let still = () => {};
+    const S = bind("mS", "mSo", (v) => v.toFixed(2), () => { if (reduce) still(60); });
+    const bal = $("mBal");
+    const smooth = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+    const SW = [[10, 0.12, 0.75], [6.3, 0.5, 0.12], [4.1, -0.7, 0.05]].map(([T, dir, a], i) => {
+      const w = (2 * Math.PI) / T; let k = (w * w) / 9.81;
+      for (let n = 0; n < 30; n++) k = (w * w) / (9.81 * Math.tanh(k * DEPTH));
+      return { dir, a, w, k, i, sh: Math.sinh(k * DEPTH) };
+    });
+    // The built pose: leaning downstream, its top running along the surface as canopy.
+    const rx = new Float32Array(N), ry = new Float32Array(N);
+    for (let i = 0; i < N; i++) {
+      const t = i / (N - 1);
+      if (t < 0.78) { const u = t / 0.78; rx[i] = 2.2 * u * u + 0.6 * Math.sin(u * 3); ry[i] = u * (LID - 0.05); }
+      else { const u = (t - 0.78) / 0.22; rx[i] = 2.2 + 0.6 * Math.sin(3) + u * 4.5; ry[i] = LID - 0.05; }
+    }
+    const seg = new Float32Array(N);
+    for (let i = 1; i < N; i++) seg[i] = Math.hypot(rx[i] - rx[i - 1], ry[i] - ry[i - 1]);
+    const solve = (px, py) => {
+      px[0] = rx[0]; py[0] = ry[0];
+      for (let i = 1; i < N; i++) {
+        const dx = px[i] - px[i - 1], dy = py[i] - py[i - 1], d = Math.hypot(dx, dy) || 1, e = (d - seg[i]) / d;
+        if (i === 1) { px[1] -= dx * e; py[1] -= dy * e; }
+        else { px[i - 1] += dx * e * 0.5; py[i - 1] += dy * e * 0.5; px[i] -= dx * e * 0.5; py[i] -= dy * e * 0.5; }
+      }
+      for (let i = 1; i < N; i++) py[i] = Math.min(py[i], LID);
+    };
+    // Balance: find where buoyancy alone would carry each node, and aim the spring that far the other way.
+    const tx = Float32Array.from(rx), ty = Float32Array.from(ry), bx = Float32Array.from(rx), by = Float32Array.from(ry);
+    for (let pass = 0; pass < 2; pass++) {
+      const qx = Float32Array.from(rx), qy = Float32Array.from(ry), vx = new Float32Array(N), vy = new Float32Array(N), keep = 1 - 2 * Math.sqrt(K) * 0.1;
+      for (let it = 0; it < 60; it++) {
+        for (let i = 1; i < N; i++) { vx[i] = vx[i] * keep + K * (tx[i] - qx[i]) * 0.1; vy[i] = vy[i] * keep + (K * (ty[i] - qy[i]) + BUOY) * 0.1; qx[i] += vx[i] * 0.1; qy[i] += vy[i] * 0.1; }
+        solve(qx, qy); solve(qx, qy);
+      }
+      for (let i = 1; i < N; i++) { tx[i] -= qx[i] - rx[i]; if (qy[i] < LID - 0.01) ty[i] -= qy[i] - ry[i]; }
+    }
+    const px = Float32Array.from(rx), py = Float32Array.from(ry), ox = Float32Array.from(rx), oy = Float32Array.from(ry);
+    let t = 0, acc = 0, surgeAt = -99, surgeV = 0.6, next = 8 + Math.random() * 10;
+    const hist = [];
+    const pulse = (a) => (a < 0 || a > 6.5 ? 0 : a < 1.8 ? smooth(0, 1.8, a) : a < 3 ? 1 : 1 - smooth(3, 6.5, a));
+    const flow = (x, h, time) => {
+      let u = CURRENT + pulse(time - surgeAt) * surgeV * S.value, v = 0;
+      for (const s of SW) {
+        const ph = s.k * Math.cos(s.dir) * x - s.w * time + 2.1 * s.i;
+        u += ((s.a * s.w * Math.cosh(s.k * h)) / s.sh) * Math.cos(ph) * Math.cos(s.dir) * S.value;
+        v += ((s.a * s.w * Math.sinh(s.k * h)) / s.sh) * (1 - 0.7 * smooth(DEPTH - 6, DEPTH, h)) * Math.sin(ph) * S.value;
+      }
+      return [u, v];
+    };
+    const surge = () => { surgeAt = t; surgeV = 0.45 + 0.25 * Math.random(); next = t + 10 + 15 * Math.random(); };
+    $("mGo").addEventListener("click", () => { surge(); if (reduce) still(180); });
+    bal.addEventListener("change", () => { if (reduce) still(600); });
+    const step = () => {
+      t += STEP;
+      if (t > next) surge();
+      const Tx = bal.checked ? tx : rx, Ty = bal.checked ? ty : ry;
+      for (let i = 1; i < N; i++) {
+        const vx = (px[i] - ox[i]) * 0.995, vy = (py[i] - oy[i]) * 0.995;
+        ox[i] = px[i]; oy[i] = py[i];
+        const [fu, fv] = flow(px[i], py[i], t);
+        const ax = DRAG * (fu - vx / STEP - CURRENT) + K * (Tx[i] - px[i]);
+        const ay = DRAG * (fv - vy / STEP) + K * (Ty[i] - py[i]) + BUOY;
+        px[i] += vx + ax * STEP * STEP; py[i] += vy + ay * STEP * STEP;
+      }
+      for (let it = 0; it < 4; it++) solve(px, py);
+      hist.push(flow(0, DEPTH * 0.5, t)[0]); if (hist.length > 1200) hist.shift();
+    };
+    const fig = setup($("swayCanvas"), (W) => Math.round(clamp(W * 0.62, 320, 520)), (ctx, W, H) => {
+      water(ctx, W, H);
+      const plotH = Math.round(H * 0.2), top = H - plotH, s = (top - 34) / DEPTH, EXX = 2, X0 = W * 0.36;
+      const X = (x) => X0 + x * s * EXX, Y = (y) => top - 8 - y * s;
+      ctx.fillStyle = "#3a3328"; ctx.fillRect(0, Y(0), W, top - Y(0));
+      ctx.strokeStyle = "rgba(220,240,255,0.6)"; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(0, Y(DEPTH)); ctx.lineTo(W, Y(DEPTH)); ctx.stroke();
+      ctx.setLineDash([4, 4]); ctx.strokeStyle = "rgba(255,255,255,0.45)"; ctx.beginPath();
+      for (let i = 0; i < N; i++) (i ? ctx.lineTo(X(rx[i]), Y(ry[i])) : ctx.moveTo(X(rx[i]), Y(ry[i]))); ctx.stroke(); ctx.setLineDash([]);
+      ctx.lineCap = "round"; ctx.strokeStyle = "#b8761a"; ctx.lineWidth = 3; ctx.beginPath();
+      for (let i = 0; i < N; i++) (i ? ctx.lineTo(X(px[i]), Y(py[i])) : ctx.moveTo(X(px[i]), Y(py[i]))); ctx.stroke();
+      ctx.fillStyle = "#ffd27a";
+      for (let i = 0; i < N; i++) { ctx.beginPath(); ctx.arc(X(px[i]), Y(py[i]), 2.6, 0, Math.PI * 2); ctx.fill(); }
+      ctx.fillStyle = "rgba(0,0,0,0.35)"; ctx.fillRect(0, top, W, plotH);
+      const fy = (v) => top + plotH * 0.62 - (v / Math.max(1, +S.value)) * plotH * 0.5;
+      ctx.strokeStyle = "rgba(255,255,255,0.2)"; ctx.beginPath(); ctx.moveTo(0, fy(0)); ctx.lineTo(W, fy(0)); ctx.stroke();
+      ctx.save(); ctx.beginPath(); ctx.rect(0, top, W, plotH); ctx.clip();
+      ctx.strokeStyle = "#ffc35a"; ctx.lineWidth = 1.5; ctx.beginPath();
+      hist.forEach((v, i) => { const x = W - (hist.length - 1 - i) * (W / 1199); i ? ctx.lineTo(x, fy(v)) : ctx.moveTo(x, fy(v)); }); ctx.stroke();
+      ctx.restore();
+      ctx.fillStyle = "#c9bfae"; ctx.font = font(11);
+      ctx.fillText("water speed at mid-depth, last 20 s", 8, top + 14);
+      ctx.fillText("dashed: as built · sideways ×2", 8, 16);
+    });
+    still = (n) => { for (let i = 0; i < n; i++) step(); fig.paint(); };
+    animate($("swayCanvas"), (dt) => {
+      if (reduce) return;
+      acc = Math.min(acc + dt, 4 * STEP);
+      while (acc >= STEP) { step(); acc -= STEP; }
       fig.paint();
     });
   }
 
-  // 2. Caustics in a slice: rays refracted at a wavy surface, their arrivals at a depth binned into a brightness line.
+  // Pushing through a stipe: Verlet, then iterations of sphere / hinge cone / length for blades (fed back), and pin / lengths / sphere for the stipe.
   {
-    const A = bind("cA", "cAo", (v) => v.toFixed(2), () => {});
-    const D = bind("cD", "cDo", (v) => v.toFixed(1) + " m", () => {});
-    let t = 0;
-    const height = (x, time) => A.value * (0.35 * Math.sin(0.45 * x - 0.9 * time) + 0.14 * Math.sin(1.7 * x + 1.6 * time + 1) + 0.06 * Math.sin(3.1 * x - 2.1 * time));
-    const slope = (x, time) => (height(x + 0.01, time) - height(x - 0.01, time)) / 0.02;
-    const fig = setup($("causticCanvas"), 0.55, (ctx, W, H) => {
-      water(ctx, W, H);
-      const span = 16, sx = W / span, depth = D.value, sy = (H - 40) / 20, y0 = 16;
-      const bins = new Float32Array(Math.ceil(W));
-      ctx.strokeStyle = "rgba(255,230,170,0.08)"; ctx.lineWidth = 1;
-      const RAYS = 900;
-      for (let r = 0; r < RAYS; r++) {
-        const x = -2 + (r / RAYS) * (span + 4);
-        const s = slope(x, t);
-        const n = [-s, 1]; const nl = Math.hypot(...n); n[0] /= nl; n[1] /= nl;
-        // Refract a vertical ray (0, -1) into water (eta 1/1.333).
-        const ix = 0, iy = -1, eta = 1 / 1.333, cosi = -(ix * n[0] + iy * n[1]);
-        const k = 1 - eta * eta * (1 - cosi * cosi);
-        const rx = eta * ix + (eta * cosi - Math.sqrt(k)) * n[0], ry = eta * iy + (eta * cosi - Math.sqrt(k)) * n[1];
-        const xe = x + rx / -ry * depth;
-        if (r % 9 === 0) { ctx.beginPath(); ctx.moveTo(x * sx, y0 - height(x, t) * sy * 4); ctx.lineTo(xe * sx, y0 + depth * sy); ctx.stroke(); }
-        const b = Math.floor(xe * sx); if (b >= 0 && b < bins.length) bins[b] += 1;
-      }
-      ctx.strokeStyle = "#cfe7f2"; ctx.lineWidth = 2; ctx.beginPath();
-      for (let X = 0; X <= W; X += 2) { const x = X / sx; const Y = y0 - height(x, t) * sy * 4; X ? ctx.lineTo(X, Y) : ctx.moveTo(X, Y); }
-      ctx.stroke();
-      const mean = RAYS / ((span + 4) * sx);
-      const yD = y0 + depth * sy;
-      for (let X = 0; X < bins.length; X++) {
-        let v = 0; for (let k = -2; k <= 2; k++) v += bins[clamp(X + k, 0, bins.length - 1)] || 0; v /= 5 * mean;
-        ctx.fillStyle = `rgba(255,${Math.round(200 + 40 * Math.min(1, v / 3))},120,${Math.min(1, v * 0.45)})`;
-        ctx.fillRect(X, yD - 3, 1, 6);
-      }
-      ctx.fillStyle = "#c9bfae"; ctx.font = font(11); ctx.fillText(`${depth.toFixed(1)} m below the surface`, 8, Math.min(H - 8, yD + 18));
-    });
-    animate($("causticCanvas"), (dt) => { t += dt; fig.paint(); });
-  }
-
-  // 4. Pushing through a stipe: Verlet, then iterations of sphere / hinge cone / length for blades (fed back), and pin / lengths / sphere for the stipe.
-  {
-    const N = 10, SEG = 1, NB = N - 2, BL = 1.3, R = 0.9;
+    const N = 10, SEG = 1, NB = N - 2, BL = 1.3, R = 0.9, HW = 0.12;
     const I = bind("pI", "pIo", (v) => String(v), () => {});
     const feed = $("pFeed");
     const px = new Float32Array(N), py = new Float32Array(N), ox = new Float32Array(N), oy = new Float32Array(N);
@@ -531,7 +791,7 @@ footer { font: 400 13px/1.6 var(--mono); color: var(--muted); border-top: 1px so
           // Sphere: the nearest point along the blade, pushed clear; the tip takes more the nearer the contact.
           let dx = tx[b] - ax, dy = ty[b] - ay;
           let u = clamp(((sp.x - ax) * dx + (sp.y - ay) * dy) / (dx * dx + dy * dy + 1e-6), 0, 1);
-          const cx = ax + dx * u - sp.x, cy = ay + dy * u - sp.y, d = Math.hypot(cx, cy) + 1e-5, clear = R + 0.12;
+          const cx = ax + dx * u - sp.x, cy = ay + dy * u - sp.y, d = Math.hypot(cx, cy) + 1e-5, clear = R + 0.85 * HW + 0.14;
           if (d < clear) {
             if (it === 0) hits++;
             const k = (clear - d) / d, share = 0.25 + 0.75 * u;
@@ -561,14 +821,14 @@ footer { font: 400 13px/1.6 var(--mono); color: var(--muted); border-top: 1px so
           else { px[i] += dx * diff * 0.5; py[i] += dy * diff * 0.5; px[i + 1] -= dx * diff * 0.5; py[i + 1] -= dy * diff * 0.5; }
         }
         for (let i = 1; i < N; i++) {
-          const dx = px[i] - sp.x, dy = py[i] - sp.y, d = Math.hypot(dx, dy) + 1e-5, clear = R + 0.2;
+          const dx = px[i] - sp.x, dy = py[i] - sp.y, d = Math.hypot(dx, dy) + 1e-5, clear = R + 0.36;
           if (d < clear) { px[i] = sp.x + dx * clear / d; py[i] = sp.y + dy * clear / d; }
         }
       }
       err = 0;
       for (let i = 0; i < N - 1; i++) err = Math.max(err, Math.abs(Math.hypot(px[i + 1] - px[i], py[i + 1] - py[i]) - SEG));
     }
-    const fig = setup(canvas, 0.62, (ctx, W, H) => {
+    const fig = setup(canvas, (W) => Math.round(clamp(W * 0.62, 320, 520)), (ctx, W, H) => {
       water(ctx, W, H);
       view = { s: (H - 30) / (N * SEG + 1.2), x0: W / 2, y0: H - 14 };
       const X = (x) => view.x0 + x * view.s, Y = (y) => view.y0 - y * view.s;
@@ -589,31 +849,194 @@ footer { font: 400 13px/1.6 var(--mono); color: var(--muted); border-top: 1px so
       $("pErr").textContent = (err * 100).toFixed(1) + "%";
       $("pHit").textContent = String(hits);
     });
-    animate(canvas, (dt) => { const n = Math.max(1, Math.round(dt * 60)); for (let i = 0; i < n; i++) step(1 / 60); fig.paint(); });
+    let acc = 0;
+    animate(canvas, (dt) => { if (reduce && !drag) return; acc = Math.min(acc + dt, 4 / 60); while (acc >= 1 / 60) { step(1 / 60); acc -= 1 / 60; } fig.paint(); });
   }
 
-  // 3. Sunlight through kelp: Beer-Lambert through a blade's optical depth, longer when seen obliquely, per layer.
+  // A blade drawn as a circular arc whose chord points at the simulated tip.
   {
-    const L = bind("tL", "tLo", (v) => String(v), () => fig.redraw());
-    const Ang = bind("tA", "tAo", (v) => v + "°", () => fig.redraw());
-    const sigma = [1.2, 1.7, 7.0];
-    const toSRGB = (c) => Math.round(255 * clamp(c <= 0.0031308 ? c * 12.92 : 1.055 * c ** (1 / 2.4) - 0.055, 0, 1));
-    const fig = setup($("tissueCanvas"), 0.32, (ctx, W, H) => {
-      ctx.fillStyle = css("--stage") || "#111"; ctx.fillRect(0, 0, W, H);
-      const n = 12, gap = 6, w = (W - gap * (n + 1)) / n;
-      const nv = Math.cos((Ang.value * Math.PI) / 180);
-      for (let i = 0; i < n; i++) {
-        const thickness = 0.14 + (0.86 * i) / (n - 1);
-        const depth = (0.55 + 0.6 * thickness) * (0.5 + 0.5 / Math.max(nv, 0.2)) * L.value;
-        const c = sigma.map((s) => Math.exp(-s * depth));
-        ctx.fillStyle = `rgb(${toSRGB(c[0])},${toSRGB(c[1])},${toSRGB(c[2])})`;
-        ctx.fillRect(gap + i * (w + gap), 12, w, H - 40);
-      }
-      ctx.fillStyle = css("--stage-ink") || "#888"; ctx.font = font(11);
-      ctx.fillText("thin margin", gap, H - 10);
-      const label = "thick base"; ctx.fillText(label, W - gap - ctx.measureText(label).width, H - 10);
+    const KINDS = { palm: { flex: 0.3, max: 1.0 }, giant: { flex: 0.55, max: 1.6 }, bull: { flex: 1, max: 2.2 } };
+    let kind = "giant";
+    const A = bind("aA", "aAo", (v) => v + "°", () => fig.redraw());
+    document.querySelectorAll("#aKind button").forEach((b) => b.addEventListener("click", () => {
+      kind = b.dataset.kind;
+      document.querySelectorAll("#aKind button").forEach((o) => o.setAttribute("aria-pressed", o === b ? "true" : "false"));
+      fig.redraw();
+    }));
+    const fig = setup($("arcCanvas"), (W) => Math.round(clamp(W * 0.5, 260, 400)), (ctx, W, H) => {
+      ctx.fillStyle = css("--stage"); ctx.fillRect(0, 0, W, H);
+      const k = KINDS[kind], Lb = 1, alpha = Math.min((+A.value * Math.PI) / 180, k.max);
+      const s = Math.min(W * 0.4, H * 0.62), ox = W * (W > 700 ? 0.42 : 0.3), oy = H * 0.78;
+      const P = (x, y) => [ox + x * s, oy - y * s];
+      const phi = Math.min(2 * alpha * k.flex, 2.4), base = alpha - phi / 2, kap = phi / Lb;
+      const at = (sv) => (kap < 1e-5 ? [sv * Math.cos(base), sv * Math.sin(base)] : [(Math.sin(base + kap * sv) - Math.sin(base)) / kap, (Math.cos(base) - Math.cos(base + kap * sv)) / kap]);
+      // The hinge cone.
+      ctx.fillStyle = "rgba(240,165,64,0.12)"; ctx.beginPath(); ctx.moveTo(...P(0, 0)); ctx.arc(ox, oy, s * 1.08, 0, -k.max, true); ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = "rgba(255,255,255,0.35)"; ctx.setLineDash([4, 4]); ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(...P(0, 0)); ctx.lineTo(...P(Lb, 0)); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(...P(0, 0)); ctx.lineTo(...P(Lb * Math.cos(alpha), Lb * Math.sin(alpha))); ctx.stroke(); ctx.setLineDash([]);
+      const tip = at(Lb);
+      ctx.strokeStyle = "#ffd27a"; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(...P(0, 0)); ctx.lineTo(...P(...tip)); ctx.stroke();
+      ctx.strokeStyle = "#e0a32a"; ctx.lineWidth = 7; ctx.lineCap = "round"; ctx.beginPath();
+      for (let i = 0; i <= 40; i++) { const p = P(...at((i / 40) * Lb)); i ? ctx.lineTo(...p) : ctx.moveTo(...p); } ctx.stroke();
+      ctx.strokeStyle = "#fff"; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(...P(Lb * Math.cos(alpha), Lb * Math.sin(alpha)), 6, 0, Math.PI * 2); ctx.stroke();
+      ctx.fillStyle = "#6b4a1c"; ctx.fillRect(ox - 4, oy - s * 0.5, 8, s * 1.0);
+      ctx.fillStyle = css("--stage-ink"); ctx.font = font(11);
+      ctx.fillText("rest", ...P(Lb + 0.03, -0.02));
+      ctx.fillText(`cone ${Math.round((k.max * 180) / Math.PI)}°`, ...P(0.95 * Math.cos(k.max * 0.5), 1.0 * Math.sin(k.max * 0.5) + 0.06));
+      $("aAo").textContent = A.value + "°" + ((+A.value * Math.PI) / 180 > k.max ? ` → ${Math.round((k.max * 180) / Math.PI)}° (cone)` : "");
+      $("aPhi").textContent = Math.round((phi * 180) / Math.PI) + "°";
+      $("aBase").textContent = Math.round((base * 180) / Math.PI) + "°";
+      $("aChord").textContent = Math.round(100 * Math.hypot(...tip)) + "%";
     });
   }
+
+  // Caustics by area, in a slice along the sun: a grid of cells refracted to 9 m, brightness = source width / landed width.
+  {
+    const TILE = 14, FOCUS = 9, TEX = 512, CELLS = 192, ETA = 1 / 1.333;
+    const A = bind("cA", "cAo", (v) => v.toFixed(2), () => fig.paint());
+    const D = bind("cD", "cDo", (v) => v.toFixed(1) + " m", () => fig.paint());
+    const exact = $("cX");
+    exact.addEventListener("change", () => fig.paint());
+    const WAVES = [[2, 1, 0.16, 1], [-1, 3, 0.09, 1], [3, -2, 0.06, 1], [5, 3, 0.035, 1.1], [7, -4, 0.022, 1], [4, 7, 0.02, 0.9], [9, 5, 0.014, 1.05], [-6, 8, 0.012, 1], [11, -3, 0.01, 0.95], [13, 7, 0.0075, 1.1], [-9, -11, 0.006, 1], [16, 9, 0.0045, 1]];
+    // The slice runs along the sun's azimuth; the refracted sun leans 36.7° from vertical in it, 52.7° in air.
+    const SUN = [0.14, 0.8, -0.58], sl = Math.hypot(SUN[0], SUN[2]), az = [SUN[0] / sl, SUN[2] / sl];
+    const sunH = sl / Math.hypot(...SUN), sunV = SUN[1] / Math.hypot(...SUN), airH = sunH * 1.333, airV = Math.sqrt(1 - airH * airH);
+    const W8 = WAVES.map(([m, n, a, sp], i) => { const kx = (2 * Math.PI / TILE) * m, kz = (2 * Math.PI / TILE) * n; return { k: kx * az[0] + kz * az[1], a: a * 0.6, w: Math.sqrt(9.81 * Math.hypot(kx, kz)) * sp * 0.55, p: i * 2.39996 }; });
+    let t = 0;
+    const slope = (x) => W8.reduce((g, w) => g + w.a * w.k * Math.cos(w.k * x - w.w * t + w.p), 0) * A.value;
+    const height = (x) => W8.reduce((h, w) => h + w.a * Math.sin(w.k * x - w.w * t + w.p), 0) * A.value;
+    // Refract the incoming air ray (−airH, −airV) through the surface normal; return the slope dx/dy of the ray in water.
+    const lean = (x) => {
+      const g = slope(x), nl = Math.hypot(g, 1), nx = -g / nl, ny = 1 / nl, ix = -airH, iy = -airV;
+      const c = -(ix * nx + iy * ny), k = 1 - ETA * ETA * (1 - c * c), f = ETA * c - Math.sqrt(k);
+      const rx = ETA * ix + f * nx, ry = ETA * iy + f * ny;
+      return rx / -ry;
+    };
+    const flat = -sunH / sunV;
+    const tex = new Float32Array(TEX), ex = new Float32Array(TEX);
+    const splat = (buf, depth) => {
+      buf.fill(0);
+      const cw = (1.5 * TILE) / CELLS, x0 = -0.25 * TILE;
+      let prev = null;
+      for (let i = 0; i <= CELLS; i++) {
+        const xs = x0 + i * cw, land = xs + (lean(xs) - flat) * depth;
+        if (prev !== null) {
+          const a = Math.min(prev, land), b = Math.max(prev, land), c = Math.min(cw / Math.max(b - a, 1e-6), 24);
+          for (let j = Math.ceil((a / TILE) * TEX - 0.5); j + 0.5 <= (b / TILE) * TEX; j++) if (j >= 0 && j < TEX) buf[j] += c;
+        }
+        prev = land;
+      }
+    };
+    const blur = (src, texels) => {
+      const r = Math.max(0, texels), out = new Float32Array(TEX);
+      if (r < 0.5) return src;
+      const n = Math.ceil(r * 1.5);
+      for (let i = 0; i < TEX; i++) { let s = 0, ws = 0; for (let k = -n; k <= n; k++) { const w = Math.exp(-(k * k) / (2 * r * r * 0.25)); s += src[(i + k + TEX) % TEX] * w; ws += w; } out[i] = s / ws; }
+      return out;
+    };
+    const fig = setup($("causticCanvas"), (W) => Math.round(clamp(W * 0.58, 300, 480)), (ctx, W, H) => {
+      water(ctx, W, H);
+      const depth = +D.value, sx = W / TILE, top = 30, plot = 70, sy = (H - top - plot - 30) / 25;
+      const Y = (d) => top + d * sy;
+      splat(tex, FOCUS);
+      ctx.strokeStyle = "rgba(255,230,170,0.11)"; ctx.lineWidth = 1;
+      for (let i = 0; i < 420; i++) {
+        const xs = -0.05 * TILE + (i / 420) * (1.1 * TILE - flat * 25), ln = lean(xs);
+        ctx.beginPath(); ctx.moveTo(xs * sx, Y(0) - height(xs) * sy * 6); ctx.lineTo((xs + ln * 25) * sx, Y(25)); ctx.stroke();
+      }
+      ctx.strokeStyle = "#cfe7f2"; ctx.lineWidth = 2; ctx.beginPath();
+      for (let X = 0; X <= W; X += 2) { const Yv = Y(0) - height(X / sx) * sy * 6; X ? ctx.lineTo(X, Yv) : ctx.moveTo(X, Yv); } ctx.stroke();
+      ctx.setLineDash([3, 5]); ctx.strokeStyle = "rgba(255,210,122,0.6)"; ctx.beginPath(); ctx.moveTo(0, Y(FOCUS)); ctx.lineTo(W, Y(FOCUS)); ctx.stroke();
+      ctx.strokeStyle = "rgba(255,255,255,0.6)"; ctx.beginPath(); ctx.moveTo(0, Y(depth)); ctx.lineTo(W, Y(depth)); ctx.stroke(); ctx.setLineDash([]);
+      // At depth d the day reads the 9 m pattern from a coarser mip; "exact" refracts all the way to d.
+      const lod = clamp(Math.log2(1 + Math.abs(depth - FOCUS) * 0.55), 0, 6), day = blur(tex, 2 ** lod);
+      const p0 = H - plot - 18, py = (v) => p0 + plot + 10 - clamp(v, 0, 6) * ((plot - 8) / 6);
+      ctx.fillStyle = "rgba(0,0,0,0.35)"; ctx.fillRect(0, p0, W, plot + 18);
+      // The pattern at depth d is the texture shifted back along the sun to the surface point above.
+      const shift = (-flat * depth) / TILE;
+      const look = (buf, X) => { const u = (X / sx) / TILE + shift; const f = (((u % 1) + 1) % 1) * TEX; return buf[Math.floor(f) % TEX]; };
+      if (exact.checked) {
+        splat(ex, depth);
+        ctx.strokeStyle = "rgba(160,220,255,0.75)"; ctx.lineWidth = 1; ctx.beginPath();
+        for (let X = 0; X <= W; X++) { const v = look(ex, X); X ? ctx.lineTo(X, py(v)) : ctx.moveTo(X, py(v)); } ctx.stroke();
+      }
+      ctx.strokeStyle = "#ffd27a"; ctx.lineWidth = 1.5; ctx.beginPath();
+      for (let X = 0; X <= W; X++) { const v = look(day, X); X ? ctx.lineTo(X, py(v)) : ctx.moveTo(X, py(v)); } ctx.stroke();
+      ctx.fillStyle = "#c9bfae"; ctx.font = font(11);
+      ctx.fillText(`surface (waves drawn ×6, depth squeezed ×${Math.round(sx / sy)})`, 8, 16);
+      ctx.fillText("9 m: the pattern is made here", 8, Y(FOCUS) - 5);
+      ctx.fillText(`light at ${depth.toFixed(1)} m · mip ${lod.toFixed(1)}`, 8, p0 + 13);
+      $("cL").textContent = lod.toFixed(1);
+    });
+    animate($("causticCanvas"), (dt) => { if (reduce) return; t += dt; fig.paint(); });
+  }
+
+  // Sunlight through a blade: Beer–Lambert through tissue that ages from base to tip, longer when seen obliquely; then layers.
+  {
+    const SIG = { giant: [1.2, 1.8, 7.0], bull: [1.15, 1.5, 7.0], palm: [1.2, 1.8, 7.0] }, DARK = { giant: 1, bull: 0.85, palm: 2 };
+    let kind = "giant";
+    const Age = bind("tAge", "tAgeo", (v) => v.toFixed(2), () => fig.redraw());
+    const Ang = bind("tAng", "tAngo", (v) => v + "°", () => fig.redraw());
+    document.querySelectorAll("#tKind button").forEach((b) => b.addEventListener("click", () => {
+      kind = b.dataset.kind;
+      document.querySelectorAll("#tKind button").forEach((o) => o.setAttribute("aria-pressed", o === b ? "true" : "false"));
+      fig.redraw();
+    }));
+    const lum = (c) => 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+    const toSRGB = (c) => Math.round(255 * clamp(c <= 0.0031308 ? c * 12.92 : 1.055 * c ** (1 / 2.4) - 0.055, 0, 1));
+    const rgb = (c, gain) => `rgb(${c.map((v) => toSRGB(v * gain)).join(",")})`;
+    const tau = (u, age, nv) => {
+      const tissue = clamp(age + 0.45 * u - 0.15, 0, 1), bpw = Math.max(0.14, 1 - 0.6 * u ** 0.8);
+      const thick = (0.85 + 0.45 * 0.25) * (0.85 + 0.4 * tissue), od = (0.5 + 0.55 * bpw) * thick;
+      const t = SIG[kind].map((s) => Math.exp(-s * od * (0.5 + 0.5 / nv)));
+      const f = lum(t) ** (DARK[kind] - 1);
+      return t.map((v) => v * f);
+    };
+    const GAIN = 1.4;
+    const fig = setup($("tissueCanvas"), (W) => Math.round(clamp(W * 0.36, 210, 290)), (ctx, W, H) => {
+      ctx.fillStyle = css("--stage"); ctx.fillRect(0, 0, W, H);
+      const nv = Math.max(Math.cos((+Ang.value * Math.PI) / 180), 0.2), age = +Age.value, n = 12, gap = 4, w = (W - 24 - gap * (n - 1)) / n;
+      const r1 = 22, h1 = Math.round((H - 70) * 0.55), r2 = r1 + h1 + 26, h2 = H - r2 - 22;
+      ctx.fillStyle = css("--stage-ink"); ctx.font = font(11);
+      ctx.fillText("one blade, base → tip", 12, r1 - 7);
+      for (let i = 0; i < n; i++) { ctx.fillStyle = rgb(tau(i / (n - 1), age, nv), GAIN); ctx.fillRect(12 + i * (w + gap), r1, w, h1); }
+      const T = [0.48, 0.36, 0.05], l1 = lum(T), half = (W - 24 - 3 * gap) / 4;
+      ctx.fillStyle = css("--stage-ink"); ctx.fillText("1–4 layers: the day (top) · filter stack Tⁿ (bottom)", 12, r2 - 7);
+      for (let k = 1; k <= 4; k++) {
+        const x = 12 + (k - 1) * (half + gap), day = T.map((v) => v * l1 ** (k - 1)), real = T.map((v) => v ** k);
+        const g = 1 / (lum(day) || 1) * 0.5;
+        ctx.fillStyle = rgb(day, g); ctx.fillRect(x, r2, half, h2 / 2 - 1);
+        ctx.fillStyle = rgb(real, 0.5 / (lum(real) || 1)); ctx.fillRect(x, r2 + h2 / 2 + 1, half, h2 / 2 - 1);
+        ctx.fillStyle = "rgba(0,0,0,0.55)"; ctx.fillText(k + (k > 1 ? " layers" : " layer"), x + 6, r2 + 14);
+      }
+      const t0 = tau(0, age, nv), t1 = tau(1, age, nv);
+      $("tBase").textContent = t0.map((v) => v.toFixed(2)).join(" "); $("tTip").textContent = t1.map((v) => v.toFixed(2)).join(" ");
+    });
+  }
+
+  /* ---------- Stacked and compared renders: no lightbox, they take their own clicks ---------- */
+  const unzoom = () => {
+    for (const img of document.querySelectorAll(".stack img")) {
+      img.classList.remove("zoomable"); img.removeAttribute("tabindex"); img.removeAttribute("role"); img.removeAttribute("title");
+    }
+  };
+  for (const box of document.querySelectorAll(".stack")) box.addEventListener("click", (e) => e.stopPropagation(), true);
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", unzoom); else unzoom();
+
+  /* ---------- Segmented image sets ---------- */
+  for (const box of document.querySelectorAll("[data-swap]")) {
+    const btns = [...box.querySelectorAll(".seg button")], stacks = [...box.querySelectorAll(".stack")], cap = box.querySelector("[data-cap]:not(button)");
+    const pick = (i) => {
+      btns.forEach((b, j) => b.setAttribute("aria-pressed", String(i === j)));
+      for (const st of stacks) [...st.children].forEach((im, j) => im.classList.toggle("on", i === j));
+      cap.textContent = btns[i].dataset.cap;
+    };
+    btns.forEach((b, i) => b.addEventListener("click", () => pick(i)));
+    box.pick = pick;
+    pick(Math.max(0, btns.findIndex((b) => b.getAttribute("aria-pressed") === "true")));
+  }
+
 })();
 </script>
 </body>
