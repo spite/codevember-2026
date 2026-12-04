@@ -92,28 +92,8 @@ button.ghost { background: transparent; color: var(--ink); box-shadow: inset 0 0
 button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .readout { display: flex; flex-wrap: wrap; gap: 6px 22px; font: 400 13px/1.3 var(--mono); color: var(--muted); font-variant-numeric: tabular-nums; }
 .readout b { color: var(--ink); font-weight: 600; }
-.items { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 16px; }
-.item { background: var(--panel); border-radius: 4px; overflow: hidden; display: flex; flex-direction: column; min-width: 0; }
-.item img { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; background: var(--stage); }
-.item > div { padding: 16px 18px 18px; display: flex; flex-direction: column; gap: 10px; }
-.item h3 { font-size: 20px; }
-.item p { font-size: 15px; line-height: 1.55; color: var(--muted); }
-.pieces { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; }
-.piece { background: var(--panel); border-radius: 4px; overflow: hidden; display: flex; flex-direction: column; min-width: 0; margin: 0; }
-.piece .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 2px; }
-.piece .pair div { position: relative; }
-.piece img { display: block; width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; background: var(--stage); }
-.piece .pair span { position: absolute; left: 8px; bottom: 8px; font: 600 10.5px/1 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: #fff; background: rgb(20 24 28 / 0.45); padding: 5px 7px; border-radius: 2px; pointer-events: none; }
-.piece figcaption { padding: 12px 16px 14px; display: flex; flex-direction: column; gap: 4px; }
-.piece b { font: 700 17px/1.2 var(--display); }
-.piece figcaption span { font-size: 14px; line-height: 1.45; color: var(--muted); }
-.facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
-.fact { background: var(--panel); border-radius: 4px; padding: 14px 16px; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
-.fact b { font: 700 15px/1.2 var(--display); }
-.fact span { font-size: 14px; line-height: 1.45; color: var(--muted); }
-.fact code { font-size: 12.5px; }
-.formula { font: 400 14px/1.6 var(--mono); background: var(--panel); border-radius: 4px; padding: 14px 16px; overflow-x: auto; white-space: nowrap; }
-.formula .c { color: var(--muted); }
+.formula { font: 400 14px/1.6 var(--mono); background: var(--panel); border-radius: 4px; padding: 14px 16px; overflow-x: auto; }
+.formula .c { display: block; margin-top: 6px; font-size: 12.5px; line-height: 1.5; color: var(--muted); }
 .table-wrap { overflow-x: auto; background: var(--panel); border-radius: 4px; }
 table { border-collapse: collapse; width: 100%; font: 400 14px/1.4 var(--mono); font-variant-numeric: tabular-nums; }
 th, td { text-align: left; padding: 9px 14px; border-bottom: 1px solid var(--line); white-space: nowrap; }
@@ -130,6 +110,50 @@ footer { font: 400 13px/1.6 var(--mono); color: var(--muted); border-top: 1px so
 .keys { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 6px 24px; font-size: 15px; line-height: 1.45; margin: 0; padding: 0; list-style: none; }
 .keys li { padding: 6px 0; border-bottom: 1px solid var(--line); }
 .keys b { font: 600 13px/1 var(--mono); }
+.prose ul { margin: 0; padding-left: 1.2em; display: flex; flex-direction: column; gap: 6px; }
+.fig .controls .seg { align-self: center; }
+#kinds td:nth-child(2) { white-space: normal; min-width: 9em; }
+.pads { display: flex; flex-wrap: wrap; gap: 8px; }
+.pads button.busy { opacity: 0.6; }
+
+/* Renders: segmented sets */
+.media { display: flex; flex-direction: column; gap: 10px; min-width: 0; width: 100%; max-width: 560px; }
+.media-head { display: flex; gap: 8px; align-items: center; min-width: 0; }
+.media-head .seg { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; min-width: 0; }
+.media-head .seg button { flex: none; white-space: nowrap; padding-left: 8px; padding-right: 8px; }
+.media-head > button { flex: none; }
+.seg { display: inline-flex; flex-wrap: wrap; gap: 2px; padding: 2px; border-radius: 4px; background: var(--panel); align-self: flex-start; }
+.fig .seg { background: var(--bg); }
+.seg button { background: transparent; color: var(--muted); font-weight: 400; padding: 7px 11px; }
+.seg button[aria-pressed="true"] { background: var(--ink); color: var(--bg); font-weight: 600; }
+.stack { position: relative; border-radius: 2px; overflow: hidden; }
+.stack img { display: block; width: 100%; height: auto; }
+.stack img + img { position: absolute; inset: 0; }
+.stack img:not(.on) { opacity: 0; visibility: hidden; }
+
+figcaption, .credit { font: 400 12px/1.4 var(--mono); color: var(--muted); margin-top: 8px; }
+.pair { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 32px; align-items: center; }
+.pair > .prose { min-width: 0; }
+.seg.seg-wide { flex-wrap: wrap; overflow: visible; }
+.stack::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink) 10%, transparent); pointer-events: none; }
+@media (max-width: 760px) {
+  .pair { grid-template-columns: minmax(0, 1fr); }
+  .seg button { min-height: 40px; padding: 10px 12px; }
+  .media-head > button { min-height: 40px; }
+}
+@media (max-width: 540px) {
+  .media-head { flex-wrap: wrap; }
+  .media-head .seg { width: 100%; }
+}
+@media (max-width: 420px) {
+  .seg:not(.seg-wide) { flex-wrap: nowrap; max-width: 100%; overflow-x: auto; scrollbar-width: none; }
+  .seg button { flex: none; white-space: nowrap; padding: 10px 9px; }
+}
+.nw { white-space: nowrap; }
+.fig-cap { text-wrap: pretty; }
+code { white-space: nowrap; }
+.twin { display: grid; grid-template-columns: 1fr 1fr; gap: 2px; }
+.col > .media { max-width: none; }
 </style>
 </head>
 <body>
@@ -138,7 +162,7 @@ footer { font: 400 13px/1.6 var(--mono); color: var(--muted); border-top: 1px so
     <div class="hero-text">
       <div class="eyebrow"><a href="../">Codevember 2026</a> · <b>Day 19</b> · Erosion</div>
       <h1>How Erosion <span class="glow">polishes</span></h1>
-      <p class="lede">Sea glass floats in front of a sunrise beach, clinking as it touches. A wave sweeps the set away and its backwash brings a new one, freshly broken, which the sea wears smooth while you watch. Here is how the frosted glass is drawn, how every piece holds two shapes at once, how they collide as they look, and how all of it sounds.</p>
+      <p class="lede">Sea glass floats in front of a sunrise beach, clinking as it touches. A wave sweeps the set away and its backwash brings a new one, freshly broken, which the sea wears smooth while you watch. Here is how every piece holds two shapes at once, how frosted glass is drawn over glass in layers, how rings are ray traced inside, and how the pieces collide, and sound, by their real shapes.</p>
       <a class="live" href="./">See it live <svg viewBox="0 0 12 12" width="11" height="11" aria-hidden="true"><path d="M3 1.8v8.4c0 .5.5.8.9.5l6.6-4.2a.6.6 0 0 0 0-1L3.9 1.3c-.4-.3-.9 0-.9.5z" fill="currentColor"/></svg></a>
     </div>
     <figure>
@@ -147,259 +171,361 @@ footer { font: 400 13px/1.6 var(--mono); color: var(--muted); border-top: 1px so
     </figure>
   </header>
 
-  <!-- 1. The idea -->
   <section>
     <div class="col prose">
       <div class="eyebrow">The idea</div>
       <h2>A beach's worth of glass, in the air</h2>
-      <p>Sea glass is broken bottle, jar and tableware glass that the surf has rolled in sand for decades: the sharp fracture edges round off, the surface frosts into tiny pits, and what was a shard turns into something like a soft pebble of coloured ice. Collectors prize the rare finds: marbles, bottle stoppers, the necks of bottles, the white spiral threads of latticino cane.</p>
-      <p>The day floats a handful of them weightlessly, as if suspended in water, in front of a blurred beach HDRI. Each press of R (or every few seconds on its own) sends a wave: the set is swept off the screen, and the backwash carries in a new one in the shape it had the day it broke, which then rests a beat and wears smooth in a few seconds, to the sound of grinding and water. Pieces drift on a slow current, can be grabbed and thrown, and knock against each other with a click, or grind when they slide.</p>
+      <p>Sea glass is broken bottle, jar and tableware glass that the surf has rolled in sand for decades: the fracture edges round off, the surface frosts with tiny pits, and a shard turns into something like a soft pebble of coloured ice. Collectors prize the rare finds: marbles, bottle stoppers, the necks of bottles, the white spiral threads of latticino cane.</p>
+      <p>The day floats two dozen of them as if suspended in water, in front of a blurred beach panorama. Each press of R (and every 12 s on its own, once a set has landed) sends a wave: the set is swept off the screen, and the backwash carries in a new one in the shape it had the day it broke. It rests a moment, then wears smooth in nine seconds, to the sound of grinding and water. Pieces drift on a slow current, can be grabbed and thrown, and knock against each other with a clink, or grind when they slide.</p>
     </div>
-    <div class="items">
-      <article class="item"><img src="explainer/sweep.jpg" alt="Jewel-coloured sea glass being swept to the right edge of the frame, the sunrise backdrop showing through the gap." loading="lazy"><div>
-        <h3>The wave</h3>
-        <p>The old set leaves along the sweep direction, leading edge first, while the next one is generated out of sight.</p>
-      </div></article>
-      <article class="item"><img src="explainer/broken.jpg" alt="A red and pink set just landed, its pieces still sharp-edged, with fracture facets and threads standing out." loading="lazy"><div>
-        <h3>Freshly broken</h3>
-        <p>New pieces land in their raw shape: flat fracture faces, sharp rims, deep pattern relief.</p>
-      </div></article>
-      <article class="item"><img src="explainer/wearing.jpg" alt="The same red set halfway worn, edges softening and the surface starting to frost." loading="lazy"><div>
-        <h3>Wearing down</h3>
-        <p>Every vertex slides from its broken position to its worn one; the pattern wears at its own rate.</p>
-      </div></article>
-      <article class="item"><img src="explainer/worn.jpg" alt="The red set fully worn: soft rounded pebbles and a smooth torus, deeply frosted." loading="lazy"><div>
-        <h3>Sea glass</h3>
-        <p>Rounded, frosted and quiet. The next wave takes it.</p>
-      </div></article>
+    <div class="pair">
+      <div class="media" data-swap>
+        <div class="seg seg-wide" role="group" aria-label="Moment">
+          <button type="button" aria-pressed="true" data-cap="A wave sweeping a Jewel set off to the right, motion-blurred; the left of the frame is already bare sky.">Sweep</button>
+          <button type="button" aria-pressed="false" data-cap="A Carnelian set just landed from the backwash, at erosion 0: fracture facets and sharp rims, the marbles&#x27; swirls still flush with the glass.">Broken</button>
+          <button type="button" aria-pressed="false" data-cap="The same set halfway through its nine seconds: rims softening, the frost pits deepening with the wear.">Wearing</button>
+          <button type="button" aria-pressed="false" data-cap="Worn to the set&#x27;s target: soft rounded pebbles and an even torus, deeply frosted.">Worn</button>
+        </div>
+        <div class="stack">
+          <img class="on" src="explainer/sweep.jpg" width="720" height="720" loading="lazy" alt="Jewel-coloured sea glass, motion-blurred, crowding towards the right edge of the frame, the left side empty.">
+          <img src="explainer/broken.jpg" width="720" height="720" loading="lazy" alt="A red, pink and yellow set just landed, its pieces still sharp-edged, with fracture facets; two marbles show pale, flat swirls.">
+          <img src="explainer/wearing.jpg" width="720" height="720" loading="lazy" alt="The same red set halfway worn, edges softening and the surface starting to frost.">
+          <img src="explainer/worn.jpg" width="720" height="720" loading="lazy" alt="The red set fully worn: soft rounded pebbles and a smooth torus, deeply frosted.">
+        </div>
+        <p class="fig-cap" data-cap aria-live="polite"></p>
+        <p class="credit">Day 19, paused: a sweep, then one set from landing to worn.</p>
+      </div>
+      <div class="prose">
+        <h3>One set</h3>
+        <p>The old set leaves along the sweep direction, leading edge first, while the next one is generated out of sight. The new pieces land in their broken shape, then every vertex slides towards its worn place and the frost pits deepen with the wear.</p>
+      </div>
     </div>
   </section>
 
-  <!-- 2. Pieces -->
   <section>
     <div class="col prose">
-      <div class="eyebrow">The pieces · <b>glass.js</b></div>
-      <h2>Ten kinds, two shapes each</h2>
-      <p>A set is drawn from ten kinds of piece, picked by weight. Most of a beach is flat slabs and curved shards; the oddities are rare finds. The weights are sliders in the Pieces section of the panel, and R rerolls them: the five common kinds each get 0.3 to 10, leaning low so one or two dominate a set; the five oddities stay under 0.6, except that in about a third of sets one of them is "the find" at 2 to 6. That is how a set full of tori or of canes turns up.</p>
+      <div class="eyebrow">The pieces · <b>19/glass.js</b></div>
+      <h2>Two shapes for every piece</h2>
+      <p>A set is drawn from ten kinds of piece, by weight. Most of a beach is flat slabs and curved shards; the oddities are rare finds, together about one piece in twenty. The weights are sliders in the panel's Pieces section, and R rerolls them: the five common kinds each get 0.3 to 10, leaning low so one or two dominate a set, and the five oddities stay under 0.6, except that in a third of sets one of them is the find, at 2 to 6. That is how a set full of tori or of canes turns up.</p>
     </div>
-    <div class="table-wrap">
+    <div class="table-wrap col">
       <table>
-        <thead><tr><th>kind</th><th>what it was</th><th class="num">default weight</th><th>share</th></tr></thead>
+        <thead><tr><th>kind</th><th>what it was</th><th class="num">default weight</th><th class="num">share</th><th></th></tr></thead>
         <tbody id="kinds"></tbody>
       </table>
     </div>
     <div class="col prose">
-      <p>Every piece starts from an icosphere, cached per detail level, whose every vertex is mapped into its kind: a pebble squashed and lumpy, a bottle shard a slab of cylinder wall wrapping 75° to 130°, a bowl shard a doubly curved dish patch with an optional rolled lip, pressed glass with one of four flute styles (bottle base, panelled wall, hobnails, jar lip), a marble a sphere whose swirl veins wear faster or slower than the glass around them, a stopper lathed on its side with a faceted finial and collar, a bottle neck a collar of rounded-rectangle section around a wide hole, a torus a wobbly ring with a thread, a cane a rod with white spiral threads inside. Shards, pebbles and pressed glass also get chips scooped out of them. The detail and the count follow the quality tier: 32 subdivisions and 28 pieces when capturing, 20 and 24 on high, 14 and 18 on medium, 12 and 12 on low. Building a set takes tens of milliseconds a piece, so it is a generator stepped a few milliseconds per frame.</p>
-      <p>The key is that each piece is generated <em>twice</em>, from the same vertices. The <b>raw</b> pose is the glass as it broke: fracture faces, sharp rims, the full relief of whatever pattern it carries (flutes, threads, ribs). The <b>worn</b> pose is that shape after the sea, computed from the same vertex by the same formulas with softer settings: the fracture outline blended towards an organic one, the slab's profile raised to a gentler power (the edge rounds instead of breaking off), the relief shallower. Both are then run through Taubin smoothing (a shrink-free low-pass over the mesh, on cached adjacency), which wears off creases and steps the mesh is too coarse to resolve. Both live in the same geometry as attributes (<code>position</code> and <code>aRawPos</code>, their normals, plus the pattern's offset in each pose as <code>aPatternE</code> / <code>aPatternR</code>), so erosion is a blend in the vertex shader: no rebuild, no pop, any value between 0 and 1. The pattern blends on its own amount, "Pattern wear", so the flutes of pressed glass can outlast its rim, or go first.</p>
+      <p>Every piece is generated twice from the same vertices. A unit sphere (an icosphere of 4,412 vertices on high, finer for thin shells, rods, stoppers and marbles; a 56 × 110 torus for bottle necks and tori) is mapped vertex by vertex into its kind by closed formulas, once into the <b>broken</b> pose and once into the <b>worn</b> one. Nothing has to be matched up between the two: vertex i of one is vertex i of the other.</p>
+    </div>
+    <div class="pair">
+      <div class="media" data-swap>
+        <div class="seg seg-wide" role="group" aria-label="Kind">
+          <button type="button" aria-pressed="true" data-cap="A lumpy chunk of thick glass: its chipped faces and broken edges melt into one soft, round stone.">Pebble</button>
+          <button type="button" aria-pressed="false" data-cap="Flat window or jar glass: a slab with straight fracture sides and a sharp rim, worn to a rounded lozenge.">Shard</button>
+          <button type="button" aria-pressed="false" data-cap="A piece of curved bottle wall with its moulded ribs; the rim rounds off and the ribs wear almost flat.">Bottle</button>
+          <button type="button" aria-pressed="false" data-cap="A doubly curved patch of a dish, sharp cornered as it broke, worn to a soft curved pebble.">Bowl</button>
+          <button type="button" aria-pressed="false" data-cap="Tableware with a moulded pattern (here hobnails and flutes). Pattern wear decides whether the relief outlasts the rim.">Pressed</button>
+          <button type="button" aria-pressed="false" data-cap="A toy marble whose swirl veins wear at their own rate: whole, it is smooth; worn, the veins stand as ribs or sink as channels.">Marble</button>
+          <button type="button" aria-pressed="false" data-cap="A bottle stopper lathed on its side, faceted finial and collar; the facets wear away into a soft knob.">Stopper</button>
+          <button type="button" aria-pressed="false" data-cap="A latticino rod with white spiral threads inside: the broken ends round off, the threads stay inside.">Cane</button>
+          <button type="button" aria-pressed="false" data-cap="The collar of a bottle, a rounded-rectangle section with a screw thread around a wide hole; its corners and thread round off.">Neck</button>
+          <button type="button" aria-pressed="false" data-cap="A wobbly glass ring with a faint twisted thread in its surface, rounded into an even, softer ring.">Torus</button>
+        </div>
+        <div class="twin">
+          <div class="stack">
+            <img class="on" src="explainer/pieces/pebble-broken.jpg" width="720" height="720" loading="lazy" alt="Broken: a squashed, lumpy green chunk with chipped faces.">
+            <img src="explainer/pieces/shard-broken.jpg" width="720" height="720" loading="lazy" alt="Broken: a flat teal slab with sharp fracture faces.">
+            <img src="explainer/pieces/bottle-broken.jpg" width="720" height="720" loading="lazy" alt="Broken: a curved peach bottle shard with moulded ribs and a jagged edge.">
+            <img src="explainer/pieces/bowl-broken.jpg" width="720" height="720" loading="lazy" alt="Broken: a curved lilac dish fragment with sharp corners.">
+            <img src="explainer/pieces/fluted-broken.jpg" width="720" height="720" loading="lazy" alt="Broken: an amber pressed-glass fragment with hobnails and flutes and sharp edges.">
+            <img src="explainer/pieces/marble-broken.jpg" width="720" height="720" loading="lazy" alt="Broken: a smooth blue marble with a pale swirl.">
+            <img src="explainer/pieces/stopper-broken.jpg" width="720" height="720" loading="lazy" alt="Broken: a pink bottle stopper with a faceted head, collar and tapered plug.">
+            <img src="explainer/pieces/rod-broken.jpg" width="720" height="720" loading="lazy" alt="Broken: a clear cane fragment with white spiral threads and broken ends.">
+            <img src="explainer/pieces/ring-broken.jpg" width="720" height="720" loading="lazy" alt="Broken: a pale aqua bottle-neck collar with squared edges and screw-thread ridges round its base.">
+            <img src="explainer/pieces/torus-broken.jpg" width="720" height="720" loading="lazy" alt="Broken: a wobbly, uneven red glass ring.">
+          </div>
+          <div class="stack">
+            <img class="on" src="explainer/pieces/pebble-worn.jpg" width="720" height="720" loading="lazy" alt="Worn: the same green chunk rounded smooth.">
+            <img src="explainer/pieces/shard-worn.jpg" width="720" height="720" loading="lazy" alt="Worn: the same teal slab worn into a soft rounded lozenge.">
+            <img src="explainer/pieces/bottle-worn.jpg" width="720" height="720" loading="lazy" alt="Worn: the same shard as a soft rounded pebble, its ribs worn away.">
+            <img src="explainer/pieces/bowl-worn.jpg" width="720" height="720" loading="lazy" alt="Worn: the same lilac fragment worn into a soft curved pebble.">
+            <img src="explainer/pieces/fluted-worn.jpg" width="720" height="720" loading="lazy" alt="Worn: the same amber fragment rounded off, its hobnail gone and only faint flutes left.">
+            <img src="explainer/pieces/marble-worn.jpg" width="720" height="720" loading="lazy" alt="Worn: the same marble with its swirl veins worn into raised bands.">
+            <img src="explainer/pieces/stopper-worn.jpg" width="720" height="720" loading="lazy" alt="Worn: the same stopper with its facets worn into a smooth knob.">
+            <img src="explainer/pieces/rod-worn.jpg" width="720" height="720" loading="lazy" alt="Worn: the same cane with rounded ends, its white threads still inside.">
+            <img src="explainer/pieces/ring-worn.jpg" width="720" height="720" loading="lazy" alt="Worn: the same collar with rounded edges and softened ridges.">
+            <img src="explainer/pieces/torus-worn.jpg" width="720" height="720" loading="lazy" alt="Worn: the same red ring worn into an even, smooth torus.">
+          </div>
+        </div>
+        <p class="fig-cap" data-cap aria-live="polite"></p>
+        <p class="credit">Day 19, one piece of each kind alone, broken (left) and worn (right).</p>
+      </div>
+      <div class="prose">
+        <h3>Broken, then worn</h3>
+        <p>Each kind on its own at erosion 0, as it lands from the backwash, and at erosion 1. A set erodes to its own target, 0.85 by default and anywhere from 0.45 to 1 when R rolls it, so most sets stop a little short of the right-hand shapes.</p>
+      </div>
     </div>
     <div class="col prose">
-      <p>Here is every kind on its own, in both poses: erosion 0 on the left, as it lands from the backwash, and erosion 1 on the right, after its 9 seconds in the surf. The frost thickens with the wear too: a fresh fracture carries 45% of the frost a fully worn face does, so the broken pieces read glassier and the worn ones milkier.</p>
+      <p>Pebbles, shards and pressed glass are slabs: an outline seen from above, with a height profile across it. The broken pose of a shard has a fracture outline: an irregular polygon of 4 to 6 corners joined by straight sides; a pebble or pressed piece goes 55% of the way to it from its organic outline. The broken profile is the sphere's height raised to a low power (0.24 for a shard, 0.42 for a pebble), which keeps the faces flat out to a steep, sharp rim. The worn pose uses a lobed organic outline and a higher power (0.44 for a shard, 0.72 for a pebble), which rounds the rim like a pillow. Patterns (a bottle's ribs and mould seam, pressed glass's flutes and hobnails, a stopper's facets, a collar's screw thread) are added along each pose's own normal, two to three times as deep when broken as when worn (1.25 and 0.58 times on a slab). Pebbles, shards and pressed glass also get conchoidal chips, two scoops with the faint ripple rings a real fracture leaves.</p>
+      <p>Only the worn pose is then smoothed, with Taubin's filter: a step towards the neighbours' average (λ 0.55) and a step back (μ −0.58), repeated 1 to 7 times by kind. Plain smoothing shrinks a shape; the alternating step keeps its size and damps only the creases and steps too fine for the mesh. The broken pose is never smoothed, which is how it keeps its corners.</p>
     </div>
-    <div class="pieces">
-      <figure class="piece"><div class="pair">
-        <div><img src="explainer/pieces/pebble-broken.jpg" width="720" height="720" alt="Broken: a squashed, lumpy green chunk with chipped faces." loading="lazy"><span>broken</span></div>
-        <div><img src="explainer/pieces/pebble-worn.jpg" width="720" height="720" alt="Worn: the same green chunk rounded smooth." loading="lazy"><span>worn</span></div>
-      </div><figcaption><b>Pebble</b><span>A lumpy chunk of thick glass: its chipped faces and broken edges melt into one soft, round stone.</span></figcaption></figure>
-      <figure class="piece"><div class="pair">
-        <div><img src="explainer/pieces/shard-broken.jpg" width="720" height="720" alt="Broken: a flat teal slab with sharp fracture faces and stepped edges." loading="lazy"><span>broken</span></div>
-        <div><img src="explainer/pieces/shard-worn.jpg" width="720" height="720" alt="Worn: the same teal slab worn into a soft rounded lozenge." loading="lazy"><span>worn</span></div>
-      </div><figcaption><b>Shard</b><span>Flat window or jar glass: a slab with straight fracture faces and stepped edges, worn to a rounded lozenge.</span></figcaption></figure>
-      <figure class="piece"><div class="pair">
-        <div><img src="explainer/pieces/bottle-broken.jpg" width="720" height="720" alt="Broken: a curved brown bottle shard with ribs and a jagged edge." loading="lazy"><span>broken</span></div>
-        <div><img src="explainer/pieces/bottle-worn.jpg" width="720" height="720" alt="Worn: the same brown shard with a rounded rim and softened ribs." loading="lazy"><span>worn</span></div>
-      </div><figcaption><b>Bottle shard</b><span>A piece of curved bottle wall with its moulded ribs; the rim rounds off and the ribs flatten to soft bands.</span></figcaption></figure>
-      <figure class="piece"><div class="pair">
-        <div><img src="explainer/pieces/bowl-broken.jpg" width="720" height="720" alt="Broken: a curved lilac dish fragment with sharp corners." loading="lazy"><span>broken</span></div>
-        <div><img src="explainer/pieces/bowl-worn.jpg" width="720" height="720" alt="Worn: the same lilac fragment worn into a soft curved pebble." loading="lazy"><span>worn</span></div>
-      </div><figcaption><b>Bowl shard</b><span>A doubly curved patch of a dish, sharp cornered as it broke, worn to a soft curved pebble.</span></figcaption></figure>
-      <figure class="piece"><div class="pair">
-        <div><img src="explainer/pieces/fluted-broken.jpg" width="720" height="720" alt="Broken: an amber pressed-glass fragment with hobnails and flutes and sharp edges." loading="lazy"><span>broken</span></div>
-        <div><img src="explainer/pieces/fluted-worn.jpg" width="720" height="720" alt="Worn: the same amber fragment with rounded edges, its hobnails and flutes still showing." loading="lazy"><span>worn</span></div>
-      </div><figcaption><b>Pressed glass</b><span>Tableware with a moulded pattern (here hobnails and flutes). Pattern wear decides whether the relief outlasts the rim.</span></figcaption></figure>
-      <figure class="piece"><div class="pair">
-        <div><img src="explainer/pieces/marble-broken.jpg" width="720" height="720" alt="Broken: a smooth blue marble with a pale swirl." loading="lazy"><span>broken</span></div>
-        <div><img src="explainer/pieces/marble-worn.jpg" width="720" height="720" alt="Worn: the same marble with its swirl veins worn into raised bands." loading="lazy"><span>worn</span></div>
-      </div><figcaption><b>Marble</b><span>A toy marble whose swirl veins wear at their own rate: whole, it is smooth; worn, the veins stand as ribs or sink as channels.</span></figcaption></figure>
-      <figure class="piece"><div class="pair">
-        <div><img src="explainer/pieces/stopper-broken.jpg" width="720" height="720" alt="Broken: a pink bottle stopper with a faceted head, collar and tapered plug." loading="lazy"><span>broken</span></div>
-        <div><img src="explainer/pieces/stopper-worn.jpg" width="720" height="720" alt="Worn: the same stopper with its facets worn into a smooth knob." loading="lazy"><span>worn</span></div>
-      </div><figcaption><b>Stopper</b><span>A bottle stopper lathed on its side, faceted finial and collar; the facets wear away into a soft knob.</span></figcaption></figure>
-      <figure class="piece"><div class="pair">
-        <div><img src="explainer/pieces/ring-broken.jpg" width="720" height="720" alt="Broken: a pale aqua bottle-neck collar with squared edges." loading="lazy"><span>broken</span></div>
-        <div><img src="explainer/pieces/ring-worn.jpg" width="720" height="720" alt="Worn: the same collar with its edges rounded." loading="lazy"><span>worn</span></div>
-      </div><figcaption><b>Bottle neck</b><span>The collar of a bottle, a rounded-rectangle section around a wide hole; its squarer corners round off.</span></figcaption></figure>
-      <figure class="piece"><div class="pair">
-        <div><img src="explainer/pieces/torus-broken.jpg" width="720" height="720" alt="Broken: a wobbly red glass ring with a raised thread." loading="lazy"><span>broken</span></div>
-        <div><img src="explainer/pieces/torus-worn.jpg" width="720" height="720" alt="Worn: the same red ring worn into an even, smooth torus." loading="lazy"><span>worn</span></div>
-      </div><figcaption><b>Torus</b><span>A wobbly glass ring with a thread around it, rounded into an even, softer ring.</span></figcaption></figure>
-      <figure class="piece"><div class="pair">
-        <div><img src="explainer/pieces/rod-broken.jpg" width="720" height="720" alt="Broken: a clear cane fragment with white spiral threads and broken ends." loading="lazy"><span>broken</span></div>
-        <div><img src="explainer/pieces/rod-worn.jpg" width="720" height="720" alt="Worn: the same cane with rounded ends, its white threads still inside." loading="lazy"><span>worn</span></div>
-      </div><figcaption><b>Cane</b><span>A latticino rod with white spiral threads inside: the broken ends round off, the threads stay inside.</span></figcaption></figure>
-    </div>
+    <div class="formula"><span class="nw">base = mix(brokenBase, wornBase, erosion)</span> &nbsp; <span class="nw">p = base + mix(brokenPattern, wornPattern, patternErosion)</span><span class="c">patternErosion = pow(erosion, 2^(4 · (0.5 − pattern wear))): wear 0.5 erodes the pattern with the shape, 1 wears it first, 0 keeps it on a worn body</span></div>
     <div class="fig">
-      <div class="fig-head"><h3>Broken to worn</h3>
+      <div class="fig-head"><h3>A slab, broken and worn</h3>
         <div class="controls">
-          <label>erosion <input id="eE" type="range" min="0" max="1" step="0.01" value="0.35"><output id="eEo"></output></label>
-          <label>pattern wear <input id="eP" type="range" min="0" max="1" step="0.01" value="0.2"><output id="ePo"></output></label>
-          <button class="ghost" id="eNew">new shard</button>
+          <div class="seg" role="group" aria-label="Kind" id="eK"><button type="button" aria-pressed="true" data-v="shard">Shard</button><button type="button" aria-pressed="false" data-v="pebble">Pebble</button><button type="button" aria-pressed="false" data-v="fluted">Pressed</button></div>
+          <label>erosion <input id="eE" type="range" min="0" max="1" step="0.01" value="0.5"><output id="eEo"></output></label>
+          <label>pattern wear <input id="eP" type="range" min="0" max="1" step="0.01" value="0.7"><output id="ePo"></output></label>
+          <div class="seg" role="group" aria-label="Smoothing" id="eS"><button type="button" aria-pressed="true" data-v="taubin">Taubin</button><button type="button" aria-pressed="false" data-v="plain">Plain</button><button type="button" aria-pressed="false" data-v="none">None</button></div>
+          <button type="button" class="ghost" id="eNew">New piece</button>
         </div>
       </div>
-      <canvas id="erodeFig" aria-label="A shard outline blended between a jagged broken shape and a smooth worn one, with ribs that wear separately."></canvas>
-      <p class="fig-cap">A cross-section of one shard. The dashed line is the raw pose, the outline is what is drawn: every vertex sits at <code>mix(raw, worn, erosion)</code>, and the ribs on top add their own offset scaled by <code>1 − pattern wear</code>. Both poses come from the same vertex, so nothing has to be matched up between the two.</p>
+      <canvas id="erodeFig" aria-label="Left, a slab's outline from above moving between a fracture polygon and a lobed organic outline along spokes; right, its cross-section blending from a flat, sharp-rimmed profile with pattern relief to a pillowy one."></canvas>
+      <div class="readout"><span>pattern erosion <b id="ePe"></b></span><span>smoothing passes <b id="eN"></b></span></div>
+      <p class="fig-cap">The day's outline and profile formulas for one slab. From above, each vertex slides along its own ray from the broken outline (dashed: the fracture polygon for a shard, 55% of the way to it for the others) to the organic outline. Across, the profile morphs and the pattern (a shard's mould seam, pressed glass's flutes) wears on its own curve. Plain smoothing shrinks the worn pose; Taubin keeps its size. The chips and the per-vertex noise are left out.</p>
+    </div>
+    <div class="col prose">
+      <p>All of it lives in one geometry as attributes: both poses with and without their pattern, four sets of normals, and per vertex a nominal thickness and a wear value (the rim and raised relief exposed, hollows and chips sheltered). Erosion is a blend in the vertex shader, so any value between 0 and 1 costs nothing, and the normal is composed rather than recomputed: the base normal at the shape's erosion plus the pattern's tilt at the pattern's. Wear deepens the frost pits: on a fresh fracture they are 45% as deep as on a fully worn face. How blurred and milky a piece looks comes from its Frosting and Wetness and the per-vertex wear, not from erosion. A new set is built by a generator that yields every 1,500 vertices, a few milliseconds of each frame, so a change never stalls the page.</p>
     </div>
   </section>
 
-  <!-- 3. Glass -->
   <section>
     <div class="col prose">
-      <div class="eyebrow">The glass · <b>render.js</b></div>
+      <div class="eyebrow">The glass · <b>19/render.js</b></div>
       <h2>Frosted glass in layers</h2>
-      <p>Frosted glass is mostly about what is behind it: a blurred, tinted, slightly bent view of the world, blurrier the deeper the frost and the thicker the glass. The shared pipeline renders the sunrise backdrop; then a day-specific composite pass, plugged into the pipeline's <code>composite</code> hook, draws all the glass over it in screen space.</p>
-      <p>Glass in front of glass has to see the glass behind it, already drawn. So the pieces are sorted back to front and grouped greedily into <b>layers</b>: walking from the farthest, a piece joins the current layer unless its projected bounding circle overlaps one already in it, in which case a new layer starts. Pieces in one layer never cover each other, so a layer can be drawn in one go against everything drawn before it. A set of 24 pieces makes about ten layers.</p>
+      <p>Frosted glass is mostly about what is behind it: a blurred, tinted, slightly bent view of the world, blurrier the deeper the frost and the thicker the glass. The shared pipeline draws only a plain background (its shadows and AO are off). The day's own composite pass, plugged into the pipeline's <code>composite</code> hook before bloom and tonemapping, draws the blurred panorama itself from the environment map (or keeps the pipeline's plain colour for the other backdrops), then all the glass over it in screen space.</p>
+      <p>Glass in front of glass has to see the glass behind it already drawn. So the pieces are sorted back to front and grouped greedily into <b>layers</b>: walking from the farthest, a piece joins the current layer unless its projected circle overlaps one already in it, and then a new layer starts. Layers are runs in depth order, never a reshuffle, so the compositing stays back to front. Pieces in one layer never cover each other, so a whole layer refracts the same image of everything behind it. A settled set of 24 pieces makes 9 to 15 layers, 11 typically.</p>
     </div>
     <div class="fig">
       <div class="fig-head"><h3>Greedy layers</h3>
-        <div class="controls"><label>pieces <input id="lN" type="range" min="6" max="36" step="1" value="24"><output id="lNo"></output></label><button class="ghost" id="lNew">shuffle</button></div>
+        <div class="controls"><label>pieces <input id="lN" type="range" min="8" max="36" step="1" value="24"><output id="lNo"></output></label><label>drawing layer <input id="lK" type="range" min="1" max="12" step="1" value="3"><output id="lKo"></output></label><button type="button" class="ghost" id="lNew">Shuffle</button></div>
       </div>
-      <canvas id="layerFig" aria-label="Overlapping circles coloured by the layer they fall in, numbered back to front."></canvas>
+      <canvas id="layerFig" aria-label="Projected circles of a set of pieces coloured by layer and numbered back to front; the layer being drawn is outlined, earlier ones filled, and a dashed rectangle marks the previous layer's screen bounds."></canvas>
       <div class="readout" id="lRead"></div>
-      <p class="fig-cap">Circles are pieces' projected bounds, the number is the order from the back. Each colour is one layer: no two circles of a colour overlap. The more crowded the view, the more layers, and every layer costs a blur pyramid and a copy.</p>
+      <p class="fig-cap">Circles are the pieces' projected bounds, numbered from the back, one hue per layer. Step through the layers: the outlined ones are being drawn, the filled ones are already in the image. The dashed rectangle is the previous layer's screen bounds, the only part of the image that changed since the last pyramid, so only it is rebuilt and copied. Flat circles in a sketch overlap less than a real set's projected bounds, so it makes fewer layers than the day does.</p>
     </div>
     <div class="col prose">
       <p>For each layer, four passes run:</p>
-    </div>
-    <div class="facts">
-      <div class="fact"><b>1 · Blur pyramid</b><span>Everything drawn so far, blurred into 6 levels (full, ½, ¼, ⅛, 1/16, 1/32 resolution), each a separable 9-tap Gaussian (5 bilinear fetches a direction) of the one above. The glass reads it with bicubic upsampling at a level set by frost and thickness.</span></div>
-      <div class="fact"><b>2 · Thickness</b><span>The layer's pieces drawn additively into a half-float target: back faces add their view depth, front faces subtract it, so each pixel holds the total length of glass along its ray, with no seams between pieces.</span></div>
-      <div class="fact"><b>3 · Copy</b><span>The image so far is copied into the other of two ping-pong targets. Both share one depth texture, so earlier layers' depth carries over: a piece partly behind another stays hidden there even if their centres swap order.</span></div>
-      <div class="fact"><b>4 · Shading</b><span>Each piece's outer surface is shaded against the pyramid and its thickness: refraction offset, absorption, frost, swirls and threads, reflection of the environment, a key light from the sun.</span></div>
+      <ul>
+        <li><b>Blur pyramid.</b> The image so far, blurred into six levels (full, 1/2, 1/4, 1/8, 1/16 and 1/32 resolution). Each level downsamples and blurs in one go: a separable 9-tap Gaussian taken in five bilinear fetches per direction, two texels apart in the level above.</li>
+        <li><b>Thickness.</b> The layer's pieces drawn additively into a half-float target with no depth test: back faces add their distance from the camera, front faces subtract it. The sum is the exact length of glass along each pixel's ray, through every crossing.</li>
+        <li><b>Copy.</b> The pyramid's full-resolution level is the image itself, and a texture can't be drawn into while it is being read, so the image is copied into the other of two ping-pong targets and the layer is shaded there. The two share one depth buffer, so a piece partly behind an earlier one stays hidden even if their centres swap order.</li>
+        <li><b>Shading.</b> Each piece's surface is shaded against the pyramid and the thickness, writing depth.</li>
+      </ul>
     </div>
     <div class="fig">
-      <div class="fig-head"><h3>What the frost sees</h3>
-        <div class="controls"><label>frost <input id="fF" type="range" min="0" max="1" step="0.01" value="0.7"><output id="fFo"></output></label><label>thickness <input id="fT" type="range" min="0" max="1" step="0.01" value="0.5"><output id="fTo"></output></label></div>
+      <div class="fig-head"><h3>Glass along each ray</h3>
+        <div class="controls"><label>shard turned <input id="tA" type="range" min="0" max="90" step="1" value="20"><output id="tAo"></output></label></div>
       </div>
-      <canvas id="frostFig" aria-label="The six blur pyramid levels of a scene, and a glass disc showing the blend of levels picked by frost and thickness."></canvas>
-      <p class="fig-cap">The pyramid's six levels of the same view (top), and a disc of glass reading it (bottom). Frost and thickness choose a fractional level, so a thin, clear edge shows a sharp, tinted backdrop and a thick, frosted middle shows only colour.</p>
+      <canvas id="thickFig" aria-label="A camera's fan of rays through a slab shard and a ring seen from its edge, with a bar chart of how much glass each ray crosses; rays that run along the glass are highlighted as glowing."></canvas>
+      <div class="readout" id="tRead"></div>
+      <p class="fig-cap">Each ray's crossings, summed with their signs, give its length in glass: the thickness pass in two dimensions. Amber rays run along the glass (a shard edge-on, the ends of a ring) and glow. The bars run one per ray, the top of the fan on the left: the shard's first, then the ring's.</p>
+    </div>
+    <div class="formula"><span class="nw">level = diffusion × (0.45 + 0.55 frost) × (1 − 0.55 wetness) × (2.6 + 2.2 thickness + 1.4 edge), 0.25–5</span> &nbsp; <span class="nw">radius = frost × (1 − 0.55 wetness) × (0.012 + 0.026 edge + 0.016 thickness)</span><span class="c">edge rises towards grazing angles, so edges blur more, not less; the radius is a fraction of the screen</span></div>
+    <div class="fig">
+      <div class="fig-head"><h3>What the frost sees</h3>
+        <div class="controls">
+          <div class="seg" role="group" aria-label="Glass colour" id="fC"><button type="button" aria-pressed="true" data-v="seafoam">Seafoam</button><button type="button" aria-pressed="false" data-v="green">Green</button><button type="button" aria-pressed="false" data-v="amber">Amber</button><button type="button" aria-pressed="false" data-v="cobalt">Cobalt</button></div>
+          <label>diffusion <input id="fD" type="range" min="0.3" max="1" step="0.01" value="0.78"><output id="fDo"></output></label>
+          <label>frost <input id="fF" type="range" min="0" max="1" step="0.01" value="0.72"><output id="fFo"></output></label>
+          <label>wetness <input id="fW" type="range" min="0" max="1" step="0.01" value="0.15"><output id="fWo"></output></label>
+          <label>thickness <input id="fT" type="range" min="0.05" max="1.5" step="0.01" value="0.4"><output id="fTo"></output></label>
+        </div>
+      </div>
+      <canvas id="frostFig" aria-label="Six blur levels of a beach scene with a railing, and a domed glass piece over the scene showing it blurred, spread, shifted and tinted as the shader would."></canvas>
+      <div class="readout" id="fRead"></div>
+      <p class="fig-cap">The pyramid's six levels of a stand-in backdrop (top), and a domed piece over a 540-pixel-tall patch of a 1080p screen (bottom), shaded ring by ring as the shader would. Two things soften what is behind: the pyramid level, and four taps spread around the refracted point (what clears when frost goes to 0). Refraction also shifts the view, more where the glass is thicker. The tint is the light left after passing through the local thickness of glass.</p>
     </div>
     <div class="col prose">
       <h3>Inside the shading</h3>
-      <p>The surface normal is broken up by frost pits: one Voronoi cell lookup per pixel, a shallow crater per cell, the "percussion" marks sand leaves. Light through the glass is absorbed by Beer–Lambert with the thickness (density 4.2 by default), with the red, green and blue channels refracted by slightly different amounts for a trace of dispersion. Forward-scattered light inside lifts the glass where it faces the sun, and where the view runs along the glass (edge-on pieces, the far side of a ring) the transmitted light becomes a saturated glow, as light piped inside the glass would be, instead of going dark. Marbles get swirls of whiter glass in the body; canes get latticino, white spiral threads inside the rod at the rod's own radius.</p>
-      <p>Each glass slider in the panel (frosting, wetness, diffusion and the rest) is a <em>range</em>, and every piece rolls its own place in each one, so a set has some cloudier and some clearer pieces, as a real handful does. A piece's look also carries its own erosion and pattern wear, which is how one set can arrive broken while the last one is still leaving worn.</p>
-    </div>
-    <div class="col prose">
-      <h3>Tori, traced</h3>
-      <p>Screen-space refraction only knows the surface the glass is drawn on, which is fine for a slab and wrong for a ring: through a torus you should see its own far side, bent, and the world through the hole. So rings and tori are ray traced inside. Each piece's geometry carries a fitted ideal torus (major radius, tube radii, a superellipse exponent for the squarer collars of bottle necks, a wobble and a thread), in both its raw and worn shape, blended by erosion like the mesh. The shader refracts the view ray into it at the fitted surface's smooth normal (the frost pits would make the path flicker), marches it through the tube to the far wall, and there follows both the transmitted ray and the Fresnel-reflected one, so the image stays continuous across the critical angle. The transmitted ray may go through the hole, into the other side of the ring and out again. Whatever the final ray looks at is read from the pyramid.</p>
-      <p>Frosted pieces average two rays over a cone (when frost is above 0.15). Frost then blends the traced view back towards the ordinary diffuse look, by up to 85%: a frosted torus shows only a hint of the lensing inside, a wet one stays glassy. The tracer is its own shader variant (<code>TRACE</code>); compiled into the shared glass shader it would slow every piece down. It compiles in the background after load (rings use plain glass until it is ready), and its loop bounds come from uniforms rather than constants, which stops Direct3D from unrolling them and keeps the compile short.</p>
+      <p>The surface is pitted, the "percussion" marks sand leaves: one shallow crater in each cell of a jittered grid (70 cells a unit), kept inside its cell so a pixel checks only its own, plus fine value-noise grain, differenced into a normal. Wetness flattens the pits and thins the blur. Refraction is a screen-space offset: the refracted ray's deviation, projected on screen and scaled by the thickness, shifts where the pyramid is read. Red, green and blue each refract by their own index (0.14 × dispersion either side, far more than real glass, and reversed: red bends most, where real glass bends blue most), and each is read at four rotated taps around that point.</p>
+      <p>Light through the glass falls off exponentially with the distance it travels (Beer–Lambert), the piece's colour read as what one unit of glass lets through: an absorption σ = −ln(colour) × 4.2 per unit, at least 0.32 so even white glass absorbs. Where the summed length runs 1.6 to 4 times the piece's nominal thickness, the view runs along the glass, and the shader lifts it from dark towards a saturated glow, as light piped inside would be. Inside, eight steps along the refracted ray gather what the body holds: sparse bubbles, a marble's twisted ribbons (one set white, one a dark shade of its glass), a cane's six white helical threads at half its radius. The sun scatters forward through the glass (a Henyey–Greenstein lobe, g 0.45), so a piece lights up most when the sun is behind it, which is where the camera starts. Environment radiance is clamped to 64 wherever the glass reads it, since a panorama's sun exceeds what half floats hold and would blur its infinities across the whole pyramid.</p>
+      <p>Every other piece is a sphere to the shading: it casts a soft shadow in its own colour, darkens nearby glass and bounces some of its colour onto it, the only light shared between pieces.</p>
+      <p>Each glass slider in the panel (frosting, wetness, diffusion, IOR, refraction, dispersion, translucency) is a range, and every piece rolls its own place in each, so a set has cloudier and clearer pieces, as a real handful does.</p>
     </div>
     <div class="col prose">
       <h3>Only what changed</h3>
-      <p>Two things keep the composite light. After the first layer, only the area under the previous layer has changed, so the pyramid, the copy and the thickness clear are scissored to that rectangle (its screen bounds from the projected corners of a camera-aligned box around each piece's bounding sphere); each pyramid level grows the rectangle by 10 texels to cover its blur's reach, and the targets keep the rest from the last build. And while nothing the composite reads changes (paused, view still), it reuses its last image: the camera, every piece's matrix, look and colour, the settings and every shared uniform are flattened into a key each frame, and an unchanged key skips the whole composite.</p>
+      <p>After the first layer, only the area under the previous layer has changed, so the pyramid rebuild and the copy are scissored to that rectangle (the screen bounds of a box around each of its pieces), grown by 10 texels at each pyramid level to cover the blur. The thickness pass is scissored to the current layer's own rectangle. When the backdrop is the panorama and nothing the composite reads has changed (paused, view still), it reuses its last image: the camera, every piece's pose, look and colour, and every shared setting are flattened into a key each frame, and an unchanged key skips the whole composite. A plain-colour backdrop comes from the pipeline's own frame, which the key can't see, so it always redraws.</p>
+    </div>
+    <div class="col">
+      <div class="media" data-swap>
+        <div class="seg seg-wide" role="group" aria-label="Layers">
+          <button type="button" aria-pressed="true" data-cap="A settled set of 24 pieces at the day&#x27;s own framing.">Glass</button>
+          <button type="button" aria-pressed="false" data-cap="The same frame with each piece tinted by its layer, red at the back through yellow, green, cyan and blue to violet at the front; the warm back layers are mostly hidden. 15 layers here, the top of the usual 9 to 15.">By layer</button>
+        </div>
+        <div class="stack">
+          <img class="on" src="explainer/layers-normal.jpg" width="900" height="900" loading="lazy" alt="A loose cluster of aqua, teal and white frosted shards against an overcast grey sky.">
+          <img src="explainer/layers-tint.jpg" width="900" height="900" loading="lazy" alt="The same cluster with each piece tinted by layer: blue and violet pieces in front, cyan and green behind, orange and yellow only peeking out at the back.">
+        </div>
+        <p class="fig-cap" data-cap aria-live="polite"></p>
+        <p class="credit">Day 19, paused; the tint replaces each piece's colour in a copy of the page.</p>
+      </div>
     </div>
   </section>
 
-  <!-- 4. Collisions -->
   <section>
     <div class="col prose">
-      <div class="eyebrow">Touching · <b>collide.js, physics.js</b></div>
+      <div class="eyebrow">Rings · <b>19/render.js</b> · <b>19/glass.js</b></div>
+      <h2>Rings, traced inside</h2>
+      <p>Screen-space refraction knows only the surface the glass is drawn on, which is fine for a slab and wrong for a ring: through a torus you should see its own far side, bent, and the world through the hole. The pyramid can't show that far side, since a piece is never in the pyramid it reads. So the two ring kinds, bottle necks and tori, are ray traced inside.</p>
+      <p>No fitting is needed: the generator stores an ideal torus for each ring, for both poses (the collar's exact shape; for a torus, a close stand-in, since its broken mesh wobbles three times round), and the CPU blends them by erosion like the mesh. Its section is a superellipse, |x/a|<sup>n</sup> + |y/b|<sup>n</sup> = 1: round (n 2) for a worn torus, squarer for a broken one (2.6), and exactly the collar's own section, 2.5 worn and 5 broken, since the collar is built from signed powers of a circle. The distance function is the superellipse's, scaled by its smaller semi-axis and by 0.85 so a step never overshoots the wobble and the thread.</p>
+      <p>The camera ray is sphere-traced to that surface (stepped forward by the distance function, since nothing can be nearer than that), from a fifth of the ring's major radius in front of the mesh point, and refracted at its smooth normal, not the frost-pitted one: the path is too sensitive for pixel-scale pits. Inside, it is sphere-traced to the first inner wall (48 steps at most, never shorter than 0.004) and pinned down by halving the last step six times.</p>
+      <p>There it splits once into the transmitted ray and the Fresnel-reflected one (exact unpolarised Fresnel; all of it reflected past the critical angle, 41° at an IOR of 1.52). Each then crosses up to five more walls without branching: out, across the hole, into the far arm and out again, or round the tube by total internal reflection. The two branches add up to an image that stays continuous across the critical angle, where following either alone would leave a hard edge.</p>
+    </div>
+    <div class="fig">
+      <div class="fig-head"><h3>Through the ring</h3>
+        <div class="controls">
+          <div class="seg" role="group" aria-label="Ring" id="rK"><button type="button" aria-pressed="true" data-v="cw">Collar, worn</button><button type="button" aria-pressed="false" data-v="cb">Collar, broken</button><button type="button" aria-pressed="false" data-v="tw">Torus, worn</button><button type="button" aria-pressed="false" data-v="tb">Torus, broken</button></div>
+          <label>height <input id="rH" type="range" min="-0.78" max="0.78" step="0.01" value="0.7"><output id="rHo"></output></label>
+          <label>tilt <input id="rT" type="range" min="-25" max="25" step="1" value="0"><output id="rTo"></output></label>
+          <label>IOR <input id="rI" type="range" min="1.33" max="1.8" step="0.01" value="1.52"><output id="rIo"></output></label>
+        </div>
+      </div>
+      <canvas id="traceFig" aria-label="A slice through a glass ring's axis showing its two arms as rounded squares or ellipses; a ray from the left enters one arm, splits at the inner wall into a transmitted and a reflected path, and continues across the hole and through the far arm."></canvas>
+      <div class="readout" id="rRead"></div>
+      <p class="fig-cap">The tracer on a slice through the ring's axis, which is exact for a perfectly round ring, without its wobble or thread. Red is the transmitted branch and blue the reflected one, drawn by weight; the faint circles are the inside march's sphere-trace steps. On the worn collar, raise the height past 0.7: the reflected branch (blue) grows fast, and from about 0.72 the inner wall reflects everything. A round torus meets its inner wall too squarely to get there.</p>
+    </div>
+    <div class="col">
+      <div class="media" data-swap>
+        <div class="seg seg-wide" role="group" aria-label="Rings">
+          <button type="button" aria-pressed="true" data-cap="The brown torus traced at its own frost (0.64): streaks of its far arm and the hole show through the frost, and the tube reads glossier.">Frosted, traced</button>
+          <button type="button" aria-pressed="false" data-cap="The same frame with the tracer off: plain screen-space glass reads only the surface, and the brown torus becomes a grainy blur, darker only towards its hole.">Frosted, plain</button>
+          <button type="button" aria-pressed="false" data-cap="Every piece&#x27;s frosting set to 0.3 to 0.4: the far arm&#x27;s banding shows through the tube, softer than in clear glass.">Less frost, traced</button>
+          <button type="button" aria-pressed="false" data-cap="The same frosting without the tracer.">Less frost, plain</button>
+          <button type="button" aria-pressed="false" data-cap="Frosting near 0 and the glass wet: the torus lenses its far arm and the hole through the near arm, and the green necks show refracted copies of their far side.">Clear, traced</button>
+          <button type="button" aria-pressed="false" data-cap="Clear glass without the tracer: only a tinted, blurred view of the backdrop and a smooth gradient, no far arm.">Clear, plain</button>
+        </div>
+        <div class="stack">
+          <img class="on" src="explainer/torus-traced.jpg" width="900" height="900" loading="lazy" alt="Frosted brown and green glass rings; the brown torus is glossy, with dark streaks from its far side across the tube.">
+          <img src="explainer/torus-plain.jpg" width="900" height="900" loading="lazy" alt="The same rings, the brown torus a grainy, evenly frosted donut, darker only towards its hole.">
+          <img src="explainer/torus-mid-traced.jpg" width="900" height="900" loading="lazy" alt="The brown torus less frosted, with soft bands following its tube.">
+          <img src="explainer/torus-mid-plain.jpg" width="900" height="900" loading="lazy" alt="The less frosted brown torus without inner detail.">
+          <img src="explainer/torus-clear.jpg" width="900" height="900" loading="lazy" alt="A clear brown torus with dark and orange bands following its tube, the far arm visible through the near one; green bottle necks with sharp inner reflections.">
+          <img src="explainer/torus-clear-plain.jpg" width="900" height="900" loading="lazy" alt="The clear brown torus as a smooth tinted shell.">
+        </div>
+        <p class="fig-cap" data-cap aria-live="polite"></p>
+        <p class="credit">Day 19, a set weighted to rings and tori, paused; one frame with the tracer on and off at three frost levels. Only the glass settings change.</p>
+      </div>
+    </div>
+    <div class="col prose">
+      <p>The last ray is followed 0.4 to 1.6 units on, further with more refraction, and the pyramid is read where that point lands on screen, at the surface's blur level plus 1.2 × frost levels for each refractive crossing; off screen, the environment is read instead. Frost is modelled three ways at once: two rays jittered within a cone (when the effective frost passes 0.15, which at the default ranges is always), the extra blur per crossing, and a final blend back towards the plain screen-space look by up to 85%. A frosted torus shows a hint of the lensing inside; a wet one stays glassy. The tracer is its own shader variant, compiled in the background after load (rings use plain glass until it is ready); compiled into the shared glass shader it would slow every piece. Its loop counts come from uniforms, because Direct3D's compiler unrolls constant loops and the unrolled shader would take seconds to compile.</p>
+    </div>
+  </section>
+
+  <section>
+    <div class="col prose">
+      <div class="eyebrow">Touching · <b>19/collide.js</b> · <b>19/physics.js</b></div>
       <h2>Colliding by their real shapes</h2>
-      <p>The pieces are weightless, as if in water. A slow current moves them: a divergence-free field of sines with incommensurate frequencies, so it never repeats, which drags each piece towards the local flow (smaller ones follow faster) and spins it at its local vorticity, four times what a sphere would get, since lopsided pieces also tumble. A soft push keeps neighbours apart once their centres come within 60% of their summed radii, and a gentle tether pulls strays back beyond 1.9× the set's spread. Physics steps at a fixed 120 Hz.</p>
-      <p>Spheres would make poor colliders: a flat shard's sphere touches its neighbour well before the glass does, so the clinks would play in mid-air. So every piece builds a <b>signed distance grid</b> of its own geometry: 22 cells along its longest side, each cell's distance to the nearest of 480 surface samples, negative when it is behind that sample's normal. There are two grids, one per pose, blended by erosion exactly as the mesh is. Another piece then tests 128 of its own surface points against that field, sampled trilinearly with its gradient: any point with a negative distance is inside. The deepest one sets the push, along a depth-weighted average of the gradients. A ring's hole is empty space in its field, so a pebble can sit in it.</p>
+      <p>The pieces are weightless, as if in water. A slow current moves them: a field of sines in which each component depends only on the other two coordinates, so it has no sources or sinks (zero divergence), with incommensurate frequencies so it never visibly repeats. Each piece is dragged towards the local flow (small ones follow faster, in about 1.4 s against 2.8 s) and its spin relaxes towards twice the flow's local vorticity (how fast the water swirls there; a small sphere would turn at half of it), since lopsided pieces tumble. A soft push keeps neighbours apart once their centres come within 60% of their summed radii, and a spring pulls back any piece more than 1.9 units from the others' centre. Physics steps at a fixed 120 Hz, with the drawn pose interpolated between steps.</p>
+      <p>Spheres would make poor colliders: a flat shard's sphere touches its neighbour well before the glass does, so the clinks would play in mid-air. So every piece builds a <b>signed distance grid</b> of its own geometry, 22 cells along its longest side, each node holding its distance to the nearest of 480 surface samples, negative behind that sample's normal. There is one grid per pose, blended by erosion like the mesh. Two pieces near each other test 128 of each one's surface points against the other's field, both ways, sampled trilinearly with the exact gradient of the interpolation. A point within a 0.004 skin touches. A ring's field reads its hole as outside the glass, so a pebble can sit in it.</p>
     </div>
     <div class="fig">
       <div class="fig-head"><h3>A field and the points that reach into it</h3>
-        <div class="controls"><label>erosion <input id="cE" type="range" min="0" max="1" step="0.01" value="0.6"><output id="cEo"></output></label><button class="ghost" id="cPause">pause</button></div>
+        <div class="controls">
+          <div class="seg" role="group" aria-label="Piece" id="cA"><button type="button" aria-pressed="true" data-v="shard">Shard</button><button type="button" aria-pressed="false" data-v="ring">Ring</button></div>
+          <label>erosion <input id="cE" type="range" min="0" max="1" step="0.01" value="0.5"><output id="cEo"></output></label>
+          <button type="button" class="ghost" id="cPause">Pause</button>
+        </div>
       </div>
-      <canvas id="collideFig" aria-label="A grid of signed distances around a shard, with a second shard's surface points moving through it; points inside are highlighted with their push direction."></canvas>
+      <canvas id="collideFig" aria-label="A grid of signed distances around a shard or a ring, shaded inside darker, with a small pebble's surface points moving through it; touching points on both pieces turn red and an arrow shows the push."></canvas>
       <div class="readout" id="cRead"></div>
-      <p class="fig-cap">Cells are shaded by distance (inside darker); the second piece's sampled surface points turn red where they reach in, and the arrow is the deepest one's push. Erosion changes the field with the shape, so worn pebbles roll where broken shards caught.</p>
+      <p class="fig-cap">The piece's field, built from samples on its broken and worn outlines and blended by erosion, and a pebble's points reaching into it, both ways. Red points touch. The arrow is the push direction: the depth-weighted sum of every touching point's normal. Drag the pebble into the ring's hole: nothing touches there. The ring's two poses share one field here, and each piece sends 48 points, against 128 in the day.</p>
     </div>
     <div class="col prose">
-      <p>A contact becomes an impulse at the touching point, with lever arms and a scalar rotational inertia (a box of the piece's half-extents), so a glancing knock sets a piece spinning. Restitution is 0.2 and Coulomb friction 0.25. Two iterations per step resolve stacks. Overlaps are pushed apart by at most 0.004 per step (about half a unit a second) instead of in one step, so nothing visibly snaps when a crowd forms. A piece being dragged is held by the point under the pointer on a damped spring, so pulling it off-centre swings it round, and it keeps its spin when let go.</p>
+      <p>The push apart is at most 0.004 a step (about half a unit a second), so a crowd eases apart instead of snapping. A contact also becomes an impulse at its depth-weighted point, with restitution 0.2 (a knock keeps a fifth of its closing speed) and Coulomb friction capped at 0.25, through each piece's mass (its radius cubed) and one moment of inertia, the mean of its bounding box's three, so a glancing knock sets a piece spinning. A dragged piece is held by the point you grabbed on a damped spring, so pulling it off-centre swings it round, and it keeps its spin when let go; a click nudges it into the screen with a random spin.</p>
     </div>
   </section>
 
-  <!-- 5. The wave -->
   <section>
     <div class="col prose">
-      <div class="eyebrow">A new set · <b>startSweep</b></div>
+      <div class="eyebrow">A new set · <b>19/main.js</b> · <b>19/physics.js</b></div>
       <h2>Away with the wave, back with the backwash</h2>
-      <p>A sweep picks a direction across the screen (left or right of the camera, tilted a little up or down) and sorts the pieces along it, leading edge first. Each leaves on an eased flight off-screen, starting up to 0.8 s after the first, in 2.2 s. Pieces in flight neither collide nor push.</p>
-      <p>Meanwhile the new set is generated, a few milliseconds a frame, at erosion 0 and with its collision grids. Then it is <b>settled out of sight</b>: a separate cluster with only the new pieces runs 360 physics steps of 1/120 s, three seconds of drifting and pushing apart, so the places they fly to are places the physics would leave them in. Without it, pieces overlapping in the fresh layout would jump apart as soon as they landed.</p>
-      <p>When the old set is gone, the set is ready and the wave's backwash is due (2.6 s in), the arrivals start: farthest places first, so later pieces cross empty space rather than the ones already landed, staggered over 0.9 s, each a 2.4 s flight in from off-screen. They rest 1.5 s in their broken shape, then erode to the set's target over 9 s with a smoothstep. The sound follows: a wave rushing in at the start, the backwash as the new set arrives, then grinding and water while the glass wears down.</p>
+      <p>A sweep picks a direction across the screen (left or right, tilted a little up or down) and sends the pieces off along it, leading edge first, each on an easing-in 2.2 s flight that starts up to 0.8 s after the first. Leaving pieces still collide, with infinite mass, so they shove aside anything in their way; one still in view at the end of its flight coasts on until it isn't.</p>
+      <p>Meanwhile the new set is generated, at erosion 0, collision grids included, and then <b>settled out of sight</b>: a separate cluster with only the new pieces runs 360 physics steps, three seconds of drifting and pushing apart, so the places they fly to are places the physics would leave them in. Once the old set is gone, at 2.6 s at the earliest, the backwash brings the new one in from the same side over 0.9 s, pieces bound for the farthest places first so later ones cross empty space; each flies for 2.4 s and passes through anything in its way. They rest 1.5 s in their broken shape, then erode to the set's target over 9 s.</p>
     </div>
     <div class="fig">
       <div class="fig-head"><h3>One sweep</h3>
-        <div class="controls"><label><input id="sRec" type="checkbox"> recording pace</label><button class="ghost" id="sPlay">replay</button></div>
+        <div class="controls"><label><input id="sRec" type="checkbox"> recording pace</label><button type="button" class="ghost" id="sPlay">Replay</button></div>
       </div>
-      <canvas id="sweepFig" aria-label="A timeline of one sweep: old pieces leaving, generation and settling, arrivals, the rest in broken shape, erosion, with the sounds marked."></canvas>
-      <p class="fig-cap">Each row is a piece. Leaving (old set), flying in, resting broken, wearing down; the bar on top is the new set's generation and its 360 settle steps. Recording pace is what the video uses to fit a whole set in 10 s: flights 1.8× faster, a 0.6 s rest and 4 s of erosion.</p>
+      <canvas id="sweepFig" aria-label="A timeline of one sweep for 24 pieces: old pieces leaving, generation and settling, arrivals, the rest in broken shape and erosion, with the sounds marked."></canvas>
+      <p class="fig-cap">Eight of the 24 pieces, old set above and new below: leaving, flying in, resting broken, wearing down. Recording pace is what the day's videos use to fit a set in about ten seconds: everything 1.8 times faster, a 0.6 s rest and 4 s of erosion.</p>
     </div>
   </section>
 
-  <!-- 6. Sound -->
   <section>
     <div class="col prose">
-      <div class="eyebrow">Sound · <b>sound.js</b></div>
+      <div class="eyebrow">Sound · <b>19/main.js</b> · <b>19/sound.js</b></div>
       <h2>Clinks, grinding and the shore</h2>
-      <p>Physics reports every contact with its impact speed and sliding speed. A contact is a pair of pieces touching on consecutive steps; it ends when they haven't touched for 60 ms. Its <b>length</b> decides the sound. A touch shorter than 0.15 s is a knock: when it ends it plays a click, a tick if soft, pitched up for small pieces (1.4× at the base, ±15% by size). A touch that lasts is a grind: a short scrape first, then, while the pieces keep sliding, a grinding stroke every 1.1 s.</p>
-      <p>A crowd of pieces touches constantly, so the clicks run on a budget that refills at 1.6 a second with bursts of two (a hard knock always gets through), at most two clicks ring at once, and two never start within 90 ms. Grinds have their own budget, at most three at once. Each sound is panned by where on screen it happens and quieter farther from the camera, measured against the distance the view is framed at, so a big set framed from further out isn't quieter.</p>
+      <p>Every step in which two pieces' surfaces meet is reported with its approach and sliding speed, so a sound only ever plays where glass really touches glass. Per pair, the reports form one contact until 60 ms pass without one, and its <b>length</b> decides the sound. Under 0.15 s it is a knock: when it ends it plays a clink, or a tick if soft, pitched up for small pieces. Longer, it is a grind: a short scrape first, then, from half a second in and while the pieces keep sliding, a grinding stroke, the next one 1.1 s after the last that played.</p>
+      <p>A crowd of pieces touches constantly, so clinks and ticks run on a budget that refills at 1.6 a second, in bursts of up to two (a hard knock skips it), and scrapes and strokes share another at 1 a second. At most two clinks and two ticks ring at once, two clinks never start within 90 ms, and at most three strokes overlap. Each sound is panned by where on screen it happens and quieter farther away, measured against the distance the view is framed at, so a big set framed from further out isn't quieter.</p>
     </div>
     <div class="fig">
       <div class="fig-head"><h3>Short knocks and long grinds</h3>
-        <div class="controls"><label>contacts / s <input id="kR" type="range" min="1" max="12" step="1" value="6"><output id="kRo"></output></label></div>
+        <div class="controls"><button type="button" class="ghost" id="kListen" aria-pressed="false">Listen</button><label>contacts a second <input id="kR" type="range" min="1" max="12" step="1" value="6"><output id="kRo"></output></label></div>
       </div>
-      <canvas id="soundFig" aria-label="A scrolling timeline of contacts as bars; short ones end in a click mark, long ones get grind marks; clicks dropped by the budget are greyed."></canvas>
+      <canvas id="soundFig" aria-label="A scrolling timeline of contacts as bars; short ones end in a clink or tick mark, long ones get scrape and stroke marks; clinks dropped by the budget or the limits are grey."></canvas>
       <div class="readout" id="kRead"></div>
-      <p class="fig-cap">Bars are contacts, their length how long the pieces touched. Short ones end in a click (red), unless the budget or the two-at-once limit drops it (grey); long ones get a scrape at 0.15 s, a stroke at 0.5 s and every 1.1 s after (blue).</p>
-    </div>
-    <div class="col prose">
-      <p>The clicks are cut from a recording of pebbles on gravel, low-passed so their brightness centres around 2.3 kHz instead of 4.5: glass under water knocks, it doesn't ring. While new pieces wear down, two looping beds swell in: grinding strokes chained into a seamless loop, and the hiss of a backwash. Their level follows how many pieces are eroding and how far along they are, and the grind's pitch rises from 0.85× to 1.2× as the glass gets finer. Under everything is a minute-long loop of surf on a pebble beach, which skips the compressor so the clicks don't make it pump. The wave-in and backwash of a sweep are overlapping cuts of one stretch of that surf, at one level, so the second picks up as the first fades.</p>
-      <p>For recordings the whole soundtrack can be rendered offline: every sound is scheduled on an <code>OfflineAudioContext</code> timed by the page's virtual clock, and rendered to a WAV once the frames are done, so it lines up with every touch on screen without anything ever playing.</p>
-    </div>
-  </section>
-
-  <!-- 7. Light and view -->
-  <section>
-    <div class="col prose">
-      <div class="eyebrow">Light and view · <b>main.js</b></div>
-      <h2>Facing the sun</h2>
-      <p>The backdrop and the light are four beach HDRIs from Poly Haven: Spiaggia di Mondello, a secluded cove, Fish Hoek and the Umhlanga sunrise, the default. R picks a beach for each set. Each is loaded when first chosen and prefetched once the page is up. Its sun direction is taken from the panorama's brightest pixel and becomes the key light; an overcast one keeps the sky's. Changing beach crossfades the backdrop, the irradiance and the key light over 2.5 s. The backdrop the glass refracts is the HDRI itself, blurred.</p>
-      <p>The camera starts on the far side of the glass from the sun, so the set is backlit, and drifts calmly: yaw, pitch and distance from incommensurate slow sines, applied as the change since the last frame so they add to the visitor's own orbiting. The orbit controls have no pole lock: the camera's up vector turns with it, so you can go over and under the floating glass.</p>
-      <p>The framing follows the set. Each frame, the cluster's centre and radius are measured (the 90th-percentile reach of its pieces, so one stray doesn't zoom everything out), and the distance that fits that radius in the narrower of the two angles of view, with a 1.2 margin, is eased towards over a few seconds, as is the look-at point. A sweep holds the framing until the new set has landed. Wide, square and portrait screens all frame the whole set; scroll zoom stays a factor on top.</p>
+      <p class="fig-cap">Simulated contacts through the day's rules. Bars are contacts, their length how long the pieces touched. Short ones end in a clink (red) or a tick (amber), or nothing (grey) when the budget, the spacing or the two-at-once limit drops it; long ones get a scrape and strokes (blue) while the budget allows. Listen plays them with the day's samples.</p>
     </div>
     <div class="fig">
-      <div class="fig-head"><h3>Fitting the narrower angle</h3>
-        <div class="controls"><label>aspect <input id="vA" type="range" min="0.5" max="2.2" step="0.01" value="1.78"><output id="vAo"></output></label><button class="ghost" id="vNew">new set</button></div>
+      <div class="fig-head"><h3>The glass's foley</h3></div>
+      <div class="pads" id="soundPads">
+        <button type="button" class="ghost" data-kind="knock">Hard knock</button>
+        <button type="button" class="ghost" data-kind="small">Small piece</button>
+        <button type="button" class="ghost" data-kind="tick">Soft tick</button>
+        <button type="button" class="ghost" data-kind="patter">Patter</button>
+        <button type="button" class="ghost" data-kind="grind">Long grind</button>
+        <button type="button" class="ghost" data-kind="wave">Wave and backwash</button>
+        <button type="button" class="ghost" data-kind="erode">A set wears down</button>
+        <button type="button" class="ghost" data-kind="shore">Shore</button>
       </div>
-      <canvas id="viewFig" aria-label="A screen frame of the chosen aspect with a cluster of pieces, its 90th percentile circle fitted inside the narrower side."></canvas>
-      <p class="fig-cap">The frame is the screen at the chosen aspect; the dashed circle is the set's 90th-percentile reach, scaled by the 1.2 margin, fitted to the narrower side. A landscape screen fits it to the height, a portrait one to the width.</p>
+      <p class="fig-cap" id="padsCap">The day's samples through its own mappings: a hard knock between mid-sized pieces, a softer one pitched up for a small piece, a tick, a patter of contacts 90 ms or more apart, a long contact's scrape and three grinding strokes, a sweep's wave-in and its backwash about 3 s later, the nine seconds of grinding and water while a set wears down, and a few seconds of the shore.</p>
     </div>
-    <div class="items">
-      <article class="item"><img src="explainer/jewel.jpg" alt="Jewel-toned sea glass with blue tori against the sunrise." loading="lazy"><div>
-        <h3>Jewel</h3><p>Reds, blues, yellows and greens, here with tori as the find.</p>
-      </div></article>
-      <article class="item"><img src="explainer/canes.jpg" alt="Cobalt and amber sea glass with white-threaded latticino canes and an amber ring." loading="lazy"><div>
-        <h3>Cobalt &amp; Amber</h3><p>Canes with white spiral threads inside, an amber ring, frosted white shards.</p>
-      </div></article>
-      <article class="item"><img src="explainer/necks.jpg" alt="Jewel-toned sea glass with green and red bottle necks." loading="lazy"><div>
-        <h3>Bottle necks</h3><p>Collars traced inside like the tori, their squarer section a superellipse.</p>
-      </div></article>
+    <div class="col prose">
+      <p>The clinks and ticks are cut from a recording of pebbles on gravel, low-passed so their brightness centres around 2.3 kHz instead of 4.5: glass under water knocks, it doesn't ring. While a new set wears down, two looping beds swell in, grinding and the hiss of a backwash, following how many pieces are eroding and how far along they are; the grind's pitch rises from 0.85 to 1.2 times as the glass gets finer. Under everything is a minute-long loop of surf on a pebble beach, which skips the compressor so the clinks don't make it pump. The wave-in and backwash of a sweep are overlapping cuts of one stretch of that surf, so the second picks up as the first fades.</p>
     </div>
   </section>
 
-  <!-- Controls -->
+  <section>
+    <div class="col prose">
+      <div class="eyebrow">Light and view · <b>19/main.js</b></div>
+      <h2>Facing the sun</h2>
+      <p>The light is one of four beach panoramas from Poly Haven: Mondello beach, Secluded cove, Fish Hoek beach and Umhlanga sunrise, the default. R picks one for each set, and a change crossfades the backdrop, the reflections, the ambient light and the key light over 2.5 s. Each sun's place in its panorama is stored, and becomes the key light's direction, its colour taken from the sky; overcast Fish Hoek takes its key from the sky's brightest direction instead.</p>
+      <p>The camera starts on the far side of the set from the sun, a few degrees above the horizon, so the glass is backlit, and drifts on slow sines with periods of 17 to 48 s, added as offsets on top of the visitor's own orbit. The orbit has no pole lock: the camera's up turns with it, over and under the floating glass. The framing follows the set: the camera eases to its centre and its 90th-percentile reach (so one stray doesn't zoom everything out) over a few seconds, and holds still while a set comes and goes.</p>
+    </div>
+    <div class="pair">
+      <div class="media" data-swap>
+        <div class="seg seg-wide" role="group" aria-label="Set">
+          <button type="button" aria-pressed="true" data-cap="The Jewel palette: mostly saturated gem colours with a few pale pieces, and a blue torus.">Jewel, tori</button>
+          <button type="button" aria-pressed="false" data-cap="A Cobalt &amp; Amber set where canes are the find: white threads twist inside blue, amber and clear rods.">Cobalt &amp; Amber, canes</button>
+          <button type="button" aria-pressed="false" data-cap="A Jewel set where bottle necks are the find: green and red collars among small orange and violet rings.">Jewel, necks</button>
+        </div>
+        <div class="stack">
+          <img class="on" src="explainer/jewel.jpg" width="720" height="720" loading="lazy" alt="Jewel-toned sea glass, red, blue, green and yellow, with a blue torus, against the sunrise.">
+          <img src="explainer/canes.jpg" width="720" height="720" loading="lazy" alt="Cobalt and amber sea glass with blue, amber and clear latticino canes and an amber ring.">
+          <img src="explainer/necks.jpg" width="720" height="720" loading="lazy" alt="Jewel-toned sea glass with green and red bottle-neck collars and small orange and violet rings.">
+        </div>
+        <p class="fig-cap" data-cap aria-live="polite"></p>
+        <p class="credit">Day 19, paused.</p>
+      </div>
+      <div class="prose">
+        <h3>Palettes</h3>
+        <p>The default Sea glass palette is weighted by rarity, as a beach is: white and kelly green most, then amber and seafoam, with cobalt, lavender, pink, yellow, red and orange rare finds. The other palettes (Jewel, Seafoam, Cobalt & Amber, Carnelian, Frost) cycle their colours piece by piece.</p>
+      </div>
+    </div>
+  </section>
+
   <section>
     <div class="col prose">
       <div class="eyebrow">Using it</div>
       <h2>Controls</h2>
     </div>
     <ul class="keys col">
-      <li>Drag a piece to grab and throw it; drag elsewhere to orbit, freely over and under; scroll or pinch to zoom.</li>
-      <li><b>Palette</b>, <b>Backdrop</b>, <b>Environment</b> (the beach) and <b>BG blur</b>.</li>
+      <li>Drag a piece to grab and throw it, click one to nudge and spin it, drag elsewhere (or anywhere while paused) to orbit, scroll or pinch to zoom.</li>
+      <li><b>Palette</b>, <b>Backdrop</b> (the blurred panorama or a plain colour), <b>Environment</b> (one of the four beaches, or one of two studios) and <b>BG blur</b>.</li>
       <li><b>Erosion</b> and <b>Pattern wear</b>; the glass ranges <b>Frosting</b>, <b>Wetness</b>, <b>Diffusion</b>, <b>IOR</b>, <b>Refraction</b>, <b>Dispersion</b>, <b>Translucency</b>.</li>
-      <li><b>Drift</b>, <b>Camera speed</b> and <b>Shore</b> (the surf's level). <b>Pieces</b>: Count and a weight per kind.</li>
-      <li><b>Auto change</b> (on by default): a new set every 12 s (<b>Change every</b>, 5–60 s), once the last one has landed.</li>
+      <li><b>Drift</b>, <b>Camera speed</b> and <b>Shore</b> (the surf's level). <b>Pieces</b>: the count and a weight per kind.</li>
+      <li><b>Auto change</b> (on by default): a new set every 12 s (<b>Change every</b>, 5–60 s), counted once the last one has landed.</li>
       <li><b>R</b> sends a wave with a new set, <b>W</b> toggles wireframe, <b>M</b> or the speaker button toggles sound.</li>
       <li><b>Space</b> pauses, <b>F</b> goes fullscreen, <b>Tab</b> hides the panel, <b>P</b> saves a screenshot (<b>Shift+P</b> at 2×).</li>
     </ul>
@@ -409,16 +535,20 @@ footer { font: 400 13px/1.6 var(--mono); color: var(--muted); border-top: 1px so
     <div class="meta">
       <span><b>three.js</b> r187</span><span>WebGL2</span><span>layered screen-space glass</span><span>traced tori</span><span>signed distance contacts</span><span>started in <b>Antigravity</b> with Gemini 4 Hydrogen, finished in <b>Claude Code</b> with Opus 5.5</span>
     </div>
-    Day 19 of <a href="../">Codevember 2026</a> by Jaume Sanchez Elias. See it live at <a href="https://spite.github.io/codevember-2026/19/">spite.github.io/codevember-2026/19</a>; the source is in <a href="https://github.com/spite/codevember-2026/tree/main/19">19/ of the codevember-2026 repository</a>. The backdrop pipeline is described in <a href="../modules/pipeline/explainer.html">the shared pipeline's explainer</a>. HDRIs from Poly Haven (CC0); sounds from freesound.org, credited in the day's README (the grinding strokes are CC BY-NC 4.0, the rest CC0).
+    Day 19 of <a href="../">Codevember 2026</a> by Jaume Sanchez Elias. See it live at <a href="https://spite.github.io/codevember-2026/19/">spite.github.io/codevember-2026/19</a>; the source is in <a href="https://github.com/spite/codevember-2026/tree/main/19">19/ of the codevember-2026 repository</a>. The backdrop pipeline is described in <a href="../modules/pipeline/explainer.html">the shared pipeline's explainer</a>. Panoramas from Poly Haven (CC0); sounds from freesound.org, credited in the day's README (the grinding strokes are CC BY-NC 4.0, the rest CC0).
   </footer>
 </main>
+
 <script>
 (() => {
   const css = (n) => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
   const $ = (id) => document.getElementById(id);
   const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+  const smooth = (x) => { x = clamp(x, 0, 1); return x * x * (3 - 2 * x); };
+  const sstep = (a, b, x) => smooth((x - a) / (b - a));
   const font = (px, w = 400) => `${w} ${px}px ${css("--mono") || "monospace"}`;
   const TAU = Math.PI * 2;
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const mulberry = (a) => () => { a |= 0; a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
 
   function setup(canvas, aspect, draw) {
@@ -427,7 +557,7 @@ footer { font: 400 13px/1.6 var(--mono); color: var(--muted); border-top: 1px so
     const fit = (force) => {
       if (force !== true && canvas.clientWidth === lastW) return;
       lastW = canvas.clientWidth;
-      W = canvas.clientWidth || 600; H = Math.round(W * (typeof aspect === "function" ? aspect(W) : aspect));
+      W = canvas.clientWidth || 600; H = Math.round(typeof aspect === "function" ? aspect(W) : W * aspect);
       const dpr = Math.min(2, devicePixelRatio || 1);
       canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr); canvas.style.height = H + "px";
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -438,7 +568,9 @@ footer { font: 400 13px/1.6 var(--mono); color: var(--muted); border-top: 1px so
     new MutationObserver(() => fit(true)).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
     return { redraw: () => fit(true), paint: () => draw(ctx, W, H) };
   }
+  // Runs `step(dt)` every frame while the canvas is on screen; with reduced motion, not at all.
   function animate(canvas, step) {
+    if (reduce) return;
     let on = false, last = 0;
     new IntersectionObserver(([e]) => { on = e.isIntersecting; if (on) { last = performance.now(); requestAnimationFrame(loop); } }).observe(canvas);
     function loop(now) {
@@ -450,347 +582,678 @@ footer { font: 400 13px/1.6 var(--mono); color: var(--muted); border-top: 1px so
   }
   const bind = (id, out, fmt, fn) => { const el = $(id); const o = $(out); const show = () => { if (o) o.textContent = fmt(+el.value); }; el.addEventListener("input", () => { show(); fn(); }); show(); return el; };
   const stage = (ctx, W, H) => { ctx.fillStyle = css("--stage"); ctx.fillRect(0, 0, W, H); };
-  const palette = () => [css("--accent"), css("--cobalt"), css("--amber"), css("--green"), css("--sea"), css("--accent2")];
+  const seg = (id, fn) => {
+    const btns = [...$(id).querySelectorAll("button")];
+    let v = (btns.find((b) => b.getAttribute("aria-pressed") === "true") || btns[0]).dataset.v;
+    btns.forEach((b) => b.addEventListener("click", () => { btns.forEach((o) => o.setAttribute("aria-pressed", String(o === b))); v = b.dataset.v; fn(v); }));
+    return () => v;
+  };
+  const arrow = (ctx, x0, y0, x1, y1, col, w = 2) => {
+    const a = Math.atan2(y1 - y0, x1 - x0);
+    ctx.strokeStyle = ctx.fillStyle = col; ctx.lineWidth = w;
+    ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x1 - 8 * Math.cos(a - 0.4), y1 - 8 * Math.sin(a - 0.4)); ctx.lineTo(x1 - 8 * Math.cos(a + 0.4), y1 - 8 * Math.sin(a + 0.4)); ctx.closePath(); ctx.fill();
+  };
+  const hue = (i) => `hsl(${(i * 137.508 + 8) % 360} 70% 55%)`;
 
-  // Tables
-  const KINDS = [
-    ["pebbles", "worn chunks of thick glass", 7], ["bottle shards", "curved bottle walls", 5], ["shards", "flat window and jar glass", 5],
-    ["bowl shards", "rims of dishes and bowls", 4], ["pressed glass", "fluted tableware", 2], ["marbles", "toy marbles, swirled", 0.35],
-    ["stoppers", "bottle stoppers", 0.3], ["canes", "latticino rod, white threads", 0.25], ["bottle necks", "collars and lips", 0.15], ["tori", "glass rings", 0.15],
-  ];
-  const total = KINDS.reduce((a, k) => a + k[2], 0);
-  $("kinds").innerHTML = KINDS.map(([k, w, v]) => `<tr><td>${k}</td><td>${w}</td><td class="num">${v}</td><td><span class="bar" style="width:${Math.max(2, (v / total) * 260)}px"></span> ${((v / total) * 100).toFixed(1)}%</td></tr>`).join("");
-
-  // Broken to worn
+  // Kinds and their default weights (physics.js TYPE_WEIGHTS)
   {
-    const N = 160;
-    let raw, worn, ribs;
-    const make = (seed) => {
-      const r = mulberry(seed);
-      // A fracture outline: a few straight breaks with jitter
-      const corners = 5 + Math.floor(r() * 3);
-      const pts = [];
-      const angles = Array.from({ length: corners }, () => r() * TAU).sort((a, b) => a - b);
-      const radii = angles.map(() => 0.7 + r() * 0.35);
-      for (let i = 0; i < N; i++) {
-        const a = (i / N) * TAU;
-        let k = angles.findIndex((x) => x > a); if (k < 0) k = 0;
-        const j = (k - 1 + corners) % corners;
-        let a0 = angles[j], a1 = angles[k]; if (a1 < a0) a1 += TAU; let aa = a < a0 ? a + TAU : a;
-        const t = (aa - a0) / (a1 - a0);
-        const p0 = [Math.cos(a0) * radii[j], Math.sin(a0) * radii[j] * 0.55], p1 = [Math.cos(a1) * radii[k], Math.sin(a1) * radii[k] * 0.55];
-        const jit = (r() - 0.5) * 0.03 - (Math.sin(i * 0.9 + seed) > 0.95 ? 0.05 : 0);
-        pts.push([p0[0] + (p1[0] - p0[0]) * t + jit, p0[1] + (p1[1] - p0[1]) * t + jit]);
-      }
-      raw = pts;
-      // Worn: the raw outline low-passed and pulled in
-      worn = raw.map((p) => p.slice());
-      for (let it = 0; it < 400; it++) {
-        const next = worn.map((p, i) => { const a = worn[(i - 1 + N) % N], b = worn[(i + 1) % N]; return [(a[0] + b[0] + p[0] * 2) / 4, (a[1] + b[1] + p[1] * 2) / 4]; });
-        worn = next;
-      }
-      worn = worn.map((p) => [p[0] * 0.94, p[1] * 0.9]);
-      ribs = raw.map((p, i) => (Math.sin((i / N) * TAU * 9) > 0.55 && p[1] < 0 ? 0.06 : 0));
-    };
-    let seed = 7;
-    make(seed);
-    const fig = setup($("erodeFig"), (W) => (W < 520 ? 0.75 : 0.5), (ctx, W, H) => {
-      stage(ctx, W, H);
-      const e = +$("eE").value, pw = +$("eP").value;
-      const s = Math.min(W, H * 1.6) * 0.36, cx = W / 2, cy = H / 2;
-      const P = (p) => [cx + p[0] * s, cy - p[1] * s];
-      const normalAt = (pts, i) => { const a = pts[(i - 1 + N) % N], b = pts[(i + 1) % N]; const dx = b[0] - a[0], dy = b[1] - a[1]; const l = Math.hypot(dx, dy) || 1; return [dy / l, -dx / l]; };
-      ctx.setLineDash([4, 4]); ctx.strokeStyle = css("--stage-ink"); ctx.lineWidth = 1;
-      ctx.beginPath(); raw.forEach((p, i) => { const n = normalAt(raw, i); const q = P([p[0] + n[0] * ribs[i], p[1] + n[1] * ribs[i]]); i ? ctx.lineTo(...q) : ctx.moveTo(...q); }); ctx.closePath(); ctx.stroke();
-      ctx.setLineDash([]);
-      const cur = raw.map((p, i) => [p[0] + (worn[i][0] - p[0]) * e, p[1] + (worn[i][1] - p[1]) * e]);
-      ctx.beginPath();
-      cur.forEach((p, i) => { const n = normalAt(cur, i); const rb = ribs[i] * (1 - pw); const q = P([p[0] + n[0] * rb, p[1] + n[1] * rb]); i ? ctx.lineTo(...q) : ctx.moveTo(...q); });
-      ctx.closePath();
-      ctx.fillStyle = css("--sea") + "55"; ctx.fill();
-      ctx.strokeStyle = css("--sea"); ctx.lineWidth = 2; ctx.stroke();
-      ctx.fillStyle = css("--muted"); ctx.font = font(12);
-      ctx.fillText("raw pose (dashed)", 12, 20); ctx.fillText(`drawn: erosion ${e.toFixed(2)}, ribs × ${(1 - pw).toFixed(2)}`, 12, 38);
-    });
-    bind("eE", "eEo", (v) => v.toFixed(2), fig.redraw);
-    bind("eP", "ePo", (v) => v.toFixed(2), fig.redraw);
-    $("eNew").addEventListener("click", () => { make(++seed); fig.redraw(); });
+    const KINDS = [
+      ["Pebbles", "chunks of thick glass", 7], ["Bottle shards", "curved bottle walls", 5], ["Shards", "flat window and jar glass", 5],
+      ["Bowl shards", "patches of dishes and bowls", 4], ["Pressed glass", "moulded tableware", 2], ["Marbles", "toy marbles, swirled", 0.35],
+      ["Stoppers", "bottle stoppers", 0.3], ["Canes", "latticino rods with white threads", 0.25], ["Bottle necks", "collars of bottles", 0.15], ["Tori", "glass rings", 0.15],
+    ];
+    const total = KINDS.reduce((a, k) => a + k[2], 0);
+    $("kinds").innerHTML = KINDS.map(([k, w, v]) => `<tr><td>${k}</td><td>${w}</td><td class="num">${v}</td><td class="num">${((v / total) * 100).toFixed(1)}%</td><td><span class="bar" style="width:${Math.max(2, (v / 7) * 120)}px"></span></td></tr>`).join("");
   }
 
-  // Greedy layers
+  // 1. A slab broken and worn: glass.js's outline and profile formulas, pattern relief, Taubin on the worn pose only.
+  {
+    const N = 180;
+    const KIND = { shard: { kR: 0.24, kE: 0.44, hR: 0.95, passes: 5 }, pebble: { kR: 0.42, kE: 0.72, hR: 1.02, passes: 4 }, fluted: { kR: 0.42, kE: 0.72, hR: 1.02, passes: 7 } };
+    let seed = 4, P;
+    const roll = () => {
+      const r = mulberry(seed * 7919 + 13);
+      const sides = 4 + Math.floor(r() * 3), hash = Array.from({ length: sides }, () => r());
+      P = { p1: r() * TAU, p2: r() * TAU, os: r() * TAU, lobes: 3 + Math.floor(r() * 2), sides, hash, flat: 0.34 + r() * 0.22, flutes: 3 + Math.floor(r() * 3), bc: (0.25 + r() * 0.35) * (r() < 0.5 ? 1 : -1) };
+    };
+    roll();
+    const org = (a) => 1 + 0.12 * Math.cos(2 * a + P.p1) + 0.07 * Math.sin(P.lobes * a + P.p2) + 0.04 * Math.cos((P.lobes + 2) * a + P.os);
+    const frac = (ang) => {
+      const step = TAU / P.sides, corner = (k) => Math.min(1.32, (0.88 + 0.22 * P.hash[k % P.sides]) / Math.cos(step * 0.425));
+      const a = (((ang + P.p1) % TAU) + TAU) % TAU, k = Math.floor(a / step), t0 = k * step, t1 = t0 + step, r0 = corner(k), r1 = corner(k + 1);
+      const x0 = r0 * Math.cos(t0), y0 = r0 * Math.sin(t0), ex = r1 * Math.cos(t1) - x0, ey = r1 * Math.sin(t1) - y0, dx = Math.cos(a), dy = Math.sin(a);
+      return (x0 * ey - y0 * ex) / (dx * ey - dy * ex);
+    };
+    const rawOut = (kind, a) => (kind === "shard" ? frac(a) : org(a) + (frac(a) - org(a)) * 0.55);
+    const normals = (pts) => pts.map((p, i) => { const a = pts[(i - 1 + N) % N], b = pts[(i + 1) % N], dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy) || 1; return [dy / l, -dx / l]; });
+    const taubin = (pts, passes, plain) => {
+      let cur = pts.map((p) => p.slice());
+      const pass = (f) => { cur = cur.map((p, i) => { const a = cur[(i - 1 + N) % N], b = cur[(i + 1) % N]; return [p[0] + f * ((a[0] + b[0]) / 2 - p[0]), p[1] + f * ((a[1] + b[1]) / 2 - p[1])]; }); };
+      for (let i = 0; i < passes; i++) { pass(0.55); pass(plain ? 0.55 : -0.58); }
+      return cur;
+    };
+    const getKind = seg("eK", () => fig.redraw());
+    const getSm = seg("eS", () => fig.redraw());
+    const E = bind("eE", "eEo", (v) => v.toFixed(2), () => fig.redraw());
+    const PW = bind("eP", "ePo", (v) => v.toFixed(2), () => fig.redraw());
+    $("eNew").addEventListener("click", () => { seed++; roll(); fig.redraw(); });
+    const fig = setup($("erodeFig"), (W) => (W < 560 ? Math.round(W * 1.15) : Math.round(clamp(W * 0.42, 300, 380))), (ctx, W, H) => {
+      stage(ctx, W, H);
+      const kind = getKind(), K = KIND[kind], sm = getSm(), e = +E.value, pw = +PW.value, pe = Math.pow(e, Math.pow(2, 4 * (0.5 - pw)));
+      const narrow = W < 560;
+      // Top view: each vertex slides along its own ray from the broken outline to the worn one.
+      const tvW = narrow ? W : W * 0.38, tvH = narrow ? H * 0.42 : H, s1 = Math.min(tvW, tvH - 24) * 0.33, c1 = [tvW / 2, (tvH - 18) / 2 + 6];
+      const ang = Array.from({ length: 120 }, (_, i) => (i / 120) * TAU);
+      const pt = (a, rad) => [c1[0] + Math.cos(a) * rad * s1, c1[1] - Math.sin(a) * rad * s1];
+      ctx.strokeStyle = css("--stage-ink"); ctx.globalAlpha = 0.5; ctx.lineWidth = 1;
+      for (let i = 0; i < 120; i += 6) { ctx.beginPath(); ctx.moveTo(...pt(ang[i], rawOut(kind, ang[i]))); ctx.lineTo(...pt(ang[i], org(ang[i]))); ctx.stroke(); }
+      ctx.globalAlpha = 1; ctx.setLineDash([4, 4]);
+      ctx.beginPath(); ang.forEach((a, i) => (i ? ctx.lineTo(...pt(a, rawOut(kind, a))) : ctx.moveTo(...pt(a, rawOut(kind, a))))); ctx.closePath(); ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.beginPath(); ang.forEach((a, i) => { const r = rawOut(kind, a) + (org(a) - rawOut(kind, a)) * e; i ? ctx.lineTo(...pt(a, r)) : ctx.moveTo(...pt(a, r)); }); ctx.closePath();
+      ctx.fillStyle = `color-mix(in srgb, ${css("--sea")} 30%, transparent)`; ctx.fill(); ctx.strokeStyle = css("--sea"); ctx.lineWidth = 2; ctx.stroke();
+      ctx.strokeStyle = css("--accent"); ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(c1[0] - 1.45 * s1, c1[1]); ctx.lineTo(c1[0] + 1.45 * s1, c1[1]); ctx.stroke();
+      ctx.fillStyle = css("--muted"); ctx.font = font(11); ctx.fillText("from above", 10, 16);
+      // Section through the red line: the profile is a power of the sphere's height.
+      const ox = narrow ? 0 : tvW, oy = narrow ? tvH : 0, sW = W - ox, sH = H - oy;
+      const s2 = Math.min(sW / 3.2, sH / 1.6), c2 = [ox + sW / 2, oy + sH / 2 + 4], h = P.flat;
+      const rawB = [], worB = [], rel = [];
+      for (let i = 0; i < N; i++) {
+        const a = (i / N) * TAU, bx = Math.cos(a), by = Math.sin(a), th = bx >= 0 ? 0 : Math.PI, sg = by >= 0 ? 1 : -1;
+        const xe = bx * org(th), xr = bx * rawOut(kind, th);
+        let ye = sg * Math.pow(Math.abs(by), K.kE) * h, yr = sg * Math.pow(Math.abs(by), K.kR) * h * K.hR;
+        let r = 0;
+        if (kind === "shard") { const c = (P.bc * xe * xe) / 1; ye += c * 0.45; yr += c * 0.85; r = (Math.sin(P.p1) * 0.03 + Math.exp(-(((bx - 0.1) / 0.16) ** 2)) * 0.035) * smooth((by - 0.15) / 0.45); }
+        if (kind === "fluted") r = Math.cos((bx * P.flutes * Math.PI) / 2 + P.p1) * 0.045 * smooth((by - 0.1) / 0.5);
+        rawB.push([xr, yr]); worB.push([xe, ye]); rel.push(r);
+      }
+      const nR = normals(rawB), nE = normals(worB);
+      const rawP = rawB.map((p, i) => [p[0] + nR[i][0] * rel[i] * 1.25, p[1] + nR[i][1] * rel[i] * 1.25]);
+      let worP = worB.map((p, i) => [p[0] + nE[i][0] * rel[i] * 0.58, p[1] + nE[i][1] * rel[i] * 0.58]);
+      let worBs = worB;
+      if (sm !== "none") { worP = taubin(worP, K.passes, sm === "plain"); worBs = taubin(worB, K.passes, sm === "plain"); }
+      const cur = rawB.map((p, i) => {
+        const bx = p[0] + (worBs[i][0] - p[0]) * e, by = p[1] + (worBs[i][1] - p[1]) * e;
+        const pr = [rawP[i][0] - p[0], rawP[i][1] - p[1]], pE = [worP[i][0] - worBs[i][0], worP[i][1] - worBs[i][1]];
+        return [bx + pr[0] + (pE[0] - pr[0]) * pe, by + pr[1] + (pE[1] - pr[1]) * pe];
+      });
+      const Q = (p) => [c2[0] + p[0] * s2, c2[1] - p[1] * s2];
+      ctx.setLineDash([4, 4]); ctx.strokeStyle = css("--stage-ink"); ctx.lineWidth = 1;
+      ctx.beginPath(); rawP.forEach((p, i) => (i ? ctx.lineTo(...Q(p)) : ctx.moveTo(...Q(p)))); ctx.closePath(); ctx.stroke(); ctx.setLineDash([]);
+      ctx.beginPath(); cur.forEach((p, i) => (i ? ctx.lineTo(...Q(p)) : ctx.moveTo(...Q(p)))); ctx.closePath();
+      ctx.fillStyle = `color-mix(in srgb, ${css("--sea")} 30%, transparent)`; ctx.fill(); ctx.strokeStyle = css("--sea"); ctx.lineWidth = 2; ctx.stroke();
+      ctx.fillStyle = css("--muted"); ctx.font = font(11); ctx.fillText("section along the red line (dashed: as it broke)", ox + 10, oy + 16);
+      $("ePe").textContent = pe.toFixed(2);
+      $("eN").textContent = sm === "none" ? "off" : sm === "plain" ? `${K.passes} (λ twice: shrinks)` : `${K.passes} (λ then μ)`;
+    });
+  }
+
+  // 2. Greedy layers: contiguous runs in depth order, and the rects later layers rebuild.
   {
     let seed = 3;
-    const fig = setup($("layerFig"), (W) => (W < 520 ? 0.8 : 0.48), (ctx, W, H) => {
+    const N = $("lN"), K = $("lK");
+    const fig = setup($("layerFig"), (W) => (W < 560 ? Math.round(W * 0.85) : Math.round(clamp(W * 0.44, 300, 400))), (ctx, W, H) => {
       stage(ctx, W, H);
-      const r = mulberry(seed), n = +$("lN").value, cols = palette();
+      const r = mulberry(seed * 31 + 7), n = +N.value, f = Math.min(W, H) * 1.7;
       const items = Array.from({ length: n }, () => {
-        const ang = r() * TAU, rad = Math.sqrt(r()) * 0.3;
-        return { x: W / 2 + Math.cos(ang) * rad * H * 1.25, y: H / 2 + Math.sin(ang) * rad * H * 1.25, r: (0.06 + r() * 0.06) * H, depth: r() };
+        const t = r() * TAU, u = Math.acos(1 - 2 * r()), d = 1.05 + 1.55 * Math.pow(r(), 0.6);
+        const x = Math.sin(u) * Math.cos(t) * d * Math.sqrt(W / H), y = Math.cos(u) * d * 0.82, z = Math.sin(u) * Math.sin(t) * d, rad = 0.3 + r() * 0.3;
+        const depth = 8 + z;
+        return { x: W / 2 + (x / depth) * f, y: H / 2 - (y / depth) * f, r: (rad / Math.max(0.25, depth)) * f, depth };
       }).sort((a, b) => b.depth - a.depth);
       const layers = []; let cur = [];
-      for (const it of items) {
-        if (cur.some((o) => Math.hypot(it.x - o.x, it.y - o.y) < it.r + o.r)) { layers.push(cur); cur = [it]; } else cur.push(it);
-      }
+      for (const it of items) { if (cur.some((o) => (it.x - o.x) ** 2 + (it.y - o.y) ** 2 < (it.r + o.r) ** 2)) { layers.push(cur); cur = [it]; } else cur.push(it); }
       if (cur.length) layers.push(cur);
-      layers.forEach((L, li) => L.forEach((it) => { it.layer = li; }));
+      layers.forEach((L, li) => L.forEach((it) => (it.layer = li)));
+      K.max = layers.length; if (+K.value > layers.length) K.value = layers.length;
+      const k = +K.value - 1;
+      $("lKo").textContent = `${k + 1} of ${layers.length}`;
+      const rect = (L) => { let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; for (const it of L) { const e = it.r * 1.05 + 2; x0 = Math.min(x0, it.x - e); y0 = Math.min(y0, it.y - e); x1 = Math.max(x1, it.x + e); y1 = Math.max(y1, it.y + e); } return [clamp(x0, 0, W), clamp(y0, 0, H), clamp(x1, 0, W), clamp(y1, 0, H)]; };
       items.forEach((it, i) => {
+        const done = it.layer < k, now = it.layer === k;
         ctx.beginPath(); ctx.arc(it.x, it.y, it.r, 0, TAU);
-        ctx.fillStyle = cols[it.layer % cols.length] + "88"; ctx.fill();
-        ctx.strokeStyle = cols[it.layer % cols.length]; ctx.lineWidth = 1.5; ctx.stroke();
-        ctx.fillStyle = css("--ink"); ctx.font = font(11, 600); ctx.textAlign = "center"; ctx.textBaseline = "middle";
-        ctx.fillText(String(i + 1), it.x, it.y);
+        ctx.globalAlpha = now ? 0.75 : done ? 0.35 : 0.08; ctx.fillStyle = hue(it.layer); ctx.fill();
+        ctx.globalAlpha = now ? 1 : done ? 0.6 : 0.35; ctx.strokeStyle = now ? css("--ink") : hue(it.layer); ctx.lineWidth = now ? 2 : 1; ctx.stroke();
+        ctx.globalAlpha = 1;
       });
+      let area = 1;
+      if (k > 0) { const [x0, y0, x1, y1] = rect(layers[k - 1]); area = ((x1 - x0) * (y1 - y0)) / (W * H); ctx.setLineDash([5, 4]); ctx.strokeStyle = css("--ink"); ctx.lineWidth = 1.5; ctx.strokeRect(x0, y0, x1 - x0, y1 - y0); ctx.setLineDash([]); }
+      ctx.font = font(10, 600); ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.lineWidth = 3; ctx.strokeStyle = css("--stage"); ctx.fillStyle = css("--ink");
+      items.forEach((it, i) => { if (it.r > 9) { ctx.strokeText(String(i + 1), it.x, it.y); ctx.fillText(String(i + 1), it.x, it.y); } });
       ctx.textAlign = "left"; ctx.textBaseline = "alphabetic";
-      $("lRead").innerHTML = `<span>pieces <b>${n}</b></span><span>layers <b>${layers.length}</b></span><span>largest layer <b>${Math.max(...layers.map((l) => l.length))}</b></span>`;
+      $("lRead").innerHTML = `<span>layers <b>${layers.length}</b></span><span>in this layer <b>${layers[k].length}</b></span><span>pyramid and copy redone over <b>${Math.round(area * 100)}%</b> of the screen</span>`;
     });
     bind("lN", "lNo", (v) => v, fig.redraw);
+    bind("lK", null, () => "", fig.redraw);
     $("lNew").addEventListener("click", () => { seed++; fig.redraw(); });
   }
 
-  // Frost and the pyramid
+  // 3. What the frost sees: render.js's blur level, 4-tap scatter, refraction shift and Beer–Lambert tint, over a domed piece.
+  // The lower panel stands for a 540-pixel-tall patch of a 1080p screen.
   {
-    const scene = document.createElement("canvas");
-    const paintScene = (w, h) => {
+    const scene = document.createElement("canvas"), blurred = document.createElement("canvas");
+    const paint = (w, h) => {
       scene.width = w; scene.height = h;
       const c = scene.getContext("2d");
-      const g = c.createLinearGradient(0, 0, 0, h); g.addColorStop(0, "#c9d3e2"); g.addColorStop(0.55, "#f6d9c6"); g.addColorStop(1, "#bfa596");
+      const g = c.createLinearGradient(0, 0, 0, h); g.addColorStop(0, "#9fb4cf"); g.addColorStop(0.5, "#f4cdb0"); g.addColorStop(0.53, "#6f8fa3"); g.addColorStop(1, "#c8b4a2");
       c.fillStyle = g; c.fillRect(0, 0, w, h);
-      const sun = c.createRadialGradient(w * 0.66, h * 0.4, 0, w * 0.66, h * 0.4, h * 0.45); sun.addColorStop(0, "#fff7e8"); sun.addColorStop(1, "#fff7e800");
+      const sun = c.createRadialGradient(w * 0.62, h * 0.47, 0, w * 0.62, h * 0.47, h * 0.3); sun.addColorStop(0, "#fffaf0"); sun.addColorStop(1, "#fffaf000");
       c.fillStyle = sun; c.fillRect(0, 0, w, h);
+      c.strokeStyle = "#ffffff"; c.globalAlpha = 0.6; c.lineWidth = 1;
+      for (let i = 0; i < 9; i++) { const y = h * (0.56 + i * 0.05); c.beginPath(); c.moveTo(0, y); c.lineTo(w, y + 3); c.stroke(); }
+      c.globalAlpha = 1;
+      // A railing: thin dark posts and a rail, the crisp detail blur shows best on
+      c.fillStyle = "#2a2f38";
+      for (let x = w * 0.04; x < w; x += h * 0.09) c.fillRect(x, h * 0.62, Math.max(1.5, h * 0.012), h * 0.38);
+      c.fillRect(0, h * 0.62, w, Math.max(2, h * 0.014)); c.fillRect(0, h * 0.78, w, Math.max(1.5, h * 0.008));
       const r = mulberry(11), cols = ["#3a68c8", "#d0525a", "#e2a03c", "#4f9a54", "#3f9c9a"];
-      for (let i = 0; i < 9; i++) { c.beginPath(); c.ellipse(r() * w, h * (0.2 + r() * 0.6), h * (0.06 + r() * 0.08), h * (0.04 + r() * 0.06), r() * 3, 0, TAU); c.fillStyle = cols[i % 5]; c.fill(); }
+      for (let i = 0; i < 7; i++) { c.beginPath(); c.ellipse(r() * w, h * (0.12 + r() * 0.36), h * (0.05 + r() * 0.05), h * (0.035 + r() * 0.04), r() * 3, 0, TAU); c.fillStyle = cols[i % 5]; c.fill(); }
     };
-    const fig = setup($("frostFig"), (W) => (W < 520 ? 1.05 : 0.62), (ctx, W, H) => {
+    const COL = { green: [0x3a, 0x9a, 0x3e], seafoam: [0xa6, 0xdc, 0xc0], amber: [0x8c, 0x4c, 0x1e], cobalt: [0x24, 0x40, 0xa8] };
+    let queued = 0;
+    const req = () => { if (!queued) queued = requestAnimationFrame(() => { queued = 0; fig.redraw(); }); };
+    const getCol = seg("fC", req);
+    const D = bind("fD", "fDo", (v) => v.toFixed(2), req);
+    const F = bind("fF", "fFo", (v) => v.toFixed(2), req);
+    const Wt = bind("fW", "fWo", (v) => v.toFixed(2), req);
+    const T = bind("fT", "fTo", (v) => v.toFixed(2), req);
+    const IOR = 1.52, REF = 0.65;
+    const level = (thick, edge) => clamp(+D.value * (0.45 + 0.55 * +F.value) * (1 - 0.55 * +Wt.value) * (2.6 + 2.2 * thick + 1.4 * edge), 0.25, 5);
+    const scatter = (thick, edge) => +F.value * (1 - 0.55 * +Wt.value) * (0.012 + 0.026 * edge + 0.016 * thick);
+    // Cumulative Gaussian sigma of a pyramid level, in full-resolution pixels (the 9-tap kernel's sigma is 1.63 texels)
+    const sigmaPx = (L) => 1.88 * Math.pow(2, L) * Math.min(1, L);
+    const sigma = (c) => Math.max(-Math.log(Math.max(c / 255, 0.015)) * 4.2, 0.32);
+    const fig = setup($("frostFig"), (W) => (W < 560 ? Math.round(W * 1.25) : Math.round(clamp(W * 0.62, 360, 520))), (ctx, W, H) => {
       stage(ctx, W, H);
-      const pad = 8, cols = W < 520 ? 3 : 6, tw = (W - pad * (cols + 1)) / cols, th = tw * 0.62;
-      const rowH = th + 22;
-      const rows = Math.ceil(6 / cols);
-      paintScene(240, 150);
+      const pad = 8, cols = W < 560 ? 3 : 6, tw = (W - pad * (cols + 1)) / cols, th = tw * 0.5, rows = Math.ceil(6 / cols), rowH = th + 20;
+      const top = pad + rows * rowH + 4, bw = W - pad * 2, bh = H - top - pad, px = bh / 540;
+      paint(Math.round(bw), Math.round(bh));
       for (let i = 0; i < 6; i++) {
         const x = pad + (i % cols) * (tw + pad), y = pad + Math.floor(i / cols) * rowH;
-        ctx.save(); ctx.filter = `blur(${i === 0 ? 0 : Math.pow(2, i - 1) * 1.2}px)`;
+        ctx.save(); ctx.beginPath(); ctx.rect(x, y, tw, th); ctx.clip();
+        ctx.filter = i ? `blur(${(sigmaPx(i) * px * (tw / bw)).toFixed(2)}px)` : "none";
         ctx.drawImage(scene, x, y, tw, th); ctx.restore();
-        ctx.fillStyle = css("--muted"); ctx.font = font(11); ctx.fillText(i === 0 ? "full" : `1/${1 << i}`, x, y + th + 14);
+        ctx.fillStyle = css("--muted"); ctx.font = font(11); ctx.fillText(i === 0 ? "level 0: full" : `level ${i}: 1/${1 << i}`, x, y + th + 13);
       }
-      const top = pad + rows * rowH + 6, bh = H - top - pad;
-      ctx.drawImage(scene, pad, top, W - pad * 2, bh);
-      const f = +$("fF").value, t = +$("fT").value;
-      const cx = W / 2, cy = top + bh / 2, R = Math.min(bh * 0.42, W * 0.3);
-      // Thicker in the middle: the level grows from edge to centre
-      for (let k = 6; k >= 0; k--) {
-        const rr = R * (0.35 + 0.65 * (k / 6));
-        const thick = (1 - k / 6) * t;
-        const level = clamp(f * 3.2 + thick * 2.2, 0, 5);
-        ctx.save(); ctx.beginPath(); ctx.arc(cx, cy, rr, 0, TAU); ctx.clip();
-        ctx.filter = `blur(${level < 0.05 ? 0 : Math.pow(2, level) * 0.9}px)`;
-        ctx.drawImage(scene, pad - (cx - W / 2) * 0.1 - 6, top + 4, W - pad * 2, bh);
-        ctx.filter = "none";
-        ctx.fillStyle = `rgba(80, 180, 175, ${0.12 + 0.35 * thick})`; ctx.fillRect(cx - rr, cy - rr, rr * 2, rr * 2);
+      ctx.drawImage(scene, pad, top);
+      const cx = pad + bw / 2, cy = top + bh / 2, R = bh * 0.44, col = COL[getCol()], t = +T.value, sig = col.map(sigma);
+      blurred.width = scene.width; blurred.height = scene.height;
+      const bc = blurred.getContext("2d");
+      const RINGS = 20, TAPS = 16;
+      for (let k = 0; k < RINGS; k++) {
+        const rho = 1 - k / RINGS, nv = Math.sqrt(Math.max(0, 1 - rho * rho)), edge = Math.pow(1 - nv, 1.8), thick = clamp(t * Math.max(nv, 0.12), 0.03, 4), L = level(thick, edge);
+        bc.filter = `blur(${(sigmaPx(L) * px).toFixed(2)}px)`; bc.clearRect(0, 0, blurred.width, blurred.height); bc.drawImage(scene, 0, 0); bc.filter = "none";
+        // Refraction: the exit ray's deviation (rd − (−V)) projected on screen, times the shader's shift scale; a convex face shifts inwards
+        const sinI = rho * 0.98, sinT = sinI / IOR, dev = Math.sin(Math.asin(sinI) - Math.asin(sinT));
+        const shift = Math.max(0.2, (IOR - 1) * 1.9) * (0.35 + 0.65 * REF) * (0.05 + 0.12 * thick + 0.06 * edge);
+        const off = dev * shift * 1080 * px, s = rho > 0 ? (rho * R - off) / (rho * R) : 1;
+        const rad = scatter(thick, edge) * 1080 * px;
+        ctx.save(); ctx.beginPath(); ctx.arc(cx, cy, Math.max(1, R * rho), 0, TAU); ctx.clip();
+        // The shader's 4 taps turn by a random angle per pixel; their average over pixels is a ring of this radius
+        for (let i = 0; i < TAPS; i++) {
+          const a = (i / TAPS) * TAU, dx = Math.cos(a) * rad, dy = Math.sin(a) * rad;
+          ctx.globalAlpha = 1 / (i + 1);
+          ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.scale(Math.min(2, devicePixelRatio || 1), Math.min(2, devicePixelRatio || 1));
+          ctx.translate(cx + dx, cy + dy); ctx.scale(s, s); ctx.translate(-cx, -cy);
+          ctx.drawImage(blurred, pad, top);
+        }
+        ctx.restore();
+        ctx.save(); ctx.beginPath(); ctx.arc(cx, cy, Math.max(1, R * rho), 0, TAU); ctx.clip();
+        ctx.globalCompositeOperation = "multiply";
+        ctx.fillStyle = `rgb(${sig.map((v) => Math.round(255 * Math.exp(-1.05 * v * thick))).join(",")})`; ctx.fillRect(cx - R, cy - R, 2 * R, 2 * R);
         ctx.restore();
       }
-      ctx.beginPath(); ctx.arc(cx, cy, R, 0, TAU); ctx.strokeStyle = "rgba(255,255,255,0.7)"; ctx.lineWidth = 1.5; ctx.stroke();
+      ctx.beginPath(); ctx.arc(cx, cy, R, 0, TAU); ctx.strokeStyle = "rgba(255,255,255,0.6)"; ctx.lineWidth = 1; ctx.stroke();
+      const tc = clamp(t, 0.03, 4), er = Math.pow(1 - 0.3, 1.8), tr = clamp(t * 0.3, 0.03, 4);
+      $("fRead").innerHTML = `<span>level <b>${level(tc, 0).toFixed(2)}</b> at the centre, <b>${level(tr, er).toFixed(2)}</b> near the rim</span><span>scatter radius <b>${Math.round(scatter(tc, 0) * 1080)}</b> to <b>${Math.round(scatter(tr, er) * 1080)}</b> px of 1080</span><span>transmitted at the centre <b>${sig.map((v) => Math.exp(-1.05 * v * tc).toFixed(2)).join(" / ")}</b></span>`;
     });
-    bind("fF", "fFo", (v) => v.toFixed(2), fig.redraw);
-    bind("fT", "fTo", (v) => v.toFixed(2), fig.redraw);
   }
 
-  // Signed distance contact
+  // 4. Glass along each ray: signed distances summed through every crossing, and light piping where the chord runs long.
   {
-    const G = 22;
-    let t = 0, paused = false;
-    const shapeA = (x, y, e) => {
-      // Signed distance of a shard (raw: a sharp quad, worn: a rounded ellipse), blended by erosion
-      const box = Math.max(Math.abs(x * 0.9 + y * 0.25) - 0.62, Math.abs(y * 1.1 - x * 0.15) - 0.32);
-      const ell = Math.hypot(x / 0.6, y / 0.34) - 1;
-      return box + (ell * 0.34 - box) * e;
+    const A = bind("tA", "tAo", (v) => v + "°", () => fig.redraw());
+    // Each shape: a closed polygon and its nominal thickness (the per-vertex aThickness).
+    const ellipse = (cx, cy, a, b, rot = 0, n = 96) => Array.from({ length: n }, (_, i) => { const t = (i / n) * TAU, x = Math.cos(t) * a, y = Math.sin(t) * b; return [cx + x * Math.cos(rot) - y * Math.sin(rot), cy + x * Math.sin(rot) + y * Math.cos(rot)]; });
+    const hits = (o, d, poly) => {
+      const out = [];
+      for (let i = 0; i < poly.length; i++) {
+        const p = poly[i], q = poly[(i + 1) % poly.length], ex = q[0] - p[0], ey = q[1] - p[1], den = d[0] * ey - d[1] * ex;
+        if (Math.abs(den) < 1e-12) continue;
+        const t = ((p[0] - o[0]) * ey - (p[1] - o[1]) * ex) / den, u = ((p[0] - o[0]) * d[1] - (p[1] - o[1]) * d[0]) / den;
+        if (t > 0 && u >= 0 && u < 1) out.push({ t, back: d[0] * ey - d[1] * ex > 0 ? 0 : 1 });
+      }
+      return out;
     };
-    const fig = setup($("collideFig"), (W) => (W < 520 ? 0.85 : 0.5), (ctx, W, H) => {
+    const fig = setup($("thickFig"), (W) => (W < 560 ? Math.round(W * 1.0) : Math.round(clamp(W * 0.46, 300, 400))), (ctx, W, H) => {
       stage(ctx, W, H);
-      const e = +$("cE").value;
-      const s = Math.min(W / 2.4, H / 1.6), cx = W / 2, cy = H / 2;
-      const cell = 2.2 / G;
-      for (let i = 0; i < G; i++) for (let j = 0; j < G; j++) {
-        const x = -1.1 + (i + 0.5) * cell, y = -0.75 + (j + 0.5) * cell * 0.68;
-        const d = shapeA(x, y, e);
-        const a = d < 0 ? 0.55 : clamp(0.25 - d * 0.6, 0.02, 0.25);
-        ctx.fillStyle = d < 0 ? `color-mix(in srgb, ${css("--sea")} ${Math.round(a * 100)}%, transparent)` : `color-mix(in srgb, ${css("--stage-ink")} ${Math.round(a * 100)}%, transparent)`;
-        ctx.fillRect(cx + (x - cell / 2) * s, cy - (y + cell * 0.34) * s, cell * s - 1, cell * 0.68 * s - 1);
+      const narrow = W < 560, sc = narrow ? W / 3.2 : H / 2.2, plotH = narrow ? H * 0.3 : H * 0.28, oy = (H - plotH) / 2;
+      const X = (x) => 24 + x * sc, Y = (y) => oy - y * sc;
+      const ang = (+A.value * Math.PI) / 180;
+      const shapes = [
+        { poly: ellipse(1.6, 0.55, 0.42, 0.075, ang, 64), nom: 0.15, name: "shard" },
+        { poly: ellipse(1.75, -0.35, 0.36, 0.36), hole: ellipse(1.75, -0.35, 0.2, 0.2), nom: 0.16, name: "ring" },
+      ];
+      const cam = [0, 0], NR = narrow ? 70 : 110, spread = 0.42;
+      const res = [];
+      for (let i = 0; i < NR; i++) {
+        const a = -spread + (2 * spread * i) / (NR - 1), d = [Math.cos(a), Math.sin(a)];
+        let chord = 0, ratio = 0, crossings = [];
+        for (const s of shapes) {
+          const hs = [...hits(cam, d, s.poly), ...(s.hole ? hits(cam, d, s.hole).map((h) => ({ t: h.t, back: 1 - h.back })) : [])];
+          let c = 0; for (const h of hs) c += h.back ? h.t : -h.t;
+          c = Math.abs(c); chord += c; if (c > 0) ratio = Math.max(ratio, c / s.nom);
+          crossings.push(...hs);
+        }
+        res.push({ a, d, chord, pipe: sstep(1.6, 4.0, ratio), crossings });
       }
-      // The other piece's surface points
-      const bx = Math.cos(t * 0.6) * 0.95, by = Math.sin(t * 0.9) * 0.35, rot = t * 0.4;
-      let deepest = null, inside = 0;
-      const M = 40;
-      for (let k = 0; k < M; k++) {
-        const a = (k / M) * TAU;
-        const lx = Math.cos(a) * 0.32, ly = Math.sin(a) * 0.2;
-        const x = bx + lx * Math.cos(rot) - ly * Math.sin(rot), y = by + lx * Math.sin(rot) + ly * Math.cos(rot);
-        const d = shapeA(x, y, e);
-        if (d < 0) { inside++; if (!deepest || d < deepest.d) deepest = { x, y, d }; }
-        ctx.beginPath(); ctx.arc(cx + x * s, cy - y * s, d < 0 ? 4 : 2.5, 0, TAU);
-        ctx.fillStyle = d < 0 ? css("--accent") : css("--ink"); ctx.fill();
+      ctx.lineWidth = 1;
+      ctx.save(); ctx.beginPath(); ctx.rect(0, 0, W, H - plotH); ctx.clip();
+      for (const r of res) {
+        const far = (W - 30) / sc;
+        ctx.strokeStyle = r.pipe > 0.01 ? css("--amber") : css("--stage-ink");
+        ctx.globalAlpha = r.pipe > 0.01 ? 0.35 + 0.65 * r.pipe : r.chord > 0 ? 0.35 : 0.12;
+        ctx.beginPath(); ctx.moveTo(X(0), Y(0)); ctx.lineTo(X(r.d[0] * far), Y(r.d[1] * far)); ctx.stroke();
       }
-      if (deepest) {
-        const h = 0.01;
-        let gx = (shapeA(deepest.x + h, deepest.y, e) - shapeA(deepest.x - h, deepest.y, e)) / (2 * h);
-        let gy = (shapeA(deepest.x, deepest.y + h, e) - shapeA(deepest.x, deepest.y - h, e)) / (2 * h);
-        const l = Math.hypot(gx, gy) || 1; gx /= l; gy /= l;
-        const x0 = cx + deepest.x * s, y0 = cy - deepest.y * s, x1 = x0 + gx * 50, y1 = y0 - gy * 50;
-        ctx.strokeStyle = css("--accent"); ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke();
-        const ang = Math.atan2(y1 - y0, x1 - x0);
-        ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x1 - 8 * Math.cos(ang - 0.4), y1 - 8 * Math.sin(ang - 0.4)); ctx.lineTo(x1 - 8 * Math.cos(ang + 0.4), y1 - 8 * Math.sin(ang + 0.4)); ctx.closePath(); ctx.fillStyle = css("--accent"); ctx.fill();
+      ctx.restore(); ctx.globalAlpha = 1;
+      for (const s of shapes) {
+        ctx.beginPath(); s.poly.forEach((p, i) => (i ? ctx.lineTo(X(p[0]), Y(p[1])) : ctx.moveTo(X(p[0]), Y(p[1])))); ctx.closePath();
+        if (s.hole) { s.hole.forEach((p, i) => (i ? ctx.lineTo(X(p[0]), Y(p[1])) : ctx.moveTo(X(p[0]), Y(p[1])))); ctx.closePath(); }
+        ctx.fillStyle = `color-mix(in srgb, ${css("--sea")} 35%, transparent)`; ctx.fill("evenodd"); ctx.strokeStyle = css("--sea"); ctx.lineWidth = 1.5; ctx.stroke();
       }
-      $("cRead").innerHTML = `<span>points inside <b>${inside}</b> / ${M}</span><span>deepest <b>${deepest ? deepest.d.toFixed(3) : "—"}</b></span><span>${deepest ? "contact" : "apart"}</span>`;
+      ctx.fillStyle = css("--ink"); ctx.beginPath(); ctx.arc(X(0), Y(0), 4, 0, TAU); ctx.fill();
+      ctx.fillStyle = css("--muted"); ctx.font = font(11);
+      ctx.fillText("camera", X(0) - 4, Y(0) + 18); ctx.fillText("shard", X(1.6) - 14, Y(0.55) - 24); ctx.fillText("ring, from its edge", X(1.75) - 50, Y(-0.35) + 0.36 * sc + 16);
+      // The sum per ray, left to right from the top of the fan to the bottom.
+      const py0 = H - 10, ph = plotH - 30, maxC = 1.2, bw = (W - 48) / NR;
+      ctx.fillStyle = css("--muted"); ctx.fillText("glass along each ray (amber: piped glow)", 24, py0 - ph - 8);
+      res.forEach((r, i) => {
+        const h = (Math.min(r.chord, maxC) / maxC) * ph;
+        ctx.fillStyle = r.pipe > 0.01 ? css("--amber") : css("--stage-ink"); ctx.globalAlpha = r.pipe > 0.01 ? 0.4 + 0.6 * r.pipe : 0.6;
+        ctx.fillRect(24 + (NR - 1 - i) * bw, py0 - h, Math.max(1, bw - 1), h);
+      });
+      ctx.globalAlpha = 1;
+      const longest = Math.max(...res.map((r) => r.chord));
+      $("tRead").innerHTML = `<span>longest chord <b>${longest.toFixed(2)}</b></span><span>rays that pipe <b>${res.filter((r) => r.pipe > 0.01).length}</b> of ${NR}</span>`;
     });
-    bind("cE", "cEo", (v) => v.toFixed(2), fig.paint);
-    $("cPause").addEventListener("click", () => { paused = !paused; $("cPause").textContent = paused ? "play" : "pause"; });
-    animate($("collideFig"), (dt) => { if (!paused) { t += dt; fig.paint(); } });
   }
 
-  // Sweep timeline
+  // 5. Through the collar: render.js's tracer on a slice through the ring's axis, exact for an untwisted ring.
+  {
+    const SHAPES = {
+      tw: { R: 0.36, a: 0.144, b: 0.118, n: 2 }, tb: { R: 0.38, a: 0.152, b: 0.14, n: 2.6 },
+      cw: { R: 0.36, a: 0.0612, b: 0.1116, n: 2.5 }, cb: { R: 0.36, a: 0.0649, b: 0.1161, n: 5 },
+    };
+    const getK = seg("rK", () => fig.redraw());
+    const Hh = bind("rH", "rHo", (v) => v.toFixed(2), () => fig.redraw());
+    const Tl = bind("rT", "rTo", (v) => v + "°", () => fig.redraw());
+    const I = bind("rI", "rIo", (v) => v.toFixed(2), () => fig.redraw());
+    const dot = (a, b) => a[0] * b[0] + a[1] * b[1];
+    const norm = (a) => { const l = Math.hypot(a[0], a[1]) || 1; return [a[0] / l, a[1] / l]; };
+    const refract = (I, N, eta) => { const c = dot(N, I), k = 1 - eta * eta * (1 - c * c); if (k < 0) return [0, 0]; const f = eta * c + Math.sqrt(k); return [eta * I[0] - f * N[0], eta * I[1] - f * N[1]]; };
+    const reflect = (I, N) => { const c = 2 * dot(N, I); return [I[0] - c * N[0], I[1] - c * N[1]]; };
+    const fresnel = (cosI, eta) => { cosI = clamp(cosI, 0, 1); const s2 = eta * eta * (1 - cosI * cosI); if (s2 >= 1) return 1; const ct = Math.sqrt(1 - s2), rs = (eta * cosI - ct) / (eta * cosI + ct), rp = (cosI - eta * ct) / (cosI + eta * ct); return 0.5 * (rs * rs + rp * rp); };
+    const fig = setup($("traceFig"), (W) => (W < 560 ? Math.round(W * 0.95) : Math.round(clamp(W * 0.46, 300, 400))), (ctx, W, H) => {
+      stage(ctx, W, H);
+      const S = SHAPES[getK()], ior = +I.value;
+      const sdf = (p) => { const qx = Math.abs(Math.abs(p[0]) - S.R) / S.a, qy = Math.abs(p[1]) / S.b; return (Math.pow(Math.pow(qx, S.n) + Math.pow(qy, S.n), 1 / S.n) - 1) * Math.min(S.a, S.b) * 0.85; };
+      const nrm = (p) => { const e = 0.003; return norm([sdf([p[0] + e, p[1]]) - sdf([p[0] - e, p[1]]), sdf([p[0], p[1] + e]) - sdf([p[0], p[1] - e])]); };
+      const at = (p, d, t) => [p[0] + d[0] * t, p[1] + d[1] * t];
+      const steps = [];
+      const marchInside = (p, d) => { let t = 0, prev = 0; for (let i = 0; i < 48; i++) { const h = sdf(at(p, d, t)); if (h > 0 && t > 0.01) break; prev = t; steps.push([at(p, d, t), Math.abs(h)]); t += Math.max(Math.abs(h), 0.004); } for (let i = 0; i < 6; i++) { const m = 0.5 * (prev + t); if (sdf(at(p, d, m)) > 0) t = m; else prev = m; } return t; };
+      const marchOutside = (p, d) => { let t = 0.005; for (let i = 0; i < 48; i++) { const h = sdf(at(p, d, t)); if (h < 0.001) return t; t += h; if (t > 4 * S.R) break; } return -1; };
+      const sc = Math.min(W / 1.15, H / 0.6), cx = W / 2, cy = H / 2, P = (p) => [cx + p[0] * sc, cy - p[1] * sc];
+      // The section: both arms of the ring in this slice.
+      for (const side of [-1, 1]) {
+        ctx.beginPath();
+        for (let i = 0; i <= 96; i++) { const t = (i / 96) * TAU, c = Math.cos(t), s = Math.sin(t), x = Math.sign(c) * Math.pow(Math.abs(c), 2 / S.n) * S.a, y = Math.sign(s) * Math.pow(Math.abs(s), 2 / S.n) * S.b; const q = P([side * S.R + x, y]); i ? ctx.lineTo(...q) : ctx.moveTo(...q); }
+        ctx.closePath(); ctx.fillStyle = `color-mix(in srgb, ${css("--sea")} 30%, transparent)`; ctx.fill(); ctx.strokeStyle = css("--sea"); ctx.lineWidth = 1.5; ctx.stroke();
+      }
+      ctx.setLineDash([3, 5]); ctx.strokeStyle = css("--stage-ink"); ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(cx, 8); ctx.lineTo(cx, H - 20); ctx.stroke(); ctx.setLineDash([]);
+      // The camera ray, sphere-traced to the fitted surface.
+      const tilt = (+Tl.value * Math.PI) / 180, vo = [Math.cos(tilt), Math.sin(tilt)], y0 = +Hh.value * (S.b * 1.3);
+      let o = [-0.75, y0 - Math.tan(tilt) * (0.75 - S.R - S.a - 0.02)], t = 0, hit = false;
+      for (let i = 0; i < 200; i++) { const h = sdf(at(o, vo, t)); if (h < 0.0005) { hit = true; break; } t += h; if (t > 2) break; }
+      const seg2 = (a, b, w, col) => { ctx.strokeStyle = col; ctx.globalAlpha = clamp(0.15 + 0.85 * w, 0, 1); ctx.lineWidth = 1 + 2.5 * w; ctx.beginPath(); ctx.moveTo(...P(a)); ctx.lineTo(...P(b)); ctx.stroke(); ctx.globalAlpha = 1; };
+      const read = $("rRead");
+      if (!hit) {
+        seg2(o, at(o, vo, 1.6), 1, css("--ink"));
+        read.innerHTML = "<span>the ray misses the glass</span>"; return;
+      }
+      let tp = at(o, vo, t);
+      seg2(o, tp, 1, css("--ink"));
+      let td = refract(vo, nrm(tp), 1 / ior);
+      if (dot(td, td) > 1e-4) td = norm(td); else td = vo;
+      tp = at(tp, td, 0.002);
+      const first = marchInside(tp, td), p1 = at(tp, td, first);
+      seg2(tp, p1, 1, css("--accent"));
+      const N = nrm(p1), r = refract(td, [-N[0], -N[1]], ior), tir = dot(r, r) < 1e-4, F = tir ? 1 : fresnel(dot(td, N), ior);
+      let lenIn = first;
+      const info = [];
+      for (const b of [0, 1]) {
+        const refl = b === 1;
+        let w = refl ? F : 1 - F;
+        if (w <= (refl ? 0.02 : 0)) continue;
+        let p = p1, d = refl ? reflect(td, N) : norm(r), inside = refl, len = 0, ev = 0, escaped = false;
+        const col = refl ? css("--cobalt") : css("--accent");
+        for (let k = 0; k < 5; k++) {
+          ev++;
+          if (inside) {
+            const tt = marchInside(p, d), q = at(p, d, tt); seg2(p, q, w, col); p = q; len += tt;
+            const n2 = nrm(p), rr = refract(d, [-n2[0], -n2[1]], ior);
+            if (dot(rr, rr) < 1e-4) d = reflect(d, n2); else { w *= 1 - fresnel(dot(d, n2), ior); d = norm(rr); inside = false; }
+          } else {
+            const tt = marchOutside(p, d);
+            if (tt < 0) { escaped = true; ev--; break; }
+            const q = at(p, d, tt); seg2(p, q, w, col); p = q;
+            const n2 = nrm(p); w *= 1 - fresnel(-dot(d, n2), 1 / ior); d = norm(refract(d, n2, 1 / ior)); inside = true;
+          }
+        }
+        if (inside) w *= 0.3;
+        arrow(ctx, ...P(p), ...P(at(p, d, 0.22)), col, 1 + 2 * w);
+        if (refl) lenIn += len * F;
+        info.push(`${refl ? "reflected" : "transmitted"}: <b>${ev}</b> more wall${ev === 1 ? "" : "s"}, weight <b>${w.toFixed(2)}</b>${inside ? " (still inside)" : ""}`);
+      }
+      ctx.fillStyle = css("--ink"); for (const [p, h] of steps.slice(0, 18)) { ctx.globalAlpha = 0.25; ctx.beginPath(); ctx.arc(...P(p), Math.max(1, h * sc), 0, TAU); ctx.strokeStyle = css("--stage-ink"); ctx.lineWidth = 1; ctx.stroke(); } ctx.globalAlpha = 1;
+      ctx.fillStyle = css("--muted"); ctx.font = font(11); ctx.fillText("slice through the axis (dotted)", 10, H - 8);
+      read.innerHTML = `<span>first inner wall: F <b>${F.toFixed(2)}</b>${tir ? " <b>(total internal reflection)</b>" : ""}</span><span>critical angle <b>${((Math.asin(1 / ior) * 180) / Math.PI).toFixed(1)}°</b></span>${info.map((s) => `<span>${s}</span>`).join("")}<span>length inside <b>${lenIn.toFixed(3)}</b></span>`;
+    });
+  }
+
+  // 6. A field and the points that reach into it: collide.js in 2D.
+  {
+    const RES = 22, SAMPLES = 96, PROBES = 48, SKIN = 0.004;
+    // Boundary samples with outward normals for piece A, raw and worn; a ring has two loops.
+    const loop = (fn, n, inward) => Array.from({ length: n }, (_, i) => { const t = (i / n) * TAU, p = fn(t), q = fn(t + 1e-3), dx = q[0] - p[0], dy = q[1] - p[1], l = Math.hypot(dx, dy) || 1, s = inward ? -1 : 1; return { p, n: [(s * dy) / l, (-s * dx) / l] }; });
+    const poly = (corners) => (t) => { const n = corners.length, f = ((t / TAU) * n) % n, k = Math.floor(f), u = f - k, a = corners[k], b = corners[(k + 1) % n]; return [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u]; };
+    const SHARD = { raw: loop(poly([[0.62, 0.05], [0.25, 0.3], [-0.5, 0.26], [-0.66, -0.04], [-0.2, -0.3], [0.45, -0.24]]), SAMPLES), worn: loop((t) => [Math.cos(t) * 0.58 * (1 + 0.05 * Math.cos(2 * t)), Math.sin(t) * 0.27], SAMPLES) };
+    const RING = { raw: [...loop((t) => [Math.cos(t) * 0.6, Math.sin(t) * 0.6], SAMPLES / 2), ...loop((t) => [Math.cos(t) * 0.36, Math.sin(t) * 0.36], SAMPLES / 2, true)] };
+    RING.worn = RING.raw;
+    const grid = (samples) => {
+      let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+      for (const { p } of [...SHARD.raw, ...SHARD.worn, ...RING.raw]) { x0 = Math.min(x0, p[0]); y0 = Math.min(y0, p[1]); x1 = Math.max(x1, p[0]); y1 = Math.max(y1, p[1]); }
+      x0 -= 0.05; y0 -= 0.05; x1 += 0.05; y1 += 0.05;
+      const h = Math.max(x1 - x0, y1 - y0) / RES, nx = Math.ceil((x1 - x0) / h) + 1, ny = Math.ceil((y1 - y0) / h) + 1, d = new Float32Array(nx * ny);
+      for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) {
+        const x = x0 + i * h, y = y0 + j * h; let best = 1e9, s = 1;
+        for (const { p, n } of samples) { const dx = x - p[0], dy = y - p[1], dd = dx * dx + dy * dy; if (dd < best) { best = dd; s = dx * n[0] + dy * n[1] < 0 ? -1 : 1; } }
+        d[j * nx + i] = Math.sqrt(best) * s;
+      }
+      return { x0, y0, h, nx, ny, d };
+    };
+    const G = { shard: { R: grid(SHARD.raw), E: grid(SHARD.worn), pts: SHARD }, ring: { R: grid(RING.raw), E: grid(RING.worn), pts: RING } };
+    // Bilinear sample of the erosion blend, with the analytic gradient of the interpolant.
+    const sample = (g, e, x, y) => {
+      const fx = (x - g.R.x0) / g.R.h, fy = (y - g.R.y0) / g.R.h, i = Math.floor(fx), j = Math.floor(fy);
+      if (i < 0 || j < 0 || i >= g.R.nx - 1 || j >= g.R.ny - 1) return null;
+      const u = fx - i, v = fy - j, at = (ii, jj) => { const k = jj * g.R.nx + ii; return g.R.d[k] + (g.E.d[k] - g.R.d[k]) * e; };
+      const a = at(i, j), b = at(i + 1, j), c = at(i, j + 1), d = at(i + 1, j + 1);
+      return { d: a * (1 - u) * (1 - v) + b * u * (1 - v) + c * (1 - u) * v + d * u * v, gx: ((b - a) * (1 - v) + (d - c) * v) / g.R.h, gy: ((c - a) * (1 - u) + (d - b) * u) / g.R.h };
+    };
+    // Piece B: a small worn pebble, its own field and probes.
+    const B = { r: [0.2, 0.13] };
+    const bProbes = loop((t) => [Math.cos(t) * B.r[0], Math.sin(t) * B.r[1]], PROBES);
+    const bSdf = (x, y) => { const k = Math.hypot(x / B.r[0], y / B.r[1]); return (k - 1) * Math.min(...B.r); };
+    const aProbe = (g, e) => { const out = []; for (let i = 0; i < SAMPLES; i += SAMPLES / PROBES) { const r = g.pts.raw[i].p, w = g.pts.worn[i].p; out.push([r[0] + (w[0] - r[0]) * e, r[1] + (w[1] - r[1]) * e]); } return out; };
+    let t = 0, paused = false, drag = null;
+    const getA = seg("cA", () => { $("cE").disabled = getA() === "ring"; fig.paint(); });
+    const E = bind("cE", "cEo", (v) => v.toFixed(2), () => fig.paint());
+    $("cPause").addEventListener("click", () => { paused = !paused; $("cPause").textContent = paused ? "Play" : "Pause"; });
+    const canvas = $("collideFig");
+    let view = null;
+    const pos = () => (drag ? drag : [Math.cos(t * 0.5) * 0.62, Math.sin(t * 0.8) * 0.3]);
+    const toWorld = (ev) => { const r = canvas.getBoundingClientRect(); return [(ev.clientX - r.left - view.cx) / view.s, -(ev.clientY - r.top - view.cy) / view.s]; };
+    canvas.addEventListener("pointerdown", (ev) => { drag = toWorld(ev); canvas.setPointerCapture(ev.pointerId); fig.paint(); });
+    canvas.addEventListener("pointermove", (ev) => { if (drag) { drag = toWorld(ev); fig.paint(); } });
+    canvas.addEventListener("pointerup", () => { if (drag) { const [x, y] = drag; t = Math.atan2(y / 0.3, x / 0.62) / 0.5; } drag = null; });
+    const fig = setup(canvas, (W) => (W < 560 ? Math.round(W * 0.8) : Math.round(clamp(W * 0.42, 280, 360))), (ctx, W, H) => {
+      stage(ctx, W, H);
+      const g = G[getA()], e = getA() === "ring" ? 0 : +E.value, s = Math.min(W / 1.7, H / 1.1), cx = W / 2, cy = H / 2 - 6;
+      view = { s, cx, cy };
+      const P = (x, y) => [cx + x * s, cy - y * s];
+      for (let j = 0; j < g.R.ny; j++) for (let i = 0; i < g.R.nx; i++) {
+        const k = j * g.R.nx + i, d = g.R.d[k] + (g.E.d[k] - g.R.d[k]) * e, [x, y] = P(g.R.x0 + i * g.R.h, g.R.y0 + j * g.R.h), q = g.R.h * s;
+        ctx.fillStyle = d < 0 ? `color-mix(in srgb, ${css("--sea")} ${Math.round(clamp(30 - d * 120, 30, 70))}%, transparent)` : `color-mix(in srgb, ${css("--stage-ink")} ${Math.round(clamp(28 - d * 70, 3, 28))}%, transparent)`;
+        ctx.fillRect(x - q / 2, y - q / 2, q - 1, q - 1);
+      }
+      const [bx, by] = pos(), rot = t * 0.4, c = Math.cos(rot), sn = Math.sin(rot);
+      let nx = 0, ny = 0, deep = 0, touching = 0;
+      // B's probes in A's field
+      const bw = bProbes.map(({ p }) => [bx + p[0] * c - p[1] * sn, by + p[0] * sn + p[1] * c]);
+      for (const [x, y] of bw) {
+        const q = sample(g, e, x, y); const hit = q && q.d < SKIN;
+        if (hit) { const dp = SKIN - q.d, l = Math.hypot(q.gx, q.gy) || 1; nx -= (q.gx / l) * dp; ny -= (q.gy / l) * dp; deep = Math.max(deep, dp); touching++; }
+        ctx.beginPath(); ctx.arc(...P(x, y), hit ? 4 : 2.2, 0, TAU); ctx.fillStyle = hit ? css("--accent") : css("--ink"); ctx.fill();
+      }
+      // A's probes in B's field (B's field is its exact ellipse distance here)
+      for (const [x, y] of aProbe(g, e)) {
+        const lx = (x - bx) * c + (y - by) * sn, ly = -(x - bx) * sn + (y - by) * c, d = bSdf(lx, ly), hit = d < SKIN;
+        if (hit) { const ex = 1e-3, gxl = (bSdf(lx + ex, ly) - bSdf(lx - ex, ly)) / (2 * ex), gyl = (bSdf(lx, ly + ex) - bSdf(lx, ly - ex)) / (2 * ex), gx = gxl * c - gyl * sn, gy = gxl * sn + gyl * c, l = Math.hypot(gx, gy) || 1, dp = SKIN - d; nx += (gx / l) * dp; ny += (gy / l) * dp; deep = Math.max(deep, dp); touching++; }
+        ctx.beginPath(); ctx.arc(...P(x, y), hit ? 4 : 2.2, 0, TAU); ctx.fillStyle = hit ? css("--accent") : css("--stage-ink"); ctx.fill();
+      }
+      ctx.beginPath(); for (let i = 0; i <= 48; i++) { const a = (i / 48) * TAU, x = Math.cos(a) * B.r[0], y = Math.sin(a) * B.r[1], q = P(bx + x * c - y * sn, by + x * sn + y * c); i ? ctx.lineTo(...q) : ctx.moveTo(...q); }
+      ctx.strokeStyle = css("--ink"); ctx.lineWidth = 1; ctx.stroke();
+      if (touching) { const l = Math.hypot(nx, ny) || 1, [x0, y0] = P(bx, by); arrow(ctx, x0, y0, x0 + (nx / l) * 46, y0 - (ny / l) * 46, css("--accent")); }
+      ctx.fillStyle = css("--muted"); ctx.font = font(11); ctx.fillText("drag the pebble", 10, H - 8);
+      $("cRead").innerHTML = `<span>points touching <b>${touching}</b> of ${PROBES * 2}</span><span>deepest <b>${touching ? deep.toFixed(3) : "—"}</b></span><span>pushed apart this step <b>${touching ? Math.min(deep, SKIN).toFixed(3) : "0"}</b></span>`;
+    });
+    animate(canvas, (dt) => { if (!paused && !drag) { t += dt; fig.paint(); } });
+  }
+
+  // 7. One sweep: physics.js's timings for 24 pieces.
   {
     let clock = 0;
     const plan = () => {
-      const rec = $("sRec").checked, pace = rec ? 1.8 : 1, hold = rec ? 0.6 : 1.5, erode = rec ? 4 : 9;
-      const outStart = (i, n) => (i / n) * (0.8 / pace), outDur = 2.2 / pace;
-      const leaveEnd = 0.8 / pace + outDur;
-      const inStart = Math.max(leaveEnd, 2.6 / pace);
-      return { pace, hold, erode, outStart, outDur, inStart, inStag: 0.9 / pace, inDur: 2.4 / pace };
+      const rec = $("sRec").checked, pace = rec ? 1.8 : 1, hold = rec ? 0.6 : 1.5, erode = rec ? 4 : 9, n = 24;
+      const leaveEnd = ((n - 1) / n) * (0.8 / pace) + 2.2 / pace;
+      return { pace, hold, erode, n, outDur: 2.2 / pace, inStart: Math.max(leaveEnd, 2.6 / pace), inStag: 0.9 / pace, inDur: 2.4 / pace };
     };
-    const fig = setup($("sweepFig"), (W) => (W < 520 ? 0.95 : 0.5), (ctx, W, H) => {
+    const fig = setup($("sweepFig"), (W) => (W < 560 ? Math.round(W * 0.95) : Math.round(clamp(W * 0.42, 280, 360))), (ctx, W, H) => {
       stage(ctx, W, H);
-      const p = plan(), n = 8;
-      const end = p.inStart + p.inStag + p.inDur + p.hold + p.erode + 0.5;
-      const L = 12, R = W - 12, x = (t) => L + (t / end) * (R - L);
-      const top = 44, rowH = (H - top - 34) / (n * 2);
-      ctx.font = font(11); ctx.fillStyle = css("--muted");
-      // Generation and settle
-      ctx.fillStyle = css("--stage-ink") + "66"; ctx.fillRect(x(0), 14, x(1.2 / p.pace) - x(0), 8);
-      ctx.fillStyle = css("--stage-ink"); ctx.fillRect(x(1.2 / p.pace), 14, x(p.inStart) - x(1.2 / p.pace), 8);
-      ctx.fillStyle = css("--muted"); ctx.fillText("generate · settle 360 steps", x(0), 36);
-      const cols = palette();
-      for (let i = 0; i < n; i++) {
-        const y = top + i * rowH;
-        const s = p.outStart(i, n);
+      const p = plan(), rows = 8, end = p.inStart + p.inStag + p.inDur + p.hold + p.erode + 0.5;
+      const L = 64, R = W - 12, x = (t) => L + (t / end) * (R - L), top = 46, rowH = (H - top - 34) / (rows * 2);
+      ctx.font = font(11);
+      ctx.fillStyle = css("--stage-ink"); ctx.globalAlpha = 0.45; ctx.fillRect(x(0), 14, x(p.inStart) - x(0), 8); ctx.globalAlpha = 1;
+      ctx.fillStyle = css("--muted"); ctx.fillText("generate, then settle 360 steps out of sight", x(0), 36);
+      const cols = [css("--accent"), css("--cobalt"), css("--amber"), css("--green"), css("--sea"), css("--accent2")];
+      for (let k = 0; k < rows; k++) {
+        const i = Math.round((k / (rows - 1)) * (p.n - 1)), y = top + k * rowH, s = (i / p.n) * (0.8 / p.pace);
         ctx.fillStyle = css("--stage-ink"); ctx.fillRect(x(s), y, x(s + p.outDur) - x(s), rowH * 0.7);
-        const a = p.inStart + (i / n) * p.inStag;
-        const yy = top + (n + i) * rowH;
-        ctx.fillStyle = cols[i % cols.length]; ctx.globalAlpha = 0.45; ctx.fillRect(x(a), yy, x(a + p.inDur) - x(a), rowH * 0.7);
+        const a = p.inStart + (i / p.n) * p.inStag, yy = top + (rows + k) * rowH, col = cols[k % cols.length];
+        ctx.fillStyle = col; ctx.globalAlpha = 0.4; ctx.fillRect(x(a), yy, x(a + p.inDur) - x(a), rowH * 0.7);
         ctx.globalAlpha = 0.85; ctx.fillRect(x(a + p.inDur), yy, x(a + p.inDur + p.hold) - x(a + p.inDur), rowH * 0.7);
-        const e0 = a + p.inDur + p.hold;
-        const grad = ctx.createLinearGradient(x(e0), 0, x(e0 + p.erode), 0); grad.addColorStop(0, cols[i % cols.length]); grad.addColorStop(1, css("--frost"));
+        const e0 = a + p.inDur + p.hold, grad = ctx.createLinearGradient(x(e0), 0, x(e0 + p.erode), 0); grad.addColorStop(0, col); grad.addColorStop(1, css("--frost"));
         ctx.globalAlpha = 1; ctx.fillStyle = grad; ctx.fillRect(x(e0), yy, x(e0 + p.erode) - x(e0), rowH * 0.7);
       }
-      ctx.globalAlpha = 1;
-      // Sounds
-      const mark = (t, label, row) => { ctx.strokeStyle = css("--accent"); ctx.setLineDash([3, 3]); ctx.beginPath(); ctx.moveTo(x(t), top - 4); ctx.lineTo(x(t), H - 26); ctx.stroke(); ctx.setLineDash([]); ctx.fillStyle = css("--accent"); ctx.fillText(label, Math.min(x(t) + 4, W - 90), H - 12 - row * 0); };
-      mark(0, "wave in", 0);
-      mark(p.inStart, "backwash", 0);
+      const mark = (t, label) => { ctx.strokeStyle = css("--accent"); ctx.setLineDash([3, 3]); ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(x(t), top - 4); ctx.lineTo(x(t), H - 26); ctx.stroke(); ctx.setLineDash([]); ctx.fillStyle = css("--accent"); ctx.fillText(label, Math.min(x(t) + 4, W - 70), H - 12); };
+      mark(0, "wave in"); mark(p.inStart, "backwash");
       const g0 = p.inStart + p.inDur + p.hold;
-      ctx.fillStyle = css("--cobalt"); ctx.globalAlpha = 0.12; ctx.fillRect(x(g0), top + n * rowH - 4, x(g0 + p.erode + p.inStag) - x(g0), n * rowH + 4); ctx.globalAlpha = 1;
-      ctx.fillStyle = css("--cobalt"); ctx.fillText("grind + water", Math.min(x(g0) + 4, W - 100), top + n * rowH - 4);
-      // Playhead
+      ctx.fillStyle = css("--cobalt"); ctx.globalAlpha = 0.12; ctx.fillRect(x(g0), top + rows * rowH - 4, x(g0 + p.erode + p.inStag) - x(g0), rows * rowH + 4); ctx.globalAlpha = 1;
+      ctx.fillStyle = css("--cobalt"); ctx.fillText("grind + water", Math.min(x(g0) + 4, W - 100), top + rows * rowH - 7);
       const ph = clock % (end + 1);
       ctx.strokeStyle = css("--ink"); ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(x(ph), 10); ctx.lineTo(x(ph), H - 26); ctx.stroke();
-      ctx.fillStyle = css("--muted"); ctx.fillText(`${ph.toFixed(1)} s`, Math.min(x(ph) + 4, W - 40), 10 + 0);
-      ctx.fillText("old set", 14, top + rowH * 0.6);
-      ctx.fillText("new set", 14, top + n * rowH + rowH * 0.6);
+      ctx.fillStyle = css("--muted"); ctx.fillText(`${ph.toFixed(1)} s`, Math.min(x(ph) + 4, W - 40), 10);
+      ctx.fillText("old set", 8, top + rowH * 0.7); ctx.fillText("new set", 8, top + rows * rowH + rowH * 0.7);
     });
     $("sRec").addEventListener("change", () => { clock = 0; fig.redraw(); });
-    $("sPlay").addEventListener("click", () => { clock = 0; });
+    $("sPlay").addEventListener("click", () => { clock = 0; fig.paint(); });
     animate($("sweepFig"), (dt) => { clock += dt; fig.paint(); });
   }
 
-  // Contact sounds
+  // Sound: the day's samples through its own mappings (main.js contactSounds, sound.js). Nothing loads or plays until a click.
+  const audio = (() => {
+    const SETS = { clink: 14, tick: 6, scrape: 2, grind: 8, wavein: 2, waveout: 2 };
+    const SINGLE = ["shore", "erode-grind", "erode-water"];
+    let ctx = null, master = null, direct = null, loading = null;
+    const buffers = {}, last = {};
+    const init = () => {
+      if (loading) return loading;
+      ctx = new AudioContext();
+      const comp = ctx.createDynamicsCompressor();
+      comp.threshold.value = -18; comp.ratio.value = 3;
+      master = ctx.createGain(); master.gain.value = 0.8;
+      master.connect(comp).connect(ctx.destination);
+      direct = ctx.createGain(); direct.connect(ctx.destination);
+      const files = [...Object.entries(SETS).flatMap(([n, k]) => Array.from({ length: k }, (_, i) => `${n}-${i}`)), ...SINGLE];
+      loading = Promise.all(files.map((f) => fetch(`sounds/${f}.mp3`).then((r) => { if (!r.ok) throw r.status; return r.arrayBuffer(); }).then((b) => ctx.decodeAudioData(b)).then((b) => (buffers[f] = b)).catch(() => {}))).then(() => Object.keys(buffers).length > 0);
+      return loading;
+    };
+    const pick = (set) => {
+      const n = SETS[set];
+      let i = Math.floor(Math.random() * n);
+      if (n > 1 && i === last[set]) i = (i + 1) % n;
+      last[set] = i;
+      return buffers[`${set}-${i}`];
+    };
+    // gain, pan and rate as sound.js's play(): rate varied ±6%, duration cuts it short with a fade
+    const play = (set, { gain = 1, pan = 0, rate = 1, duration = 0, at = 0 } = {}) => {
+      const buf = SETS[set] ? pick(set) : buffers[set];
+      if (!ctx || !buf) return;
+      const t = ctx.currentTime + at, src = ctx.createBufferSource(), g = ctx.createGain(), p = ctx.createStereoPanner();
+      src.buffer = buf; src.playbackRate.value = rate * (0.94 + Math.random() * 0.12);
+      g.gain.setValueAtTime(Math.min(1, gain), t); p.pan.value = clamp(pan, -1, 1);
+      src.connect(g).connect(p).connect(master);
+      src.start(t);
+      if (duration > 0) { g.gain.setTargetAtTime(0, t + Math.max(duration - 0.08, 0.02), 0.04); src.stop(t + duration + 0.15); }
+    };
+    // A loop held for dur seconds, its level and rate following level(u) and rate(u) over u = 0..1
+    const loop = (name, dur, level, rate = () => 1, out = master) => {
+      const buf = buffers[name];
+      if (!ctx || !buf) return;
+      const t0 = ctx.currentTime, src = ctx.createBufferSource(), g = ctx.createGain();
+      src.buffer = buf; src.loop = true; src.loopStart = 0.03; src.loopEnd = buf.duration - 0.03;
+      g.gain.setValueAtTime(0, t0); src.playbackRate.setValueAtTime(rate(0), t0);
+      for (let k = 1; k <= 40; k++) { const u = k / 40; g.gain.linearRampToValueAtTime(level(u), t0 + u * dur); src.playbackRate.linearRampToValueAtTime(rate(u), t0 + u * dur); }
+      g.gain.linearRampToValueAtTime(0, t0 + dur + 0.3);
+      src.connect(g).connect(out);
+      src.start(t0, Math.random() * (buf.duration - 1));
+      src.stop(t0 + dur + 0.35);
+    };
+    return { init, play, loop, get direct() { return direct; } };
+  })();
+  const clinkRate = (radius) => 1.4 * clamp(0.7 / Math.sqrt(radius), 0.85, 1.15);
+  const knockGain = (impact) => Math.pow(Math.min(1, (impact - 0.01) / 0.25), 0.7) * 0.55;
   {
-    let t = 0, nextAt = 0;
-    const contacts = [];
-    let budget = 2, budgetT = 0, played = 0, dropped = 0, grinds = 0;
-    const ringing = [];
-    const r = mulberry(5);
-    const span = 8;
-    const fig = setup($("soundFig"), (W) => (W < 520 ? 0.7 : 0.36), (ctx, W, H) => {
+    const smooth01 = (x) => x * x * (3 - 2 * x);
+    const ACTIONS = {
+      knock: () => audio.play("clink", { gain: knockGain(0.26), rate: clinkRate(0.5), pan: -0.2 }),
+      small: () => audio.play("clink", { gain: knockGain(0.12), rate: clinkRate(0.3), pan: 0.2 }),
+      tick: () => audio.play("tick", { gain: knockGain(0.03), rate: clinkRate(0.4) }),
+      patter: () => { [0, 0.09, 0.27, 0.36, 0.7].forEach((at, k) => audio.play(k % 3 === 2 ? "tick" : "clink", { gain: knockGain(k % 3 === 2 ? 0.03 : 0.08 + 0.04 * k), rate: clinkRate(0.35 + 0.08 * k), pan: -0.5 + 0.25 * k, at })); },
+      grind: () => {
+        const level = 0.5;
+        audio.play("scrape", { gain: 0.17 + 0.35 * level, rate: 0.9 + 0.3 * level });
+        [0.35, 1.45, 2.55].forEach((at) => audio.play("grind", { gain: 0.15 + 0.35 * level, rate: 0.9 + 0.3 * level, duration: 1, at }));
+      },
+      wave: () => { const pan = 0.5; audio.play("wavein", { gain: 0.75, pan }); audio.play("waveout", { gain: 0.75, pan: -pan, at: 3 }); },
+      erode: () => {
+        const dur = 9, lvl = (u) => smooth01(Math.min(1, u / 0.06)) * (1 - smooth01(clamp((u - 0.75) / 0.25, 0, 1)));
+        audio.loop("erode-grind", dur, (u) => lvl(u) * 0.5, (u) => 0.85 + 0.35 * u);
+        audio.loop("erode-water", dur, (u) => lvl(u) * 0.55);
+      },
+      shore: () => audio.loop("shore", 8, (u) => 0.3 * Math.min(1, u * 6, (1 - u) * 6), () => 1, audio.direct),
+    };
+    for (const b of document.querySelectorAll("#soundPads button")) {
+      b.addEventListener("click", async () => {
+        b.classList.add("busy");
+        const ok = await audio.init();
+        b.classList.remove("busy");
+        if (!ok) { for (const o of document.querySelectorAll("#soundPads button")) o.disabled = true; $("padsCap").textContent = "Couldn't load the sounds."; return; }
+        ACTIONS[b.dataset.kind]();
+      });
+    }
+  }
+
+  // 8. Contacts to sounds: main.js's contactSounds and sound.js's play() limits, on simulated contacts.
+  {
+    let t = 0, nextAt = 0, clickB = 2, grindB = 2, played = 0, dropped = 0, grinds = 0;
+    const contacts = [], voices = [], lastAt = {};
+    const r = mulberry(5), span = 8;
+    const MAX_OF = { clink: 2, tick: 2, grind: 3 }, SPACING = { clink: 0.09, tick: 0.07, scrape: 0.08, grind: 0.12 }, LEN = { clink: 0.287, tick: 0.235, scrape: 0.35, grind: 1.15 };
+    const play = (name) => {
+      if (t - (lastAt[name] ?? -1e9) < SPACING[name]) return false;
+      for (let i = voices.length - 1; i >= 0; i--) if (voices[i].end <= t) voices.splice(i, 1);
+      if (voices.length >= 24 || (MAX_OF[name] && voices.filter((v) => v.name === name).length >= MAX_OF[name])) return false;
+      lastAt[name] = t; voices.push({ name, end: t + LEN[name] }); return true;
+    };
+    const fig = setup($("soundFig"), (W) => (W < 560 ? Math.round(W * 0.7) : Math.round(clamp(W * 0.32, 220, 300))), (ctx, W, H) => {
       stage(ctx, W, H);
-      const x = (tt) => W - 12 - ((t - tt) / span) * (W - 24);
-      const lanes = 6, laneH = (H - 30) / lanes;
+      const x = (tt) => W - 12 - ((t - tt) / span) * (W - 24), lanes = 7, laneH = (H - 28) / lanes;
       for (const c of contacts) {
-        const y = 10 + c.lane * laneH;
-        const endT = c.done ? c.start + c.len : t;
+        const y = 8 + c.lane * laneH, endT = c.done ? c.end : t;
         ctx.fillStyle = css("--stage-ink"); ctx.globalAlpha = 0.5; ctx.fillRect(x(c.start), y + laneH * 0.3, Math.max(2, x(endT) - x(c.start)), laneH * 0.4); ctx.globalAlpha = 1;
         for (const ev of c.events) {
-          ctx.beginPath(); ctx.arc(x(ev.t), y + laneH * 0.5, ev.kind === "click" ? 5 : 4, 0, TAU);
-          ctx.fillStyle = ev.kind === "click" ? css("--accent") : ev.kind === "dropped" ? css("--stage-ink") : css("--cobalt");
-          ctx.fill();
+          ctx.beginPath(); ctx.arc(x(ev.t), y + laneH * 0.5, ev.kind === "dropped" ? 3.5 : 5, 0, TAU);
+          ctx.fillStyle = ev.kind === "clink" ? css("--accent") : ev.kind === "tick" ? css("--amber") : ev.kind === "dropped" ? css("--stage-ink") : css("--cobalt"); ctx.fill();
         }
       }
       ctx.fillStyle = css("--muted"); ctx.font = font(11); ctx.fillText(`last ${span} s`, 12, H - 8);
     });
     const step = (dt) => {
       t += dt;
-      budget = Math.min(2, budget + dt * 1.6);
+      clickB = Math.min(2, clickB + dt * 1.6); grindB = Math.min(2, grindB + dt * 1);
       const rate = +$("kR").value;
       if (t >= nextAt) {
         const long = r() < 0.25;
-        contacts.push({ start: t, len: long ? 0.6 + r() * 2.6 : 0.03 + r() * 0.1, lane: Math.floor(r() * 6), events: [], done: false, nextGrind: 0.15, hard: r() < 0.15 });
+        contacts.push({ start: t, len: long ? 0.6 + r() * 2.6 : 0.02 + r() * 0.1, lane: Math.floor(r() * 7), impact: Math.pow(r(), 2) * 0.3, slide: long ? 0.02 + r() * 0.12 : 0, rad: 0.25 + r() * 0.5, events: [], done: false, grinds: 0, nextGrind: 0 });
         nextAt = t - Math.log(1 - r()) / rate;
       }
-      for (let i = ringing.length - 1; i >= 0; i--) if (ringing[i] < t) ringing.splice(i, 1);
       for (const c of contacts) {
         if (c.done) continue;
         const age = t - c.start;
-        if (c.len >= 0.15 && age >= c.nextGrind && age < c.len) { c.events.push({ t, kind: "grind" }); grinds++; c.nextGrind = c.nextGrind === 0.15 ? 0.5 : c.nextGrind + 1.1; }
-        if (age >= c.len) {
-          c.done = true;
-          if (c.len < 0.15) {
-            const last = contacts.reduce((m, o) => Math.max(m, ...o.events.filter((e) => e.kind === "click").map((e) => e.t)), -1);
-            if ((budget >= 1 || c.hard) && ringing.length < 2 && t - last >= 0.09) { budget = Math.max(0, budget - 1); ringing.push(t + 0.29); c.events.push({ t, kind: "click" }); played++; }
-            else { c.events.push({ t, kind: "dropped" }); dropped++; }
-          }
+        if (age >= c.len + 0.06) {
+          c.done = true; c.end = c.start + c.len;
+          if (c.len < 0.15 && c.impact > 0.02 && (clickB >= 1 || c.impact > 0.15)) {
+            clickB = Math.max(0, clickB - 1);
+            const name = c.impact < 0.035 ? "tick" : "clink";
+            if (play(name)) { c.events.push({ t, kind: name }); played++; if (listen) audio.play(name, { gain: knockGain(c.impact), rate: clinkRate(c.rad), pan: c.lane / 3 - 1 }); } else { c.events.push({ t, kind: "dropped" }); dropped++; }
+          } else if (c.len < 0.15 && c.impact > 0.02) { c.events.push({ t, kind: "dropped" }); dropped++; }
+          continue;
         }
+        if (age < 0.15 || age > c.len || t < c.nextGrind || grindB < 1) continue;
+        const lvl = Math.min(1, Math.max(c.impact, c.slide) / 0.25);
+        if (c.grinds === 0) { grindB -= 1; if (play("scrape")) { c.events.push({ t, kind: "grind" }); grinds++; if (listen) audio.play("scrape", { gain: 0.17 + 0.35 * lvl, rate: 0.9 + 0.3 * lvl, pan: c.lane / 3 - 1 }); } c.grinds++; c.nextGrind = c.start + 0.5; }
+        else if (c.slide > 0.04) { grindB -= 1; if (play("grind")) { c.events.push({ t, kind: "grind" }); grinds++; if (listen) audio.play("grind", { gain: 0.15 + 0.35 * lvl, rate: 0.9 + 0.3 * lvl, pan: c.lane / 3 - 1, duration: 1 }); } c.grinds++; c.nextGrind = t + 1.1; }
       }
-      while (contacts.length && contacts[0].done && t - (contacts[0].start + contacts[0].len) > span) contacts.shift();
-      $("kRead").innerHTML = `<span>clicks played <b>${played}</b></span><span>dropped <b>${dropped}</b></span><span>grind sounds <b>${grinds}</b></span>`;
+      while (contacts.length && contacts[0].done && t - contacts[0].end > span) contacts.shift();
+      $("kRead").innerHTML = `<span>clinks and ticks played <b>${played}</b></span><span>dropped <b>${dropped}</b></span><span>scrapes and strokes <b>${grinds}</b></span>`;
       fig.paint();
     };
     bind("kR", "kRo", (v) => v, () => {});
-    const paint0 = fig.paint;
-    fig.paint = () => {};
+    let listen = false;
+    $("kListen").addEventListener("click", async () => {
+      if (!listen && !(await audio.init())) return;
+      listen = !listen; $("kListen").setAttribute("aria-pressed", String(listen)); $("kListen").textContent = listen ? "Mute" : "Listen";
+      if (reduce && listen) { let last = performance.now(); const id = setInterval(() => { if (!listen) return clearInterval(id); const now = performance.now(); step(Math.min(0.05, (now - last) / 1000)); last = now; }, 50); }
+    });
+    const paint0 = fig.paint; fig.paint = () => {};
     for (let i = 0; i < 160; i++) step(0.05);
-    fig.paint = paint0;
-    fig.redraw();
+    fig.paint = paint0; fig.redraw();
     animate($("soundFig"), step);
   }
 
-  // Camera fit
-  {
-    let seed = 2;
-    const fig = setup($("viewFig"), (W) => (W < 520 ? 0.9 : 0.5), (ctx, W, H) => {
-      stage(ctx, W, H);
-      const aspect = +$("vA").value;
-      const maxW = W - 24, maxH = H - 40;
-      let fw = maxW, fh = fw / aspect; if (fh > maxH) { fh = maxH; fw = fh * aspect; }
-      const fx = (W - fw) / 2, fy = 12 + (maxH - fh) / 2;
-      const r = mulberry(seed);
-      const pts = Array.from({ length: 24 }, () => { const a = r() * TAU, d = Math.pow(r(), 0.7) * (r() < 0.08 ? 1.9 : 1); return { x: Math.cos(a) * d, y: Math.sin(a) * d * 0.8, s: 0.12 + r() * 0.1 }; });
-      const reach = pts.map((p) => Math.hypot(p.x, p.y) + p.s).sort((a, b) => a - b);
-      const p90 = reach[Math.floor(reach.length * 0.9)];
-      const narrow = Math.min(fw, fh) / 2;
-      const scale = narrow / (p90 * 1.2);
-      const cx = fx + fw / 2, cy = fy + fh / 2;
-      ctx.save(); ctx.beginPath(); ctx.rect(fx, fy, fw, fh); ctx.clip();
-      ctx.fillStyle = css("--panel"); ctx.fillRect(fx, fy, fw, fh);
-      const cols = palette();
-      pts.forEach((p, i) => { ctx.beginPath(); ctx.ellipse(cx + p.x * scale, cy + p.y * scale, p.s * scale, p.s * scale * 0.7, i, 0, TAU); ctx.fillStyle = cols[i % cols.length] + "cc"; ctx.fill(); });
-      ctx.setLineDash([5, 5]); ctx.strokeStyle = css("--ink"); ctx.lineWidth = 1;
-      ctx.beginPath(); ctx.arc(cx, cy, p90 * scale, 0, TAU); ctx.stroke();
-      ctx.strokeStyle = css("--accent"); ctx.beginPath(); ctx.arc(cx, cy, p90 * 1.2 * scale, 0, TAU); ctx.stroke();
-      ctx.setLineDash([]); ctx.restore();
-      ctx.strokeStyle = css("--ink"); ctx.lineWidth = 1.5; ctx.strokeRect(fx, fy, fw, fh);
-      ctx.fillStyle = css("--muted"); ctx.font = font(11);
-      ctx.fillText(`fitted to the ${fw >= fh ? "height" : "width"} · p90 reach dashed, ×1.2 margin red`, 12, H - 10);
-    });
-    bind("vA", "vAo", (v) => v.toFixed(2), fig.redraw);
-    $("vNew").addEventListener("click", () => { seed++; fig.redraw(); });
+  /* ---------- Stacked and compared renders: no lightbox, they take their own clicks ---------- */
+  const unzoom = () => {
+    for (const img of document.querySelectorAll(".stack img")) {
+      img.classList.remove("zoomable"); img.removeAttribute("tabindex"); img.removeAttribute("role"); img.removeAttribute("title");
+    }
+  };
+  for (const box of document.querySelectorAll(".stack")) box.addEventListener("click", (e) => e.stopPropagation(), true);
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", unzoom); else unzoom();
+
+  /* ---------- Segmented image sets ---------- */
+  for (const box of document.querySelectorAll("[data-swap]")) {
+    const btns = [...box.querySelectorAll(".seg button")], stacks = [...box.querySelectorAll(".stack")], cap = box.querySelector("[data-cap]:not(button)");
+    const pick = (i) => {
+      btns.forEach((b, j) => b.setAttribute("aria-pressed", String(i === j)));
+      for (const st of stacks) [...st.children].forEach((im, j) => im.classList.toggle("on", i === j));
+      cap.textContent = btns[i].dataset.cap;
+    };
+    btns.forEach((b, i) => b.addEventListener("click", () => pick(i)));
+    box.pick = pick;
+    pick(Math.max(0, btns.findIndex((b) => b.getAttribute("aria-pressed") === "true")));
   }
+
 })();
 </script>
 </body>
