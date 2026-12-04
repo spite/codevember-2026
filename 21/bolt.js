@@ -319,8 +319,8 @@ class Bolt {
           reach: 0.6 + r() * 0.6,
           start: new Vector3((r() - 0.5) * 0.03, 0, (r() - 0.5) * 0.03),
         });
-    const { t1, t2, start, end, endNormal, chord, up, centre, from, to, axis, p, prev, tip } = (this._v ??= Object.fromEntries(
-      ["t1", "t2", "start", "end", "endNormal", "chord", "up", "centre", "from", "to", "axis", "p", "prev", "tip"].map((k) => [k, new Vector3()]),
+    const { t1, t2, start, end, endNormal, chord, up, centre, from, axis, p, prev, tip } = (this._v ??= Object.fromEntries(
+      ["t1", "t2", "start", "end", "endNormal", "chord", "up", "centre", "from", "axis", "p", "prev", "tip"].map((k) => [k, new Vector3()]),
     ));
     t1.set(1, 0, 0).addScaledVector(normal, -normal.x);
     if (t1.lengthSq() < 0.01) t1.set(0, 0, 1).addScaledVector(normal, -normal.z);
@@ -361,9 +361,9 @@ class Bolt {
       const R = (L * L * 0.25 + h * h) / (2 * h);
       centre.copy(start).addScaledVector(chord, L / 2).addScaledVector(up, h - R);
       from.subVectors(start, centre);
-      to.subVectors(end, centre);
-      axis.crossVectors(from, to).normalize();
-      const span = from.angleTo(to);
+      // Turned through the apex, so past a half-circle the arc still bows out rather than taking the short way under.
+      axis.crossVectors(up, chord).normalize();
+      const span = 2 * Math.atan2(L / 2, R - h);
       const STEPS = 40;
       prev.copy(start);
       for (let i = 1; i <= STEPS; i++) {
