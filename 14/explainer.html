@@ -54,8 +54,7 @@ p { margin: 0; }
 .prose { display: flex; flex-direction: column; gap: 16px; }
 .eyebrow { font: 600 12px/1 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
 .eyebrow b { color: var(--accent); font-weight: 600; }
-code, .mono { font-family: var(--mono); font-size: 0.84em; }
-code { background: color-mix(in srgb, var(--ink) 7%, transparent); padding: 0.08em 0.35em; border-radius: 3px; }
+.mono { font-family: var(--mono); font-size: 0.84em; }
 a { color: var(--accent); }
 a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 2px; }
 section { display: flex; flex-direction: column; gap: 24px; }
@@ -86,30 +85,13 @@ section { display: flex; flex-direction: column; gap: 24px; }
 .controls label { display: flex; gap: 10px; align-items: center; }
 .controls output { color: var(--ink); min-width: 3ch; font-variant-numeric: tabular-nums; }
 input[type="range"] { accent-color: var(--accent); width: 130px; }
-input[type="checkbox"] { accent-color: var(--accent); }
-select {
-  font: 400 13px/1.2 var(--mono); color: var(--ink); background: var(--bg); border: 1px solid var(--line);
-  border-radius: 3px; padding: 6px 8px;
-}
 button {
   font: 600 13px/1 var(--mono); color: var(--bg); background: var(--ink); border: 0; border-radius: 3px;
   padding: 9px 14px; cursor: pointer;
 }
 button.ghost { background: transparent; color: var(--ink); box-shadow: inset 0 0 0 1px var(--line); }
-button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-.legend { display: flex; flex-wrap: wrap; gap: 6px 18px; font: 400 12.5px/1.2 var(--mono); color: var(--muted); }
-.legend i { display: inline-block; width: 18px; height: 0; border-top: 2px solid currentColor; vertical-align: middle; margin-right: 6px; }
-.legend .dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: currentColor; vertical-align: middle; margin-right: 6px; }
-.readout { display: flex; flex-wrap: wrap; gap: 6px 22px; font: 400 13px/1.3 var(--mono); color: var(--muted); font-variant-numeric: tabular-nums; }
-.readout b { color: var(--ink); font-weight: 600; }
+button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
-.facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
-.fact { background: var(--panel); border-radius: 4px; padding: 14px 16px; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
-.fact b { font: 700 15px/1.2 var(--display); }
-.fact span { font-size: 14px; line-height: 1.45; color: var(--muted); }
-.fact code { font-size: 12.5px; }
-.formula { font: 400 14px/1.6 var(--mono); background: var(--panel); border-radius: 4px; padding: 14px 16px; overflow-x: auto; white-space: nowrap; }
-.formula .c { color: var(--muted); }
 .keys { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 6px 24px; font-size: 15px; line-height: 1.45; margin: 0; padding: 0; list-style: none; }
 .keys li { padding: 6px 0; border-bottom: 1px solid var(--line); }
 .keys b { font: 600 13px/1 var(--mono); }
@@ -120,6 +102,46 @@ footer { font: 400 13px/1.6 var(--mono); color: var(--muted); border-top: 1px so
   .fig { padding: 16px; }
   main { gap: 56px; }
 }
+
+/* Renders: segmented sets */
+.media { display: flex; flex-direction: column; gap: 10px; min-width: 0; width: 100%; max-width: 560px; }
+.media-head { display: flex; gap: 8px; align-items: center; min-width: 0; }
+.media-head .seg { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; min-width: 0; }
+.media-head .seg button { flex: none; white-space: nowrap; padding-left: 8px; padding-right: 8px; }
+.media-head > button { flex: none; }
+.seg { display: inline-flex; flex-wrap: wrap; gap: 2px; padding: 2px; border-radius: 4px; background: var(--panel); align-self: flex-start; }
+.fig .seg { background: var(--bg); }
+.seg button { background: transparent; color: var(--muted); font-weight: 400; padding: 7px 11px; }
+.seg button[aria-pressed="true"] { background: var(--ink); color: var(--bg); font-weight: 600; }
+.stack { position: relative; border-radius: 2px; overflow: hidden; }
+.stack img { display: block; width: 100%; height: auto; }
+.stack img + img { position: absolute; inset: 0; }
+.stack img:not(.on) { opacity: 0; visibility: hidden; }
+
+figcaption, .credit { font: 400 12px/1.4 var(--mono); color: var(--muted); margin-top: 8px; }
+.pair { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 32px; align-items: center; }
+.pair > .prose, .pair > .fig { min-width: 0; }
+.seg.seg-wide { flex-wrap: wrap; overflow: visible; }
+.stack::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink) 10%, transparent); pointer-events: none; }
+@media (max-width: 760px) {
+  .pair { grid-template-columns: minmax(0, 1fr); }
+  .seg button { min-height: 40px; padding: 10px 12px; }
+  .media-head > button { min-height: 40px; }
+}
+@media (max-width: 540px) {
+  .media-head { flex-wrap: wrap; }
+  .media-head .seg { width: 100%; }
+}
+@media (max-width: 420px) {
+  .seg:not(.seg-wide) { flex-wrap: nowrap; max-width: 100%; overflow-x: auto; scrollbar-width: none; }
+  .seg button { flex: none; white-space: nowrap; padding: 10px 9px; }
+}
+.fig-cap { text-wrap: pretty; }
+#pullStrip .media-head { flex-wrap: wrap; }
+#pullStrip .media-head .seg { flex: 1 1 100%; display: grid; grid-template-columns: repeat(3, 1fr); overflow: visible; order: -1; }
+#pullStrip .media-head .seg button { padding-left: 4px; padding-right: 4px; }
+.pads { display: flex; flex-wrap: wrap; gap: 8px; }
+.pads button.busy { opacity: 0.6; }
 </style>
 </head>
 <body>
@@ -128,43 +150,67 @@ footer { font: 400 13px/1.6 var(--mono); color: var(--muted); border-top: 1px so
     <div class="hero-text">
       <div class="eyebrow"><a href="../">Codevember 2026</a> · <b>Day 14</b> · Tension</div>
       <h1>How Tension <span class="holo">holds</span></h1>
-      <p class="lede">In orbit, water doesn't fall. It clings to whatever it touches, holds its shape by surface tension alone, and wobbles, ripples and pinches into drops when disturbed. Here is how the coat is traced, how its waves move, how drops tear off and come home, and how the cabin around it lights the scene.</p>
+      <p class="lede">In orbit, water doesn't fall. It clings to whatever it touches and holds its shape by surface tension alone, wobbling, rippling and pinching into drops when disturbed.</p>
       <a class="live" href="./">See it live <svg viewBox="0 0 12 12" width="11" height="11" aria-hidden="true"><path d="M3 1.8v8.4c0 .5.5.8.9.5l6.6-4.2a.6.6 0 0 0 0-1L3.9 1.3c-.4-.3-.9 0-.9.5z" fill="currentColor"/></svg></a>
     </div>
     <figure>
-      <img src="../screenshots/14.jpg" width="1080" height="1080" alt="A brass dodecahedron in a coat of clear water, floating in a spacecraft cabin, with drops pulling free of the water into the air around it." fetchpriority="high" decoding="async">
-      <figcaption>Brass, in a coat of water, drops leaving.</figcaption>
+      <img src="../screenshots/14.jpg" width="1080" height="1080" alt="A brass dodecahedron, coppery against a deep-space nebula, in a coat of clear water, with drops drifting free around it." fetchpriority="high" decoding="async">
+      <figcaption>Brass on a dodecahedron in a coat of water, with drops pulling free.</figcaption>
     </figure>
   </header>
 
-  <!-- 1. The idea -->
   <section>
     <div class="col prose">
       <div class="eyebrow">The idea</div>
       <h2>Water with nowhere to fall</h2>
-      <p>Day 14's prompt was Tension. Videos from the International Space Station show water doing what it can't on Earth: a film wrapped round a wet cloth, a ball of water wobbling in mid-air, drops pulled out of it on long necks that snap and drift back. Nothing holds it there but surface tension. The piece puts that on a floating object: a coat of water that clings to it, ripples when tapped, rings as a whole, sloshes when the object is pushed, and stretches into tendrils that tear off into drops.</p>
-      <p>The water is ray traced, not rasterized: every pixel follows its ray in through the surface, refracts, crosses the water, meets the object or leaves again, and sees the cabin around it bent and flipped. The object itself is shaded inside that trace. Everything else (the cabin, its blur, bloom, AgX) is the <a href="../modules/pipeline/explainer.html">shared pipeline</a>.</p>
+      <p>Day 14's prompt was Tension. Videos from the International Space Station show water doing what it can't on Earth: a film wrapped round a wet cloth, a ball of water wobbling in mid-air, drops pulled out of it on long necks that snap and drift back. The piece puts that on a floating object: a coat of water that clings to it, ripples when tapped, rings as a whole, sloshes when the object is pushed, and stretches into tendrils that tear off into drops.</p>
+      <p>The water is ray traced, not rasterized: every pixel follows its ray in through the surface, bends, crosses the water, meets the object or leaves again, and sees the cabin bent round the rim, and upside down through every free drop. The object itself is shaded inside that trace.</p>
+    </div>
+    <div class="pair">
+      <div class="media" data-swap>
+        <div class="seg seg-wide" role="group" aria-label="Shape">
+          <button type="button" aria-pressed="true" data-cap="Suzanne, the water swelling round her ears and chin.">Suzanne</button>
+          <button type="button" aria-pressed="false" data-cap="A heart, the coat smoothing its cleft.">Heart</button>
+          <button type="button" aria-pressed="false" data-cap="A blob, the water swelling into a lobe on one side.">Blob</button>
+          <button type="button" aria-pressed="false" data-cap="A sphube, between a sphere and a cube.">Sphube</button>
+          <button type="button" aria-pressed="false" data-cap="A torus, tilted to show the hole through the water.">Torus</button>
+          <button type="button" aria-pressed="false" data-cap="A knot, its strands magnified through the water around them.">Knot</button>
+          <button type="button" aria-pressed="false" data-cap="A star, the water rounding off its points.">Star</button>
+          <button type="button" aria-pressed="false" data-cap="An icosahedron, its edges softened under the water.">Icosahedron</button>
+          <button type="button" aria-pressed="false" data-cap="A dodecahedron, its facets crisp under a thin film, the water pooled along its lower edge.">Dodecahedron</button>
+        </div>
+        <div class="stack">
+          <img class="on" src="explainer/shape-suzanne.jpg" width="900" height="900" loading="lazy" alt="Blender's Suzanne in blue and white stripes, in a coat of clear water.">
+          <img src="explainer/shape-heart.jpg" width="900" height="900" loading="lazy" alt="A striped heart in a coat of water.">
+          <img src="explainer/shape-blob.jpg" width="900" height="900" loading="lazy" alt="A striped blob with a clear lobe of water on its side.">
+          <img src="explainer/shape-sphube.jpg" width="900" height="900" loading="lazy" alt="A striped rounded cube in a coat of water.">
+          <img src="explainer/shape-torus.jpg" width="900" height="900" loading="lazy" alt="A striped torus tilted toward the camera, water round its tube.">
+          <img src="explainer/shape-knot.jpg" width="900" height="900" loading="lazy" alt="A striped trefoil knot in a coat of water.">
+          <img src="explainer/shape-star.jpg" width="900" height="900" loading="lazy" alt="A striped star with water rounding its points.">
+          <img src="explainer/shape-icosahedron.jpg" width="900" height="900" loading="lazy" alt="A striped icosahedron in a coat of water.">
+          <img src="explainer/shape-dodecahedron.jpg" width="900" height="900" loading="lazy" alt="A striped dodecahedron in a coat of water.">
+        </div>
+        <p class="fig-cap" data-cap aria-live="polite"></p>
+        <p class="credit">Day 14, the nine shapes in Striped plastic in the module, at rest: no drift, spin or random taps.</p>
+      </div>
+      <div class="prose">
+        <h3>What to watch</h3>
+        <p><strong>The lens</strong>: near its edges the coat bends the light like a lens, so the object looks magnified and its outline wavers as the water moves.</p>
+        <p><strong>The wobble</strong>: a tap rings the whole coat, about once a second, the way the station's water balls do.</p>
+        <p><strong>The lag</strong>: swipe the object and the coat sloshes behind it, then swings back.</p>
+        <p><strong>The drops</strong>: drag off the edge and a tendril stretches, thins at its neck, snaps, and the drop drifts home.</p>
+      </div>
     </div>
   </section>
 
-  <!-- 2. Fields -->
   <section>
     <div class="col prose">
-      <div class="eyebrow">The object and its coat · <b>tools/bake.mjs, water.js objectSDF, coat</b></div>
+      <div class="eyebrow">The object and its coat · <b>14/water.js</b> · <b>14/tools/bake.mjs</b></div>
       <h2>A distance field, grown</h2>
-      <p>The shapes are day 3's: Suzanne, a heart, a blob, a sphube, a torus, a knot, a star, an icosahedron and a dodecahedron, each a signed distance field. Day 3 baked them at 48³, fine for its purposes but blocky seen through a lens, so day 14 bakes its own at 96³. The values are stored as 16-bit integers, second-differenced along x and y and split into byte planes, which gzips each shape to about 0.45 MB. The page undoes the differences on load into a float 3D texture.</p>
-      <p>The water is the same field grown outward: inside wherever the object's distance is less than the coat's thickness at that point. The thickness is never even. A film, plus a smooth pooling field (sums of sine products, so it bends without kinks), plus the simulated wave height below, plus the ripple trains of recent taps. Drops and tendrils are spheres and ellipsoids joined to the coat with a soft minimum, so where they meet they fuse into one surface.</p>
-    </div>
-    <div class="formula">water(p) = smin( object(p) − coat(p), drop₁(p), drop₂(p), … )<br><span class="c">coat = film · (1 + pooling · pool(p)) + waves(p) + ripples(p), floored so troughs never bare the object</span></div>
-  </section>
-
-  <!-- 3. The trace -->
-  <section>
-    <div class="col prose">
-      <div class="eyebrow">Tracing it · <b>water.js trace</b></div>
-      <h2>In, across, and out again</h2>
-      <p>A full-screen pass runs after the pipeline has lit the frame. Each pixel's ray is sphere-traced to the water. At the surface it splits: a Fresnel share reflects the cabin, the rest refracts in with an IOR of about 1.2 (a little under real water's 1.33, which reads better at this scale). Inside, the ray marches at whichever is nearer, the water's surface or the object's. If it reaches the object, the object is shaded there: its print, a GGX highlight from the key, ambient and reflections from the cabin, a soft shadow and AO marched through its own field. If it reaches the surface from inside, it refracts out, or reflects back in when the angle is past total internal reflection, and keeps going.</p>
-      <p>Most of the work is in the edge cases. A ray that grazes the coat would crawl, so surfaces count as hit within half a pixel's footprint and each step has a floor. A crossing only counts if the ray actually goes through the surface; one that grazes the surface it just crossed and would refract the wrong way keeps marching instead. A ray that bounces too long inside a lobe is let out. Silhouette pixels whose ray passes within a pixel of the water are traced from their closest point and blended by how close they came, which antialiases the edge without extra samples.</p>
+      <p>The shapes are day 3's (Suzanne, a heart, a blob, a sphube, a torus, a knot, a star, an icosahedron and a dodecahedron), each baked into a signed distance field: for any point, how far it is from the surface, negative inside. The water is the same field grown outward. A point is in the water wherever its distance to the object is less than the coat's thickness there, and that thickness is never even: a film that a smooth pooling field thickens in places and thins in others, plus the simulated wave height, plus the ripples of recent taps. Drops and tendrils are spheres and ellipsoids joined to the coat with a soft minimum, so where they meet they fuse into one surface.</p>
+      <h3>In, across, and out again</h3>
+      <p>Nothing here is rasterized: the object, the water and the cabin behind them are one full-screen trace, run in the pipeline's composite slot, which adds bloom, AgX and grain. Each pixel's ray jumps toward the water by the distance the field gives, since nothing can be nearer than that (sphere tracing). Where waves make the coat steep the field is no longer an exact distance, so the jumps are shortened. At the surface the ray splits: a Fresnel share reflects the cabin, the rest refracts in, with an index of refraction of about 1.2, a little under real water's 1.33, which reads better at this scale. Inside, the ray steps by whichever is nearer, the water's surface or the object's. If it reaches the object, the object is shaded there: its finish, a highlight from the key, the cabin's ambient and reflections, and a soft shadow and occlusion marched through its own field. If it reaches the surface from inside, it refracts out, or, past the critical angle where light can no longer get out, reflects back in and keeps going.</p>
+      <p>Most of the work is in the edge cases. A ray grazing the coat would creep along it in ever smaller steps, so a surface counts as hit within half a pixel's footprint. A crossing counts only if the ray is heading through the surface, not skimming back across one it just crossed, and a ray still reflecting inside a lobe after a few bounces is let out. Pixels whose ray passes within a pixel of the water are traced from their closest point and blended by how close they came, which antialiases the silhouette without extra samples.</p>
     </div>
     <div class="fig">
       <div class="fig-head"><h3>Rays through a coat, in cross-section</h3>
@@ -175,18 +221,19 @@ footer { font: 400 13px/1.6 var(--mono); color: var(--muted); border-top: 1px so
         </div>
       </div>
       <canvas id="rayCanvas" aria-label="A cross-section: a dark rounded square, the object, inside a lighter uneven band of water. Parallel rays come in from the left, bend as they enter the water, and either reach the object (drawn in red, ending in a dot) or pass through the water and bend again as they leave (drawn in blue). Raising the IOR bends them more; thicker water makes the band wider."></canvas>
-      <p class="fig-cap">Rays come from the left. Red ones reach the object, blue ones only pass through water: near the edges the water acts as a lens, which is why the object looks magnified and its outline wavers when the coat moves.</p>
+      <p class="fig-cap">Rays come from the left. Red ones reach the object; blue ones miss it after crossing the water, grey ones miss everything. Raise IOR and the edge rays bend in toward the object, which is the magnification.</p>
     </div>
   </section>
 
-  <!-- 4. Waves -->
   <section>
     <div class="col prose">
-      <div class="eyebrow">Waves on the coat · <b>waves.js, splat.worker.js</b></div>
+      <div class="eyebrow">Waves and sloshing · <b>14/waves.js</b> · <b>14/main.js</b></div>
       <h2>A wave equation on the surface</h2>
-      <p>The coat's height is simulated on the object's own surface mesh, about eight thousand vertices, with the cotangent Laplacian. A pull back to even thickness makes the lowest modes ring, so a tap sets the whole volume wobbling about once a second, the way the ISS's water balls do. Removing the mean height every step conserves the volume. Damping that grows with frequency keeps the waves the mesh can't carry from piling up as noise. Troughs and crests level off softly instead of digging pits or spiking.</p>
-      <p>The tracer needs the height anywhere in space, not at vertices, so it's splatted into a 64³ texture around the object. Which voxels read which vertices is fixed per shape and is built once by a worker. Each frame the CPU only uploads the heights, about 32 KB, and a GPU pass fills the texture's 64 layers from them.</p>
-      <p>The mesh is too coarse for the short, sharp rings a tap makes on real water, so taps draw those directly: a ripple train running out from the contact point, a sharp front with rings trailing behind it, thinning as it spreads. The tap also gives the simulation a smaller kick, for the dent and the wobble. Overlapping trains share a steepness budget so they can't fold the surface into chaos, and a thin coat only carries small ones.</p>
+      <p>The coat's height is simulated on the object's own surface mesh, with the cotangent Laplacian, the mesh's version of curvature. A restoring pull back to even thickness (Restore in the figure) makes the coat swing as a whole, so a tap sets the whole volume wobbling. Removing the mean velocity every step means waves only move water around, and damping that grows with frequency keeps the waves the mesh can't carry from piling up as noise.</p>
+      <p>The simulation runs on the CPU, but the tracer reads the coat's thickness at every step of every ray, anywhere in space. So each frame the heights are uploaded and a GPU pass turns them into a 64³ texture round the object, each voxel blending a few vertices near its closest surface point, from a map a worker builds once per shape.</p>
+      <p>The mesh is too coarse for the short, sharp rings a tap makes on real water, so taps draw those directly: a ripple train running out from the contact point, thinning as it spreads, while the simulation gets a smaller kick for the dent and the wobble.</p>
+      <h3>Water that lags behind</h3>
+      <p>A steady spin barely changes the coat: the water just shears along. What makes water slosh is being pushed. The object drifts on a soft spring, never quite still, and a swipe pushes it as well as spinning it. The coat feels that acceleration in the object's own frame: water piles up on the side trailing the push, swings back past even, and settles. Spins add their own terms the same way: a fast one flings the coat outward (the centrifugal term), and a spin speeding up or slowing piles it against the turn (the Euler term).</p>
     </div>
     <div class="fig">
       <div class="fig-head"><h3>A ring of water, tapped</h3>
@@ -196,28 +243,42 @@ footer { font: 400 13px/1.6 var(--mono); color: var(--muted); border-top: 1px so
           <button id="wTap" type="button">Tap</button>
         </div>
       </div>
-      <canvas id="waveCanvas" aria-label="A circle, the object, with a band of water round it whose outer edge is the simulated height. Tapping pushes a dent into the top; it splits into two waves that run round the ring and meet on the far side, while with Restore above zero the whole ring also slowly squashes and stretches."></canvas>
-      <p class="fig-cap">One dimension of the same equation: the dent splits into two waves that meet on the far side. With Restore at zero they just run round; raised, the ring also swings as a whole, which is the wobble.</p>
+      <canvas id="waveCanvas" aria-label="A circle, the object, with a band of water round it whose outer edge is the simulated height. Tapping pushes a dent into the top; it splits into two waves that run round the ring and meet on the far side, while with Restore above zero the band also bobs back toward even thickness."></canvas>
+      <p class="fig-cap">One dimension of the same equation: the dent splits into two waves that meet on the far side. Raise Restore and every patch also springs back toward even thickness, so the coat bobs in place as the waves run, which is the wobble.</p>
     </div>
   </section>
 
-  <!-- 5. Slosh -->
   <section>
     <div class="col prose">
-      <div class="eyebrow">Sloshing · <b>main.js moveBody, inertialAt</b></div>
-      <h2>Water that lags behind</h2>
-      <p>Spinning a wet object barely changes its coat: the water just shears along. What makes water slosh is being pushed. The object drifts slowly on a soft spring, never quite still, and a swipe pushes it as well as spinning it. The coat feels that acceleration in the object's own frame, as the simulation's forcing: water piles up on the side trailing the push, swings back past even, and settles. Fast spins add their centrifugal and Euler terms the same way, bulging the coat outward.</p>
-    </div>
-  </section>
-
-  <!-- 6. Tendrils -->
-  <section>
-    <div class="col prose">
-      <div class="eyebrow">Drops · <b>main.js tendrils, sim.js</b></div>
+      <div class="eyebrow">Drops · <b>14/main.js</b> · <b>14/sim.js</b></div>
       <h2>A neck that thins, then lets go</h2>
-      <p>Dragging off the edge of the water pulls a tendril: a bulb at the pointer, two spheres along a neck, and a foot in the coat, all soft-minned into it. The bulb follows the pointer on a spring, so it lags and overshoots. As it stretches, the neck thins and the coat under the foot is drawn down. Past about a body's radius it snaps. The bulb flies on as a drop, a small satellite breaks from the neck, and the stump recoils into the coat with a kick to the waves.</p>
-      <p>A drop is a particle with a wobble: a damped spring on its stretch along its acceleration, keeping its volume. Cohesion pulls it home. When it touches the coat it sinks and shrinks over most of a second, and its volume is poured into the coat around the landing point as a swell, which then spreads. <code>window.app.pull(n)</code> pulls n at once, for recordings.</p>
-      <p>Beads are loose parcels of water riding on the coat (none by default; Beads and Bead size set them). A spring holds each at a rest height over the surface, but the coat can only hold it with so much acceleration (Grip), so a fast spin flings beads off. Free blobs start loose. Once free, a parcel falls back under a weak cohesion pull, overlapping ones push apart, and each wobbles as an ellipsoid stretched along its acceleration, keeping its volume.</p>
+      <p>Dragging off the edge of the water pulls a tendril: a bulb at the pointer, two spheres along a neck, and a foot in the coat, all joined by the soft minimum. The bulb follows the pointer on a spring, so it lags and overshoots, and as it stretches the neck thins and the coat under the foot is drawn down. Past a reach of about the object's radius, it snaps.</p>
+    </div>
+    <div class="pair">
+      <div class="media" id="pullStrip">
+        <div class="media-head">
+          <button type="button" class="ghost" id="pullPlay" aria-pressed="false">Play</button>
+          <div class="seg" role="group" aria-label="Pull" id="pullStep">
+            <button type="button" aria-pressed="true">Rest</button><button type="button" aria-pressed="false">Stretch</button><button type="button" aria-pressed="false">Neck</button><button type="button" aria-pressed="false">Pinch</button><button type="button" aria-pressed="false">Drift</button><button type="button" aria-pressed="false">Merge</button>
+          </div>
+        </div>
+        <div class="stack">
+          <img class="on" src="explainer/pull-0.jpg" width="900" height="900" loading="lazy" alt="A striped sphube in water, at rest.">
+          <img src="explainer/pull-1.jpg" width="900" height="900" loading="lazy" alt="A short tendril of water pulled out to the right.">
+          <img src="explainer/pull-2.jpg" width="900" height="900" loading="lazy" alt="The tendril with a thin hourglass neck.">
+          <img src="explainer/pull-3.jpg" width="900" height="900" loading="lazy" alt="The bulb pinched off from the coat, a tail behind it.">
+          <img src="explainer/pull-4.jpg" width="900" height="900" loading="lazy" alt="A drop and a small satellite drop floating right of the object.">
+          <img src="explainer/pull-5.jpg" width="900" height="900" loading="lazy" alt="The drop merging back into the coat as a bump.">
+        </div>
+        <p class="fig-cap" id="pullCap" aria-live="polite"></p>
+        <p class="credit">Day 14, the sphube in Striped plastic, a drop pulled by the day's scripted tendril and frozen on a fixed time step; the camera moved in on the coat's edge.</p>
+      </div>
+      <div class="prose">
+        <h3>Snapped, then home</h3>
+        <p>The neck parts in the field by itself just before; the snap is the moment the bulb is handed to the drop simulation. It flies on as a drop, a small satellite breaks from the neck, and the stump recoils into the coat with a kick to the waves.</p>
+        <p>A drop is a single particle that wobbles: a damped spring stretches it along its acceleration and squeezes it across, keeping its volume. A weak cohesion pulls it home. When it touches the coat it sinks and shrinks over most of a second, and its volume is poured into the coat round the landing point as a swell that spreads.</p>
+        <p>Beads (off by default) are the same particles held on the coat by a spring that can only pull so hard (Grip), so a fast spin flings them off and they drift home like drops.</p>
+      </div>
     </div>
     <div class="fig">
       <div class="fig-head"><h3>The soft minimum, pinching</h3>
@@ -227,68 +288,129 @@ footer { font: 400 13px/1.6 var(--mono); color: var(--muted); border-top: 1px so
         </div>
       </div>
       <canvas id="neckCanvas" aria-label="A flat band of water along the bottom with a round bulb above it, joined by a neck. As Stretch rises the bulb moves up and the neck thins until it breaks and the bulb is a separate drop. Smoothness widens or tightens the neck."></canvas>
-      <p class="fig-cap">The coat, two neck spheres and the bulb, joined by a polynomial soft minimum. Nothing tracks the topology: the neck thins as the spheres part and pinches off by itself.</p>
+      <p class="fig-cap">The day's own blobs (foot, two neck spheres and bulb) on a flat coat, joined by a polynomial soft minimum. Nothing tracks the topology: the neck thins as the spheres part and pinches off by itself.</p>
     </div>
   </section>
 
-  <!-- 7. Prints -->
   <section>
     <div class="col prose">
-      <div class="eyebrow">Prints · <b>water.js pattern, noise.js</b></div>
-      <h2>Patterns with no seams</h2>
-      <p>Finishes wrap these shapes arbitrarily, so a print projected from outside always seams somewhere. Every print here is defined through space instead, and the surface simply cuts it: stripes are planes, spots are spheres on a jittered lattice, latitude bands are cones round the axis, a candy swirl is planes turning with height, giraffe patches are Voronoi cells, coral is a gyroid, wood is rings round a buried log, agate onion shells, Damascus folded layers, marble warped veins. Each edge is filtered over the pixel's footprint.</p>
-      <p>Their noise comes from a small baked 3D texture rather than a noise function in the shader. That isn't about speed. On Windows, Chrome translates the shader for Direct3D, whose compiler inlines every call and slows down sharply on long shaders. Inlined noise would push the compile toward ten seconds; read from a texture it stays under two.</p>
+      <div class="eyebrow">Finishes and the cabin · <b>14/water.js</b> · <b>14/backdrop.js</b></div>
+      <h2>Prints cut through space, light from a photo</h2>
+    </div>
+    <div class="pair">
+      <div class="media" data-swap>
+        <div class="seg seg-wide" role="group" aria-label="Finish">
+          <button type="button" aria-pressed="false" data-cap="Striped plastic: parallel planes through space.">Stripes</button>
+          <button type="button" aria-pressed="false" data-cap="Spots: spheres on a jittered lattice.">Spots</button>
+          <button type="button" aria-pressed="false" data-cap="Latitude: cones round the axis, so the bands close into caps at the poles.">Latitude</button>
+          <button type="button" aria-pressed="false" data-cap="Beach ball: wedges round the axis.">Beach ball</button>
+          <button type="button" aria-pressed="false" data-cap="Candy swirl: planes that turn with height.">Candy swirl</button>
+          <button type="button" aria-pressed="true" data-cap="Giraffe: Voronoi cells with pale borders.">Giraffe</button>
+          <button type="button" aria-pressed="false" data-cap="Camo: layered noise blotches.">Camo</button>
+          <button type="button" aria-pressed="false" data-cap="Coral: lines on a gyroid, a surface that winds through space.">Coral</button>
+          <button type="button" aria-pressed="false" data-cap="Wood: rings round a buried log, cut where the surface crosses them.">Wood</button>
+          <button type="button" aria-pressed="false" data-cap="Agate: onion shells round the centre, wavering, with fine bands inside each.">Agate</button>
+          <button type="button" aria-pressed="false" data-cap="Damascus: folded metal layers.">Damascus</button>
+          <button type="button" aria-pressed="false" data-cap="Marble: warped veins.">Marble</button>
+          <button type="button" aria-pressed="false" data-cap="Red ceramic: no print, just glaze.">Ceramic</button>
+          <button type="button" aria-pressed="false" data-cap="Brass, polished: the coat shows in the reflections.">Brass</button>
+          <button type="button" aria-pressed="false" data-cap="Chrome: the cabin reflected, bent again by the water.">Chrome</button>
+        </div>
+        <div class="stack">
+          <img src="explainer/print-striped-plastic.jpg" width="900" height="900" loading="lazy" alt="A sphube in blue and white stripes.">
+          <img src="explainer/print-spots.jpg" width="900" height="900" loading="lazy" alt="A green sphube with white spots of different sizes.">
+          <img src="explainer/print-latitude.jpg" width="900" height="900" loading="lazy" alt="A sphube in black and white bands closing to a bullseye at the top.">
+          <img src="explainer/print-beach-ball.jpg" width="900" height="900" loading="lazy" alt="A sphube in red and white wedges like a beach ball.">
+          <img src="explainer/print-candy-swirl.jpg" width="900" height="900" loading="lazy" alt="A sphube with red and white stripes twisting round it.">
+          <img class="on" src="explainer/print-giraffe.jpg" width="900" height="900" loading="lazy" alt="A sphube in orange patches with cream borders.">
+          <img src="explainer/print-camo.jpg" width="900" height="900" loading="lazy" alt="A sphube in green camouflage blotches.">
+          <img src="explainer/print-coral.jpg" width="900" height="900" loading="lazy" alt="A white sphube with winding orange lines.">
+          <img src="explainer/print-wood.jpg" width="900" height="900" loading="lazy" alt="A sphube in pale wood with growth rings and a knot.">
+          <img src="explainer/print-agate.jpg" width="900" height="900" loading="lazy" alt="A sphube in red and white banded agate.">
+          <img src="explainer/print-damascus.jpg" width="900" height="900" loading="lazy" alt="A metallic sphube in wavy dark and light layers.">
+          <img src="explainer/print-marble.jpg" width="900" height="900" loading="lazy" alt="A white sphube with grey marble veins.">
+          <img src="explainer/print-red-ceramic.jpg" width="900" height="900" loading="lazy" alt="A plain glossy red sphube.">
+          <img src="explainer/print-brass.jpg" width="900" height="900" loading="lazy" alt="A polished brass sphube.">
+          <img src="explainer/print-chrome.jpg" width="900" height="900" loading="lazy" alt="A chrome sphube reflecting the cabin.">
+        </div>
+        <p class="fig-cap" data-cap aria-live="polite"></p>
+        <p class="credit">Day 14, every finish on the sphube in the module, at rest.</p>
+      </div>
+      <div class="prose">
+        <h3>Cut through space</h3>
+        <p>The object is never a mesh in the frame, only the field the trace lands on, so there are no UVs to map a print with. Every print is defined through space instead and the surface simply cuts it: a plane cut by any surface is a clean line and a sphere a clean disc, so a print holds on the knot or Suzanne as well as on the sphube. Each edge is filtered over the pixel's footprint.</p>
+        <p>Prints that need noise read it from a small baked 3D texture, not a noise function in the shader: Chrome on Windows compiles shaders through Direct3D, which inlines every call and slows down sharply on long shaders, so reading noise from a texture keeps the compile short.</p>
+      </div>
+    </div>
+    <div class="pair">
+      <div class="media" data-swap>
+        <div class="seg seg-wide" role="group" aria-label="Cabin">
+          <button type="button" aria-pressed="true" data-cap="The station module: cool daylight, bright reflections.">Module</button>
+          <button type="button" aria-pressed="false" data-cap="The bridge: a dim blue-teal blur, the brass darker.">Bridge</button>
+          <button type="button" aria-pressed="false" data-cap="Deep space: a red nebula, the brass turned coppery and dark.">Deep space</button>
+        </div>
+        <div class="stack">
+          <img class="on" src="explainer/bg-module.jpg" width="900" height="900" loading="lazy" alt="A brass dodecahedron in water in front of a blurred white station module.">
+          <img src="explainer/bg-bridge.jpg" width="900" height="900" loading="lazy" alt="A brass dodecahedron in water in front of a blurred blue-grey bridge.">
+          <img src="explainer/bg-deep-space.jpg" width="900" height="900" loading="lazy" alt="A coppery dodecahedron in water in front of a red nebula.">
+        </div>
+        <p class="fig-cap" data-cap aria-live="polite"></p>
+        <p class="credit">Day 14, brass on the dodecahedron in each cabin, with that cabin's light, reflections and exposure.</p>
+      </div>
+      <div class="prose">
+        <h3>A photo that is also the light</h3>
+        <p>Behind the object is a 360° panorama: a station module, a starship bridge, or deep space (Background in the panel). The same photo is the light. A lightly blurred copy, its clipped lights pushed back up into HDR, feeds the pipeline's environment for reflections and ambient. The key light takes the cabin's average colour and stays above and to the left of the camera, so the object is never lit only from behind. The whole cabin turns slowly about a wandering axis, like a camera adrift, and the reflections turn with it.</p>
+      </div>
+    </div>
+    <div class="col prose">
+      <h3>Changes without a cut</h3>
+      <p>A new shape morphs: the two distance fields blend while the coat swells and its waves die away, and the waves start again on the new mesh once it lands. A new finish sweeps over the object behind a wavering front, and a new cabin crossfades with all its light. When a change lands, the water is tapped twice to set it moving.</p>
     </div>
   </section>
 
-  <!-- 8. Changes -->
   <section>
     <div class="col prose">
-      <div class="eyebrow">Changes · <b>main.js updateLook</b></div>
-      <h2>Morph, sweep, crossfade</h2>
-      <p>Nothing cuts. A new shape morphs: the two distance fields blend over two seconds while the coat swells, the waves fade out and restart on the new mesh, and the size and centre ease across. A new finish sweeps over the object behind a wavering front, each point showing one finish or the other, so the print is still compiled only once. A new background crossfades with its whole lighting. When a change lands, the water is tapped twice to set it moving. Thickness and smoothness ease to new values.</p>
-    </div>
-  </section>
-
-  <!-- 9. Cabin -->
-  <section>
-    <div class="col prose">
-      <div class="eyebrow">The cabin · <b>backdrop.js, main.js lightFrom</b></div>
-      <h2>A photo that is also the light</h2>
-      <p>Behind the object is a 360° panorama: an ISS module, a starship bridge, or deep space. It's defocused with a real Gaussian blur on the GPU, widened toward the poles by 1/cos(latitude) so it covers the same angle everywhere and the poles don't pinch. The same photo is the light. A lightly blurred copy, its clipped highlights pushed back up into HDR, goes through the pipeline's environment path for reflections and ambient. The key light points at its brightest region and takes its average colour. The whole cabin turns slowly about a wandering axis, like a camera adrift, and the reflections turn with it.</p>
-    </div>
-  </section>
-
-  <!-- 10. Sound -->
-  <section>
-    <div class="col prose">
-      <div class="eyebrow">Sound · <b>sound.js</b></div>
+      <div class="eyebrow">Sound · <b>14/sound.js</b></div>
       <h2>Hum, drip, slosh</h2>
-      <p>Under everything is the cabin: a spacecraft hum and ventilation, brighter in the module, warmer on the bridge, nearly empty in deep space. Each tap plays a drop and the swell of its spreading ripple. Stirring sloshes in time with the pointer. A stretching tendril squishes, snaps with a bloop and lands with a plop. A push whooshes and swirls, and a morph bubbles. Everything is cut from CC0 recordings on freesound.org, credited in the README, and panned to where it happens.</p>
+      <p>Under everything is the cabin: a spacecraft hum and ventilation, brighter in the module, warmer on the bridge, nearly empty in deep space. Each tap plays a drop and, just behind it, the swell of its ripple; bigger taps are lower and louder. Stirring sloshes with the pointer, a stretching tendril squishes and snaps with a bloop, its drop lands with a plop, a swipe whooshes and swirls, a morph plops and bubbles, and a new cabin arrives on a low whoosh.</p>
+    </div>
+    <div class="fig">
+      <div class="fig-head"><h3>The water's foley</h3>
+        <div class="seg" role="group" aria-label="Cabin sound" id="soundBed"><button type="button" aria-pressed="true" data-bed="module">Module</button><button type="button" aria-pressed="false" data-bed="bridge">Bridge</button><button type="button" aria-pressed="false" data-bed="deep">Deep space</button></div>
+      </div>
+      <div class="pads" id="soundPads">
+        <button type="button" class="ghost" data-kind="small">Small tap</button>
+        <button type="button" class="ghost" data-kind="big">Big tap</button>
+        <button type="button" class="ghost" data-kind="stir">Stir</button>
+        <button type="button" class="ghost" data-kind="pull">Pull and snap</button>
+        <button type="button" class="ghost" data-kind="land">Drop lands</button>
+        <button type="button" class="ghost" data-kind="swipe">Swipe</button>
+        <button type="button" class="ghost" data-kind="morph">Morph</button>
+        <button type="button" class="ghost" data-kind="cabin">Cabin</button>
+      </div>
+      <p class="fig-cap">The day's samples through its own mappings: taps at a small and a big size, the slosh loop swelling with a stir, a tendril's squishes and snap, a drop landing, a swipe, and a morph's plop and bubbles. Cabin plays a few seconds of the hum and ventilation for the cabin picked above.</p>
     </div>
   </section>
 
-  <!-- 11. Controls -->
   <section>
     <div class="col prose">
       <div class="eyebrow">Using it</div>
       <h2>Controls</h2>
     </div>
     <ul class="keys col">
-      <li><b>Tap</b> the water for ripples, <b>hold</b> for a dent, <b>drag</b> over it to stir.</li>
-      <li><b>Drag off its edge</b> to pull a drop; <b>swipe</b> to push and spin the object.</li>
-      <li>Drag the background to orbit, freely, over the poles; scroll or pinch to zoom.</li>
-      <li><b>Shape</b>, <b>Finish</b>, <b>Background</b> and their blur and turn; water thickness, pooling, smoothness, IOR.</li>
-      <li><b>Spin</b>, <b>Drift</b>, <b>Grip</b>, <b>Tap strength</b> and how often it taps itself (<b>Random taps</b>); <b>Beads</b>, <b>Bead size</b> and <b>Free blobs</b>; <b>Steps</b>, the tracer's march budget.</li>
-      <li><b>R</b> for a new look, <b>M</b> or the speaker button for sound; it changes by itself every 15 s (<b>Auto change</b>, on by default; <b>Change every</b> 5–60 s), counted once a change has landed.</li>
+      <li><b>Tap</b> the water for ripples, hold for a dent, drag over it to stir.</li>
+      <li><b>Drag</b> off its edge to pull a drop; swipe to push and spin the object.</li>
+      <li>Drag off the object to orbit, right over the top; scroll or pinch to zoom.</li>
+      <li><b>Shape</b>, <b>Finish</b> and <b>Background</b> (with its blur and turn) set the look; <b>Water thickness</b>, <b>Pooling</b>, <b>Smoothness</b> and <b>IOR</b> shape the coat.</li>
+      <li><b>Spin</b>, <b>Drift</b>, <b>Grip</b>, <b>Tap strength</b> and <b>Random taps</b>; <b>Beads</b>, <b>Bead size</b> and <b>Free blobs</b> set loose drops on and around the coat; <b>Steps</b> caps how far each ray may march: fewer is faster.</li>
+      <li><b>R</b> makes a new look, <b>M</b> or the speaker button toggles sound. <b>Auto change</b> makes one every 15&nbsp;s, counted once a change has landed.</li>
       <li><b>Space</b> pauses, <b>F</b> goes fullscreen, <b>Tab</b> hides the panel, <b>P</b> saves a screenshot (<b>Shift+P</b> at 2×).</li>
     </ul>
   </section>
+
   <footer class="col">
-    <div class="meta">
-      <span><b>three.js</b> r187</span><span>WebGL2</span><span>ray traced water</span><span>CC0 sound</span><span>made in <b>Claude Code</b> with Opus 5.5</span>
-    </div>
-    Day 14 of <a href="../">Codevember 2026</a> by Jaume Sanchez Elias. See it live at <a href="https://spite.github.io/codevember-2026/14/">spite.github.io/codevember-2026/14</a>; the source is in <a href="https://github.com/spite/codevember-2026/tree/main/14">14/ of the codevember-2026 repository</a>. The cabin and the object's light come through the <a href="../modules/pipeline/explainer.html">photographic pipeline</a>.
+    <div class="meta"><span><b>three.js</b> r187</span><span>WebGL2</span><span>ray-traced water</span><span>Web Worker</span><span>CC0 foley</span><span>made in <b>Claude Code</b> with Opus 5.5</span></div>
+    Day 14 of <a href="../">Codevember 2026</a> by Jaume Sanchez Elias. Source in <span class="mono">14/</span> of the <a href="https://github.com/spite/codevember-2026/tree/main/14">codevember-2026 repository</a>; the environment light, tone mapping and grain come from the <a href="../modules/pipeline/explainer.html">photographic pipeline</a>. Foley is cut from CC0 recordings on freesound.org, credited in the day's README.
   </footer>
 </main>
 
@@ -301,11 +423,11 @@ footer { font: 400 13px/1.6 var(--mono); color: var(--muted); border-top: 1px so
 
   function setup(canvas, aspect, draw) {
     const ctx = canvas.getContext("2d");
-    let lastW = -1, W = 0, H = 0;
+    let lastW = -1, W = 0, H = 0, pending = false;
     const fit = (force) => {
       if (force !== true && canvas.clientWidth === lastW) return;
       lastW = canvas.clientWidth;
-      W = canvas.clientWidth || 600; H = Math.round(W * aspect);
+      W = canvas.clientWidth || 600; H = Math.round(typeof aspect === "function" ? aspect(W) : W * aspect);
       const dpr = Math.min(2, devicePixelRatio || 1);
       canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr); canvas.style.height = H + "px";
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -314,7 +436,8 @@ footer { font: 400 13px/1.6 var(--mono); color: var(--muted); border-top: 1px so
     new ResizeObserver(() => requestAnimationFrame(fit)).observe(canvas);
     matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => fit(true));
     new MutationObserver(() => fit(true)).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
-    return { redraw: () => fit(true), size: () => [W, H], ctx };
+    const redraw = () => { if (pending) return; pending = true; requestAnimationFrame(() => { pending = false; fit(true); }); };
+    return { redraw, paint: () => draw(ctx, W, H), size: () => [W, H], ctx };
   }
   function animate(canvas, step) {
     let on = false, last = 0;
@@ -327,6 +450,7 @@ footer { font: 400 13px/1.6 var(--mono); color: var(--muted); border-top: 1px so
     }
   }
   const bind = (id, out, fmt, fn) => { const el = $(id); const o = $(out); const upd = () => { if (o) o.textContent = fmt(+el.value); fn(); }; el.addEventListener("input", upd); upd(); return el; };
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const water = () => getComputedStyle(document.documentElement).getPropertyValue("--accent").trim();
 
   /* ---------- Rays through a coat ---------- */
@@ -335,24 +459,24 @@ footer { font: 400 13px/1.6 var(--mono); color: var(--muted); border-top: 1px so
     // The object: a rounded square; its distance, and the water's (object grown by an uneven coat).
     const R = 0.42, round = 0.12;
     const objD = (x, y) => { const qx = Math.abs(x) - R + round, qy = Math.abs(y) - R + round; return Math.hypot(Math.max(qx, 0), Math.max(qy, 0)) + Math.min(Math.max(qx, qy), 0) - round; };
-    const coat = (x, y, c, p) => c * Math.max(0.15, 1 + p * 0.9 * Math.sin(3.1 * Math.atan2(y, x) + 0.7) * Math.cos(1.7 * Math.atan2(y, x)));
+    const coat = (x, y, c, p) => c * Math.max(0.15, 1 + p * 0.9 * Math.sin(3 * Math.atan2(y, x) + 0.7) * Math.cos(2 * Math.atan2(y, x)));
     const watD = (x, y, c, p) => objD(x, y) - coat(x, y, c, p);
     const grad = (f, x, y) => { const e = 1e-3; const gx = f(x + e, y) - f(x - e, y), gy = f(x, y + e) - f(x, y - e); const l = Math.hypot(gx, gy) || 1; return [gx / l, gy / l]; };
     const refract = (dx, dy, nx, ny, eta) => { const c = -(dx * nx + dy * ny); const k = 1 - eta * eta * (1 - c * c); if (k < 0) return null; const t = eta * c - Math.sqrt(k); return [eta * dx + t * nx, eta * dy + t * ny]; };
-    const view = setup(canvas, 0.55, draw);
+    const view = setup(canvas, (W) => Math.min(400, W * 0.55), draw);
     function draw(ctx, W, H) {
       const ior = +$("rI").value, c = +$("rC").value, p = +$("rP").value;
       const S = H * 0.62, cx = W * 0.5, cy = H * 0.5;
       const toS = (x, y) => [cx + x * S, cy - y * S];
       ctx.fillStyle = css("--stage"); ctx.fillRect(0, 0, W, H);
       // Water and object, filled from their fields.
-      const img = ctx.createImageData(Math.ceil(W), Math.ceil(H));
+      const img = ctx.createImageData(ctx.canvas.width, ctx.canvas.height), dp = ctx.canvas.width / W;
       const wc = water(), oc = css("--ink");
       const hexrgb = (h) => { const n = parseInt(h.replace("#", ""), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; };
       const wr = hexrgb(wc.startsWith("#") ? wc : "#2f7fb5"), or = hexrgb(oc.startsWith("#") ? oc : "#1a1918"), st = hexrgb(css("--stage").startsWith("#") ? css("--stage") : "#e0ddd8");
       for (let py = 0; py < img.height; py += 1)
         for (let px = 0; px < img.width; px += 1) {
-          const x = (px - cx) / S, y = (cy - py) / S, i = (py * img.width + px) * 4;
+          const x = (px / dp - cx) / S, y = (cy - py / dp) / S, i = (py * img.width + px) * 4;
           let col = st;
           if (objD(x, y) < 0) col = or.map((v) => Math.round(v * 0.85 + 40 * 0.15));
           else if (watD(x, y, c, p) < 0) col = st.map((v, k) => Math.round(v * 0.72 + wr[k] * 0.28));
@@ -364,7 +488,7 @@ footer { font: 400 13px/1.6 var(--mono); color: var(--muted); border-top: 1px so
       const n = 23;
       for (let k = 0; k < n; k++) {
         let x = -W / 2 / S, y = -0.9 * (H / 2 / S) + (k / (n - 1)) * 1.8 * (H / 2 / S), dx = 1, dy = 0;
-        let inside = false, hit = false;
+        let inside = false, hit = false, entered = false;
         const path = [[x, y]];
         for (let s = 0; s < 900; s++) {
           const w = watD(x, y, c, p), o = objD(x, y);
@@ -372,7 +496,7 @@ footer { font: 400 13px/1.6 var(--mono); color: var(--muted); border-top: 1px so
           if (!inside && w < 0.002) {
             const [nx, ny] = grad((a, b) => watD(a, b, c, p), x, y);
             const r = refract(dx, dy, nx, ny, 1 / ior); if (!r) break;
-            [dx, dy] = r; inside = true; path.push([x, y]); x += dx * 0.006; y += dy * 0.006; continue;
+            [dx, dy] = r; inside = entered = true; path.push([x, y]); x += dx * 0.006; y += dy * 0.006; continue;
           }
           if (inside && -w < 0.002) {
             const [nx, ny] = grad((a, b) => watD(a, b, c, p), x, y);
@@ -385,10 +509,12 @@ footer { font: 400 13px/1.6 var(--mono); color: var(--muted); border-top: 1px so
           x += dx * step; y += dy * step;
           if (Math.abs(x) > W / S || Math.abs(y) > H / S) { path.push([x, y]); break; }
         }
-        ctx.strokeStyle = hit ? css("--accent2") : water();
+        ctx.strokeStyle = hit ? css("--accent2") : entered ? water() : css("--muted");
+        ctx.globalAlpha = hit || entered ? 1 : 0.5;
         ctx.beginPath();
         path.forEach(([a, b], i) => { const [sx, sy] = toS(a, b); i ? ctx.lineTo(sx, sy) : ctx.moveTo(sx, sy); });
         ctx.stroke();
+        ctx.globalAlpha = 1;
         if (hit) { const [sx, sy] = toS(...path[path.length - 1]); ctx.fillStyle = css("--accent2"); ctx.beginPath(); ctx.arc(sx, sy, 2.4, 0, 7); ctx.fill(); }
       }
     }
@@ -402,28 +528,27 @@ footer { font: 400 13px/1.6 var(--mono); color: var(--muted); border-top: 1px so
     const canvas = $("waveCanvas");
     const N = 160;
     const h = new Float32Array(N), v = new Float32Array(N);
-    const tap = () => { const at = Math.floor(N * 0.25); for (let i = 0; i < N; i++) { let d = Math.abs(i - at); d = Math.min(d, N - d); v[i] -= 1.6 * Math.exp(-(d * d) / 18); } };
+    const tap = () => { const at = 0; for (let i = 0; i < N; i++) { let d = Math.abs(i - at); d = Math.min(d, N - d); v[i] -= 14 * Math.exp(-(d * d) / 18); } };
     $("wTap").addEventListener("click", tap);
     let k = 25, damp = 0.35;
     bind("wK", "wKo", (x) => x.toFixed(0), () => (k = +$("wK").value));
     bind("wD", "wDo", (x) => x.toFixed(2), () => (damp = +$("wD").value));
-    const view = setup(canvas, 0.5, draw);
+    const view = setup(canvas, (W) => Math.min(340, W * 0.5), draw);
     let auto = 1.2;
     animate(canvas, (dt) => {
-      auto -= dt; if (auto < 0) { tap(); auto = 5; }
+      if (!reduce) { auto -= dt; if (auto < 0) { tap(); auto = 5; } }
       const c = 9, sub = 8, h_ = dt / sub;
       for (let s = 0; s < sub; s++) {
         let mean = 0;
         for (let i = 0; i < N; i++) {
           const lap = h[(i + 1) % N] + h[(i - 1 + N) % N] - 2 * h[i];
-          v[i] += (c * c * lap * (N / 40) * (N / 40) * 0.02 - k * h[i] * 0.4 - damp * v[i]) * h_;
+          v[i] += (c * c * lap * (N / 40) * (N / 40) * 2 - k * h[i] * 0.4 - damp * v[i]) * h_;
           mean += v[i];
         }
         mean /= N;
         for (let i = 0; i < N; i++) { v[i] -= mean; h[i] += v[i] * h_; }
       }
-      // The ring's lowest mode as the swing: an ellipse that squashes and stretches.
-      view.redraw();
+      view.paint();
     });
     function draw(ctx, W, H) {
       ctx.fillStyle = css("--stage"); ctx.fillRect(0, 0, W, H);
@@ -439,7 +564,7 @@ footer { font: 400 13px/1.6 var(--mono); color: var(--muted); border-top: 1px so
       ctx.strokeStyle = water(); ctx.lineWidth = 2; ctx.stroke();
       ctx.beginPath(); ctx.arc(cx, cy, r, 0, 7); ctx.fillStyle = css("--ink"); ctx.globalAlpha = 0.8; ctx.fill(); ctx.globalAlpha = 1;
       ctx.fillStyle = css("--muted"); ctx.font = font(12);
-      ctx.fillText("tap here", cx - 26, cy - r - film - 14);
+      ctx.textAlign = "center"; ctx.fillText("tap", cx, cy - r - film - 14); ctx.textAlign = "start";
     }
   }
 
@@ -447,32 +572,170 @@ footer { font: 400 13px/1.6 var(--mono); color: var(--muted); border-top: 1px so
   {
     const canvas = $("neckCanvas");
     const smin = (a, b, k) => { const h = Math.max(k - Math.abs(a - b), 0) / k; return Math.min(a, b) - h * h * k * 0.25; };
-    const view = setup(canvas, 0.55, draw);
+    const view = setup(canvas, (W) => Math.min(380, W * 0.55), draw);
     function draw(ctx, W, H) {
       const s = +$("nS").value, k = +$("nK").value;
       const S = H, x0 = W / 2;
       const r0 = 0.11, film = 0.12, base = 0.18;
-      const tipY = base + film + 0.05 + s * 0.55;
+      const tipY = base + film + 0.05 + s * 0.5;
       const neck = r0 * Math.max(0.12, 0.75 - 0.6 * s);
       const balls = [[0, base + film, r0 * 0.85], [0, base + film + (tipY - base - film) * 0.35, Math.max(neck * 1.3, r0 * 0.2)], [0, base + film + (tipY - base - film) * 0.68, neck], [0, tipY, r0 * (0.75 + 0.3 * s)]];
       const f = (x, y) => { let d = y - (base + film); for (const [bx, by, br] of balls) d = smin(d, Math.hypot(x - bx, y - by) - br, k * 0.4); return d; };
       ctx.fillStyle = css("--stage"); ctx.fillRect(0, 0, W, H);
-      const img = ctx.createImageData(Math.ceil(W), Math.ceil(H));
+      const img = ctx.createImageData(ctx.canvas.width, ctx.canvas.height), dp = ctx.canvas.width / W;
       const hexrgb = (h) => { const n = parseInt(h.replace("#", ""), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; };
       const wc = water(), st = css("--stage"), ink = css("--ink");
       const wr = hexrgb(wc.startsWith("#") ? wc : "#2f7fb5"), sr = hexrgb(st.startsWith("#") ? st : "#e0ddd8"), ir = hexrgb(ink.startsWith("#") ? ink : "#1a1918");
       for (let py = 0; py < img.height; py++)
         for (let px = 0; px < img.width; px++) {
-          const x = (px - x0) / S, y = (H - py) / S, i = (py * img.width + px) * 4;
+          const x = (px / dp - x0) / S, y = (H - py / dp) / S, i = (py * img.width + px) * 4;
           let col = sr;
           if (y < base) col = ir.map((v) => Math.round(v * 0.85 + 30));
-          else { const d = f(x, y); const a = clamp(0.5 - d * S, 0, 1); col = sr.map((v, j) => Math.round(v + (Math.round(v * 0.6 + wr[j] * 0.4) - v) * a)); }
+          else { const d = f(x, y); const a = clamp(0.5 - d * S * dp, 0, 1); col = sr.map((v, j) => Math.round(v + (Math.round(v * 0.6 + wr[j] * 0.4) - v) * a)); }
           img.data[i] = col[0]; img.data[i + 1] = col[1]; img.data[i + 2] = col[2]; img.data[i + 3] = 255;
         }
       ctx.putImageData(img, 0, 0);
     }
     bind("nS", "nSo", (v) => v.toFixed(2), () => view.redraw());
     bind("nK", "nKo", (v) => v.toFixed(2), () => view.redraw());
+  }
+  /* ---------- Stacked and compared renders: no lightbox, they take their own clicks ---------- */
+  const unzoom = () => {
+    for (const img of document.querySelectorAll(".stack img")) {
+      img.classList.remove("zoomable"); img.removeAttribute("tabindex"); img.removeAttribute("role"); img.removeAttribute("title");
+    }
+  };
+  for (const box of document.querySelectorAll(".stack")) box.addEventListener("click", (e) => e.stopPropagation(), true);
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", unzoom); else unzoom();
+
+  /* ---------- Segmented image sets ---------- */
+  for (const box of document.querySelectorAll("[data-swap]")) {
+    const btns = [...box.querySelectorAll(".seg button")], stacks = [...box.querySelectorAll(".stack")], cap = box.querySelector("[data-cap]:not(button)");
+    const pick = (i) => {
+      btns.forEach((b, j) => b.setAttribute("aria-pressed", String(i === j)));
+      for (const st of stacks) [...st.children].forEach((im, j) => im.classList.toggle("on", i === j));
+      cap.textContent = btns[i].dataset.cap;
+    };
+    btns.forEach((b, i) => b.addEventListener("click", () => pick(i)));
+    box.pick = pick;
+    pick(Math.max(0, btns.findIndex((b) => b.getAttribute("aria-pressed") === "true")));
+  }
+
+  /* ---------- Pull strip ---------- */
+  {
+    const steps = [...document.querySelectorAll("#pullStep button")], imgs = [...document.querySelectorAll("#pullStrip .stack img")];
+    const cap = document.getElementById("pullCap"), play = document.getElementById("pullPlay");
+    const CAPS = ["At rest: the coat before the pull.", "Stretching: the bulb follows on its spring, the neck still thick.", "Necking: the neck thins between the bulb and the coat.", "Pinching off: the neck parts by itself in the field, before the snap, leaving the bulb a tail.", "Drifting: the drop and a small satellite at their furthest, turning back.", "Merging: the drop lands on the coat and sinks in."];
+    let at = Math.max(0, steps.findIndex((b) => b.getAttribute("aria-pressed") === "true")), timer = 0;
+    const show = () => {
+      steps.forEach((b, i) => b.setAttribute("aria-pressed", String(i === at)));
+      imgs.forEach((im, i) => im.classList.toggle("on", i === at));
+      cap.textContent = CAPS[at];
+    };
+    const stop = () => { clearInterval(timer); timer = 0; play.textContent = "Play"; play.setAttribute("aria-pressed", "false"); };
+    steps.forEach((b, i) => b.addEventListener("click", () => { stop(); at = i; show(); }));
+    play.addEventListener("click", () => {
+      if (timer) return stop();
+      play.textContent = "Stop"; play.setAttribute("aria-pressed", "true");
+      at = 0; show();
+      let k = 0; timer = setInterval(() => { k = (k + 1) % (steps.length + 2); if (k >= steps.length) return; at = k; show(); }, 700);
+    });
+    show();
+  }
+
+  /* ---------- Sound: the water's foley ---------- */
+  {
+    const COUNTS = { drop: 17, ripple: 6, squish: 4 };
+    const SINGLE = ["bloop", "plop", "swirl", "whoosh", "slosh", "bubbles", "hum", "vent"];
+    const BEDS = { module: { hum: 0.35, vent: 0.55, lowpass: 9000 }, bridge: { hum: 0.6, vent: 0.25, lowpass: 3500 }, deep: { hum: 0.25, vent: 0, lowpass: 1200 } };
+    let ctx = null, master = null, rippleBus = null, loading = null, bed = "module", lastDrop = -1;
+    const buffers = {};
+    const init = () => {
+      if (loading) return loading;
+      ctx = new AudioContext();
+      const comp = ctx.createDynamicsCompressor();
+      comp.threshold.value = -14; comp.ratio.value = 4;
+      master = ctx.createGain(); master.gain.value = 0.8;
+      master.connect(comp).connect(ctx.destination);
+      rippleBus = ctx.createBiquadFilter(); rippleBus.type = "lowpass"; rippleBus.frequency.value = 2600; rippleBus.connect(master);
+      const files = [...Object.entries(COUNTS).flatMap(([n, k]) => Array.from({ length: k }, (_, i) => `${n}-${i}`)), ...SINGLE];
+      loading = Promise.all(files.map((f) => fetch(`sounds/${f}.mp3`).then((r) => { if (!r.ok) throw r.status; return r.arrayBuffer(); }).then((b) => ctx.decodeAudioData(b)).then((b) => (buffers[f] = b)).catch(() => {}))).then(() => {
+        if (!Object.keys(buffers).length) {
+          for (const b of document.querySelectorAll("#soundPads button")) b.disabled = true;
+          document.querySelector("#soundPads").parentElement.querySelector(".fig-cap").textContent = "Couldn't load the sounds.";
+        }
+      });
+      return loading;
+    };
+    const pick = (set) => { const l = Array.from({ length: COUNTS[set] }, (_, i) => buffers[`${set}-${i}`]).filter(Boolean); return l; };
+    const play = (buf, { gain = 1, pan = 0, rate = 1, at = 0, out = master } = {}) => {
+      if (!buf) return;
+      const src = ctx.createBufferSource(), g = ctx.createGain(), p = ctx.createStereoPanner();
+      src.buffer = buf; src.playbackRate.value = rate; g.gain.value = Math.min(1.2, gain); p.pan.value = pan;
+      src.connect(g).connect(p).connect(out);
+      src.start(ctx.currentTime + at);
+    };
+    // The day's tap: a drop (never the same twice running) and, just behind it, the swell of its ripple through a warm lowpass.
+    const tap = (size) => {
+      const drops = pick("drop"), ripples = pick("ripple");
+      let i = Math.floor(Math.random() * drops.length);
+      if (drops.length > 1 && i === lastDrop) i = (i + 1) % drops.length;
+      lastDrop = i;
+      play(drops[i], { gain: (0.55 + 0.3 * Math.min(size, 2)) * (0.8 + 0.3 * Math.random()), rate: (0.9 + Math.random() * 0.25) / Math.pow(size, 0.35) });
+      play(ripples[Math.floor(Math.random() * ripples.length)], { gain: 0.35 + 0.25 * Math.min(size, 2), rate: (0.85 + Math.random() * 0.25) / Math.pow(size, 0.25), at: 0.05, out: rippleBus });
+    };
+    const shot = (name, o = {}) => play(buffers[name], { ...o, rate: (o.rate ?? 1) * (0.92 + Math.random() * 0.16) });
+    // A loop held for dur seconds, its level and rate following level(u) and rate(u) over u = 0..1.
+    const loop = (name, dur, level, rate = () => 1, out = master) => {
+      const buf = buffers[name];
+      if (!buf) return;
+      const t0 = ctx.currentTime, src = ctx.createBufferSource(), g = ctx.createGain();
+      src.buffer = buf; src.loop = true; src.loopStart = 0.03; src.loopEnd = buf.duration - 0.03;
+      g.gain.setValueAtTime(0, t0); src.playbackRate.setValueAtTime(rate(0), t0);
+      for (let k = 1; k <= 30; k++) { const u = k / 30; g.gain.linearRampToValueAtTime(level(u), t0 + u * dur); src.playbackRate.linearRampToValueAtTime(rate(u), t0 + u * dur); }
+      g.gain.linearRampToValueAtTime(0, t0 + dur + 0.3);
+      src.connect(g).connect(out);
+      src.start(t0, Math.random() * buf.duration);
+      src.stop(t0 + dur + 0.35);
+    };
+    const swell = (u) => Math.sin(Math.PI * u);
+    const ACTIONS = {
+      small: () => tap(0.5),
+      big: () => tap(2),
+      stir: () => loop("slosh", 2.2, (u) => 0.7 * swell(u), (u) => 0.85 + 0.3 * swell(u)),
+      pull: () => { [0, 0.22, 0.42].forEach((at, k) => setTimeout(() => play(buffers[`squish-${k % 4}`], { gain: 0.35 + 0.15 * k, rate: 0.85 + Math.random() * 0.35, pan: 0.1 * k }), at * 1000)); setTimeout(() => shot("bloop", { gain: 0.9, pan: 0.3 }), 600); },
+      land: () => shot("plop", { gain: 0.95, rate: 0.95 }),
+      swipe: () => { shot("whoosh", { gain: 0.25 + 0.6 * 0.8, rate: 0.9 + 0.3 * 0.8 }); shot("swirl", { gain: 0.3 + 0.5 * 0.8 }); },
+      morph: () => { shot("plop", { gain: 0.6, rate: 0.55 }); loop("bubbles", 2.2, (u) => 0.45 * swell(u), () => 0.8); },
+      cabin: () => {
+        const b = BEDS[bed], f = ctx.createBiquadFilter();
+        f.type = "lowpass"; f.frequency.value = b.lowpass; f.connect(master);
+        const hold = (u) => Math.min(1, u * 5, (1 - u) * 5);
+        loop("hum", 4, (u) => b.hum * hold(u), () => 1, f);
+        if (b.vent) loop("vent", 4, (u) => b.vent * hold(u), () => 1, f);
+      },
+    };
+    let pending = null;
+    for (const b of document.querySelectorAll("#soundPads button")) {
+      b.addEventListener("click", async () => {
+        const wait = init();
+        if (ctx.state !== "running") ctx.resume();
+        pending = b;
+        b.classList.add("busy");
+        await wait;
+        b.classList.remove("busy");
+        if (pending !== b) return;
+        pending = null;
+        ACTIONS[b.dataset.kind]();
+      });
+    }
+    for (const b of document.querySelectorAll("#soundBed button")) {
+      b.addEventListener("click", () => {
+        bed = b.dataset.bed;
+        for (const o of document.querySelectorAll("#soundBed button")) o.setAttribute("aria-pressed", String(o === b));
+      });
+    }
+    document.addEventListener("visibilitychange", () => { if (ctx && document.hidden) ctx.suspend(); });
   }
 })();
 </script>
