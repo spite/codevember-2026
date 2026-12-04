@@ -220,7 +220,7 @@ code { white-space: nowrap; }
     <div class="col prose">
       <div class="eyebrow">Laying out the coat · <b>12/tube.js</b> · <b>12/layout.worker.js</b> · <b>12/feathers.js</b></div>
       <h2>On the tube, straightened</h2>
-      <p>Feathers are never placed on the knot itself. The tube is straightened: one axis runs along the centre line and the other two across it, a plain cylinder of the same length and radius: there distance is simply along and round, and the layout doesn't depend on how the line bends. Roots are spread over that cylinder with a Poisson disc (random points, no two closer than a set spacing), and on a closed form the distance wraps round the end so the seam where the loop closes never shows. How many there are comes from Density, capped by Max feathers and by what the device can draw, and each is sized to cover the tube, so fewer feathers are larger.</p>
+      <p>Feathers are never placed on the knot itself. The tube is straightened: one axis runs along the centre line and the other two across it, a plain cylinder of the same length and radius: there distance is simply along and round, and the layout doesn't depend on how the line bends. Roots are spread over that cylinder with a Poisson disc (random points, no two closer than a set spacing), and on a closed form the distance wraps round the end so the seam where the loop closes never shows. How many there are comes from Density (feathers per unit of the tube's area), capped by Max feathers and by what the device can draw: the panel's Performance section times each frame on the GPU and keeps a running estimate of how many feathers would fit in a 60&nbsp;fps frame, and its mean (never below 2000) caps the next form. Until it has measured, the high tier has no cap and lower tiers stop at 6000; captures are never capped. Each feather is sized to cover the tube, so fewer feathers are larger, up to twice the tube's radius; past that the roots spread out instead.</p>
       <p>Every feather rises off its root along one shared curve (below), so two rooted side by side would be at the same height all along, and where their vanes overlap they would lie in one plane and flicker. So each feather picks one of five levels its neighbours haven't taken, and its root moves forward along the tube by a step per level: overlapping vanes are always staggered. Laying out a whole coat takes most of a second, so it runs in a worker while the form on show keeps animating.</p>
     </div>
     <div class="fig">
@@ -363,8 +363,8 @@ code { white-space: nowrap; }
     </div>
     <div class="col prose">
       <h3>Noisy every frame, right on average</h3>
-      <p>A coat is a dozen layers of half-transparent feathers in no fixed order. Sorting thousands of overlapping cards every frame is slow and still wrong where they intersect, so nothing is blended, and every pixel stays opaque, so depth, motion vectors, AO and GI still see the coat. Instead each feather is either there or not, per pixel, at random: a pixel of vane is dropped with the chance that it lets light through (its openness, scaled by the See-through slider), from noise that shifts every frame and differs per feather, so stacked layers drop pixels independently. Over frames, the layers' see-through fractions multiply exactly as blended layers would, with no sorting. Shadows use the same idea, with the random pattern pinned to the feather so it doesn't crawl, and every shadow lookup averages a wide disc of it: through one layer the shadow is partial, through three it is the product of three.</p>
-      <p>The noise is resolved by the pipeline's opt-in temporal pass. Each frame the camera shifts by a fraction of a pixel, and the new frame is blended at a tenth into a running history. The history is first moved to where each surface now is (with the motion vectors) and limited to the colours around it in the new frame, so moving feathers leave little trail. The jitter anti-aliases too.</p>
+      <p>A coat is a dozen layers of half-transparent feathers in no fixed order. Sorting thousands of overlapping cards every frame is slow and still wrong where they intersect, so nothing is blended, and every pixel stays opaque, so depth, motion vectors, AO and GI still see the coat. Instead each feather is either there or not, per pixel, at random: a pixel of vane is dropped with the chance that it lets light through (its openness, scaled by the See-through slider, which the medium and low tiers cap at 0.4; no opening goes past 0.6, and the under-layer stays opaque), from noise that shifts every frame and differs per feather, so stacked layers drop pixels independently. Over frames, the layers' see-through fractions multiply exactly as blended layers would, with no sorting. Shadows use the same idea by default, with the random pattern pinned to the feather so it doesn't crawl, and every shadow lookup averages a wide disc of it: through one layer the shadow is partial, through three it is the product of three. Each layer passes on about the Shadow light fraction of the key (0.6 by default, more through thin vane). The Shadows control can instead pass light by the depth gap to the blockers (translucent) or cast plain cutout shadows (opaque).</p>
+      <p>The noise is resolved by the pipeline's opt-in temporal pass. Each frame the camera shifts by a fraction of a pixel, and the new frame is blended at a tenth into a running history (up to half where a surface moves fast). The history is first moved to where each surface now is (with the motion vectors) and limited to the colours around it in the new frame, so moving feathers leave little trail. The jitter anti-aliases too.</p>
     </div>
     <div class="fig">
       <div class="fig-head"><h3>Three translucent feathers, one frame at a time</h3>
@@ -386,7 +386,7 @@ code { white-space: nowrap; }
       <div class="eyebrow">A living coat · <b>12/main.js</b> · <b>12/feathers.js</b></div>
       <h2>Breathing, rousing, parting</h2>
       <p>The tube's girth swells and settles slowly: breathing. Every few seconds the plumage rouses, the way a bird shakes itself out. A rouse starts at a random point on the form and runs one way round it, or spreads both ways; feathers puff up as its front reaches them and swing side to side, then settle behind it. Rouses come irregularly, and a third of the time another follows within a second.</p>
-      <p>The pointer is a ray into the form: feathers near it lift and quiver, more the faster it moves. Gusts of wind come from in front at a slant, so the windward side presses flat, the lee side lifts and flutters, and the flutter runs across the form with the gust. Now and then a swipe runs along the form like a hand stroking it, ruffling the coat all the way round as it passes. The vertex shader runs a second time for last frame's pose (last frame's line, breath and clock), so the swings, breathing and morphs carry true velocity and the temporal pass follows the feathers instead of smearing them.</p>
+      <p>The pointer is a ray into the form: feathers near it lift and quiver, more the faster it moves. Gusts of wind come from in front at a slant, so the windward side presses flat, the lee side lifts and flutters, and the flutter runs across the form with the gust. Now and then a swipe runs along a quarter to over half of the form, like a hand stroking it, ruffling the coat all round the tube as it passes. The vertex shader runs a second time for last frame's pose (last frame's line, breath and clock), so the swings, breathing and morphs carry true velocity and the temporal pass follows the feathers instead of smearing them.</p>
     </div>
     <div class="fig">
       <div class="fig-head"><h3>A rouse running round a ring</h3>
@@ -396,7 +396,7 @@ code { white-space: nowrap; }
         </div>
       </div>
       <canvas id="rouseCanvas" aria-label="A ring of feathers seen from above, each drawn as a short stroke along the ring. When a rouse starts, a front runs round the ring from a random point: strokes ahead of it lie flat, strokes at the front stand up and swing side to side, and behind it they settle back. A plot below shows the lift against position along the ring."></canvas>
-      <p class="fig-cap">The day's front and settle rule: a narrow Gaussian ahead of the front, an exponential settle behind it, times the rouse's envelope, with the feathers swinging in a wave round the form, each a little off its neighbours.</p>
+      <p class="fig-cap">The day's front and settle rule, slowed down several times: a narrow Gaussian ahead of the front, an exponential settle behind it, times the rouse's envelope, with the feathers swinging in a wave round the form, each a little off its neighbours. In the day the front runs its course in 0.18–0.3&nbsp;s and the swing is a fast flutter.</p>
     </div>
   </section>
 
@@ -450,7 +450,7 @@ code { white-space: nowrap; }
     <div class="col prose">
       <div class="eyebrow">Sound · <b>12/sound.js</b></div>
       <h2>Brrrrt</h2>
-      <p>The rustle is built sample by sample from what makes it: barbs and vanes brushing past each other. A rouse is a few thousand tiny contacts, each half a millisecond to a few milliseconds of decaying noise, with loudness varying over a narrow log-normal range, so it crackles softly without sharp outliers. For a rouse the contacts bunch tightly on a flutter of 22–30 Hz with silence between: the dry "brrrrt" of a bird shaking out, fading as the shake dies down. The pointer gives shorter, looser bursts on no rhythm.</p>
+      <p>The rustle is built sample by sample from what makes it: barbs and vanes brushing past each other. A rouse is a few thousand tiny contacts, each half a millisecond to a few milliseconds of decaying noise, with loudness varying over a narrow log-normal range, so it crackles softly without sharp outliers. For a rouse the contacts bunch tightly on a flutter of 22–30 Hz with silence between: the dry "brrrrt" of a bird shaking out, fading as the shake dies down. The pointer gives shorter, looser bursts on no rhythm, and a swipe a soft brush that lasts as long as it runs.</p>
       <p>Under it, a faint breath, wind that swells with each gust, and now and then a distant bird: a few short whistled chirps, each a quick glide in pitch. The rustles, wind and chirps play through a synthesized stereo reverb, so they sound big rather than close and dry.</p>
     </div>
     <div class="fig">
@@ -461,7 +461,7 @@ code { white-space: nowrap; }
         </div>
       </div>
       <canvas id="audioCanvas" aria-label="Two waveforms. Above, a rouse: tight bursts of crackle on a fast rhythm with silence between, fading out. Below, a pointer stir: a short, loose cloud of contacts with no rhythm."></canvas>
-      <p class="fig-cap">The day's contact model, with rouse and stir settings close to its own, before the filters and the room.</p>
+      <p class="fig-cap">The day's contact model with its rouse and stir settings, before the filters and the room.</p>
     </div>
   </section>
 
@@ -477,7 +477,7 @@ code { white-space: nowrap; }
       <li><b>Light</b>: the look (light or dark studio), backdrop colour and falloff, shadow mode, spin and the transition (morph, or shrink and grow).</li>
       <li><b>R</b> makes a new form, <b>M</b> or the speaker button toggles sound. <b>Auto change</b> makes a new form every 10&nbsp;s.</li>
       <li><b>O</b> rouses the plumage, <b>S</b> runs a swipe along it, <b>W</b> sends a gust of wind, <b>C</b> makes a bird call.</li>
-      <li><b>Space</b> stops the spin, <b>F</b> goes fullscreen, <b>Tab</b> hides the panel, <b>P</b> saves a screenshot (<b>Shift+P</b> at 2×).</li>
+      <li><b>Space</b> stops the spin and the auto change (the coat keeps breathing, rousing and answering the pointer), <b>F</b> goes fullscreen, <b>Tab</b> hides the panel, <b>P</b> saves a screenshot (<b>Shift+P</b> at 2×).</li>
     </ul>
   </section>
 
@@ -610,7 +610,7 @@ code { white-space: nowrap; }
   // x across (-1.3..1.3, in vane half widths), y base 0 .. tip 1; pal as RGB arrays. Null where nothing covers.
   const stripe = (q, duty) => (fract(q) < duty ? 1 : 0);
   function featherPixel(x, y, seed, pattern, c) {
-    const len = 1, halfW = 0.21, barbCount = 60;
+    const len = 1, halfW = 0.21, barbCount = 70;
     const lean = 1.1 * (0.9 + 0.4 * fhash(seed + 1.7));
     const spacing = len / barbCount;
     const kind = ["plain", "gradient", "barred", "streaked", "mottled"].indexOf(pattern);
@@ -630,7 +630,7 @@ code { white-space: nowrap; }
     const bi = Math.floor(g + 0.5), boundary = Math.abs(g - bi) * 7, gh = fhash(bi + seed * 3.1);
     const splitDepth = gh > 0.72 ? 0.25 + 0.6 * fhash(bi + seed) : 0;
     if (splitDepth > 0 && boundary < 1 + 1.5 * ax / Math.max(w, 1e-3) && ax > w * (1 - splitDepth)) vane = 0;
-    const downEnd = 0.3, down = 1 - smooth(downEnd - 0.08, downEnd + 0.04, y);
+    const downEnd = 0.34, down = 1 - smooth(downEnd - 0.08, downEnd + 0.04, y);
     const qd = q * 0.5 + 0.35 * Math.sin(ax * 9 + seed * 40);
     const wDown = (0.55 + 0.7 * smooth(0, downEnd, y)) * (1 - 0.25 * fhash(Math.floor(q * 0.5) + seed));
     let fib = ax < wDown ? 1 : 0;
@@ -736,7 +736,7 @@ code { white-space: nowrap; }
     const canvas = $("transCanvas");
     const sel = $("tC");
     for (const k of Object.keys(PALETTES)) sel.add(new Option(k, k, k === "golden", k === "golden"));
-    const tint = [1.0, 0.86, 0.68];
+    const tint = [1.0, 0.95, 0.86];
     let px0 = null;
     const view = setup(canvas, (W) => Math.min(460, W * 0.5), (ctx, W, H) => {
       const PW = canvas.width, PH = canvas.height;
@@ -974,8 +974,8 @@ code { white-space: nowrap; }
     let seed = 11, rouse, stir;
     const make = () => {
       const rnd = mulberry(seed);
-      rouse = rustle({ duration: 1.1, flutter: 26, density: 2600, gaps: true, decay: 1.6, smooth: 0.55 }, rnd);
-      stir = rustle({ duration: 0.45, density: 900, attack: 0.08, release: 0.25, smooth: 0.65 }, rnd);
+      rouse = rustle({ duration: 1.1, flutter: 26, density: 3500, attack: 0.03, release: 0.55, gaps: true, decay: 2.5, smooth: 0.8 }, rnd);
+      stir = rustle({ duration: 0.3, density: 1800, attack: 0.12, release: 0.18, smooth: 0.9 }, rnd);
     };
     const view = setup(canvas, (W) => Math.min(300, W * 0.4), (ctx, W, H) => {
       ctx.clearRect(0, 0, W, H);
@@ -1003,8 +1003,8 @@ code { white-space: nowrap; }
       if (actx.state !== "running") actx.resume();
       const b = actx.createBuffer(1, rouse.length, SR); b.copyToChannel(rouse, 0);
       const src = actx.createBufferSource(); src.buffer = b;
-      const hp = actx.createBiquadFilter(); hp.type = "highpass"; hp.frequency.value = 250;
-      const lp = actx.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 3000;
+      const hp = actx.createBiquadFilter(); hp.type = "highpass"; hp.frequency.value = 700;
+      const lp = actx.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 1700;
       const g = actx.createGain(); g.gain.value = 2.5;
       src.connect(hp).connect(lp).connect(g).connect(actx.destination); src.start();
     });

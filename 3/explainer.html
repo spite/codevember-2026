@@ -318,7 +318,7 @@ figcaption, .credit { font: 400 12px/1.4 var(--mono); color: var(--muted); margi
     </div>
     <div class="facts">
       <div class="fact"><b>Where pools form</b><span>A smooth surface is fitted to the skin under a gathering blob. Poor fits, in creases, ear rims and star valleys, are rejected, and the blob looks for a lower spot.</span></div>
-      <div class="fact"><b>Feeding</b><span>Liquid running down the body feeds the blob sitting over a pool, and the pool drains that blob as it fills. A pool that stops filling lets go if it is nearly full, or sinks back in; it also pulls back when its spot turns away from down.</span></div>
+      <div class="fact"><b>Feeding</b><span>Liquid running down the body feeds the blob sitting over a pool, and the pool drains that blob as it fills. A pool that stops filling for a few seconds lets go if it holds at least three quarters of its release volume, or sinks back in. It also pulls back when its spot turns away from down, or when a drop from it would fall through the body.</span></div>
       <div class="fact"><b>Drip length</b><span>Viscosity and Drip length stretch the part above the bulb at the same volume, so viscous drips hang as long fingers.</span></div>
       <div class="fact"><b>Swing</b><span>The drop's axis turns most of the way from the skin's normal toward down, a moment late, so drops swing a little as the object turns.</span></div>
     </div>
@@ -538,8 +538,8 @@ figcaption, .credit { font: 400 12px/1.4 var(--mono); color: var(--muted); margi
     <div class="col prose">
       <div class="eyebrow">Under the hood · <b>3/bake.js</b> · <b>3/main.js</b></div>
       <h2>Compute the surface once, read it everywhere</h2>
-      <p>The pipeline draws the object in several passes: the shadow map, a depth-and-velocity prepass, a second prepass for motion blur and the lit main pass, and both prepasses also need a previous pose: six evaluations of the melt field per vertex per frame. Instead a small pass draws the body's vertices as points into three float textures (this frame, last frame and the motion-blur shutter's pose), and every other pass reads its vertex's texel. Only the main pass evaluates the field again, per pixel, for the smooth normal.</p>
-      <p>To keep each vertex from testing every blob and trail, the CPU sorts them into a small grid over the object each frame, and the shader reads only its cell's list.</p>
+      <p>The pipeline draws the object in several passes: the shadow map, a depth-and-velocity prepass, a second prepass for motion blur and the lit main pass, and both prepasses also need a previous pose: six evaluations of the melt field per vertex per frame. Instead a small pass draws the body's vertices as points into four float textures (this frame's offset and its normal, last frame's offset and the motion-blur shutter's), and every other pass reads its vertex's texel. Only the main pass evaluates the field again, per pixel, for the smooth normal.</p>
+      <p>To keep each vertex from testing every blob and trail, the CPU sorts them into a small grid over the object each frame, and the shader reads only its cell's list. While paused, a frame where nothing has changed (the melt, the shape, its pose, the panel) skips the grid, the pool, drop and puddle uploads and the bake, and reuses the textures already in place.</p>
       <p>The simulation runs at a fixed 60 steps a second whatever the display rate, and each frame draws the state blended between the last two steps, so motion stays smooth on any screen. A new shape is warmed up for six simulated seconds with a fixed gravity, light and camera, so a seeded link opens the same way at any window size; after that the live camera steers where blobs seep.</p>
     </div>
   </section>
@@ -562,7 +562,7 @@ figcaption, .credit { font: 400 12px/1.4 var(--mono); color: var(--muted); margi
       <li><b>R</b> randomises, <b>Space</b> pauses, <b>F</b> toggles fullscreen, <b>Tab</b> hides the panel, <b>P</b> saves a screenshot (<b>Shift+P</b> at 2×).</li>
     </ul>
     <div class="col prose">
-      <p>Phones get a lighter tier: a smaller body mesh, fewer blobs, trails, pools and drops, a smaller puddle grid and no motion blur; the lowest tier, for low-end phones, also skips the 1:4 split and the per-pixel normal.</p>
+      <p>Phones get a lighter tier: a smaller body mesh, fewer blobs, trails, pools and drops, a smaller puddle grid and no motion blur. The low tier, picked from Quality in the Rendering section, also skips the 1:4 split and the per-pixel normal. On high-DPR screens the pipeline renders at most 1.25 pixels per CSS pixel and upscales the frame temporally.</p>
     </div>
   </section>
 

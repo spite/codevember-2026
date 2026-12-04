@@ -282,6 +282,7 @@ code { white-space: nowrap; }
         <h3>Imperfect glass</h3>
         <p>Real infinity sculptures are not perfect: the panes are not quite flat or parallel, and the lattice bends and drifts the deeper it goes. That is where most of their life is.</p>
         <p>So the tracer keeps its exact planes and bends only the normal it reflects about: <b>Warp</b> bows each pane like a faint convex or concave mirror, <b>Tilt</b> sets it a little askew, <b>Ripple</b> adds the waviness of float glass. A small error per bounce compounds, so a dozen reflections deep the corridors curve, as they do in the real pieces.</p>
+        <p><b>Uneven</b> is the light, not the glass: each tube gets its own brightness and a slightly warmer or cooler white, as no two LED strips quite match, keyed by the direction its face points so a morph keeps it.</p>
       </div>
     </div>
   </section>
@@ -290,7 +291,8 @@ code { white-space: nowrap; }
     <div class="col prose">
       <div class="eyebrow">Anti-aliasing · <b>8/infinity.js</b></div>
       <h2>A dozen reflections deep, in one pixel</h2>
-      <p>Deep in the reflections the tubes are far thinner than a pixel and closer together than two. A single ray per pixel either hits one or misses it, and the lattice breaks into sparkling noise that crawls as the sculpture turns. So every ray carries its footprint: the pixel's angle times the distance it has travelled, widened at each bounce by the glass's warp and ripple. Each tube is box-filtered against it: the share of the footprint it covers lights the pixel, and only the rest goes on. Far enough in, a tube's image fades to its average over the pixel, which is what a camera sees. Where a path goes deep, a second ray across the pixel helps.</p>
+      <p>Deep in the reflections the tubes are far thinner than a pixel and closer together than two. A single ray per pixel either hits one or misses it, and the lattice breaks into sparkling noise that crawls as the sculpture turns. So every ray carries its footprint: the pixel's angle times the distance it has travelled, widened at each bounce by the glass's warp and ripple. Each tube is box-filtered against it: the share of the footprint it covers lights the pixel, and only the rest goes on. Far enough in, a tube's image fades to its average over the pixel, which is what a camera sees. Where a path takes three bounces or more, a second ray across the pixel smooths the lattice's nearer edges; it follows about half the bounces, since the deeper reflections are already filtered. It runs at high quality on screens below 1.5 device pixels per CSS pixel, and always in captures, on solids of up to 30 faces, and is skipped where depth of field blurs the pixel and while the pipeline averages jittered frames into a still.</p>
+      <p>On screens above 1.25 device pixels per CSS pixel, the tracer, like the rest of the frame, renders at 1.25 pixels per CSS pixel with a sub-pixel jitter each frame, and the pipeline resolves the frames temporally to the screen's full resolution. Each ray's footprint is measured at that render resolution.</p>
     </div>
     <div class="fig">
       <div class="fig-head"><h3>A receding row of tube images</h3>
@@ -430,6 +432,7 @@ code { white-space: nowrap; }
       <div class="fact"><b>Smoked</b><span>Darker, greyer glass: each bounce keeps less light, and less of the inside shows through from outside.</span></div>
       <div class="fact"><b>Cracked</b><span>Each pane breaks into Voronoi shards, each at its own angle and depth, so the reflections jump from shard to shard.</span></div>
       <div class="fact"><b>Open</b><span>Some panes are missing: a ray leaving through one shows the room behind it, or after a bounce the room's average light.</span></div>
+      <div class="fact"><b>Floor</b><span>In the gallery, a glossy floor reflects the sculpture: the tracer follows the camera ray's mirror image from the floor, widens its footprint by the floor's roughness, and weights it by Fresnel, so the lattice shows softly in the floor and more at grazing angles (Floor gloss).</span></div>
       <div class="fact"><b>Tubes</b><span>Frosted diffusers, LED pixels that fade to their mean, neon with a white-hot core, or a filament in clear glass.</span></div>
       <div class="fact"><b>Inside</b><span>A smaller mirror solid turning slowly within the outer one. On each segment the tracer hits it from outside, as a convex mirror, before the outer walls.</span></div>
       <div class="fact"><b>Tesseract</b><span>The outer solid nested in itself, with a tube from each inner corner out to the outer one: the familiar drawing of a hypercube, for any solid.</span></div>
@@ -448,7 +451,7 @@ code { white-space: nowrap; }
       <li><b>Lighting</b>: Brightness, Lights, Tubes, Pattern, Dark windows, Animation.</li>
       <li><b>Surface</b>: Glass and Amount, Inner mirror, See-through, Warp, Ripple, Tilt, Uneven, Bounces.</li>
       <li><b>Room</b>: Gallery or Sphere, Haze, Floor gloss, Room light, Shadow sharpness. <b>Camera</b>: Aperture and Focus.</li>
-      <li><b>R</b> morphs to another solid at a new angle, with new lights and tubes, glass flaws, haze and room light; four times in five it leaves the inside empty.</li>
+      <li><b>R</b> morphs to another solid at a new angle, with new lights, brightness and tubes (frosted, neon or filament), a new inner mirror and glass flaws, haze and room light, and a new choice of which windows are dark; four times in five it leaves the inside empty.</li>
       <li><b>Auto change</b>: a new sculpture every 20&nbsp;s (<b>Change every</b>, <span class="nw">5–60&nbsp;s</span>), counted once the morph has landed.</li>
       <li><b>Space</b> pauses, <b>Tab</b> hides the panel, <b>F</b> goes fullscreen, <b>P</b> saves a screenshot (<b>Shift+P</b> at 2×).</li>
     </ul>

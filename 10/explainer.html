@@ -207,7 +207,7 @@ code { white-space: nowrap; }
     <div class="col prose">
       <div class="eyebrow">The process · <b>10/main.js</b></div>
       <h2>Half a minute in the workshop</h2>
-      <p>Every piece runs the same clock. Each stage is a window of it, and the shader gets each window as a fraction from 0 to 1: scribe, hammer, etch, patina and burnish, and for enamel and niello (a black inlay) fill, fire and grind. Nothing is baked, so the whole history is in the shader, and E replays it from zero.</p>
+      <p>Every piece runs the same clock. Each stage is a window of it, and the shader gets each window as a fraction from 0 to 1: scribe, hammer, etch, patina and burnish, and for the inlaid finishes (enamel, niello, which is a black inlay, and mother-of-pearl) fill, fire and grind. Nothing is baked, so the whole history is in the shader, and E replays it from zero.</p>
     </div>
     <div class="pair">
       <div class="media" id="stageStrip">
@@ -233,14 +233,14 @@ code { white-space: nowrap; }
       <div class="prose">
         <h3>What to watch</h3>
         <p><strong>The scribe</strong>: stems drawn from base to tip in the order they grew, the scratch of the tool following how much is being drawn.</p>
-        <p><strong>The hammer</strong>: blows working their way across the piece, each one denting the blank and raising the motifs within reach.</p>
-        <p><strong>The acid</strong>: a yellow-green film spreading from a few places, fizzing and fuming as it bites, then rinsed off in patches.</p>
+        <p><strong>The hammer</strong>: blows working their way across the piece, each one denting the blank, raising the motifs within reach and jolting the piece, which swings and settles between blows.</p>
+        <p><strong>The acid</strong>: a yellow-green film spreading from a few places, fizzing and fuming as it bites (left alone in auto change, the piece is now and then stirred, spun or nudged to swirl the fumes), then shaken off with brisk side-to-side swings and one quick spin as it is rinsed away in patches.</p>
         <p><strong>The finish</strong>: a patina crusting over the motifs and along their walls, then rubbed back off the crowns, highest first.</p>
       </div>
     </div>
     <div class="fig">
       <div class="fig-head"><h3>Two timelines, in seconds at Speed 1</h3></div>
-      <canvas id="tlCanvas" aria-label="A timeline of the two processes. Plain metals: draw from 0.3 to 6.5 seconds, hammer 7 to 11.5, etch 12 to 20, patina 19.8 to 23.3, burnish 23.6 to 26.3, done at 26.8. Enamel and niello share the first three, then fill 20.3 to 23.1, fire 23.3 to 26.1, grind 26.5 to 29.9, burnish 30.1 to 32.7, done at 33.2."></canvas>
+      <canvas id="tlCanvas" aria-label="A timeline of the two processes. Plain metals: draw from 0.3 to 6.5 seconds, hammer 7 to 11.5, etch 12 to 20, patina 19.8 to 23.3, burnish 23.6 to 26.3, done at 26.8. Enamel, niello and mother-of-pearl share the first three, then fill 20.3 to 23.1, fire 23.3 to 26.1, grind 26.5 to 29.9, burnish 30.1 to 32.7, done at 33.2."></canvas>
       <p class="fig-cap">Inside the etch, the three lines under its bar are the acid spreading over the piece (to 13.6&nbsp;s), biting (12.3 to 18.7&nbsp;s) and being rinsed off (17.3 to 19.8&nbsp;s); the patina starts as the rinse ends. Enamel lays its patina, the kiln's firescale, during the fire.</p>
     </div>
   </section>
@@ -347,7 +347,7 @@ code { white-space: nowrap; }
       <div class="eyebrow">The relief · <b>10/relief.js</b></div>
       <h2>A height per pixel, bitten from the walls out</h2>
       <p>A rinceau on the sphere is about 36,000 primitives, far too many to loop over per pixel, so the worker packs them into a 3D grid of small cells around the blank, each listing the primitives that reach it. The blank is drawn as a plain mesh, and all the ornament is in its fragment shader. Each pixel finds its cell from its position on the blank and evaluates the few primitives listed there: a half-round stem, a lobed leaf, a rosette, a ribbon. Their heights join with a smooth maximum, so the pieces of a chain meet in a fillet rather than a crease.</p>
-      <p>The normal comes from the height at the pixel and at two points a fraction of a pixel along the surface, so the detail is as fine as the screen allows. Primitives, cells and heights all live in the blank's own 3D space, so nothing is unwrapped and no shape needs UVs.</p>
+      <p>The normal comes from the height at the pixel and at two points a fraction of a pixel along the surface, so the detail is as fine as the rendered image allows. Phones take one sample and get the slope from screen-space derivatives of the height instead (Mikkelsen's surface gradient). Primitives, cells and heights all live in the blank's own 3D space, so nothing is unwrapped and no shape needs UVs.</p>
       <p>The motifs are the resist, the part the acid can't touch, and the ground is everything outside them. The shader knows one thing about a point of ground: its distance to the nearest motif. So the bite is a front in that distance: it starts at the walls and spreads out as the etch goes on, unevenly, where a noise marks the acid as agitated. Behind the front the profile is an isotropic etch: the acid eats sideways as fast as down, so the wall is steep and rounded with a cove at its foot, and the ground is deeper in open spaces than in narrow ones, roughened by punch matting.</p>
     </div>
     <div class="fig">
@@ -368,7 +368,7 @@ code { white-space: nowrap; }
     </div>
     <div class="facts">
       <div class="fact"><b>The hammer</b><span>The one thing done on the mesh: a few dozen blows, ordered as a tour across the piece. In the vertex shader each dents the blank and springs back; in the fragment shader the motifs it reaches ease up to full height with a small overshoot, as if raised from behind.</span></div>
-      <div class="fact"><b>The acid film</b><span>While the acid is on, the metal is seen dark through a yellow-green film with its own normal: a meniscus up every wall, slow ripples, and gas bubbles that grow and pop where the bite is fastest.</span></div>
+      <div class="fact"><b>The acid film</b><span>While the acid is on, the metal is seen dark through a yellow-green film with its own normal: a meniscus up every wall, slow ripples (on the high tier), and gas bubbles that grow and pop where the bite is fastest.</span></div>
     </div>
   </section>
 
@@ -413,7 +413,7 @@ code { white-space: nowrap; }
     </div>
     <div class="col prose">
       <h3>Hiding the compiler</h3>
-      <p>The primitive evaluator runs at three points per pixel, for the normal. Written out three times, it takes minutes to compile through the Direct3D compiler that Windows browsers use, so it is called once from a loop the compiler can't unroll, and a program holds only the primitive types and finish code the piece uses.</p>
+      <p>On the high tier the primitive evaluator runs at three points per pixel, for the normal. Written out three times, it takes minutes to compile through the Direct3D compiler that Windows browsers use, so it is called once from a loop the compiler can't unroll (the one-sample program phones use leaves the loop out), and a program holds only the primitive types and finish code the piece uses.</p>
       <p>Even so, a first compile on Windows takes tens of seconds, so changes are arranged to hide it. Programs compile off to the side while the piece on show keeps rendering. In auto change the next piece is grown in a second worker and its program compiled while the current one plays out, so when the change comes it is usually just put on. A new metal keeps the old finish until its program is ready, then cross-fades.</p>
     </div>
   </section>
@@ -422,7 +422,7 @@ code { white-space: nowrap; }
     <div class="col prose">
       <div class="eyebrow">The fumes · <b>10/fumes.js</b> · <b>modules/fumes/SmokeGrid.js</b></div>
       <h2>Smoke that the piece stirs</h2>
-      <p>While the acid bites, vapour rises off the piece: a stable-fluids smoke simulation on a 3D grid around and above it, with its slices tiled in one texture so each pass is a single draw. The piece is a moving solid in it: the cells it covers take its surface velocity and no air passes through, so spinning or dragging the piece stirs the vapour and flings it off. Vapour is given off where the acid covers the piece, lifted by buoyancy, sharpened by a MacCormack correction (which undoes the blur of each step) and kept curling by vorticity confinement (the Vorticity slider).</p>
+      <p>While the acid bites, vapour rises off the piece (on the high tier only; phones and the low tier skip it): a stable-fluids smoke simulation on a 3D grid around and above it, with its slices tiled in one texture so each pass is a single draw. The piece is a moving solid in it: the cells it covers take its surface velocity and no air passes through, so spinning or dragging the piece stirs the vapour and flings it off. Vapour is given off where the acid covers the piece, lifted by buoyancy, sharpened by a MacCormack correction (which undoes the blur of each step) and kept curling by vorticity confinement (the Vorticity slider in the figure below).</p>
       <p>It is raymarched at half resolution over the lit image, stopped at the scene's depth so the piece hides what's behind it, with fine wisps of noise carried by the flow. On copper, bronze and the gold-coloured metals it is nitric acid's brown fumes; on silver and steel a pale vapour.</p>
     </div>
     <div class="fig">
@@ -567,7 +567,7 @@ code { white-space: nowrap; }
   {
     const rows = [
       { name: "Plain metals", end: 26.8, bars: [["draw", 0.3, 6.5], ["hammer", 7, 11.5], ["etch", 12, 20], ["patina", 19.8, 23.3], ["burnish", 23.6, 26.3]] },
-      { name: "Enamel, niello", end: 33.2, bars: [["draw", 0.3, 6.5], ["hammer", 7, 11.5], ["etch", 12, 20], ["fill", 20.3, 23.1], ["fire", 23.3, 26.1], ["grind", 26.5, 29.9], ["burnish", 30.1, 32.7]] },
+      { name: "Enamel, niello, pearl", end: 33.2, bars: [["draw", 0.3, 6.5], ["hammer", 7, 11.5], ["etch", 12, 20], ["fill", 20.3, 23.1], ["fire", 23.3, 26.1], ["grind", 26.5, 29.9], ["burnish", 30.1, 32.7]] },
     ];
     const col = { draw: "--stage-ink", hammer: "--metal", etch: "--acid", patina: "--patina", burnish: "--metal-hi", fill: "--enamel", fire: "--kiln", grind: "--section" };
     setup($("tlCanvas"), (w) => (w < 560 ? 196 : 176), (ctx, W, H) => {

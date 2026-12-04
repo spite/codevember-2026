@@ -254,7 +254,7 @@ footer { font: 400 13px/1.6 var(--mono); color: var(--muted); border-top: 1px so
       </div>
       <div class="prose">
         <h3>Cutting the triangles</h3>
-        <p>Every vertex belongs to its nearest centre. A triangle whose corners share an owner goes whole to that piece. Where two owners meet, it is clipped where the difference of their squared distances crosses zero. That difference is linear in the point (it is the plane halfway between the two centres), so one interpolation along each edge finds the crossing, and the cut follows the tear rather than the mesh.</p>
+        <p>Every vertex belongs to its nearest centre. A triangle whose corners share an owner goes whole to that piece. Where two owners meet, it is clipped where the difference of their squared distances crosses zero. Without the warp and splinter, that difference is linear in the point (the plane halfway between the two centres); with them it is nearly linear across one small triangle. So one interpolation along each edge finds the crossing, and the cut follows the tear rather than the mesh.</p>
         <p>Both pieces compute exactly the same crossing point, because each edge's endpoints are always taken in a fixed order, so the tear is watertight. A triangle with three owners goes to the owner of its centre.</p>
       </div>
     </div>
@@ -379,7 +379,7 @@ footer { font: 400 13px/1.6 var(--mono); color: var(--muted); border-top: 1px so
         <h3>Light through the skin</h3>
         <p>The grapefruit's pith and the egg's inner shell let the key light through: a face turned away from the light is still lit by it, shadowed as its other side would be, so a thin wall glows when the light is behind it. Chunks and drops do the same.</p>
         <h3>Bumps from a height</h3>
-        <p>Citrus, egg, chocolate and bronze write a height, turned into a bumped normal from screen-space derivatives. The inner faces of the shell, fruit, porcelain, egg and chocolate get a fine grain and a faint sheen, like the soft inside of a peel. Chips a few pixels wide use a build of the same shader with every noise held at its mean and no bump, since their detail is smaller than a pixel.</p>
+        <p>Citrus, egg, chocolate and bronze write a height, turned into a bumped normal from screen-space derivatives. The inner faces of the shell, fruit, porcelain, egg and chocolate get a fine grain and a faint sheen, like the soft inside of a peel. Chips a few pixels wide use a build of the same shader with every noise held at its mean and no bump, since their detail is smaller than a pixel. Obsidian's chips are the exception: each one glows, so they keep the full shader.</p>
         <h3>No glass</h3>
         <p>Translucency is the pipeline's diffuse back-lighting, obsidian's glow is emission and the film is a tint on the reflection; nothing is ray-traced or refracted.</p>
       </div>
@@ -413,7 +413,7 @@ footer { font: 400 13px/1.6 var(--mono); color: var(--muted); border-top: 1px so
     <div class="col prose">
       <div class="eyebrow">The lens · <b>2/main.js</b></div>
       <h2>Focusing on the burst</h2>
-      <p>Depth of field is the <a href="../modules/pipeline/explainer.html">shared pipeline's</a>: a fast blur while the view moves and, once it holds still, frames rendered from across the lens and averaged for the exact blur. The pipeline's clock stays at 0 on day 2; only Explosion and Rotation change the frame, so pausing or setting Rotation to 0 lets the lens average build up.</p>
+      <p>Depth of field is the <a href="../modules/pipeline/explainer.html">shared pipeline's</a>: a fast tiled blur while the view moves and, once it holds still, frames rendered from across the lens and averaged for the exact blur. The pipeline's clock stays at 0 on day 2; only Explosion and Rotation change the frame, so pausing or setting Rotation to 0 lets the lens average build up. On screens with more than 1.25 device pixels per CSS pixel, day 2 renders at 1.25 and upscales temporally; there a still keeps the fast blur, converged by the upscaler's history and then held, instead of the lens average.</p>
     </div>
     <div class="pair">
       <div class="media" data-swap>
@@ -456,11 +456,11 @@ footer { font: 400 13px/1.6 var(--mono); color: var(--muted); border-top: 1px so
       <li><b>Subject</b> and <b>Shape</b> pick the object. <b>Explosion</b>: how far into the burst. <b>Spray</b>: how many drops, juice flecks and chips fly.</li>
       <li><b>Rotation</b>: how fast it turns. <b>Focus</b> and <b>Aperture</b>: the depth of field.</li>
       <li><b>Auto change</b>: a new object every 10&nbsp;s (<b>Change every</b>, 5–60&nbsp;s), bursting over the first 60&nbsp;% and holding the rest.</li>
-      <li><b>R</b> picks a new object: subject, shape and seed.</li>
-      <li><b>Space</b> pauses, <b>F</b> fullscreen, <b>Tab</b> hides the panel, <b>P</b> saves a screenshot (<b>Shift+P</b> at 2×).</li>
+      <li><b>R</b> picks a new object: subject, shape, seed and amount of spray. With Auto change on, it starts whole and bursts again; with it off, it shows a random moment of its burst.</li>
+      <li><b>Space</b> pauses, <b>F</b> fullscreen, <b>Tab</b> hides the panel and the bar, <b>P</b> saves a screenshot (<b>Shift+P</b> at 2×).</li>
     </ul>
     <div class="col prose">
-      <p>Every random choice comes from the seed: the cell centres, the burst direction, each piece's speed and spin, and the spray. The URL carries the seed and every panel setting that differs from what it gives, so a copied link rebuilds the same burst; add <code>?explosion=0.4</code> to hold one moment.</p>
+      <p>Every random choice comes from the seed: the cell centres, the burst direction, each piece's speed and spin, and the spray. The URL carries the seed and every panel setting that differs from what it gives, except Explosion, so a copied link rebuilds the same burst. Add <code>?explosion=0.4</code> by hand to open on one moment; with Auto change on, it holds until the next change.</p>
     </div>
   </section>
 
@@ -712,7 +712,7 @@ footer { font: 400 13px/1.6 var(--mono); color: var(--muted); border-top: 1px so
         const l = Math.hypot(px, py) || 1, d = [px / l, py / l];
         return { cv, ox: b[0] - cx, oy: b[1] - cy, px, py, d, r1: rnd(), r2: rnd(), axis: rnd() < 0.5 ? -1 : 1 };
       }).filter(Boolean);
-      drops = Array.from({ length: 220 }, () => { const s = sprites[Math.floor(rnd() * sprites.length)], r = rnd(); return { s, r, a: rnd() * Math.PI * 2, j: rnd() - 0.5 }; });
+      drops = Array.from({ length: 220 }, () => { const s = sprites[Math.floor(rnd() * sprites.length)], r = rnd(); return { s, r, r2: rnd(), a: rnd() * Math.PI * 2, j: rnd() - 0.5 }; });
     };
     const SIDE = IMPACT;
     const energy = (d) => side ? Math.pow(clamp01((d[0] * SIDE[0] + d[1] * SIDE[1] + 0.1) / 0.8), 1.6) : 1;
@@ -728,7 +728,7 @@ footer { font: 400 13px/1.6 var(--mono); color: var(--muted); border-top: 1px so
         const dir = p.d;
         const dl = Math.hypot(dir[0], dir[1]), vx = (dir[0] / dl + dr.j * 0.15) * speed, vy = (dir[1] / dl + dr.j * 0.15) * speed;
         const x = cx + (p.px * 0.95 + vx * t) * S, y = cy + (p.py * 0.95 + vy * t) * S;
-        const size = (0.0025 + 0.03 * Math.pow(dr.r, 4)) / Math.sqrt(speed / 2) * S * 2.2 + 0.8;
+        const size = (0.0025 + 0.03 * Math.pow(dr.r2, 4)) / Math.sqrt(speed / 2) * S * 2.2 + 0.8;
         const stretch = 1 + speed * speed * 0.35 * Math.min(1, 8 * t);
         ctx.save(); ctx.translate(x, y); ctx.rotate(Math.atan2(vy, vx)); ctx.fillStyle = accent; ctx.globalAlpha = 0.85;
         ctx.beginPath(); ctx.ellipse(0, 0, size * stretch, size / Math.pow(stretch, 0.25), 0, 0, 7); ctx.fill(); ctx.restore();

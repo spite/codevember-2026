@@ -280,7 +280,7 @@ code { white-space: nowrap; }
     <div class="col prose">
       <div class="eyebrow">The re-tie · <b>4/knots.js</b></div>
       <h2>Matching one knot to the next</h2>
-      <p>Every few seconds, or on T, a new random coil is drawn and the old one morphs into it over two seconds. Blending sample j of the old coil with sample j of the new one would fail: a two-turn coil and a three-turn coil reach different places around the hole at the same point along the path, so the blend would cut straight across the hole.</p>
+      <p>Every few seconds, or on T, a new random coil is drawn and the old one morphs into it over two seconds; one started while paused (T, R, Re-tie or the Bands slider) still plays out. Blending sample j of the old coil with sample j of the new one would fail: a two-turn coil and a three-turn coil reach different places around the hole at the same point along the path, so the blend would cut straight across the hole.</p>
     </div>
     <div class="pair">
       <div class="media" id="retieStrip">
@@ -459,7 +459,7 @@ code { white-space: nowrap; }
       </div>
       <div class="prose">
         <h3>Jittered, then averaged</h3>
-        <p>A mirror-sharp reflection of a curved band shimmers as it moves. So each frame the reflected ray is jittered within a small cone, half the pixel's footprint plus a little roughness, and the results are averaged over time, reprojected through each vertex's previous position.</p>
+        <p>A mirror-sharp reflection of a curved band shimmers as it moves. So each frame the reflected ray is jittered within a small cone, half the pixel's footprint plus a little roughness, and the results are averaged over time, reprojected through each vertex's previous position. The pass runs at half resolution: a half-res pixel traces wherever the band is in front at any of the four pixels it covers, and the colour pass upsamples it bilinearly from only the texels on the same surface, matched by depth, so reflections never bleed across a band's edge.</p>
         <p>In motion, history that strays too far from this frame is pulled back and fewer frames are kept; held still, it averages many more, and the reflections settle into soft, glossy gradients.</p>
       </div>
     </div>
@@ -526,7 +526,7 @@ code { white-space: nowrap; }
     <div class="col prose">
       <div class="eyebrow">The studio · <b>4/backdrop.js</b> · <b>4/reflections.js</b> · <b>4/main.js</b></div>
       <h2>Studio and lens</h2>
-      <p>The coil floats in a grey cyc, a floor sweeping up into a round wall, lit by the shared pipeline's studio, with soft shadows on the floor and AgX tone mapping. Chrome and glass shade themselves, skipping the pipeline's lighting; their reflections show the baked studio or a photographed one, turned so its brightest light sits where the key does. Depth of field focuses on the near side of the coil, and once nothing moves, frames rendered from across the lens are averaged into the exact blur.</p>
+      <p>The coil floats in a grey cyc, a floor sweeping up into a round wall, lit by the shared pipeline's studio, with soft shadows on the floor and AgX tone mapping. Chrome and glass shade themselves, skipping the pipeline's lighting; their reflections show the baked studio or a photographed one, turned so its brightest light sits where the key does. Depth of field focuses on the near side of the coil, and once nothing moves, frames rendered from across the lens are averaged into the exact blur. On high-density screens the scene renders at no more than 1.25 pixels per CSS pixel, jittered, and the pipeline's temporal upscaler resolves it to the full canvas.</p>
     </div>
     <figure class="still">
       <img src="explainer/wide.jpg" width="1200" height="630" alt="The coil in a wide frame, in the grey studio." loading="lazy" decoding="async">
@@ -551,7 +551,7 @@ code { white-space: nowrap; }
       <li><b>Space</b> pauses, <b>F</b> toggles fullscreen, <b>Tab</b> hides the panel, <b>P</b> saves a screenshot (<b>Shift+P</b> at 2×).</li>
     </ul>
     <div class="col prose">
-      <p>Phones get a lighter tier: a coarser mesh and half the reflection steps.</p>
+      <p>The medium and low quality tiers (phones by default) get a lighter mesh, 192 rings of 28 vertices instead of 256 of 36, and half the reflection steps.</p>
     </div>
   </section>
 

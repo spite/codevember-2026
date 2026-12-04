@@ -239,7 +239,7 @@ code { white-space: nowrap; }
     <div class="col prose">
       <div class="eyebrow">The bodies · <b>9/soft.js</b> · <b>9/physics.worker.js</b></div>
       <h2>A skin of particles, held round by pressure</h2>
-      <p>Each body is a skin of particles, the vertices of a subdivided icosahedron, pushed into a ball, a cushion, a pill or a gumdrop. There are no springs to a centre: four kinds of constraint hold the skin together, solved by moving particle positions directly, in eight short substeps every 1/60&nbsp;s. Edges and volume use XPBD (extended position-based dynamics, below); shape matching and bending pull a share of the way toward a target.</p>
+      <p>Each body is a skin of particles, the vertices of a subdivided icosahedron, pushed into a ball, a cushion, a pill or a gumdrop. There are no springs to a centre: four kinds of constraint hold the skin together, solved by moving particle positions directly, in eight short substeps every 1/60&nbsp;s (five on phones). Edges and volume use XPBD (extended position-based dynamics, below); shape matching and bending pull a share of the way toward a target.</p>
       <p><b>Edges</b> keep neighbouring particles at their rest distance. <b>Volume</b> is the pressure: the skin's enclosed volume, summed over its triangles, is pushed back to the rest volume, so a body squashed one way bulges another. <b>Shape matching</b> finds the rotation that best fits the rest shape onto the particles and pulls every particle a little toward it, which keeps a skin from tangling or turning inside out. <b>Bending</b> keeps the skin's local curvature, so it squashes without creasing.</p>
       <p>The figure is the same solver in two dimensions: rings of particles, a heavy core in each, in a box you can turn. Drag it round.</p>
     </div>
@@ -312,7 +312,7 @@ code { white-space: nowrap; }
       <div class="eyebrow">The jelly · <b>9/render.js</b></div>
       <h2>Drawing jelly without drawing it</h2>
       <p>The bodies are never drawn as surfaces by the pipeline. It renders the floor and the floaters, and hands its lit image and depth to the day's own passes, which lay the jelly over it.</p>
-      <p>Two passes draw the skins. The first keeps the nearest surface: its normal and distance. The second draws every skin again, both sides, adding into one target: a back face adds its distance from the eye and a front face subtracts it. Along any pixel's ray, each body contributes back minus front, the length of jelly that ray crosses, however many bodies it goes through and in whatever order they are drawn. Weighted by each body's absorption, the target holds, per colour channel, how much light the jelly soaks up along the ray, its optical depth τ. Absorption is −ln(colour) × density, so one unit of jelly passes exactly its colour and twice as much passes the square: thick ruby goes deep red, thin edges stay pale. A fragment behind a floater is clamped to the floater's depth, so jelly hidden behind it adds nothing.</p>
+      <p>Two passes draw the skins. The first keeps the nearest surface: its normal and distance. The second draws every skin again, both sides, adding into one target: a back face adds its distance from the eye and a front face subtracts it. Along any pixel's ray, each body contributes back minus front, the length of jelly that ray crosses, however many bodies it goes through and in whatever order they are drawn. Weighted by each body's absorption, the target holds, per colour channel, how much light the jelly soaks up along the ray, its optical depth τ. Absorption is −ln(colour) × density, where density is the Colour slider: at Colour 1 one unit of jelly passes exactly its colour and twice as much passes the square, and a higher Colour raises it to that power. Thick ruby goes deep red; thin edges stay pale. A fragment behind a floater is clamped to the floater's depth, so jelly hidden behind it adds nothing.</p>
       <p>Move the pointer over the figure, or touch it, to aim the ray. Front faces are marked −, back faces +.</p>
     </div>
     <div class="fig">
@@ -352,7 +352,7 @@ code { white-space: nowrap; }
       <div class="prose">
         <h3>One blur at any radius</h3>
         <p>An exact Gaussian per pixel would cost a loop of taps that grows with the radius. The pyramid costs two of those smooth reads, at most eight bilinear taps, at any radius.</p>
-        <p>Four images get a pyramid each: the pipeline's frame, the jelly's optical depth, the finished jelly, and the jelly's thickness seen from the light, for the shadow (below), which is how the shadow softens with distance too.</p>
+        <p>Four images get a pyramid each: the pipeline's frame, the jelly's optical depth, the finished jelly, and the light the jelly lets through toward the floor, for the shadow (below), which is how the shadow softens with distance too.</p>
         <p>Haze is the other half of the satin: scattering in the glass itself, so each stretch of wall dims what's behind it and adds a little studio and key light, a milky sheen.</p>
       </div>
     </div>
@@ -388,7 +388,7 @@ code { white-space: nowrap; }
     </div>
     <div class="col prose">
       <h3>A coloured shadow, and a shutter</h3>
-      <p>The shadow on the floor is the key light coloured by the jelly it crossed: the skins are drawn once more from the light with the same signed trick, so each texel holds the jelly's optical depth toward the light, read at a blur that grows with the gap to the bodies, as a penumbra does.</p>
+      <p>The shadow on the floor is the key light coloured by the jelly it crossed. The skins are drawn once more from the light with the same signed trick, so each texel holds the jelly's optical depth toward the light. That depth is turned into the light that gets through, with milk dimming it too, and read at a blur that grows with the distance along the light from the floor to the shell's centre, as a penumbra does. The floor also marches the shell's own field toward the key for the glass's soft shadow, and samples it nearby to darken the floor where the shell meets it. Treating each body as a sphere, it adds occlusion by how opaque the body is and a faint bounce in its colour.</p>
       <p>Most of what moves turns with the shell, so one angular velocity stands in for the motion blur: each pixel is streaked along <i>ω</i> × (<i>P</i> − <i>c</i>) over the shutter, where <i>ω</i> is the shell's spin, <i>c</i> the centre it turns about and <i>P</i> the point the pixel shows.</p>
     </div>
   </section>

@@ -416,7 +416,7 @@ canvas.sim.dragging { cursor: grabbing; }
       <div class="eyebrow">The float · <b>modules/physics/</b></div>
       <h2>Zero gravity, springs home</h2>
       <p>Each folded solid is a Bullet convex hull of its folded vertices, with mass radius³ and no gravity. Critically damped springs pull it to its home position (k = 2.5, the Home spring slider) and orientation (a fixed k = 1.5). A slow drift force keeps the group from settling, and Spin turns each home orientation, so shapes keep turning even while they fold.</p>
-      <p>Dragging grabs a shape at the touched point with a stiff spring (k = 60) toward the pointer; while held, the home spring is off, so it tumbles about the grab. Letting go throws it at 0.6 × the pointer's velocity. A tap on empty space kicks the nearby shapes away from you along the tap's ray, a little outward from the point and with some spin, hardest for the nearest.</p>
+      <p>Dragging grabs a shape at the touched point with a stiff spring (k = 60) toward the pointer; while held, the home spring is off, so it tumbles about the grab. Letting go throws it at 0.6 × the pointer's velocity. A tap on empty space kicks the nearby shapes away from you along the tap's ray, a little outward from the point and with some spin, hardest for the nearest. Even a pointer just passing over the shapes, with nothing held, nudges them gently along its ray.</p>
       <p>A folding shape follows its animation and pushes its neighbours, but nothing pushes it; at fold 0.65 it rejoins the physics at its home pose, so nothing jumps.</p>
     </div>
     <div class="fig">
@@ -442,7 +442,7 @@ canvas.sim.dragging { cursor: grabbing; }
     <div class="col prose">
       <div class="eyebrow">The sound · <b>1/sound.js</b></div>
       <h2>Paper you can hear</h2>
-      <p>The sound is 24 one-shot paper samples (10 creases, 2 opens, 4 rustles and 8 taps), CC0 from freesound.org and credited in the <a href="https://github.com/spite/codevember-2026/tree/main/1">README</a>. A change is scored like many hands at work: an open as it starts, one crease per shape scattered over the unfold, up to five rustles as the sheets begin to morph, and one crease per new shape over the refold, louder than the first. Each is panned to its shape's place on screen.</p>
+      <p>The sound is 24 one-shot paper samples (10 creases, 2 opens, 4 rustles and 8 taps), CC0 from freesound.org and credited in the <a href="https://github.com/spite/codevember-2026/tree/main/1">README</a>. A change is scored like many hands at work: an open as it starts, one crease per shape scattered over the unfold, up to five rustles as the sheets begin to morph, and one crease per new shape over the refold, louder than the first. The creases and rustles are panned to their shapes' places on screen; the open plays in the centre.</p>
       <p>Every play picks a variant of its set other than the last one, at a rate of 0.9–1.1, from a random source separate from the seed, so sound never shifts the layout. Pausing suspends the audio, so scheduled sounds freeze with the animation; M mutes.</p>
     </div>
     <div class="fig">
@@ -461,7 +461,7 @@ canvas.sim.dragging { cursor: grabbing; }
         <div class="controls"><button type="button" class="ghost" data-impulse="0.05">Brush</button><button type="button" class="ghost" data-impulse="0.4">Knock</button><button type="button" class="ghost" data-impulse="8">Throw</button></div>
       </div>
       <div class="scroll"><svg id="tapSvg" viewBox="0 0 760 250" role="img" aria-label="Tap sound gain and playback rate against collision impulse on a log scale."></svg></div>
-      <p class="fig-cap">Click anywhere on the chart, or a button, to hear a tap of that strength. Collision impulses span orders of magnitude, so they map to a tap on a log scale: <code>g = min(1, log₁₀(impulse / 0.02) / 2.5)</code>, gain <code>0.15 + 0.6 × g</code>, rate <code>1.1 − 0.2 × g</code> (shaded: the random ±10&nbsp;%). Harder hits are louder and lower. Impulses under 0.02 are ignored, a tap needs g above 0.05, and a pair stays silent for 0.08&nbsp;s after a tap.</p>
+      <p class="fig-cap">Click anywhere on the chart, or a button, to hear a tap of that strength. Collision impulses span orders of magnitude, so they map to a tap on a log scale: <code>g = min(1, log₁₀(impulse / 0.02) / 2.5)</code>, gain <code>0.15 + 0.6 × g</code>, rate <code>1.1 − 0.2 × g</code> (shaded: the random ±10&nbsp;%). Harder hits are louder and lower. Impulses under 0.02 are ignored, a tap needs g above 0.05, and once a pair reports a contact it stays silent for 0.08&nbsp;s.</p>
     </div>
   </section>
 
@@ -1246,7 +1246,7 @@ canvas.sim.dragging { cursor: grabbing; }
         fx += D * b.m * Math.sin(t * 0.83 + p[0]) * Math.sin(t * 0.29 + p[1]);
         fy += D * b.m * Math.sin(t * 0.97 + p[1]) * Math.sin(t * 0.37 + p[2]);
         b.vx += (fx / b.m) * dt; b.vy += (fy / b.m) * dt; b.w += (tq / b.I) * dt;
-        const damp = Math.pow(1 - 0.05, dt); b.vx *= damp; b.vy *= damp; b.w *= damp;
+        const damp = Math.pow(1 - 0.08, dt), spinDamp = Math.pow(1 - 0.12, dt); b.vx *= damp; b.vy *= damp; b.w *= spinDamp;
         b.x += b.vx * dt; b.y += b.vy * dt; b.a += b.w * dt;
       }
       for (let i = 0; i < bodies.length; i++) for (let j = i + 1; j < bodies.length; j++) {

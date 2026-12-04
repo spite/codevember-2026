@@ -434,8 +434,8 @@ code { white-space: nowrap; }
     </div>
     <div class="facts">
       <div class="fact"><b>One shell per pixel</b><span>Shading every alpha-tested shell would multiply the lighting cost. A depth-only copy of the shells runs first, and the lit shells then draw with an equal depth test, so each pixel shades only the one shell it sees.</span></div>
-      <div class="fact"><b>Only where it has grown</b><span>The mesher sorts triangles into bins by rank, best first, so at Overgrowth 0.3 the shells draw only the first few bins and most of the mesh is never rasterised for them.</span></div>
-      <div class="fact"><b>Fewer when small</b><span>The number of shells how many pixels deep the moss is on screen, and the shadow map and prepass draw every other one. Once a shoot covers only a few pixels, its slice turns into a soft solid canopy, which is what moss looks like from a metre away.</span></div>
+      <div class="fact"><b>Only where it has grown</b><span>The mesher sorts triangles into 32 bins by rank, best first, so at Overgrowth 0.3 the shells draw only the first 10 bins, the part of the stone the moss has reached, and the rest of the mesh is never rasterised for them.</span></div>
+      <div class="fact"><b>Fewer when small</b><span>The number of shells follows how many pixels deep the moss is on screen, never fewer than 6, and the shadow map and prepass draw every other one. Once a shoot covers only a few pixels, its slice turns into a soft solid canopy, which is what moss looks like from a metre away.</span></div>
       <div class="fact"><b>Shadowed by itself</b><span>A fragment darkens by how much moss lies above it toward the key, a self-shadow the shadow map is too coarse to give. Young tips are paler, have a sheen and, on desktop, let a little light through.</span></div>
     </div>
   </section>
@@ -487,7 +487,7 @@ code { white-space: nowrap; }
     <div class="col prose">
       <h3>Overcast, with mist</h3>
       <p>The light is a soft overcast studio, a large key from above with a soft grey-green fill. The sculpture hovers over the floor, and its contact shadow softens with height.</p>
-      <p>The mist is a full-screen pass over the lit image that reads the depth buffer and fades each pixel toward a gradient of mist with distance, plus a layer that pools on the floor. The far backdrop dissolves while the sculpture stays clear of the mist. Depth of field is shallow, focused on the sculpture's front, so the moss on its far side goes soft as in a macro shot.</p>
+      <p>The mist is a full-screen pass over the lit image that reads the depth buffer and fades each pixel toward a gradient of mist with distance, plus a layer that pools on the floor. The far backdrop dissolves while the sculpture stays clear of the mist. Depth of field is shallow, focused on the sculpture's front, so the moss on its far side goes soft as in a macro shot. On high-DPR screens the scene renders at no more than 1.25 pixels per CSS pixel, with jitter, and the pipeline upscales it temporally, which also averages out the grain of the shells.</p>
     </div>
   </section>
 

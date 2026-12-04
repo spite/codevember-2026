@@ -220,7 +220,7 @@ code { white-space: nowrap; }
         <h3>What to watch</h3>
         <p><strong>The tick</strong>: the whole train advances in small jumps, one per beat of the pendulum or balance, and every gear moves at its own ratio.</p>
         <p><strong>The rust</strong>: it starts in the roots and crevices while the machine runs, spreads in ragged patches, thickens, blisters and flakes.</p>
-        <p><strong>The stick</strong>: once it is rusty, the train hesitates, then lurches with a creak.</p>
+        <p><strong>The stick</strong>: once it is rusty, the train hesitates, then lurches with a grind of cogs.</p>
         <p><strong>Your hand</strong>: drag a gear and the train turns with it; the anchor lifts clear and drops back in when you let go.</p>
         <p><strong>The change</strong>: the parts slide off their axles and drift away, and the next machine flies in and seats itself.</p>
       </div>
@@ -286,7 +286,7 @@ code { white-space: nowrap; }
       <h2>Everything follows q</h2>
       <p>A gear train has one degree of freedom, so the machine has one number, q: the escape wheel's angle. Each part has a pose function of q. A gear on a fixed axle turns by ratio · q plus a phase; when a new gear meshes with an old one, the pairing gives its place, its ratio (minus the ratio of tooth counts, for a spur pair) and the phase that puts each tooth into a space. Compound gears share their shaft's angle, so every shaft's ratio is the product of the pairings back to the escape wheel. Only a few parts aren't linear in q: the anchor and its pendulum or balance, a Scotch yoke sliding to and fro, and chain links posed along their loop.</p>
       <h3>Rust in the works</h3>
-      <p>The escapement says where q may go, but a rusty train doesn't simply follow. It is tied to the escapement by a stiff, damped spring with static and sliding friction against it. A stuck train holds until the pull beats a threshold drawn fresh for each stick and scaled by the rust, then lurches, judders and sticks again near the target, but never past it: a tooth can't go through a pallet. A creak plays as it breaks free, louder the harder it held.</p>
+      <p>The escapement says where q may go, but a rusty train doesn't simply follow. It is tied to the escapement by a stiff, damped spring with static and sliding friction against it. A stuck train holds until the pull beats a threshold drawn fresh for each stick and scaled by the rust, then lurches, judders and sticks again near the target, but never past it: a tooth can't go through a pallet. The cogs grind as it breaks free, louder the harder it held, and clack as it sticks again.</p>
       <h3>By hand</h3>
       <p>Pressing on a gear turns the pointer's angle about its axle into a change of q, divided by that gear's ratio, so the dragged gear follows the hand and the rest of the train turns with it. While it is held, the anchor and its pendulum slide along their arbors, clear of the wheel; on release the escapement takes the train back at the nearest whole tooth.</p>
     </div>
@@ -395,9 +395,9 @@ code { white-space: nowrap; }
     </div>
     <div class="facts">
       <div class="fact"><b>Edges first</b><span>Every edge carries a 45° chamfer the shader can find exactly, and corrosion bites hardest there: clusters of big and small pits, each with a rust halo.</span></div>
-      <div class="fact"><b>Flaking</b><span>Old crust crazes into plates along the cracks. The plates curl up at their edges, and in places some have fallen away to show dark scale beneath.</span></div>
+      <div class="fact"><b>Flaking</b><span>Old crust crazes into plates along the cracks. The plates curl up at their edges, and in places some have fallen away to show dark scale beneath. On the medium and low quality tiers (phones by default) the rust is lighter: no flaking, and no scanned relief under the crust.</span></div>
       <div class="fact"><b>Running surfaces</b><span>Where teeth mesh, a band either side of the pitch circle is burnished back toward steel. On abandoned machines it survives as a smoother stripe under thin rust.</span></div>
-      <div class="fact"><b>Damage in the mesh</b><span>Chamfers, rounded and chipped edges and shallow pits are real geometry, cut only inward so worn teeth still clear; the crust puffs the surface out a fraction of a millimetre, under the backlash.</span></div>
+      <div class="fact"><b>Damage in the mesh</b><span>Chamfers, rounded and chipped edges and shallow pits are real geometry, cut only inward so worn teeth still clear. The crust swells the surface out a millimetre or two in lumps, into the clearance at the tips and roots. On the flanks where meshed teeth touch it stays a fraction of a millimetre, under the backlash, and old rust eats the edges round.</span></div>
     </div>
     <div class="col prose">
       <h3>Every machine has a story</h3>
@@ -432,7 +432,7 @@ code { white-space: nowrap; }
     <div class="col prose">
       <div class="eyebrow">Sound · <b>11/sound.js</b></div>
       <h2>Tic, tac and creak</h2>
-      <p>Thirty-four one-shots in ten sets, cut from CC0 recordings on freesound.org. The escapement plays a tick each time a tooth lands, tic and tac a little apart in pitch. The gear whose teeth pass fastest, short of a blur, clicks softly once per tooth. Rust breaking free creaks, louder the harder it held, and a hand on a gear ratchets once per tooth. Taking machines apart and putting them together plays levers, clanks, chains, clinks and a latch, each timed to its part and panned to where it is.</p>
+      <p>Thirty-four one-shots in ten sets, cut from CC0 recordings on freesound.org. The escapement plays a tick each time a tooth lands, tic and tac a little apart in pitch. The gear whose teeth pass fastest, short of a blur, clicks softly once per tooth. Rust breaking free grinds the cogs, louder the harder it held, and the train clacks as it sticks again. On an old machine a slow metal creak sounds every 5 to 14 seconds as it settles, and a hand on a gear ratchets once per tooth. Taking machines apart and putting them together plays levers, clanks, chains, clinks and a latch, each timed to its part and panned to where it is.</p>
       <p>The rustier the machine, the duller the sound: once there is some rust, a lowpass closes from about 11 kHz toward 3 kHz as it grows.</p>
     </div>
     <div class="fig">
@@ -473,7 +473,7 @@ code { white-space: nowrap; }
 
   <footer class="col">
     <div class="meta"><span><b>three.js</b> r187</span><span>WebGL2</span><span>one degree of freedom</span><span>desktop and phones</span><span>made in <b>Claude Code</b> with Opus 5.5</span></div>
-    Day 11 of <a href="../">Codevember 2026</a> by Jaume Sanchez Elias. Source in <span class="mono">11/</span> of the <a href="https://github.com/spite/codevember-2026/tree/main/11">codevember-2026 repository</a>; how the machines and studio are lit and rendered is in the <a href="../modules/pipeline/explainer.html">pipeline explainer</a>. Rust scans are CC0 from ambientCG and Poly Haven; sounds are CC0 recordings from freesound.org.
+    Day 11 of <a href="../">Codevember 2026</a> by Jaume Sanchez Elias. Source in <span class="mono">11/</span> of the <a href="https://github.com/spite/codevember-2026/tree/main/11">codevember-2026 repository</a>; how the machines and studio are lit and rendered is in the <a href="../modules/pipeline/explainer.html">pipeline explainer</a>. Rust scans are CC0 from ambientCG (Rust007 and Rust004); sounds are CC0 recordings from freesound.org.
   </footer>
 </main>
 

@@ -319,7 +319,7 @@ code { white-space: nowrap; }
       <canvas id="s3Canvas" aria-label="A flat map of four great circles crossing at twelve turntables. Coloured beads on carriages move one edge per tick after the turntables turn; a strip shows where the current tick is in its turn and move phases."></canvas>
       <div class="readout" aria-live="off"><span>tick <b id="s3Tick">0</b></span><span>phase <b id="s3Phase">wait</b></span><span>mode <b id="s3Mode">sort</b></span><span>sorted <b id="s3Sorted">0 of 5</b></span><span>moved <b id="s3Moved">0</b></span></div>
       <div class="legend"><span style="color:var(--gold)"><span class="dot"></span>turntable, with its slot</span><span style="color:var(--gold)"><span class="ring"></span>plate dial</span><span style="color:var(--muted)"><i></i>the colour that owns a circle</span></div>
-      <p class="fig-cap">The four great circles of the cuboctahedral layout: 12 turntables, 24 edges, 14 plates and 5 beads in 3 colours. It is drawn as an azimuthal map around the top square plate, so distance from the centre is the angle on the sphere; past the dashed ring is the far side, stretched. The tick logic, rules, eases and pop timings are those of <code>machine.js</code>. Plates don't pop here, and turntables and beads are drawn enlarged. The sphere doesn't mark which colour owns a circle; the thin line inside each channel does that here. Click a turntable or a dial to pop it. Scramble starts one at once, which the day does only in its own cycle.</p>
+      <p class="fig-cap">The four great circles of the cuboctahedral layout: 12 turntables, 24 edges, 14 plates and 5 beads in 3 colours. It is drawn as an azimuthal map around the top square plate, so distance from the centre is the angle on the sphere; past the dashed ring is the far side, stretched. The tick logic, rules and eases are those of <code>machine.js</code>. Pops here last 1.25&nbsp;s (turntables) and 1.8&nbsp;s (dials), scaled by the speed, and start as soon as they are due, where the day rounds them to whole beats of the tick and starts automatic ones on a beat. Plates don't pop here, and turntables and beads are drawn enlarged. The sphere doesn't mark which colour owns a circle; the thin line inside each channel does that here. Click a turntable or a dial to pop it. Scramble starts one at once, which the day does only in its own cycle.</p>
     </div>
   </section>
 
@@ -346,7 +346,7 @@ code { white-space: nowrap; }
       </div>
       <div class="prose">
         <h3>The core opens underneath</h3>
-        <p>Lifting a turntable shows a crown wheel inside its skirt and a shaft down into the core, with a smaller wheel on it turning the other way, faster. Dials carry the same pair. A plate rises either on one rod with a ring gear, or on three pins.</p>
+        <p>Lifting a turntable shows a crown wheel inside its skirt and a shaft down into the core, with a smaller wheel on it turning the other way, faster. Dials carry the same pair. Every plate rises on a ring gear, held by a single rod in the middle or, when it carries a dial, by three pins through the ring, clear of the dial's own gears.</p>
         <p>While a part is up, the core discards every pixel inside a spherical cap over its opening, and a well drops into the hole with a sun gear and three planets on its floor, all scaled to the opening. The sun and the planets are the same 14-tooth gear; for the teeth to mesh, each planet is turned back by twice its angle round the sun plus half a tooth, so a gap faces every sun tooth. Seated, every gear collapses to a single point in the vertex shader and rasterises nothing, so the hidden mechanism costs almost nothing.</p>
       </div>
     </div>
@@ -467,8 +467,8 @@ code { white-space: nowrap; }
     <div class="col prose">
       <div class="eyebrow">The sound · <b>6/sound.js</b> · <b>6/main.js</b></div>
       <h2>Foley timed to the parts</h2>
-      <p>Every sound is a one-shot cut from a CC0 recording: a watch ticking, a crown being wound, tower-clock cogs, a press, levers, bolts and a ka-ching. Each play picks a different variant of its set, so nothing repeats exactly. While the machine runs, its own events become sounds: a watch ticking eight times to each step of the machine, a ratchet run and a clack as the turntables lock, a slide as each bead moves and a click as it lands, a tick as a dial notches round, and pops as parts rise.</p>
-      <p>A rebuild is scored twice, all at once: when the sink starts and when the rise starts. Because every part's flight is a pure function of time, a whole phase can be scheduled the moment it begins. Under the watch, a bed of cranks and a whirr runs through it, and up to forty parts, spread through the wave and sharing the loudness, each get a lever, bolt, press, cog, shift or latch, often with a short ratchet, timed to their flight, panned to where they are and quieter round the back. Sounds of the same kind that fall too close together are thinned out, and the rise ends on the finale: a ratchet, the ka-ching, a cog and a bolt. Press Listen to hear one.</p>
+      <p>Every sound is a one-shot cut from a CC0 recording: a watch ticking, a crown being wound, tower-clock cogs, a press, levers, bolts and a ka-ching. Each play picks a different variant of its set, so nothing repeats exactly. While the machine runs, its own events become sounds: a watch ticking eight times to each step of the machine, a ratchet run and a clack as the turntables lock, a slide for the beads that move (the three most in view), a latch as they arrive on the beat and a click as each one lands, a tick as a dial notches round, and pops as parts rise.</p>
+      <p>A rebuild is scored twice, all at once: when the sink starts and when the rise starts. Because every part's flight is a pure function of time, a whole phase can be scheduled the moment it begins. Under the watch, a bed of cranks and a whirr runs through it, and about forty parts, spread through the wave and sharing the loudness, each get a lever, bolt, press, cog, shift or latch, often with a short ratchet, timed to their flight, panned to where they are and quieter round the back. Sounds of the same kind that fall too close together are thinned out, and the rise ends on the finale: a ratchet, the ka-ching, a cog and a bolt. Press Listen to hear one.</p>
     </div>
     <div class="fig">
       <div class="fig-head"><h3>The score of one rebuild</h3>
@@ -481,7 +481,7 @@ code { white-space: nowrap; }
       <div class="scroll"><canvas id="s7Canvas" class="tl7" aria-label="A timeline of every sound scheduled for one rebuild, one row per sound set, over the sink, swap and rise phases, with a top row marking when each plate and turntable launches or seats."></canvas></div>
       <div class="legend"><span style="color:var(--accent)"><span class="dot"></span>plates</span><span style="color:var(--cyan)"><span class="dot"></span>turntables</span><span style="color:var(--steel)"><span class="dot"></span>crank, whirr and gear train</span><span style="color:var(--magenta)"><span class="dot"></span>finale</span></div>
       <div class="readout"><span>plates <b id="s7Plates">32</b></span><span>turntables <b id="s7Nodes">30</b></span><span>voiced per phase <b id="s7Voiced">41</b></span><span>sounds <b id="s7Count">0</b></span><span>dropped by spacing <b id="s7Dropped">0</b></span></div>
-      <p class="fig-cap">Six random great circles: 30 turntables and 32 plates. Each dot is one scheduled sound, sized by its gain; tall ticks in the top row are the voiced parts, at most 40 a phase, evenly spread. Sounds of the same kind that fall too close together are dropped. Listen plays it with the day's samples, without the watch. Simplified: pan isn't drawn, the camera is assumed far away on +z, and the swap is assumed to start on time.</p>
+      <p class="fig-cap">Six random great circles: 30 turntables and 32 plates. Each dot is one scheduled sound, sized by its gain; tall ticks in the top row are the voiced parts, about 40 a phase, evenly spread. Sounds of the same kind that fall too close together are dropped. Listen plays it with the day's samples, without the watch. Simplified: pan isn't drawn, the camera is assumed far away on +z, and the swap is assumed to start on time.</p>
     </div>
   </section>
 
@@ -519,7 +519,7 @@ code { white-space: nowrap; }
       <div class="prose">
         <h3>The studio</h3>
         <p>The light is the shared pipeline's studio: a warm key from the upper left with soft PCSS shadows, AO and one bounce of indirect light, which fills the channels and wells.</p>
-        <p>On desktops, motion blur reuses the prepass's per-part motion.</p>
+        <p>Where the canvas runs at more than 1.25 pixels per CSS pixel, phones included, the scene and its passes render at 1.25 pixels per CSS pixel, without MSAA. A temporal upscaler resolves the jittered frames to the full canvas, and once the view holds still its history converges into the supersampled still and rendering stops. On desktops, motion blur reuses the prepass's per-part motion while the camera holds still and the spin moves the sphere's front by less than 0.4&nbsp;px a frame, and renders its own motion pass otherwise.</p>
       </div>
     </div>
     <div class="fig">

@@ -388,7 +388,7 @@ footer { font: 400 13px/1.6 var(--mono); color: var(--muted); border-top: 1px so
     </div>
     <div class="col prose">
       <p>A bit set for the first time is a piece of sky this sample owns, so it adds its colour from last frame, times the number of new bits over 32, times how squarely its surface faces the pixel. Drag the pixel onto the strip of floor by the wall and the bounce turns red; drag it onto the box and the wall drops out of reach. The floor hidden behind the box isn't in the depth buffer at all, so the slab is a guess at what fills it. Thin it down and the wall just above the box brightens from about 0.74 to 0.93, as if the box were a sheet with open space behind; past 0.5 most slabs already reach the horizon, so thickening them changes little.</p>
-      <p>The walk is short and deliberately uneven. Each side takes 8 steps (12 when capturing), and step <code>s</code> lands <code>1 + t² × (R − 1)</code> texels out, with <code>t = (s + jitter) / steps</code>, so samples crowd near the pixel where contact detail lives and thin out toward the edge. <code>R</code> is one world unit projected onto the half-resolution screen, capped at 64 texels. Each pixel and frame, that cap is scaled by a random 35–100&nbsp;%, so the edge of the reach averages into a soft ramp instead of a ring. Samples beyond a second random cut, between <code>R/2</code> and <code>R</code>, are ignored.</p>
+      <p>The walk is short and deliberately uneven. Each side takes 8 steps (12 when capturing), and step <code>s</code> lands <code>1 + t² × (R − 1)</code> texels out, with <code>t = (s + jitter) / steps</code>, so samples crowd near the pixel where contact detail lives and thin out toward the edge. <code>R</code> is the GI radius (one world unit by default) projected onto the half-resolution screen, capped at 64 texels. Each pixel and frame, that cap is scaled by a random 35–100&nbsp;%, so the edge of the reach averages into a soft ramp instead of a ring. Samples farther from the pixel than a second random cut, between half the radius and the full radius in world units, are ignored.</p>
     </div>
     <div class="col prose">
       <p>One frame of this is noise: one slice of 16 samples on phones (two slices on desktops, three when capturing), so on its own it flickers. The temporal pass follows the prepass velocity and turns it into a running mean: the n-th frame counts <code>1/n</code>, until n reaches 32 (48 on the low tier). Past the cap it becomes an exponential average with a memory of about 32 frames, half a second at 60&nbsp;fps.</p>
@@ -663,7 +663,7 @@ footer { font: 400 13px/1.6 var(--mono); color: var(--muted); border-top: 1px so
     <div class="col prose">
       <div class="eyebrow">Temporal upscaling · <b>shaders/pipeline/taau.js</b></div>
       <h2>Showing more pixels than it renders</h2>
-      <p>A 2× screen asks for four times the pixels of a 1× one, and every pass pays for each of them. With <code>upscale: { maxDpr: 1.25 }</code>, the scene and every pass up to depth of field render at no more than 1.25 pixels per CSS pixel: 0.625 of the canvas's width and height on a 2× screen, under 40&nbsp;% of its pixels. On a 1× screen nothing changes. Twenty-four days turn it on, which takes a quarter to a half off their GPU time on high-density screens.</p>
+      <p>A 2× screen asks for four times the pixels of a 1× one, and every pass pays for each of them. With <code>upscale: { maxDpr: 1.25 }</code>, the scene and every pass up to depth of field render at no more than 1.25 pixels per CSS pixel: 0.625 of the canvas's width and height on a 2× screen, under 40&nbsp;% of its pixels. On a 1× screen nothing changes. Twenty-four days turn it on.</p>
       <p>Each frame the camera shifts by a different sub-pixel offset, so the coarse samples land in new places on the fine grid. A resolve pass places each one where it actually landed and blends it into the full-size history, trusting a sample more the closer it falls to an output pixel's centre.</p>
     </div>
     <div class="fig">
@@ -677,7 +677,7 @@ footer { font: 400 13px/1.6 var(--mono); color: var(--muted); border-top: 1px so
       <p class="fig-cap" id="taauCap">Render scale 0.625, as on a 2× screen. The thin line is narrower than a render pixel: one frame misses most of it, and a few frames of jitter draw it in.</p>
     </div>
     <div class="col prose">
-      <p>In motion the history follows the velocity buffer, is clamped to the current frame like the bounce's history, and is dropped where something new has just come into view. The faster a pixel moves, the less history it keeps.</p>
+      <p>In motion the history follows the velocity of the nearest surface and is clipped to 1.25σ of this frame's 3 × 3 neighbourhood. Unlike the bounce's history, a clipped pixel keeps at most 4 frames of it, and the history is dropped where last frame's depth shows something new has come into view. The faster a pixel moves, the less history it keeps: from 16 frames down to 6 at 8 pixels a frame.</p>
     </div>
   </section>
 
@@ -685,7 +685,7 @@ footer { font: 400 13px/1.6 var(--mono); color: var(--muted); border-top: 1px so
     <div class="col prose">
       <div class="eyebrow">Motion blur · <b>shaders/pipeline/motionBlur.js</b></div>
       <h2>Motion blur from one frame, held while paused</h2>
-      <p>Motion blur is opt-in: days <a href="../../3/">3</a> (Melt), <a href="../../6/">6</a> (Orrery), <a href="../../10/">10</a> (Caustic), <a href="../../16/">16</a> (Spore, from its blur slider) and <a href="../../18/">18</a> (Pendulum, on desktop tiers). It is measured over a shutter window in scene time, not between frames. A second prepass draws every mesh at its pose half a shutter ago, either one the day sets or one extrapolated from its last motion, so a paused frame keeps its blur.</p>
+      <p>Motion blur is opt-in: days <a href="../../3/">3</a> (Melt), <a href="../../6/">6</a> (Orrery) and <a href="../../18/">18</a> (Pendulum) on desktop tiers, <a href="../../10/">10</a> (Caustic), and <a href="../../16/">16</a> (Spore, from its blur slider). It is measured over a shutter window in scene time, not between frames. A second prepass draws every mesh at its pose half a shutter ago, either one the day sets or one extrapolated from its last motion, so a paused frame keeps its blur.</p>
       <p>While the camera holds still, days 6, 10, 16 and 18 skip that pass and blur by the prepass velocity (last frame's motion) instead, so on those days a pause does stop the blur.</p>
       <p>To blur without smearing the wrong way, the pass follows McGuire et al.'s reconstruction filter. Velocities are reduced to the longest in each 8&nbsp;×&nbsp;8 tile and spread to the neighbouring tiles, so every pixel knows how far to look for something that could pass over it; where two of those halos overlap, the faster mover wins. A moving edge smears over the background; the background never smears over it.</p>
     </div>
@@ -900,7 +900,7 @@ footer { font: 400 13px/1.6 var(--mono); color: var(--muted); border-top: 1px so
       <p class="fig-cap">Hover, tap or arrow-key through it. Dashed boxes are opt-in, orange arrows carry last frame into this one, and ↻ marks a history. Picking a screen picks the tier the pipeline gives it by default: high on desktops, medium on phones. Resolutions are for a full-window canvas.</p>
     </div>
     <div class="col prose">
-      <p>The quality tier turns only a few knobs: MSAA (4× on desktops, 2× on phones, FXAA instead on the low tier that days pick for weak phones), the number of bounce slices, the shadow map's size and the length of the histories. Each section above gives its numbers; capture, for recordings, also renders every frame 16 times from jittered positions. None of them moves the cost as much as resolution does.</p>
+      <p>The quality tier turns only a few knobs: MSAA (4× on desktops, 2× on phones; off wherever temporal upscaling runs, since the resolve antialiases instead; FXAA on the low tier that days pick for weak phones when neither runs), the number of bounce slices, the shadow map's size and the length of the histories. Each section above gives its numbers; capture, for recordings, also renders every frame 16 times from jittered positions. None of them moves the cost as much as resolution does.</p>
     </div>
   </section>
 
@@ -908,7 +908,7 @@ footer { font: 400 13px/1.6 var(--mono); color: var(--muted); border-top: 1px so
     <div class="col prose">
       <div class="eyebrow">Opt-in · <b>Pipeline.js</b>, <b>PipelineMaterial.js</b></div>
       <h2>What a day can switch on</h2>
-      <p>Depth of field, upscaling and motion blur above are opt-in; so is everything below. Each defaults to off, so a day that doesn't ask for it renders exactly as before.</p>
+      <p>Depth of field, upscaling and motion blur above are opt-in; so is everything below. Each defaults to off, so a day that doesn't ask for it neither pays for it nor looks any different.</p>
     </div>
     <div class="facts">
       <div class="fact"><b>Depth of field</b><span><code>depthOfField</code>: a gather while moving, a lens average once still. <a href="#dof">Above</a>.</span></div>
@@ -924,7 +924,7 @@ footer { font: 400 13px/1.6 var(--mono); color: var(--muted); border-top: 1px so
       <div class="fact"><b>Clearcoat</b><span><code>clearcoat</code>: a glossy layer over the base. <a href="../../18/">Day 18</a>'s glazed bobs.</span></div>
       <div class="fact"><b>Anisotropy</b><span><code>anisotropy</code>: highlights stretched along a direction. <a href="../../12/">Day 12</a>'s feather barbs.</span></div>
       <div class="fact"><b>Thin sheets</b><span><code>thinSheet</code>: the key glows through from behind. Days <a href="../../12/">12</a>, <a href="../../20/">20</a> and <a href="../../25/">25</a>.</span></div>
-      <div class="fact"><b>Partial shadows</b><span><code>stochasticShadows</code>: alpha becomes the chance of blocking the key, so translucent layers cast lighter shadows. Days <a href="../../24/">24</a>, <a href="../../25/">25</a> and <a href="../../28/">28</a>; day 12 passes light by layer depth.</span></div>
+      <div class="fact"><b>Partial shadows</b><span><code>stochasticShadows</code>: alpha becomes the chance of blocking the key, so translucent layers cast lighter shadows. Days <a href="../../24/">24</a>, <a href="../../25/">25</a> and <a href="../../28/">28</a>. Day 12 pins its own screen door to each feather and averages it over a wide shadow disc (<code>shadowMinTexels</code>); its panel can instead pass light by layer depth.</span></div>
       <div class="fact"><b>Soft cutouts</b><span><code>alphaToCoverage</code>: alpha becomes MSAA coverage. Days <a href="../../12/">12</a> and <a href="../../30/">30</a>.</span></div>
       <div class="fact"><b>Instance motion</b><span><code>instanceMotion</code>: per-instance velocity for instanced meshes. <a href="../../6/">Day 6</a>.</span></div>
     </div>

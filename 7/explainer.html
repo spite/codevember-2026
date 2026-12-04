@@ -340,7 +340,7 @@ code { white-space: nowrap; }
       <div class="prose">
         <h3>Thin walls glow warm</h3>
         <p>Wherever the light lands, that thickness <i>L</i> becomes the fraction of light let through, exp(−<i>σ</i> · <i>L</i>), where <i>σ</i> is how strongly the material absorbs, per colour channel. Red gets through further than blue, as in wax or porcelain, so the thicker the wall, the warmer the light that is left. Glossy stops the most, wax the least.</p>
-        <p>The cube is mip-mapped and sampled over a cone as wide as the light's penumbra at that distance, so the hole patterns sharpen close to the sculpture and blur further away. Being in the sculpture's frame, it needs redrawing only when the light moves through the sculpture.</p>
+        <p>The cube is mip-mapped and sampled over a cone as wide as the light's penumbra at that distance, so the hole patterns sharpen close to the sculpture and blur further away. Being in the sculpture's frame, it is never redrawn for the tumble. It is redrawn when the light moves (every other frame while it travels, every third on phones), when a new mesh arrives, and on desktops a few times a second as the rims glide on between meshes.</p>
       </div>
     </div>
     <div class="fig">
@@ -377,7 +377,7 @@ code { white-space: nowrap; }
     <div class="col prose">
       <div class="eyebrow">The sketch · <b>7/previz.js</b> · <b>7/sketchLines.js</b></div>
       <h2>A sketch while the settings move</h2>
-      <p>A new sculpture takes a second or two to prepare, too slow to follow a slider. So while the Shape and Hollowing settings move, a worker of its own sketches the result: a coarse mesh of a new shape, or the sculpture's own solid skin when only the cells change, is celled by a simplified copy of the mesher's rules, and the rims of the holes it will open are drawn as glowing outlines. The sculpture is built and hollowed 1.2&nbsp;s after the last change.</p>
+      <p>A new sculpture takes a second or two to prepare, too slow to follow a slider. So while the Shape and Hollowing settings move, a worker of its own sketches the result. It meshes the shape coarsely, lays out cells on that mesh with a simplified copy of the mesher's rules, and traces the rims of the holes they will open. The rims are drawn as glowing outlines over the sculpture's own solid skin when only the cells change, and over a coarse stand-in in the sculpture's material when the shape changes, so the glow still comes through. Cells, Variation and Roundness redraw the outlines live; after a shape change they fade in once the settings have rested for 0.45&nbsp;s. The sculpture is built and hollowed 1.2&nbsp;s after the last change.</p>
     </div>
     <div class="pair">
       <div class="media">
@@ -418,7 +418,7 @@ code { white-space: nowrap; }
       <div class="prose">
         <h3>The studio</h3>
         <p>The sculpture floats a little above the floor, bobbing and tumbling slowly about two axes (Suzanne only sways and nods, so she keeps facing you). A soft window key casts PCSS shadows beside it, and the floor under it is darkened as if a sphere its size hid the studio. A new shape shrinks the old one away, the backdrop fades to the new palette, and the new shape grows in with a little overshoot.</p>
-        <p>The pipeline's AO and screen-space GI carry the glow onto the floor and back onto the skin, so as Daylight drops the form still reads at night, lit from below.</p>
+        <p>The floor and the sweep take the glow straight from the thickness cube, so the pattern of the holes lands on them. As Daylight drops, a soft bounce of the glow, mostly from the floor below and the side facing the camera, fills the skin, and the pipeline's screen-space GI carries a little more of it back, so the form still reads at night, lit from below.</p>
       </div>
     </div>
   </section>
@@ -429,8 +429,8 @@ code { white-space: nowrap; }
       <h2>Controls</h2>
     </div>
     <ul class="keys col">
-      <li><b>Drag</b> to orbit, scroll or pinch to zoom. The light follows the mouse or the last tap (set Light to fixed to park it).</li>
-      <li><b>Shape</b>: a trefoil knot, Suzanne, a sphere, an egg, a torus, a rounded cube, a Platonic solid, a capsule, a blend of two, or random; some add sliders of their own. A change sketches, then builds and hollows.</li>
+      <li><b>Drag</b> to orbit, scroll or pinch to zoom. The light follows the mouse or the last tap and stays where it was left; set Light to fixed to hold it near the middle while the sculpture turns around it.</li>
+      <li><b>Shape</b>: a trefoil knot, Suzanne, a sphere, an egg, a torus, a rounded cube, a tetrahedron, octahedron, dodecahedron or icosahedron, a capsule, a blend of two, or random; all but the sphere add sliders of their own. A change sketches, then builds and hollows.</li>
       <li><b>Hollowing</b>: Cells, Variation, Roundness and Hollow time; <b>Hollow again</b> replays it from a solid skin.</li>
       <li><b>Look</b>: Strut, Fillet, Thickness, Puff, palette, Translucency, finish and Tumble, all changed in place.</li>
       <li><b>Light</b>: Glow, Light (pointer or fixed), Light distance, Brightness, Warmth, Daylight and Flicker.</li>
