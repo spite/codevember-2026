@@ -107,26 +107,17 @@ button {
 button.ghost { background: transparent; color: var(--ink); box-shadow: inset 0 0 0 1px var(--line); }
 button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .legend { display: flex; flex-wrap: wrap; gap: 6px 18px; font: 400 12.5px/1.2 var(--mono); color: var(--muted); }
-.legend i { display: inline-block; width: 18px; height: 0; border-top: 2px solid currentColor; vertical-align: middle; margin-right: 6px; }
-.legend i.dash { border-top-style: dashed; }
-.legend .dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: currentColor; vertical-align: middle; margin-right: 6px; }
+.legend i { display: inline-block; width: 22px; height: 8px; border-radius: 4px; background: linear-gradient(currentColor, currentColor) center / 14px 2px no-repeat var(--stage); vertical-align: middle; margin-right: 6px; }
+.legend i.dash { background: repeating-linear-gradient(90deg, currentColor 0 3px, transparent 3px 5px) center / 14px 2px no-repeat var(--stage); }
+.legend .dot { display: inline-block; width: 22px; height: 8px; border-radius: 4px; background: radial-gradient(circle, currentColor 0 3.5px, transparent 4px) var(--stage); vertical-align: middle; margin-right: 6px; }
 .readout { display: flex; flex-wrap: wrap; gap: 6px 22px; font: 400 13px/1.3 var(--mono); color: var(--muted); font-variant-numeric: tabular-nums; }
 .readout b { color: var(--ink); font-weight: 600; }
-
-/* Table */
-.scroll { overflow-x: auto; }
-table { border-collapse: collapse; width: 100%; font: 400 13.5px/1.35 var(--mono); font-variant-numeric: tabular-nums; }
-th, td { text-align: right; padding: 9px 12px; border-bottom: 1px solid var(--line); white-space: nowrap; }
-th:first-child, td:first-child { text-align: left; }
-th { font-weight: 600; color: var(--muted); font-size: 12px; letter-spacing: 0.04em; text-transform: uppercase; }
 
 .facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
 .fact { background: var(--panel); border-radius: 4px; padding: 14px 16px; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
 .fact b { font: 700 15px/1.2 var(--display); }
 .fact span { font-size: 14px; line-height: 1.45; color: var(--muted); }
 .fact code { font-size: 12.5px; }
-.formula { font: 400 14px/1.6 var(--mono); background: var(--panel); border-radius: 4px; padding: 14px 16px; overflow-x: auto; white-space: nowrap; }
-.formula .c { color: var(--muted); }
 .keys { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 6px 24px; font-size: 15px; line-height: 1.45; margin: 0; padding: 0; list-style: none; }
 .keys li { padding: 6px 0; border-bottom: 1px solid var(--line); }
 .keys b { font: 600 13px/1 var(--mono); }
@@ -138,6 +129,49 @@ footer { font: 400 13px/1.6 var(--mono); color: var(--muted); border-top: 1px so
   main { gap: 56px; }
   th, td { padding: 8px 7px; font-size: 12.5px; }
 }
+
+/* Renders: segmented sets and drag-to-compare */
+.media { display: flex; flex-direction: column; gap: 10px; min-width: 0; width: 100%; max-width: 560px; }
+.media-head { display: flex; gap: 8px; align-items: center; min-width: 0; }
+.media-head .seg { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; min-width: 0; }
+.media-head .seg button { flex: none; white-space: nowrap; padding-left: 8px; padding-right: 8px; }
+.media-head > button { flex: none; }
+.seg { display: inline-flex; flex-wrap: wrap; gap: 2px; padding: 2px; border-radius: 4px; background: var(--panel); align-self: flex-start; }
+.fig .seg { background: var(--bg); }
+.seg button { background: transparent; color: var(--muted); font-weight: 400; padding: 7px 11px; }
+.seg button[aria-pressed="true"] { background: var(--ink); color: var(--bg); font-weight: 600; }
+.stack { position: relative; border-radius: 2px; overflow: hidden; }
+.stack img { display: block; width: 100%; height: auto; }
+.stack img + img { position: absolute; inset: 0; }
+.stack img:not(.on) { opacity: 0; visibility: hidden; }
+
+figcaption, .credit { font: 400 12px/1.4 var(--mono); color: var(--muted); margin-top: 8px; }
+.pair { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 32px; align-items: center; }
+.pair > .prose, .pair > .fig { min-width: 0; }
+.seg.seg-wide { flex-wrap: wrap; overflow: visible; }
+.stack::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink) 10%, transparent); pointer-events: none; }
+@media (max-width: 760px) {
+  .pair { grid-template-columns: minmax(0, 1fr); }
+  .seg button { min-height: 40px; padding: 10px 12px; }
+  .media-head > button { min-height: 40px; }
+}
+@media (max-width: 540px) {
+  .media-head { flex-wrap: wrap; }
+  .media-head .seg { width: 100%; }
+  #ageStrip .media-head { flex-wrap: nowrap; }
+  #ageStrip .media-head .seg { width: auto; }
+}
+@media (max-width: 420px) {
+  .seg:not(.seg-wide) { flex-wrap: nowrap; max-width: 100%; overflow-x: auto; scrollbar-width: none; }
+  .seg button { flex: none; white-space: nowrap; padding: 10px 9px; }
+}
+.fig-cap { text-wrap: pretty; }
+code { white-space: nowrap; }
+#ageStrip .media-head { flex-wrap: wrap; }
+#ageStrip .media-head .seg { flex: 1 1 100%; display: grid; grid-template-columns: repeat(3, 1fr); overflow: visible; order: -1; }
+#ageStrip .media-head .seg button { padding-left: 4px; padding-right: 4px; }
+.pads { display: flex; flex-wrap: wrap; gap: 8px; }
+.pads button.busy { opacity: 0.6; }
 </style>
 </head>
 <body>
@@ -146,7 +180,7 @@ footer { font: 400 13px/1.6 var(--mono); color: var(--muted); border-top: 1px so
     <div class="hero-text">
       <div class="eyebrow"><a href="../">Codevember 2026</a> · <b>Day 11</b> · Rust</div>
       <h1>How Rust <span class="holo">ticks</span></h1>
-      <p class="lede">A clockwork gear train floats in a studio, ticking on its escapement while it rusts from bare steel to flaking crust. Here is how the escapement keeps time, how one angle drives every gear, how a train is grown so that nothing collides, and how the rust is painted on.</p>
+      <p class="lede">A clockwork gear train floats in a studio, ticking on its escapement while it rusts from bare steel to flaking crust.</p>
       <a class="live" href="./">See it live <svg viewBox="0 0 12 12" width="11" height="11" aria-hidden="true"><path d="M3 1.8v8.4c0 .5.5.8.9.5l6.6-4.2a.6.6 0 0 0 0-1L3.9 1.3c-.4-.3-.9 0-.9.5z" fill="currentColor"/></svg></a>
     </div>
     <figure>
@@ -155,25 +189,50 @@ footer { font: 400 13px/1.6 var(--mono); color: var(--muted); border-top: 1px so
     </figure>
   </header>
 
-  <!-- 1. The idea -->
   <section>
     <div class="col prose">
       <div class="eyebrow">The idea</div>
       <h2>Clockwork that really works</h2>
       <p>Day 11's prompt was Rust. The piece is an old mechanism left to weather: a train of gears hanging in the air, run by a clock escapement, its steel going from oiled and bright to a crust that lifts and flakes. Every gear is a real involute gear that meshes with its neighbours, and every part moves because the escape wheel moves. Nothing is animated on its own.</p>
-      <p>A machine comes from its Variation and a target number of gears. A generator grows the train stage by stage from the escape wheel's arbor: spur, compound and idler stages, bevels, worms, rings, planetary sets, a Scotch yoke with a rack, helical and herringbone pairs, crossed helicals, roller chains and a bevel differential. Each new stage has to clear everything already there. The escapement is a Graham deadbeat anchor with a pendulum, or a lever that drives a balance wheel through its impulse pin.</p>
-      <p>Then the finish. The parts are chamfered and worn as meshes, and their material, a <code>surface()</code> hook on the <a href="../modules/pipeline/explainer.html">shared pipeline</a>, paints rust that grows over the machine while it is on show. Drag a gear and the train turns by hand: the anchor lifts clear and drops back in when you let go.</p>
+    </div>
+    <div class="pair">
+      <div class="media" data-swap>
+        <div class="seg seg-wide" role="group" aria-label="Machine">
+          <button type="button" aria-pressed="true" data-cap="Mixed palette on paper, age 0.6.">A</button>
+          <button type="button" aria-pressed="false" data-cap="Purple-brown rust on blush, age 0.85.">B</button>
+          <button type="button" aria-pressed="false" data-cap="Ochre on sand, age 0.7.">C</button>
+          <button type="button" aria-pressed="false" data-cap="Purple on paper, age 0.9.">D</button>
+          <button type="button" aria-pressed="false" data-cap="Mixed on blush, age 0.65.">E</button>
+          <button type="button" aria-pressed="false" data-cap="Orange on sage, age 0.8.">F</button>
+        </div>
+        <div class="stack">
+          <img class="on" src="explainer/machine-0.jpg" width="900" height="900" loading="lazy" alt="A floating gear train with mixed rust, brass gears and a balance wheel, on a pale backdrop.">
+          <img src="explainer/machine-1.jpg" width="900" height="900" loading="lazy" alt="A heavily rusted train in purplish rust on a pink backdrop.">
+          <img src="explainer/machine-2.jpg" width="900" height="900" loading="lazy" alt="A train with ochre rust and brass, on a sand backdrop.">
+          <img src="explainer/machine-3.jpg" width="900" height="900" loading="lazy" alt="A train with large wheels and a balance, on a pale backdrop.">
+          <img src="explainer/machine-4.jpg" width="900" height="900" loading="lazy" alt="A sprawling train with patchy rust on a pink backdrop.">
+          <img src="explainer/machine-5.jpg" width="900" height="900" loading="lazy" alt="A train in orange rust on a sage-green backdrop.">
+        </div>
+        <p class="fig-cap" data-cap aria-live="polite"></p>
+        <p class="credit">Day 11, six machines from its own randomize at their show framing, aged by hand.</p>
+      </div>
+      <div class="prose">
+        <h3>What to watch</h3>
+        <p><strong>The tick</strong>: the whole train advances in small jumps, one per beat of the pendulum or balance, and every gear moves at its own ratio.</p>
+        <p><strong>The rust</strong>: it starts in the roots and crevices while the machine runs, spreads in ragged patches, thickens, blisters and flakes.</p>
+        <p><strong>The stick</strong>: once it is rusty, the train hesitates, then lurches with a creak.</p>
+        <p><strong>Your hand</strong>: drag a gear and the train turns with it; the anchor lifts clear and drops back in when you let go.</p>
+        <p><strong>The change</strong>: the parts slide off their axles and drift away, and the next machine flies in and seats itself.</p>
+      </div>
     </div>
   </section>
 
-  <!-- 2. Escapement -->
   <section>
     <div class="col prose">
-      <div class="eyebrow">The escapement · <b>escapement.js</b></div>
+      <div class="eyebrow">The escapement · <b>11/escapement.js</b> · <b>11/train.js</b></div>
       <h2>Lock, impulse, drop</h2>
-      <p>An escapement lets a wound train go one tooth at a time. The escape wheel's teeth press on the anchor's two pallets. While a tooth rests on a pallet's locking face, the wheel can't move. The pendulum swings the anchor until the tooth slips off the corner onto the impulse face, and the tooth pushes the pallet aside as it slides across: that push is what keeps the pendulum going. Past the far corner the wheel is free and drops until a tooth lands on the other pallet. Each beat advances the wheel half a tooth.</p>
-      <p>The layout is solved from the tooth count N and tip radius R. The pallets span n + ½ pitches, with n = round(N / 4 − ½), so that the lines from the anchor's pivot to the middle of both working ranges are tangent to the tip circle. That puts the pivot at D = R / cos β above the wheel's centre, β being half the span. The locking faces are arcs about the pivot. That is what makes it a deadbeat: while a tooth rests on one, the anchor turns but the wheel never recoils. The impulse faces are straight cuts placed so that the tip slides across them while the anchor turns through the 2° lift and the wheel through 0.38 of a pitch. The rest of the half pitch is drop. Every contact keeps a gap of 0.002 R, so the solids touch to the eye and never in numbers.</p>
-      <p>Time drives it the other way round. The anchor angle is a cosine, ±3.5° over the pendulum's period (2 s by default, the Pendulum slider), on a clock the Speed slider runs faster or slower. For each beat, <code>motion()</code> finds where the tooth tip touches the impulse face at that anchor angle, solved exactly. It finds the release angle where the tip passes the far corner by bisection, then eases the drop in over 5% of a beat. A tick sounds when the tooth lands.</p>
+      <p>An escapement lets a wound train go one tooth at a time. The escape wheel's teeth press on the anchor's two pallets. While a tooth rests on a pallet's locking face, the wheel can't move. The pendulum swings the anchor until the tooth slips off the corner onto the impulse face, and the tooth pushes the pallet aside as it slides across: that push is what keeps a real pendulum going. Past the far corner the wheel is free and drops until a tooth lands on the other pallet. Each beat advances the wheel half a tooth, and a tick sounds as it lands.</p>
+      <p>The layout is solved from the tooth count and tip radius, so that the lines from the anchor's pivot to both working ranges are tangent to the tip circle. The locking faces are arcs about the pivot. That is what makes it a deadbeat: while a tooth rests on one, the anchor turns but the wheel never recoils. Time drives it the other way round: the anchor angle is a cosine over the pendulum's period, and for each beat the wheel's angle is solved exactly from where the tooth tip touches the impulse face.</p>
     </div>
     <div class="fig">
       <div class="fig-head"><h3>A Graham anchor, at its own proportions</h3>
@@ -187,18 +246,27 @@ footer { font: 400 13px/1.6 var(--mono); color: var(--muted); border-top: 1px so
       </div>
       <canvas id="escCanvas" aria-label="An escape wheel with pointed teeth under a two-armed anchor. The anchor rocks a few degrees either way; the wheel advances half a tooth on each beat, its tooth sliding across an impulse face, dropping, and coming to rest on the other pallet's locking face. Below, a plot shows the anchor angle as a cosine and the wheel angle as a staircase, with the lock, impulse and drop phases marked."></canvas>
       <div class="readout" id="eOut"></div>
-      <div class="legend"><span style="color:var(--accent2)"><i></i>locking faces</span><span style="color:var(--accent)"><i></i>impulse faces</span><span style="color:var(--accent)"><span class="dot"></span>working tooth tip</span><span style="color:var(--stage-ink)"><i></i>pendulum rod (behind)</span></div>
+      <div class="legend"><span><i style="color:var(--accent2)"></i>locking faces</span><span><i style="color:var(--accent)"></i>impulse faces</span><span><span class="dot" style="color:var(--accent)"></span>working tooth tip</span><span><i style="color:var(--stage-ink)"></i>pendulum rod (behind)</span></div>
       <p class="fig-cap">The day's own layout and motion code, run in 2D: lift 2°, lock 0.75°, amplitude 3.5°, impulse 0.38 pitch. The anchor turns only a few degrees, so the pallets view zooms in on them. The wheel's teeth lean forward 14° so that only the tips touch a pallet; spokes and hub are the wheel's own outline.</p>
     </div>
-  </section>
-
-  <!-- 3. Balance -->
-  <section>
-    <div class="col prose">
-      <div class="eyebrow">The balance wheel · <b>train.js, buildLever, buildBalance</b></div>
-      <h2>A lever and a wide swing</h2>
-      <p>Some machines run on a balance wheel instead, as a watch does (the Balance wheel slider is the chance of one). The anchor stays the same Graham anchor and keeps the same timing, but its pendulum is replaced by a lever that runs out sideways from the pivot. The lever ends in a fork, and the fork's slot holds the impulse pin standing up from the balance's roller. As the anchor rocks a few degrees, the pin is carried sideways and the balance swings through a wide arc.</p>
-      <p>The geometry is solved for that arc. The pin sits r from the balance staff, and the fork's tip and the pin must share their sideways position: L sin a = −r sin b. The lever length L and the pin radius r are chosen so that the anchor's swing, with a small margin, would turn the balance 55°. At the anchor's true 3.5°, the balance swings about ±38°. The pin rides up and down the slot as it goes, so the slot is deep enough for that travel. The balance carries three spokes, eight timing screws on its rim and the roller, and it sits beside the escape wheel, its staff a little more than 1.1 R + R<sub>b</sub> from the wheel's arbor.</p>
+    <div class="pair">
+      <div class="media" data-swap>
+        <div class="seg seg-wide" role="group" aria-label="Escapement">
+          <button type="button" aria-pressed="true" data-cap="A Graham anchor over the escape wheel, its pendulum rod hanging in front.">Pendulum</button>
+          <button type="button" aria-pressed="false" data-cap="The lever escapement: the anchor’s lever runs out to a fork that swings the balance wheel.">Balance</button>
+        </div>
+        <div class="stack">
+          <img class="on" src="explainer/esc-pendulum.jpg" width="900" height="900" loading="lazy" alt="The escape wheel and Graham anchor, with the pendulum rod.">
+          <img src="explainer/esc-balance.jpg" width="900" height="900" loading="lazy" alt="The escape wheel, lever and fork, and the balance wheel.">
+        </div>
+        <p class="fig-cap" data-cap aria-live="polite"></p>
+        <p class="credit">Day 11, variation 5 at age 0.35, with Balance wheel at 0 and 1.</p>
+      </div>
+      <div class="prose">
+        <h3>A lever and a wide swing</h3>
+        <p>Some machines run on a balance wheel instead, as a watch does. The anchor is the same Graham anchor with the same timing, but its pendulum becomes a lever running out sideways, ending in a fork. The fork's slot holds an impulse pin standing up from the balance's roller, so as the anchor rocks a few degrees, the pin is carried sideways and the balance swings through a wide arc.</p>
+        <p>The lever's length and the pin's radius are solved so that the anchor's 3.5° turns the balance about ±38°, and the slot is cut deep enough for the pin's travel up and down it.</p>
+      </div>
     </div>
     <div class="fig">
       <div class="fig-head"><h3>The fork carries the pin</h3>
@@ -212,26 +280,15 @@ footer { font: 400 13px/1.6 var(--mono); color: var(--muted); border-top: 1px so
     </div>
   </section>
 
-  <!-- 4. One coordinate -->
   <section>
     <div class="col prose">
-      <div class="eyebrow">One degree of freedom · <b>train.js, main.js</b></div>
+      <div class="eyebrow">One degree of freedom · <b>11/train.js</b> · <b>11/main.js</b></div>
       <h2>Everything follows q</h2>
-      <p>A gear train has one degree of freedom, so the machine has one number, q: the escape wheel's angle. Each part has a pose function <code>pose(q, anchorAngle)</code> that returns its world matrix. A part on a fixed axle turns by θ = ratio · q + phase about its own axis. When a stage meshes a new gear B with a gear A, the pairing gives B's frame, a ratio and a phase, and B's angle is mapped from A's: θ<sub>B</sub> = r · θ<sub>A</sub> + φ. Compound gears share their shaft's θ. So every shaft's ratio is the product of the pairings back to the escape wheel, and the phases keep each tooth facing a space.</p>
-      <p>Only a few parts aren't linear in q. The anchor and pendulum (or lever and balance) take the anchor angle. A Scotch yoke slides by e cos(θ − ψ), and the rack on it turns its pinion back and forth. The generator then keeps a bound on that pinion's speed rather than a ratio. Chain links are posed along their loop from the chain's travel.</p>
-    </div>
-    <div class="formula">
-      <span class="c">// a pairing places B in A's frame and maps its angle (gears.js)</span><br>
-      spur, helical: &nbsp; d = m (N<sub>A</sub> + N<sub>B</sub>) / 2 &nbsp;&nbsp; r = −N<sub>A</sub> / N<sub>B</sub> &nbsp;&nbsp; φ = wrap(dir + π + p<sub>B</sub> (dir / p<sub>A</sub> − ½), p<sub>B</sub>)<br>
-      ring, pinion inside: &nbsp; d = m (N<sub>R</sub> − N<sub>P</sub>) / 2 &nbsp;&nbsp; r = N<sub>R</sub> / N<sub>P</sub> &nbsp;&nbsp;&nbsp; worm: r = −starts / N &nbsp;&nbsp;&nbsp; bevel: r = σ N<sub>A</sub> / N<sub>B</sub><br>
-      rack: s = r<sub>pitch</sub> θ + φ &nbsp;&nbsp; planetary, ring fixed: carrier = θ<sub>sun</sub> · N<sub>S</sub> / (N<sub>S</sub> + N<sub>R</sub>)<br>
-      <span class="c">// p = 2π / N is a tooth pitch; wrap(a, p) = a − p · round(a / p)</span>
-    </div>
-    <div class="col prose">
+      <p>A gear train has one degree of freedom, so the machine has one number, q: the escape wheel's angle. Each part has a pose function of q. A gear on a fixed axle turns by ratio · q plus a phase; when a new gear meshes with an old one, the pairing gives its place, its ratio (minus the ratio of tooth counts, for a spur pair) and the phase that puts each tooth into a space. Compound gears share their shaft's angle, so every shaft's ratio is the product of the pairings back to the escape wheel. Only a few parts aren't linear in q: the anchor and its pendulum or balance, a Scotch yoke sliding to and fro, and chain links posed along their loop.</p>
       <h3>Rust in the works</h3>
-      <p>The escapement says where q may go, but a rusty train doesn't simply follow. <code>stepMotion</code> ties the train to the escapement with a stiff spring (k = 900, damping 60, about critically damped) and puts static and sliding friction against it, in fixed steps of 1/240 s so a slow frame doesn't make it ring. A stuck train holds until the pull beats a threshold drawn for each stick, rust · (0.006 + 0.02 · random). Then it lurches, judders against a sliding friction of rust · 0.004, and sticks again once it has nearly stopped close to the target. It is never allowed past the escapement: a tooth can't go through a pallet. The rust here is the rust actually grown, Rust times Age, so a new machine runs clean. A creak of cogs plays as it breaks free, louder the harder it held, and a clack plays as it sticks.</p>
+      <p>The escapement says where q may go, but a rusty train doesn't simply follow. It is tied to the escapement by a stiff, damped spring with static and sliding friction against it. A stuck train holds until the pull beats a threshold drawn fresh for each stick and scaled by the rust, then lurches, judders and sticks again near the target, but never past it: a tooth can't go through a pallet. A creak plays as it breaks free, louder the harder it held.</p>
       <h3>By hand</h3>
-      <p>Pressing on a gear casts a ray, and the gear's axle gives a plane through the hit point. The pointer's angle about the axle in that plane moves the drive by Δangle / ratio, so the dragged gear follows the hand and the rest of the train turns with it. While it is held, the escapement's clock stops and the anchor and its pendulum (or lever and balance) slide 6 cm along their arbors, clear of the wheel. On release the escapement takes the train back at the nearest whole tooth, and the anchor drops back in. A ratchet clicks for every tooth that passes under the hand.</p>
+      <p>Pressing on a gear turns the pointer's angle about its axle into a change of q, divided by that gear's ratio, so the dragged gear follows the hand and the rest of the train turns with it. While it is held, the anchor and its pendulum slide along their arbors, clear of the wheel; on release the escapement takes the train back at the nearest whole tooth.</p>
     </div>
     <div class="fig">
       <div class="fig-head"><h3>A small train on one coordinate</h3>
@@ -242,63 +299,86 @@ footer { font: 400 13px/1.6 var(--mono); color: var(--muted); border-top: 1px so
       </div>
       <canvas id="trainCanvas" class="grab" aria-label="A train of involute spur gears in a line: an escape wheel at the back, a pinion on its arbor driving a wheel, a compound gear on that shaft, and further gears, each labelled with its ratio to the escape wheel. They step forward together on each beat. Below, a trace shows how far the train lags the escapement, jumping and sticking when rusty."></canvas>
       <div class="readout" id="tOut"></div>
-      <p class="fig-cap">Drag any gear to turn the train by hand. Five shafts, ratios multiplied along the chain; gears in front are drawn lighter. Each pair is placed and phased with the day's spur pairing, and the teeth are true involutes at 20° pressure angle. The trace is the lag of the train behind the escapement, using <code>stepMotion</code>'s constants. Rust 0 follows exactly.</p>
+      <p class="fig-cap">Drag any gear to turn the train by hand. Five shafts, ratios multiplied along the chain; gears in front are drawn lighter. Each pair is placed and phased with the day's spur pairing, and the teeth are true involutes at 20° pressure angle. Rust sets how sticky the train is, with the day's own friction. At 0 the train moves with the escapement and the trace stays flat. Turned up, the gears rust over and each tick leaves the train behind: the escapement jumps ahead half a tooth, and the train slides after it against the friction (orange), sometimes sticking part-way (dark) until the pull passes that stick's breakaway threshold (dashed). The rustier, the higher the threshold.</p>
     </div>
   </section>
 
-  <!-- 5. Gears -->
   <section>
     <div class="col prose">
-      <div class="eyebrow">The gears · <b>gears.js</b></div>
-      <h2>Involutes, cut as a rack would cut them</h2>
-      <p>Every gear is generated from its tooth count and module, the pitch diameter per tooth. External teeth are involutes at a 20° pressure angle, with an addendum of one module and a dedendum of 1.25. Below the involute, the flank follows the trochoid a rack cutter would leave, so small pinions get their real undercut, and pointed tips are cut back to a land of 0.12 module. Each flank is thinned by 0.03 module of backlash, so meshed teeth never touch even after the rust heaves them a little. The profile is computed as a half-angle w(ρ) per radius, so the outline, the triangles of the teeth and the wear can all be laid out in polar rows.</p>
-      <p>Behind the teeth is a body: a solid disc, or a web sunk between rim and hub, spokes, or a ring of holes, picked from a seed where there is room. Pairing functions return where the second gear goes and how its angle follows, and they check that the modules match.</p>
+      <div class="eyebrow">The gears · <b>11/gears.js</b> · <b>11/train.js</b></div>
+      <h2>Involutes, grown a stage at a time</h2>
+      <p>Every gear is generated from its tooth count and module. External teeth are involutes at a 20° pressure angle; below them the flank follows the curve a rack cutter would leave, so small pinions get their real undercut. Each flank is thinned by a little backlash, so meshed teeth never touch, even after the rust heaves them. Behind the teeth is a solid disc, a sunk web, spokes or a ring of holes.</p>
     </div>
-    <div class="facts">
-      <div class="fact"><b>Spur, helical, herringbone</b><span>Helical teeth are the transverse profile twisted along the axis by tan(helix) / pitch radius; a herringbone twists one way to the middle and back. A parallel pair needs opposite hands.</span></div>
-      <div class="fact"><b>Ring and planetary</b><span>Internal teeth whose spaces are shaped like external teeth. A planetary set needs ring = sun + 2 planets and sun + ring divisible by the planet count; the ring is fixed and the carrier drives on.</span></div>
-      <div class="fact"><b>Bevel and differential</b><span>Straight teeth on a cone, spherical involutes with every point on a ray from the apex. In the differential, two spiders on the cage's cross pin roll on a held side gear, so the other turns at twice the cage.</span></div>
-      <div class="fact"><b>Worm, crossed helical</b><span>An involute worm and a wheel that is a helical gear with the worm's lead angle; a crossed pair on skew shafts whose helix angles sum to the shaft angle.</span></div>
-      <div class="fact"><b>Rack and yoke</b><span>A crank pin in a slotted yoke makes it slide back and forth; a rack on the yoke swings a pinion to and fro.</span></div>
-      <div class="fact"><b>Chain</b><span>A roller chain over two or three sprockets in one plane, its roller and pin links instanced and posed along the loop from q.</span></div>
+    <div class="pair">
+      <div class="media" data-swap>
+        <div class="seg seg-wide" role="group" aria-label="Gear type">
+          <button type="button" aria-pressed="true" data-cap="Compound spur stages: a big wheel and a small pinion on each shaft.">Compound</button>
+          <button type="button" aria-pressed="false" data-cap="Helical gears: teeth twisted along the axis, seen from the side.">Helical</button>
+          <button type="button" aria-pressed="false" data-cap="Herringbone: twisted one way to the middle and back, so the teeth read as Vs.">Herringbone</button>
+          <button type="button" aria-pressed="false" data-cap="Crossed helicals: a pair on skew shafts, one in brass.">Crossed</button>
+          <button type="button" aria-pressed="false" data-cap="Bevels: straight teeth on a cone, turning the drive through an angle.">Bevel</button>
+          <button type="button" aria-pressed="false" data-cap="A worm and its wheel: one turn of the worm moves the wheel a tooth.">Worm</button>
+          <button type="button" aria-pressed="false" data-cap="A ring gear: internal teeth, with a pinion running inside.">Ring</button>
+          <button type="button" aria-pressed="false" data-cap="A differential: bevel spiders in a cage inside a spur wheel.">Differential</button>
+          <button type="button" aria-pressed="false" data-cap="A roller chain over sprockets, its links posed along the loop.">Chain</button>
+        </div>
+        <div class="stack">
+          <img class="on" src="explainer/gear-compound.jpg" width="900" height="900" loading="lazy" alt="A compound spur train with the escapement behind.">
+          <img src="explainer/gear-helical.jpg" width="900" height="900" loading="lazy" alt="Helical gears seen from the side, their teeth slanted.">
+          <img src="explainer/gear-herringbone.jpg" width="900" height="900" loading="lazy" alt="Herringbone gears with V-shaped teeth.">
+          <img src="explainer/gear-crossed.jpg" width="900" height="900" loading="lazy" alt="A pair of crossed helical gears on skew shafts, one brass.">
+          <img src="explainer/gear-bevel.jpg" width="900" height="900" loading="lazy" alt="Bevel gears meeting at an angle.">
+          <img src="explainer/gear-worm.jpg" width="900" height="900" loading="lazy" alt="A worm screw driving a toothed wheel.">
+          <img src="explainer/gear-ring.jpg" width="900" height="900" loading="lazy" alt="An internal ring gear with a pinion inside it.">
+          <img src="explainer/gear-differential.jpg" width="900" height="900" loading="lazy" alt="A bevel differential inside a spur gear.">
+          <img src="explainer/gear-chain.jpg" width="900" height="900" loading="lazy" alt="Sprockets linked by a roller chain.">
+        </div>
+        <p class="fig-cap" data-cap aria-live="polite"></p>
+        <p class="credit">Day 11 at age 0.3, each machine forced to grow its type (Mix slider at 1), seen closer than the show's camera.</p>
+      </div>
+      <div class="prose">
+        <h3>Thirteen ways to pass on a turn</h3>
+        <p>Spur, compound and idler stages; helical and herringbone pairs, twisted along the axis; crossed helicals on skew shafts; bevels, whose teeth lie on a cone; a worm and its wheel; rings and planetary sets with a fixed ring and a carrier; a bevel differential; a Scotch yoke and rack; and roller chains over two or three sprockets.</p>
+        <p>Each kind is a pairing: a function that says where the second gear goes and how its angle follows from the first's.</p>
+      </div>
+    </div>
+    <div class="col prose">
+      <h3>A stage at a time, if it clears</h3>
+      <p>The escapement comes first, and a pinion on its arbor drives the first wheel. Then the train grows from its last gear. Each round picks a stage type from the machine's palette, weighted by the Mix sliders, and proposes new parts. A proposal is kept only if every new collider clears every old one, except where parts are meant to touch: meshing partners, parts on one shaft. The colliders are convex hulls, tested with GJK, which walks the Minkowski difference toward the origin and stops as soon as the gap is proven or ruled out.</p>
+      <p>Speeds are steered as it grows, with a slow shaft usually getting a step-up and a fast one a step-down, so nothing stalls or blurs. When the last gear can't take any stage, the train branches from another, and a machine that misses its gear count is thrown away and grown again from the next seed in its stream.</p>
     </div>
   </section>
 
-  <!-- 6. Generator -->
   <section>
     <div class="col prose">
-      <div class="eyebrow">Growing a train · <b>train.js, createMachine</b></div>
-      <h2>A stage at a time, if it clears</h2>
-      <p>The escapement comes first: an escape wheel of 15 to 30 teeth, its anchor, and a pendulum 0.36 to 0.48 long (or the lever and balance). A pinion of 8 to 12 teeth on the escape arbor drives the first wheel. Then the train grows from its last gear. Each round picks a stage type from the machine's palette of two to four types, weighted by the Mix sliders and by how often each type has been used. The stage's <code>canAttach</code> says whether it can grow from that gear, and its <code>build</code> proposes new parts, shafts and colliders. A slider at 1 forces its type into every machine the gear count leaves room for.</p>
-      <p>A proposal is kept only if every new collider clears every old one by 0.35 module, except where they are meant to touch: meshing partners, parts on the same shaft. Colliders are convex hulls: coaxial discs for gears and axles, boxes for the pendulum's swept slab, the yoke and the rack. The test is GJK, which walks the Minkowski difference toward the origin and stops as soon as the gap is proven or ruled out. The whole machine must also fit a sphere of radius 0.65 · ∛(G / 12) for G gears, so bigger trains get more room while the parts keep their size.</p>
-      <p>Speeds are steered as it grows. A shaft must turn between 0.01 and 40 times the escape wheel. A slow driver usually gets a step-up, a big wheel on a small pinion, and a fast one a step-down. When the last gear can't take any stage, the train branches from another gear. A machine whose gear count misses the target by more than ⌈G / 6⌉ is thrown away and tried again with the next attempt's stream, up to 60 times. Late attempts may fall back on plain spur stages.</p>
-    </div>
-    <div class="facts">
-      <div class="fact"><b>Seeded and stable</b><span>Every attempt draws from its own mulberry32 stream of the Variation. The balance-or-pendulum choice has a stream of its own, so turning that slider doesn't reshuffle the rest of the layout.</span></div>
-      <div class="fact"><b>Axles</b><span>Each shaft gets an axle through all its members, a little past the outer ones; its collider is renewed whenever a stage adds a member.</span></div>
-      <div class="fact"><b>Recentred</b><span>At the end a near-minimal enclosing sphere of every collider's points is found, 400 Bădoiu–Clarkson steps from the box centre, and the machine is moved to its centre.</span></div>
-    </div>
-  </section>
-
-  <!-- 7. Wear -->
-  <section>
-    <div class="col prose">
-      <div class="eyebrow">Worn shapes · <b>wear.js</b></div>
-      <h2>Chamfers, eaten edges and pits, in the mesh</h2>
-      <p>The rust's colour is in the shader, but some of its damage is real geometry. Every part is a 2D outline swept along its axis: a gear's toothed loop, an anchor, a lever. Each end of the sweep gets a cap profile, rows of the outline inset toward the solid at increasing depth. Chamfer gives a flat 45° band, 0.24 module wide at full Chamfer. Wear gives a rounded band of uneven width, the convex corners rounded off with tooth tips first, chips at some sharp corners, and shallow pits stitched into the flat faces. A pit is a small crater mesh, 0.5 to 4 module across, sewn into a hole cut in the face, so the rest of the mesh keeps its triangles and stays closed.</p>
-      <p>Every effect only removes material, so worn teeth still clear. Insets are held to 40% of the local thickness, measured by a ray across the outline, so narrow tips keep their shape. The escapement's pallets and tooth tips do the work, so they wear only a little and never chip. Chamfer and Wear reshape the parts but not the layout: changing them rebuilds the meshes in place while the train keeps running.</p>
-      <p>Each mesh also gets three vertex attributes for the rust. A normal is averaged over vertices welded by position, so it is smooth across creases. A concavity value comes from how far the neighbours rise above the vertex's tangent plane, and a convexity value from how far they fall below it.</p>
-    </div>
-  </section>
-
-  <!-- 8. Rust -->
-  <section>
-    <div class="col prose">
-      <div class="eyebrow">The rust · <b>rust.js, corrosion.js</b></div>
+      <div class="eyebrow">The rust · <b>11/rust.js</b> · <b>11/corrosion.js</b> · <b>11/wear.js</b></div>
       <h2>Grown, not noise</h2>
-      <p>Rust doesn't come on as a blur. It starts at many small points, spreads in ragged fronts and leaves islands of bare steel. So the main patterns are grown offline into a tiling 64³ texture, <code>corrosion.bin</code>. Its red channel is the time at which rust reaches each cell, spreading from 260 small seeds through random costs per cell, a first-passage growth whose fronts come out ragged. Green is the same from 18 big patches, some starting late. Blue is the distance to spots of power-law sizes, for pits. Alpha is the distance to Voronoi edges, for scale cracking into plates. The arrival times are ranked, so a threshold of 0.4 covers exactly 40%.</p>
-      <p>The shader reads that field at three scales in the part's own space, so the pattern turns with the part. It hides the repeats with iq's no-tile trick: a slow noise picks one of eight offsets per area and blends the two nearest. For the mature crust and the oldest scale it reads two CC0 rust scans (ambientCG Rust007 and Rust004), triplanar in the part's space, also without tiles. Their brightness gives the pattern and the palette gives the colour.</p>
-      <p>The rust also arrives sooner in tooth roots and on faces that were up while the machine stood still, and later on flanks that run. A point rusts once Age · 1.2 − 0.08 passes its arrival time. Steel ahead of a front is already stained brown, the edge of a patch has a young bright margin with a raised lip, the crust behind it matures, and the oldest, dampest parts go to dark scale. Past Age 0.7 the last bare islands close over.</p>
+      <p>Rust doesn't come on as a blur. It starts at many small points, spreads in ragged fronts and leaves islands of bare steel. So its patterns are grown offline into a tiling 3D texture: one channel holds the time at which rust reaches each cell, spreading from hundreds of small seeds through random costs, so the fronts come out ragged; another the same from a few big patches; a third the distance to pits; the last the distance to cracks, for scale breaking into plates. The arrival times are ranked, so a threshold of 0.4 covers exactly 40%.</p>
+    </div>
+    <div class="pair">
+      <div class="media" id="ageStrip">
+        <div class="media-head">
+          <button type="button" class="ghost" id="agePlay" aria-pressed="false">Play</button>
+          <div class="seg" role="group" aria-label="Age" id="ageStep">
+            <button type="button" aria-pressed="true">Age 0</button><button type="button" aria-pressed="false">0.3</button><button type="button" aria-pressed="false">0.4</button><button type="button" aria-pressed="false">0.5</button><button type="button" aria-pressed="false">0.7</button><button type="button" aria-pressed="false">1</button>
+          </div>
+        </div>
+        <div class="stack">
+          <img class="on" src="explainer/age-0.jpg" width="900" height="900" loading="lazy" alt="A gear train with a balance wheel in bare grey steel.">
+          <img src="explainer/age-1.jpg" width="900" height="900" loading="lazy" alt="The same train with small rust patches in the tooth roots and crevices.">
+          <img src="explainer/age-2.jpg" width="900" height="900" loading="lazy" alt="The same train, rust spreading in ragged patches.">
+          <img src="explainer/age-3.jpg" width="900" height="900" loading="lazy" alt="The same train, half covered in rust crust.">
+          <img src="explainer/age-4.jpg" width="900" height="900" loading="lazy" alt="The same train almost entirely rusted.">
+          <img src="explainer/age-5.jpg" width="900" height="900" loading="lazy" alt="The same train under a heavy, flaking rust crust.">
+        </div>
+        <p class="fig-cap" id="ageCap" aria-live="polite"></p>
+        <p class="credit">Day 11, variation 13 with Rust 0.9, frozen at each age from a fixed camera.</p>
+      </div>
+      <div class="prose">
+        <h3>Age is a threshold</h3>
+        <p>A point rusts once the age passes its arrival time, and the rust comes sooner in tooth roots and on faces that were up while the machine stood, later on flanks that run. Ahead of a front the steel is already stained; the edge of a patch has a young bright margin with a raised lip; the crust behind it matures, and the oldest parts go to dark scale.</p>
+        <p>The weathering doesn't all come at once: grease comes in over the first half, grime from 0.15, edge pits from 0.3 and flaking from 0.45, since a crust has to form before it can flake. With auto change on, each machine ages like this over its time on show.</p>
+      </div>
     </div>
     <div class="fig">
       <div class="fig-head"><h3>A gear face, ageing</h3>
@@ -310,37 +390,27 @@ footer { font: 400 13px/1.6 var(--mono); color: var(--muted); border-top: 1px so
         </div>
       </div>
       <canvas id="rustCanvas" aria-label="The face of a spur gear with a sunk web, drawn per pixel. With age, brown stains spread over the grey steel, rust patches grow from many points with bright margins, darken, pit, gather grime and grease in the corners of the web, and craze into plates. Beside it a chart shows when each layer comes in as Age goes from 0 to 1."></canvas>
-      <div class="legend"><span style="color:var(--rust)"><i></i>rust (Rust × Age)</span><span style="color:var(--grease)"><i></i>grease</span><span style="color:var(--stage-ink)"><i></i>grime</span><span style="color:var(--accent2)"><i></i>edge pits</span><span style="color:var(--accent)"><i class="dash"></i>flaking</span></div>
+      <div class="legend"><span><i style="color:var(--rust)"></i>rust (Rust × Age)</span><span><i style="color:var(--grease)"></i>grease</span><span><i style="color:var(--stage-ink)"></i>grime</span><span><i style="color:var(--accent2)"></i>edge pits</span><span><i class="dash" style="color:var(--accent)"></i>flaking</span></div>
       <p class="fig-cap">A simplified version of the shader on a flat face, in 2D: grown fields from the same first-passage growth, the arrival rule, stain, margins, crust, pits, edge pits along the chamfer and tooth tips, flaking plates, grease and grime in the web's corners, a dark sunk web and brighter proud faces. Value noise stands in for the scans. The chart is <code>setLook</code>: everything else follows the rust with a delay.</p>
     </div>
     <div class="facts">
-      <div class="fact"><b>Edges first</b><span>Each edge carries a 45° chamfer, whose normal in the part's frame is half cap, half wall, so the shader finds every edge exactly. Corrosion bites hardest there: clusters of big and small pits, each with a rust halo.</span></div>
-      <div class="fact"><b>Flaking</b><span>Old crust crazes into plates along the Voronoi cracks. The plates sit at their own heights and curl up at their edges, and in a few areas some have fallen away to show dark scale or fresher rust beneath.</span></div>
-      <div class="fact"><b>Running surfaces</b><span>Where teeth mesh, a contact band either side of the pitch circle is burnished back toward steel, with sliding marks across the tooth. On abandoned machines the band survives as a smoother stripe under thin rust, and old gears spall along the pitch line.</span></div>
-      <div class="fact"><b>Grease and grime</b><span>Grease is amber and glossy when fresh, near-black and gritty when old. It is packed in roots, round the hub and smeared up the running flanks. Grime fills crevices up to a ragged line, more with the Grime slider.</span></div>
-      <div class="fact"><b>Runs</b><span>Thin dark streaks run down the sides from what was up before the machine started turning: each part keeps the up direction of its first pose.</span></div>
-      <div class="fact"><b>Real swelling</b><span>The vertex shader puffs the crust out about 0.2 mm in lumps and eats convex edges back by about a millimetre along the smooth normal, keeping the mesh closed and staying under the backlash.</span></div>
+      <div class="fact"><b>Edges first</b><span>Every edge carries a 45° chamfer the shader can find exactly, and corrosion bites hardest there: clusters of big and small pits, each with a rust halo.</span></div>
+      <div class="fact"><b>Flaking</b><span>Old crust crazes into plates along the cracks. The plates curl up at their edges, and in places some have fallen away to show dark scale beneath.</span></div>
+      <div class="fact"><b>Running surfaces</b><span>Where teeth mesh, a band either side of the pitch circle is burnished back toward steel. On abandoned machines it survives as a smoother stripe under thin rust.</span></div>
+      <div class="fact"><b>Damage in the mesh</b><span>Chamfers, rounded and chipped edges and shallow pits are real geometry, cut only inward so worn teeth still clear; the crust puffs the surface out a fraction of a millimetre, under the backlash.</span></div>
+    </div>
+    <div class="col prose">
+      <h3>Every machine has a story</h3>
+      <p>The seed also says how the machine has lived, from still in use, oiled and polished where it runs, to abandoned for decades. In half the machines some gears are brass, which doesn't rust in patches but tarnishes all over and grows verdigris in its crevices. Most machines mix palettes of ochre, red-orange, grey-teal and dark brown; a quarter of the parts take a second palette, as another batch of steel would.</p>
     </div>
   </section>
 
-  <!-- 9. Story -->
   <section>
     <div class="col prose">
-      <div class="eyebrow">A life per machine · <b>main.js, rustInfo, setLook</b></div>
-      <h2>Every machine has a story</h2>
-      <p>The seed also says how the machine has lived, from still in use, oiled and polished where it runs, to abandoned for decades. In half the machines 10 to 30% of the gears are brass, which doesn't rust in patches but tarnishes all over and grows verdigris in its crevices. Six in ten machines use the mixed palette, patches of ochre, red-orange, grey-teal and dark brown over the base, and the rest take one of the seven palettes at random. A quarter of the parts take a second palette, as another batch of steel would, and each part's age strays a little from the machine's.</p>
-      <p>Age is the timelapse. With auto change on, each machine starts as bare steel and ages to the panel's settings over its time on show, eased, finishing two seconds before the next change (20 s by default). T plays the same over 14 s. Age scales every weathering setting, but they don't all come at once. The rust leads, grease comes in over the first half, grime from Age 0.15, edge pits from 0.3, and flaking from 0.45: a crust has to form before it can flake.</p>
-    </div>
-  </section>
-
-  <!-- 10. Framing -->
-  <section>
-    <div class="col prose">
-      <div class="eyebrow">Framing · <b>view.js, bestView, fitDistance</b></div>
+      <div class="eyebrow">The show · <b>11/view.js</b> · <b>11/main.js</b></div>
       <h2>Finding its best side</h2>
-      <p>A gear train seen edge-on is a pile of lines, and seen dead face-on it is flat. So for each new machine, <code>bestView</code> scores 144 directions, 24 azimuths by 6 elevations from 14° below to 52° above. For each, it splats a subsample of every part's vertices into a 64 × 64 orthographic depth buffer and counts how many cells each part owns. A part counts by the square root of its share against the most any direction shows of it, so a view that shows every part a little beats one that shows a few parts fully.</p>
-      <p>That visibility tempers the main term: the gears' discs. Each gear's disc counts by its area times c<sup>0.8</sup> (1 − c²)<sup>0.25</sup>, c being the cosine between the view and its axle. That peaks about 38° off the axle, a three-quarter view where the face reads large and the teeth and thickness show too. A small bonus goes to views from above, as one looks at a machine on a bench.</p>
-      <p>The camera doesn't move to that direction; the machine does. The camera holds the best view's elevation, turned about 69° round from the studio's key light so the light rakes across the parts. The machine turns slowly on its spot, at 0.08 rad/s, timed so its best side faces the camera halfway through its show. Each frame, <code>fitDistance</code> finds how far back the camera must be for every vertex to fit, and the camera eases toward it, with the pendulum's points included at both ends of its swing. A slow roll of ±4° over 23 s keeps it from looking like a turntable. Orbiting by hand frees the camera.</p>
+      <p>A gear train seen edge-on is a pile of lines, and seen dead face-on it is flat. So each new machine is scored from 144 directions. Each gear's disc counts by its area and by how obliquely it is seen, peaking at a three-quarter view where the face reads large and the teeth and thickness show too. A small depth buffer from each direction counts how much of every part is visible, so a view that shows every part a little beats one that shows a few fully.</p>
+      <p>The camera doesn't move to that direction; the machine does. The camera holds the best view's elevation, turned round from the studio's key light so the light rakes across the parts, and the machine turns slowly on its spot so its best side faces the camera halfway through its show.</p>
     </div>
     <div class="fig">
       <div class="fig-head"><h3>Scoring directions, from above</h3>
@@ -352,50 +422,58 @@ footer { font: 400 13px/1.6 var(--mono); color: var(--muted); border-top: 1px so
       <div class="readout" id="vOut"></div>
       <p class="fig-cap">The same score in one dimension fewer: gears seen from above are bars, the depth buffer is a row of 64 cells, and the 48 candidates are azimuths only. Point at the ring to see what a direction sees.</p>
     </div>
-  </section>
-
-  <!-- 11. Changing -->
-  <section>
     <div class="col prose">
-      <div class="eyebrow">A new machine · <b>main.js, away, stagger</b></div>
-      <h2>Taken apart and put back</h2>
-      <p>A machine is never swapped in place. On a change, the old one keeps its own look and studio until it is gone. A lever throws, and each part slides off its axle along the axle's direction, then drifts away along a random direction and tumbles, the drift growing with the square of time. Parts start in a staggered order, each over three quarters of the 1.3 s, and dissolve as they go, a screen-door threshold in every pass, so their shadows and depth fade with them. Each one leaves with a clank pitched by its size, some dragging a chain rattle.</p>
-      <p>Then the next machine is generated and arrives along the same paths in reverse over 1.8 s. Its parts settle onto their axles in a staggered order with a clink, the big ones with a clank, and the last one with a latch. Once everything has landed, the auto change count starts over.</p>
-      <p>A new studio cross-fades over 1.2 s: the spherical harmonics, the key light's direction and colour, and the background ease together, and the reflections swap halfway. Seven studios are each baked once, on first use. The backdrop is a seamless bowl, lowered to a few centimetres under the machine's lowest point so the soft shadow reads. Pausing averages frames into a still, and anything that moves a part restarts it.</p>
+      <h3>Taken apart and put back</h3>
+      <p>A machine is never swapped in place. On a change, a lever throws, and each part slides off its axle, then drifts away and tumbles, dissolving as it goes, with a clank pitched by its size. The next machine arrives along the same paths in reverse, its parts settling onto their axles with a clink and the last one with a latch, while a new studio cross-fades in.</p>
     </div>
   </section>
 
-  <!-- 12. Sound -->
   <section>
     <div class="col prose">
-      <div class="eyebrow">Sound · <b>sound.js</b></div>
+      <div class="eyebrow">Sound · <b>11/sound.js</b></div>
       <h2>Tic, tac and creak</h2>
-      <p>Thirty-four one-shots in ten sets, cut from CC0 recordings on freesound.org. The escapement plays a tick each time a tooth lands, tic and tac a little apart in pitch. The gear whose teeth pass fastest, short of a blur, clicks softly once per tooth. An old machine now and then creaks as it settles, and rust breaking free creaks louder the harder it held. A hand on a gear latches on and ratchets once per tooth. Taking machines apart and putting them together plays levers, clanks, chains, clinks and a latch, each timed to its part and panned to where it is.</p>
-      <p>The rustier the machine, the duller the sound: once there is some rust, a lowpass closes from about 11 kHz toward 3 kHz as it grows. Each play picks a variant (never the same one twice in a row), with its pitch and pan varied by the unseeded random, so the sound never shifts the seeded machine. Twenty-four voices play at most, through a gentle compressor. The recordings download while the page loads; the audio context is created on load and plays at once if the browser allows it, otherwise from the first click, tap or key, with a pill under the hint saying so until then.</p>
+      <p>Thirty-four one-shots in ten sets, cut from CC0 recordings on freesound.org. The escapement plays a tick each time a tooth lands, tic and tac a little apart in pitch. The gear whose teeth pass fastest, short of a blur, clicks softly once per tooth. Rust breaking free creaks, louder the harder it held, and a hand on a gear ratchets once per tooth. Taking machines apart and putting them together plays levers, clanks, chains, clinks and a latch, each timed to its part and panned to where it is.</p>
+      <p>The rustier the machine, the duller the sound: once there is some rust, a lowpass closes from about 11 kHz toward 3 kHz as it grows.</p>
+    </div>
+    <div class="fig">
+      <div class="fig-head"><h3>The machine's samples</h3>
+        <div class="seg" role="group" aria-label="Machine" id="soundRust"><button type="button" aria-pressed="true" data-rust="0">Clean</button><button type="button" aria-pressed="false" data-rust="1">Rusty</button></div>
+      </div>
+      <div class="pads" id="soundPads">
+        <button type="button" class="ghost" data-kind="tick">Tick</button>
+        <button type="button" class="ghost" data-kind="cog">Cog</button>
+        <button type="button" class="ghost" data-kind="ratchet">Ratchet</button>
+        <button type="button" class="ghost" data-kind="creak">Creak</button>
+        <button type="button" class="ghost" data-kind="clack">Clack</button>
+        <button type="button" class="ghost" data-kind="lever">Lever</button>
+        <button type="button" class="ghost" data-kind="clank">Clank</button>
+        <button type="button" class="ghost" data-kind="chain">Chain</button>
+        <button type="button" class="ghost" data-kind="clink">Clink</button>
+        <button type="button" class="ghost" data-kind="latch">Latch</button>
+      </div>
+      <p class="fig-cap">Each pad plays one of its set's variants, never the same twice in a row; Tick alternates tic and tac. Rusty puts the 3 kHz lowpass of a fully rusted machine in front.</p>
     </div>
   </section>
 
-  <!-- 14. Controls -->
   <section>
     <div class="col prose">
       <div class="eyebrow">Using it</div>
       <h2>Controls</h2>
     </div>
     <ul class="keys col">
-      <li>Drag a gear to turn the train by hand; drag elsewhere to orbit, scroll or pinch to zoom.</li>
+      <li><b>Drag</b> a gear to turn the train by hand; drag elsewhere to orbit, scroll or pinch to zoom.</li>
       <li><b>Machine</b>: Variation, Gears (6 to 30), Balance wheel (the chance of a lever and balance instead of a pendulum).</li>
       <li><b>Mix</b>: a weight per stage type, from spur to differential; 0 leaves a type out, 1 puts it in every machine.</li>
-      <li><b>Finish</b>: Chamfer, Wear, Age, Rust, Rust colour, Grease, Edge pitting, Flaking, Grime, Pendulum (the period, for the balance too) and Speed (how fast the escapement's clock runs, 0.25× to 4×).</li>
-      <li><b>Studio</b>, <b>Auto change</b> (on by default) and <b>Change every</b> (20 s by default, 5–60 s; the machine ages over that time, and the count starts once it has landed).</li>
+      <li><b>Finish</b>: Chamfer, Wear, Age, Rust, Rust colour, Grease, Edge pitting, Flaking, Grime, Pendulum (the period, for the balance too) and Speed.</li>
+      <li><b>Studio</b>, <b>Auto change</b> and <b>Change every</b> (20&nbsp;s by default; the machine ages over that time).</li>
       <li><b>R</b> makes a new machine, <b>T</b> plays the ageing timelapse, <b>M</b> or the speaker button toggles sound.</li>
       <li><b>Space</b> pauses, <b>F</b> goes fullscreen, <b>Tab</b> hides the panel, <b>P</b> saves a screenshot (<b>Shift+P</b> at 2×).</li>
     </ul>
   </section>
+
   <footer class="col">
-    <div class="meta">
-        <span><b>three.js</b> r187</span><span>WebGL2</span><span>one degree of freedom</span><span>desktop and phones</span><span>made in <b>Claude Code</b> with Opus 5.5</span>
-      </div>
-    Day 11 of <a href="../">Codevember 2026</a> by Jaume Sanchez Elias. See it live at <a href="https://spite.github.io/codevember-2026/11/">spite.github.io/codevember-2026/11</a>; the source is in <a href="https://github.com/spite/codevember-2026/tree/main/11">11/ of the codevember-2026 repository</a>. The machines and studio are rendered with the <a href="../modules/pipeline/explainer.html">photographic pipeline</a>. Rust scans are CC0 from ambientCG and Poly Haven; sounds are CC0 recordings from freesound.org.
+    <div class="meta"><span><b>three.js</b> r187</span><span>WebGL2</span><span>one degree of freedom</span><span>desktop and phones</span><span>made in <b>Claude Code</b> with Opus 5.5</span></div>
+    Day 11 of <a href="../">Codevember 2026</a> by Jaume Sanchez Elias. Source in <span class="mono">11/</span> of the <a href="https://github.com/spite/codevember-2026/tree/main/11">codevember-2026 repository</a>; how the machines and studio are lit and rendered is in the <a href="../modules/pipeline/explainer.html">pipeline explainer</a>. Rust scans are CC0 from ambientCG and Poly Haven; sounds are CC0 recordings from freesound.org.
   </footer>
 </main>
 
@@ -900,10 +978,10 @@ footer { font: 400 13px/1.6 var(--mono); color: var(--muted); border-top: 1px so
         M.offset = Math.round((M.q - esc.wheel) / LE.pitch) * LE.pitch;
         M.lifted = Math.max(0, M.lifted - dt * 2.5);
       }
-      hist.push(target - M.q);
+      hist.push([target - M.q, M.stuck, M.threshold]);
       if (hist.length > 480) hist.shift();
     }
-    const STRIP = 64, box = [-10, -18, 47, 23];
+    const STRIP = 92, box = [-10, -18, 47, 23];
     let view = null;
     const canvas = $("trainCanvas");
     const v = setup(canvas, (w) => Math.round(w * ((box[3] - box[1]) / (box[2] - box[0])) * 0.94 + STRIP + 10), (ctx, Wd, H) => {
@@ -913,7 +991,9 @@ footer { font: 400 13px/1.6 var(--mono); color: var(--muted); border-top: 1px so
       const ox = Wd / 2 - (s * (box[0] + box[2])) / 2, oy = Hm / 2 + (s * (box[1] + box[3])) / 2;
       const X = ([x, y]) => [ox + s * x, oy - s * y];
       view = { s, ox, oy };
-      const fills = [css("--steel-dark"), css("--steel"), css("--steel-hi")];
+      // The parts take on the slider's rust, so the stiffer the train, the rustier it looks.
+      const rc = hex(css("--rust")), rt = M.rust * 0.6;
+      const fills = ["--steel-dark", "--steel", "--steel-hi"].map((n) => { const c = hex(css(n)); return `rgb(${c.map((v, k) => Math.round(mix(v, rc[k] * (0.55 + 0.2 * c[k] / 255), rt))).join(",")})`; });
       for (const layer of [0, 1, 2]) for (const g of gears) {
         if (g.layer !== layer) continue;
         const th = g.sh.ratio * M.q + g.sh.phase, c = g.sh.c;
@@ -936,23 +1016,27 @@ footer { font: 400 13px/1.6 var(--mono); color: var(--muted); border-top: 1px so
         ctx.fillStyle = css("--panel"); ctx.globalAlpha = 0.9; ctx.fillRect(x - w / 2, y - 9, w, 18); ctx.globalAlpha = 1;
         ctx.fillStyle = css("--ink"); ctx.fillText(t, x, y);
       });
-      // Lag of the train behind the escapement.
-      const y0 = Hm + 6, h = STRIP - 10, left = 92, right = 12, range = 1.6 * DEG;
+      // How far the train trails the escapement, over the last 8 s.
+      const y0 = Hm + 8, h = STRIP - 18, yb = y0 + h, left = 104, right = 12, range = 1.2 * DEG;
+      const HX = (i) => left + (i / 479) * (Wd - left - right), HY = (v) => yb - clamp(v / range, 0, 1) * h;
       ctx.strokeStyle = css("--line"); ctx.lineWidth = 1;
-      line(ctx, [left, y0 + h / 2], [Wd - right, y0 + h / 2]);
-      ctx.font = font(10.5); ctx.textAlign = "left"; ctx.fillStyle = css("--muted");
-      ctx.fillText("lag ±1.6°", 8, y0 + h / 2);
-      ctx.strokeStyle = css("--accent"); ctx.lineWidth = 1.6; ctx.beginPath();
-      hist.forEach((lag, i) => {
-        const x = left + (i / 479) * (Wd - left - right), y = y0 + h / 2 - clamp(lag / range, -1, 1) * (h / 2 - 2);
-        i ? ctx.lineTo(x, y) : ctx.moveTo(x, y);
-      });
-      ctx.stroke();
+      line(ctx, [left, yb], [Wd - right, yb]); line(ctx, [left, y0], [left, yb]);
+      ctx.font = font(10.5); ctx.textAlign = "left"; ctx.textBaseline = "middle"; ctx.fillStyle = css("--muted");
+      ctx.fillText("train trails", 8, y0 + 6); ctx.fillText("escapement", 8, y0 + 19);
+      ctx.fillText("(up to 1.2°)", 8, y0 + 32);
+      ctx.strokeStyle = css("--ink"); ctx.globalAlpha = 0.55; ctx.setLineDash([3, 3]); ctx.beginPath();
+      hist.forEach(([, , t], i) => (i ? ctx.lineTo(HX(i), HY(t)) : ctx.moveTo(HX(i), HY(t))));
+      ctx.stroke(); ctx.setLineDash([]); ctx.globalAlpha = 1;
+      ctx.lineWidth = 2;
+      for (let i = 1; i < hist.length; i++) {
+        ctx.strokeStyle = hist[i][1] ? css("--ink") : css("--accent");
+        ctx.beginPath(); ctx.moveTo(HX(i - 1), HY(hist[i - 1][0])); ctx.lineTo(HX(i), HY(hist[i][0])); ctx.stroke();
+      }
     });
     let frame = 0;
     const readout = () => {
-      const st = M.dragging ? "turned by hand, anchor lifted" : M.lifted > 0 ? "anchor dropping back in" : M.rust < 0.05 ? "following exactly" : M.stuck ? "stuck" : "slipping";
-      $("tOut").innerHTML = `<span>q <b>${(M.q / DEG).toFixed(1)}°</b></span><span><b>${st}</b></span><span>threshold <b>${(M.threshold / DEG).toFixed(2)}°</b></span>`;
+      const st = M.dragging ? "turned by hand, anchor lifted" : M.lifted > 0 ? "anchor dropping back in" : M.rust < 0.05 ? "following exactly" : M.stuck ? "stuck" : "slipping to catch up";
+      $("tOut").innerHTML = `<span>q <b>${(M.q / DEG).toFixed(1)}°</b></span><span><b>${st}</b></span><span>breaks free at <b>${(M.threshold / DEG).toFixed(2)}°</b> of pull</span>`;
     };
     const run = animate(canvas, (dt) => { step(dt); v.paint(); if (++frame % 6 === 0) readout(); });
     pauseButton("tPause", run);
@@ -1354,6 +1438,112 @@ footer { font: 400 13px/1.6 var(--mono); color: var(--muted); border-top: 1px so
     canvas.addEventListener("pointerleave", () => { pick = best; v.paint(); readout(); });
     $("vNew").addEventListener("click", () => { seed++; build(); v.paint(); readout(); });
     readout();
+  }
+  /* ---------- Stacked and compared renders: no lightbox, they take their own clicks ---------- */
+  const unzoom = () => {
+    for (const img of document.querySelectorAll(".stack img")) {
+      img.classList.remove("zoomable"); img.removeAttribute("tabindex"); img.removeAttribute("role"); img.removeAttribute("title");
+    }
+  };
+  for (const box of document.querySelectorAll(".stack")) box.addEventListener("click", (e) => e.stopPropagation(), true);
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", unzoom); else unzoom();
+
+  /* ---------- Segmented image sets ---------- */
+  for (const box of document.querySelectorAll("[data-swap]")) {
+    const btns = [...box.querySelectorAll(".seg button")], stacks = [...box.querySelectorAll(".stack")], cap = box.querySelector("[data-cap]:not(button)");
+    const pick = (i) => {
+      btns.forEach((b, j) => b.setAttribute("aria-pressed", String(i === j)));
+      for (const st of stacks) [...st.children].forEach((im, j) => im.classList.toggle("on", i === j));
+      cap.textContent = btns[i].dataset.cap;
+    };
+    btns.forEach((b, i) => b.addEventListener("click", () => pick(i)));
+    box.pick = pick;
+    pick(Math.max(0, btns.findIndex((b) => b.getAttribute("aria-pressed") === "true")));
+  }
+
+  /* ---------- Age strip ---------- */
+  {
+    const steps = [...document.querySelectorAll("#ageStep button")], imgs = [...document.querySelectorAll("#ageStrip .stack img")];
+    const cap = document.getElementById("ageCap"), play = document.getElementById("agePlay");
+    const CAPS = ["Age 0: bare, lightly oxidised steel.", "Age 0.3: the first patches, in the roots and crevices.", "Age 0.4: patches spreading in ragged fronts, bare islands between them.", "Age 0.5: crust forming behind the fronts, the edges pitting.", "Age 0.7: the last bare islands closing over, grime in the roots.", "Age 1: heavy crust, blistered and flaking."];
+    let at = Math.max(0, steps.findIndex((b) => b.getAttribute("aria-pressed") === "true")), timer = 0;
+    const show = () => {
+      steps.forEach((b, i) => b.setAttribute("aria-pressed", String(i === at)));
+      imgs.forEach((im, i) => im.classList.toggle("on", i === at));
+      cap.textContent = CAPS[at];
+      const seg = steps[at].parentElement, sb = steps[at];
+      if (seg.scrollWidth > seg.clientWidth) seg.scrollTo({ left: sb.offsetLeft - seg.offsetLeft - (seg.clientWidth - sb.offsetWidth) / 2 });
+    };
+    const stop = () => { clearInterval(timer); timer = 0; play.textContent = "Play"; play.setAttribute("aria-pressed", "false"); };
+    steps.forEach((b, i) => b.addEventListener("click", () => { stop(); at = i; show(); }));
+    play.addEventListener("click", () => {
+      if (timer) return stop();
+      play.textContent = "Stop"; play.setAttribute("aria-pressed", "true");
+      at = 0; show();
+      let k = 0; timer = setInterval(() => { k = (k + 1) % (steps.length + 2); if (k >= steps.length) return; at = k; show(); }, 700);
+    });
+    show();
+  }
+
+  /* ---------- Sound: the machine's samples ---------- */
+  {
+    const SETS = { tick: 5, cog: 5, ratchet: 4, clink: 4, clack: 2, latch: 3, clank: 5, chain: 4, creak: 1, lever: 1 };
+    const GAIN = { tick: 0.9, cog: 0.8, ratchet: 0.8, clink: 0.8, clack: 0.8, latch: 0.8, clank: 0.8, chain: 0.7, creak: 0.8, lever: 0.8 };
+    let ctx = null, master = null, loading = null, rusty = false, tock = false;
+    const buffers = {}, last = {};
+    const init = () => {
+      if (loading) return loading;
+      ctx = new AudioContext();
+      const comp = ctx.createDynamicsCompressor();
+      comp.threshold.value = -16; comp.ratio.value = 4;
+      master = ctx.createGain(); master.gain.value = 0.8;
+      master.connect(comp).connect(ctx.destination);
+      const files = Object.entries(SETS).flatMap(([n, k]) => Array.from({ length: k }, (_, i) => [n, i]));
+      loading = Promise.all(files.map(([n, i]) =>
+        fetch(`sounds/${n}-${i}.mp3`).then((r) => { if (!r.ok) throw r.status; return r.arrayBuffer(); }).then((b) => ctx.decodeAudioData(b)).then((b) => ((buffers[n] ??= [])[i] = b)).catch(() => {}))).then(() => {
+        for (const n in buffers) buffers[n] = buffers[n].filter(Boolean);
+        if (!Object.keys(buffers).length) {
+          for (const b of document.querySelectorAll("#soundPads button")) b.disabled = true;
+          document.querySelector("#soundPads").parentElement.querySelector(".fig-cap").textContent = "Couldn't load the sounds.";
+        }
+      });
+      return loading;
+    };
+    const play = (n) => {
+      const list = buffers[n];
+      if (!list?.length) return;
+      let i = Math.floor(Math.random() * list.length);
+      if (list.length > 1 && i === last[n]) i = (i + 1) % list.length;
+      last[n] = i;
+      const src = ctx.createBufferSource(), g = ctx.createGain();
+      src.buffer = list[i]; src.playbackRate.value = n === "tick" ? (tock = !tock) ? 1.05 : 0.93 : 0.94 + Math.random() * 0.12;
+      g.gain.value = GAIN[n];
+      let out = src;
+      if (rusty) { const f = ctx.createBiquadFilter(); f.type = "lowpass"; f.frequency.value = 3000; out = out.connect(f); }
+      out.connect(g).connect(master);
+      src.start();
+    };
+    let pending = null;
+    for (const b of document.querySelectorAll("#soundPads button")) {
+      b.addEventListener("click", async () => {
+        const wait = init();
+        if (ctx.state !== "running") ctx.resume();
+        pending = b;
+        b.classList.add("busy");
+        await wait;
+        b.classList.remove("busy");
+        if (pending !== b) return;
+        pending = null;
+        play(b.dataset.kind);
+      });
+    }
+    for (const b of document.querySelectorAll("#soundRust button")) {
+      b.addEventListener("click", () => {
+        rusty = b.dataset.rust === "1";
+        for (const o of document.querySelectorAll("#soundRust button")) o.setAttribute("aria-pressed", String(o === b));
+      });
+    }
+    document.addEventListener("visibilitychange", () => { if (ctx && document.hidden) ctx.suspend(); });
   }
 })();
 </script>
