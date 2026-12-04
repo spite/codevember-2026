@@ -52,7 +52,7 @@ h2 { font-weight: 700; font-size: clamp(28px, 4.4vw, 42px); letter-spacing: -0.0
 h3 { font-weight: 700; font-size: 19px; letter-spacing: -0.005em; }
 p { margin: 0; }
 .prose { display: flex; flex-direction: column; gap: 16px; }
-.eyebrow { font: 600 12px/1 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.eyebrow { font: 600 12px/1.5 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
 .eyebrow b { color: var(--accent); font-weight: 600; }
 code, .mono { font-family: var(--mono); font-size: 0.84em; }
 code { background: color-mix(in srgb, var(--ink) 7%, transparent); padding: 0.08em 0.35em; border-radius: 3px; }
@@ -103,22 +103,6 @@ button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px s
 .readout { display: flex; flex-wrap: wrap; gap: 6px 22px; font: 400 13px/1.3 var(--mono); color: var(--muted); font-variant-numeric: tabular-nums; }
 .readout b { color: var(--ink); font-weight: 600; }
 
-.items { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; }
-.item { background: var(--panel); border-radius: 4px; overflow: hidden; display: flex; flex-direction: column; min-width: 0; }
-.item img { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; background: var(--stage); }
-.item > div { padding: 16px 18px 18px; display: flex; flex-direction: column; gap: 10px; }
-.item h3 { font-size: 20px; }
-.item p { font-size: 15px; line-height: 1.55; color: var(--muted); }
-.styles { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 16px; }
-.styles .item > div { padding-top: 18px; }
-.styles .item img { aspect-ratio: 3 / 2; }
-.facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
-.fact { background: var(--panel); border-radius: 4px; padding: 14px 16px; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
-.fact b { font: 700 15px/1.2 var(--display); }
-.fact span { font-size: 14px; line-height: 1.45; color: var(--muted); }
-.fact code { font-size: 12.5px; }
-.formula { font: 400 14px/1.6 var(--mono); background: var(--panel); border-radius: 4px; padding: 14px 16px; overflow-x: auto; white-space: nowrap; }
-.formula .c { color: var(--muted); }
 .keys { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 6px 24px; font-size: 15px; line-height: 1.45; margin: 0; padding: 0; list-style: none; }
 .keys li { padding: 6px 0; border-bottom: 1px solid var(--line); }
 .keys b { font: 600 13px/1 var(--mono); }
@@ -129,6 +113,54 @@ footer { font: 400 13px/1.6 var(--mono); color: var(--muted); border-top: 1px so
   .fig { padding: 16px; }
   main { gap: 56px; }
 }
+
+/* Renders: segmented sets and drag-to-compare */
+.media { display: flex; flex-direction: column; gap: 10px; min-width: 0; width: 100%; max-width: 560px; }
+.media-head { display: flex; gap: 8px; align-items: center; min-width: 0; }
+.media-head .seg { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; min-width: 0; }
+.media-head .seg button { flex: none; white-space: nowrap; padding-left: 8px; padding-right: 8px; }
+.media-head > button { flex: none; }
+.seg { display: inline-flex; flex-wrap: wrap; gap: 2px; padding: 2px; border-radius: 4px; background: var(--panel); align-self: flex-start; }
+.fig .seg { background: var(--bg); }
+.seg button { background: transparent; color: var(--muted); font-weight: 400; padding: 7px 11px; }
+.seg button[aria-pressed="true"] { background: var(--ink); color: var(--bg); font-weight: 600; }
+.stack { position: relative; border-radius: 2px; overflow: hidden; }
+.stack img { display: block; width: 100%; height: auto; }
+.stack img + img { position: absolute; inset: 0; }
+.stack img:not(.on) { opacity: 0; visibility: hidden; }
+
+figcaption, .credit { font: 400 12px/1.4 var(--mono); color: var(--muted); margin-top: 8px; }
+.pair { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 32px; align-items: center; }
+.pair > .prose, .pair > .fig { min-width: 0; }
+.seg.seg-wide { flex-wrap: wrap; overflow: visible; }
+.stack::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink) 10%, transparent); pointer-events: none; }
+@media (max-width: 760px) {
+  .pair { grid-template-columns: minmax(0, 1fr); }
+  .seg button { min-height: 40px; padding: 10px 12px; }
+  .media-head > button { min-height: 40px; }
+}
+@media (max-width: 540px) {
+  .media-head { flex-wrap: wrap; }
+  .media-head .seg { width: 100%; }
+  
+  
+}
+@media (max-width: 420px) {
+  .seg:not(.seg-wide) { flex-wrap: nowrap; max-width: 100%; overflow-x: auto; scrollbar-width: none; }
+  .seg button { flex: none; white-space: nowrap; padding: 10px 9px; }
+}
+.nw { white-space: nowrap; }
+.fig-cap { text-wrap: pretty; }
+code { white-space: nowrap; }
+.map { width: 100%; border-collapse: collapse; font-size: 15px; line-height: 1.45; }
+.map th { text-align: left; font: 600 12px/1.2 var(--mono); color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; padding: 0 12px 8px 0; border-bottom: 1px solid var(--line); }
+.map td { vertical-align: top; padding: 10px 12px 10px 0; border-bottom: 1px solid var(--line); }
+.map td:first-child { font: 600 13px/1.45 var(--mono); white-space: nowrap; color: var(--ink); }
+.map td:last-child { color: var(--muted); }
+@media (max-width: 540px) { .map td:first-child { white-space: normal; width: 1%; } }
+#tiltStrip .media-head { flex-wrap: wrap; }
+#tiltStrip .media-head .seg { flex: 1 1 100%; display: grid; grid-template-columns: repeat(5, 1fr); overflow: visible; order: -1; }
+#tiltStrip .media-head .seg button { padding-left: 4px; padding-right: 4px; }
 </style>
 </head>
 <body>
@@ -137,7 +169,7 @@ footer { font: 400 13px/1.6 var(--mono); color: var(--muted); border-top: 1px so
     <div class="hero-text">
       <div class="eyebrow"><a href="../">Codevember 2026</a> · <b>Day 15</b> · Mirage</div>
       <h1>How Mirage <span class="holo">shimmers</span></h1>
-      <p class="lede">A holographic trading card rushes down a neon tunnel to the music. Inside it, a frozen 3D scene floats in rainbow light that shifts as the card turns. Here is how a real hologram replays its image, how that is faked in a few passes a frame, and how the tunnel, its blur and its reflections keep time with the song.</p>
+      <p class="lede">A holographic trading card rushes down a neon tunnel to the music. Inside it a frozen 3D scene floats in rainbow light that slides through the spectrum as the card turns.</p>
       <a class="live" href="./">See it live <svg viewBox="0 0 12 12" width="11" height="11" aria-hidden="true"><path d="M3 1.8v8.4c0 .5.5.8.9.5l6.6-4.2a.6.6 0 0 0 0-1L3.9 1.3c-.4-.3-.9 0-.9.5z" fill="currentColor"/></svg></a>
     </div>
     <figure>
@@ -146,25 +178,43 @@ footer { font: 400 13px/1.6 var(--mono); color: var(--muted); border-top: 1px so
     </figure>
   </header>
 
-  <!-- 1. The idea -->
   <section>
     <div class="col prose">
       <div class="eyebrow">The idea</div>
       <h2>A souvenir from the eighties</h2>
-      <p>Day 15's prompt was Mirage: something that looks solid and isn't there. The most familiar one is the hologram on a trading card or a sticker, a little 3D object floating behind a sheet of foil, its colours sliding through the rainbow as you tilt it. The piece puts one on a card, a trading card with foil and printed markings or a bare glass plate, and sends it down a synthwave tunnel that pulses to a song.</p>
-      <p>The scene inside the card is a real 3D scene, frozen: a spray of gears (day 11's), one of day 2's bursts caught halfway, or one of nine smaller scenes, from Suzanne's head and a Rubik's cube mid-turn to Saturn and a pyramid with its capstone floating. It is drawn the way a white-light reflection hologram replays its recording, which is where the colour comes from. The card, the tunnel and the light go through the <a href="../modules/pipeline/explainer.html">shared pipeline</a>.</p>
+      <p>Day 15's prompt was Mirage: something that looks solid and isn't there. The most familiar one is the hologram on a trading card or a sticker, a little 3D object floating behind a sheet of foil, its colours sliding through the rainbow as you tilt it. The day puts one on a card, a trading card with foil and printed markings or a bare glass plate, and sends it down a synthwave tunnel that pulses to a song.</p>
+      <p>The scene inside is real 3D geometry, frozen, and it is drawn the way a white-light reflection hologram replays its recording, which is where all of its colour comes from.</p>
+    </div>
+    <div class="pair">
+      <div class="media" data-swap>
+        <div class="seg seg-wide" role="group" aria-label="Card">
+          <button type="button" aria-pressed="true" data-cap="The trading card: rainbow foil frame, glitter stars, a fingerprint smudge at the top left and the tunnel's rings reflected across it.">Trading card</button>
+          <button type="button" aria-pressed="false" data-cap="The glass plate: bare, so the fingerprint whorls, scratches and reflected rings sit right over the hologram.">Glass plate</button>
+        </div>
+        <div class="stack">
+          <img class="on" src="explainer/kind-card.jpg" width="900" height="900" loading="lazy" alt="A holographic trading card with a rainbow foil frame and Suzanne inside, the tunnel's rings reflected over it.">
+          <img src="explainer/kind-glass.jpg" width="900" height="900" loading="lazy" alt="A clear glass plate with Suzanne inside, fingerprint whorls at the top left and the tunnel's rings reflected across it.">
+        </div>
+        <p class="fig-cap" data-cap aria-live="polite"></p>
+        <p class="credit">Day 15, the same Suzanne on both kinds, tipped slightly.</p>
+      </div>
+      <div class="prose">
+        <h3>What to watch</h3>
+        <p><strong>The colour</strong>: the hologram has none of its own. Turned one way, the scene runs orange, green, teal, then fades out of the viewing zone.</p>
+        <p><strong>The depth</strong>: parts at the plate are sharp; parts far in front or behind fan out into rainbows.</p>
+        <p><strong>The foil</strong>: every patch of the frame throws a different colour at a different tilt, and the glitter glints one flake at a time.</p>
+        <p><strong>The beat</strong>: rings pass the card on the beat, kicks flash the walls, and a new card lands on a downbeat.</p>
+      </div>
     </div>
   </section>
 
-  <!-- 2. Bragg -->
   <section>
     <div class="col prose">
-      <div class="eyebrow">Replay · <b>diorama.js braggReplay, hologram.js</b></div>
+      <div class="eyebrow">Replay · <b>15/diorama.js</b> · <b>15/hologram.js</b></div>
       <h2>Light that picks its own colour</h2>
-      <p>A reflection hologram stores its image as layers of fringes inside the gelatin, like the pages of a very thin book, tilted halfway between the plate's normal and the reference beam it was recorded with. Lit with white light, each layer reflects a little of every colour, and only one wavelength comes back in step from all of them: the one whose half-wavelength, inside the gelatin, matches the layers' spacing along the light's path. That is Bragg reflection. Tilt the light (or the card) and the path through the layers changes, and with it the colour.</p>
-      <p>The card does this per pixel with the actual lights of the scene: for each, the angle between it and the fringes (refracted into gelatin of index 1.52) gives a wavelength, weighted by how near its mirror direction is to the eye. The gelatin also swelled unevenly when it was developed, so the colour drifts toward orange-red in patches and toward the edges, as on real plates.</p>
+      <p>A reflection hologram stores its image as layers of fringes inside a thin film of gelatin on the plate, like the pages of a very thin book, tilted halfway between the plate's normal and the reference beam (the laser that lit the plate while it was recorded). The real ones of the eighties were often dichromated gelatin, DCG, which glows deep and bright; that is the kind imitated here. Lit with white light, each layer reflects a little of every colour, and only one wavelength comes back in step from all of them: the one whose half-wavelength, inside the gelatin, matches the layers' spacing along the light's path. That is Bragg reflection. Tilt the light or the card and the path through the layers changes, and with it the colour.</p>
+      <p>The card does this per pixel with the scene's actual lights. Each light's direction is refracted into the gelatin (index 1.52), and its angle to the fringes gives a wavelength: λ = λ₀ · cos θ′ / cos θ′ref, where θ′ is that angle inside the gelatin and λ₀ is the colour the plate shows lit from where its reference beam came (the panel's Colour). Each light counts by how close its mirror reflection off the fringes comes to the eye, so the image dims away from it. Separately, past an angle from the plate's normal, the viewing zone (80° by default), the image fades out altogether.</p>
     </div>
-    <div class="formula">λ = λ₀ · cos θ<sub>in</sub> / cos θ<sub>rec</sub><br><span class="c">θ: the light's angle to the fringes inside the gelatin (Snell, n = 1.52), against the reference beam's when it was recorded; λ₀: the colour it shows at the reference angle</span></div>
     <div class="fig">
       <div class="fig-head"><h3>A plate, a lamp and an eye</h3>
         <div class="controls">
@@ -176,95 +226,130 @@ footer { font: 400 13px/1.6 var(--mono); color: var(--muted); border-top: 1px so
       <div class="readout"><span>replays at <b id="bOut">575 nm</b></span><span>brightness <b id="bBright">1.00</b></span></div>
       <p class="fig-cap">The fringes lie halfway between the plate's normal and a reference beam from the front and above. At the reference angle the plate shows λ₀. Lit more steeply, it shifts toward blue; and the further the lamp is from mirroring into the eye, the dimmer the image.</p>
     </div>
+    <div class="pair">
+      <div class="media" id="tiltStrip">
+        <div class="media-head">
+          <button type="button" class="ghost" id="tiltPlay" aria-pressed="false">Play</button>
+          <div class="seg" role="group" aria-label="Tilt" id="tiltStep">
+            <button type="button" aria-pressed="true">0°</button><button type="button" aria-pressed="false">20°</button><button type="button" aria-pressed="false">40°</button><button type="button" aria-pressed="false">55°</button><button type="button" aria-pressed="false">72°</button>
+          </div>
+        </div>
+        <div class="stack">
+          <img class="on" src="explainer/tilt-0.jpg" width="900" height="900" loading="lazy" alt="A trading card facing the camera, Suzanne's head inside glowing orange.">
+          <img src="explainer/tilt-1.jpg" width="900" height="900" loading="lazy" alt="The card turned 20 degrees, the head yellow-green.">
+          <img src="explainer/tilt-2.jpg" width="900" height="900" loading="lazy" alt="The card turned 40 degrees, the head green.">
+          <img src="explainer/tilt-3.jpg" width="900" height="900" loading="lazy" alt="The card turned 55 degrees, the head a faint teal.">
+          <img src="explainer/tilt-4.jpg" width="900" height="900" loading="lazy" alt="The card nearly edge-on, its window empty.">
+        </div>
+        <p class="fig-cap" id="tiltCap" aria-live="polite"></p>
+        <p class="credit">Day 15, Suzanne on a trading card, turned about its vertical axis with everything else held still; viewing zone 65° (80° by default).</p>
+      </div>
+      <div class="prose">
+        <h3>Turned, then gone</h3>
+        <p>Swinging the card changes the angle to every light at once, so the whole scene shifts colour together. It isn't symmetric: turned one way the colour barely moves, turned the other it runs from orange through green to teal, then fades out past the viewing zone.</p>
+        <p>The gelatin also swelled unevenly when it was developed, which stretches its fringes: the colour drifts toward orange-red in patches and toward the edges, as on real plates. That is why the facing card shows orange rather than the plate's recorded yellow.</p>
+      </div>
+    </div>
   </section>
 
-  <!-- 3. Bands -->
   <section>
     <div class="col prose">
-      <div class="eyebrow">Bands of wavelength · <b>diorama.js render, hologram.js bandColour</b></div>
+      <div class="eyebrow">Bands of wavelength · <b>15/diorama.js</b> · <b>15/hologram.js</b></div>
       <h2>A rainbow made of copies</h2>
-      <p>The plate doesn't reflect one exact wavelength but a band around it, and each wavelength rebuilds the image a little apart from the others: the image is sharp at the plate itself, and the further a point lies in front of it or behind it, the more its colours fan out. That smear is the signature of a white-light hologram, and it is why the scene inside stays shallow.</p>
-      <p>So the scene is drawn once into a record buffer, and then once per band of wavelength, eight times a frame (six on phones), each copy sheared about the plate in proportion to how far its wavelength is from the plate's Bragg colour. Each band is a single depth-tested draw into its own colour channel, four bands to a buffer, so each keeps only its nearest surfaces. The card's shader then reads the bands back, colours each by its wavelength round this pixel's centre, and averages them across one band's spacing so the copies join into one smear.</p>
+      <p>The plate doesn't reflect one exact wavelength but a band around it, and each wavelength rebuilds the image a little apart from the others: sharp at the plate itself, and the further a point lies in front of it or behind it, the more its colours fan out. That smear is the signature of a white-light hologram, and it is why the scenes stay shallow.</p>
+      <p>So every frame the scene is drawn once per band of wavelength, eight bands (six on phones), each copy sheared along the plate's up direction, by its depth and by how far its wavelength is from the Bragg colour, which is why the rainbows run vertically. Each band is its own draw with a freshly cleared depth buffer, written into one colour channel (four bands to an RGBA target), so each keeps only its nearest surfaces and dark parts still hide what is behind them. The card's shader reads the bands back, colours each by its wavelength, and averages them across one band's spacing so the copies join into one continuous smear.</p>
     </div>
     <div class="fig">
       <div class="fig-head"><h3>Three points at three depths</h3>
         <div class="controls">
           <label>Dispersion <input id="sD" type="range" min="0" max="3" step="0.01" value="2"><output id="sDo">2.00</output></label>
-          <label>Bandwidth <input id="sW" type="range" min="3" max="60" step="1" value="30"><output id="sWo">30 nm</output></label>
+          <label>Bandwidth <input id="sW" type="range" min="3" max="150" step="1" value="35"><output id="sWo">35 nm</output></label>
           <label>Bands <input id="sN" type="range" min="1" max="12" step="1" value="8"><output id="sNo">8</output></label>
         </div>
       </div>
       <canvas id="bandCanvas" aria-label="Three glowing dots, labelled in front, on the plate and behind. Each is drawn once per band of wavelength, in that band's colour, shifted in proportion to its depth: the middle one stays white and sharp, the outer two spread into short rainbows pointing opposite ways."></canvas>
       <p class="fig-cap">Copies add as light does. With a single band there is no colour at all; with a few the copies show as separate dots; with eight, averaged across their spacing, they read as one continuous rainbow. Points in front and behind fan in opposite directions.</p>
     </div>
+    <div class="pair">
+      <div class="media" data-swap>
+        <div class="seg seg-wide" role="group" aria-label="Setting">
+          <button type="button" aria-pressed="true" data-cap="The defaults: dispersion 2, bandwidth 35 nm, swelling 1.">Default</button>
+          <button type="button" aria-pressed="false" data-cap="Dispersion 0: every band lands in the same place, and the eyes and mouth are crisp.">Dispersion 0</button>
+          <button type="button" aria-pressed="false" data-cap="Dispersion 3: the copies spread, and the head goes soft and ghosted.">Dispersion 3</button>
+          <button type="button" aria-pressed="false" data-cap="Bandwidth 5 nm: a narrow band, so the copies barely differ and the image stays sharp.">Bandwidth 5 nm</button>
+          <button type="button" aria-pressed="false" data-cap="Bandwidth 150 nm: a wide band spreads the copies into a soft, pale glow.">Bandwidth 150 nm</button>
+          <button type="button" aria-pressed="false" data-cap="Swelling 0: an evenly developed plate, the head greener.">Swelling 0</button>
+          <button type="button" aria-pressed="false" data-cap="Swelling 2: the gelatin swelled more, pulling the image toward orange-red.">Swelling 2</button>
+        </div>
+        <div class="stack">
+          <img class="on" src="explainer/holo-default.jpg" width="900" height="900" loading="lazy" alt="Suzanne on a trading card at the default hologram settings.">
+          <img src="explainer/holo-dispersion-low.jpg" width="900" height="900" loading="lazy" alt="Suzanne crisp, her eyes and mouth sharp.">
+          <img src="explainer/holo-dispersion-high.jpg" width="900" height="900" loading="lazy" alt="Suzanne soft and ghosted.">
+          <img src="explainer/holo-bandwidth-low.jpg" width="900" height="900" loading="lazy" alt="Suzanne sharp, in clean yellow.">
+          <img src="explainer/holo-bandwidth-high.jpg" width="900" height="900" loading="lazy" alt="Suzanne smeared into a pale glow, her eyes and mouth lost.">
+          <img src="explainer/holo-swelling-low.jpg" width="900" height="900" loading="lazy" alt="Suzanne in yellow-green.">
+          <img src="explainer/holo-swelling-high.jpg" width="900" height="900" loading="lazy" alt="Suzanne in orange-red.">
+        </div>
+        <p class="fig-cap" data-cap aria-live="polite"></p>
+        <p class="credit">Day 15, Suzanne on a trading card turned 12°, one setting changed at a time from the defaults.</p>
+      </div>
+      <div class="prose">
+        <h3>Three dials</h3>
+        <p><strong>Dispersion</strong>: how far each wavelength's image shifts per unit of depth.</p>
+        <p><strong>Bandwidth</strong>: how wide a band of wavelengths the fringes reflect, and so how far apart the outermost copies land.</p>
+        <p><strong>Swelling</strong>: how unevenly the gelatin swelled in developing, which stretches its fringes toward orange-red.</p>
+      </div>
+    </div>
   </section>
 
-  <!-- Scenes -->
   <section>
     <div class="col prose">
-      <div class="eyebrow">The scenes · <b>clockwork.js, shatter.js, scenes.js</b></div>
+      <div class="eyebrow">The scenes · <b>15/scenes.js</b> · <b>15/clockwork.js</b> · <b>15/shatter.js</b> · <b>15/diorama.js</b></div>
       <h2>Eleven frozen scenes</h2>
-      <p>Every scene is generated from the card's seed, so the same card always holds the same scene, and each is built to read well at the hologram's size: a few large, distinct forms rather than fine detail, which the bands' rainbow smear would blur away anyway. A hologram records only brightness (its colour comes from the replay), so the parts are all grey and differ by how they shine: each mesh carries three numbers, its metalness, roughness and brightness (the code's <code>SHINY</code> metal, <code>SATIN</code> and <code>GLOSS</code> lacquers, or its own). Scenes are built in pieces between frames, then merged into one mesh and lit once (next section).</p>
+      <p>The hologram holds one of eleven scenes: a spray of gears from day 11, one of day 2's bursts caught mid-flight, or one of nine lighter scenes, quick to build. Every one is generated from the card's seed, so the same card always holds the same scene, and each is built to read at the hologram's size and through its smear: a few large, distinct forms at different depths, rather than fine detail the rainbow would blur away.</p>
+      <p>A hologram records only brightness; its colour comes from the replay. So every part is grey, and parts differ by how they shine, each mesh carrying three numbers: its metalness, roughness and brightness (shiny metal, satin and gloss lacquer, or its own). Sticker colours, planet bands and chess squares all become greys.</p>
     </div>
-    <div class="items">
-      <article class="item"><img src="explainer/scene-gears.jpg" alt="A spray of metal gears of many kinds, frozen as they fly apart, inside the glass plate." loading="lazy"><div>
-        <h3>Gears</h3>
-        <p>A spray of 26 gears from day 11's procedural gear library, each a different kind: involute spur gears with solid, webbed, spoked or holed bodies, a coarse one with few big teeth, a worn one, helical and herringbone gears, bevel gears with and without chamfers, an internal ring gear, a worm and its worm wheel. Each takes a tooth count (8 to 22, the three biggest 18 to 34), a module and a face width.</p>
-        <p>They are placed by rejection: a random direction and distance in a ball (the three biggest near the middle), refused if their bounding spheres would overlap, first by a quick estimate and then by the exact bounds of the built gear. Each gear's axis is turned partly toward the way out, so the spray reads as flung from the centre, with a random turn about it. One gear is built a frame.</p>
-      </div></article>
-      <article class="item"><img src="explainer/scene-shatter.jpg" alt="A white shell burst into curved fragments flying out to one side, with splinters, inside the glass plate." loading="lazy"><div>
-        <h3>Burst</h3>
-        <p>One of day 2's bursts, a shell sphere or a bronze torus, caught early in its flight. The surface is split into 48 to 70 cells: their centres spread evenly by repeatedly taking the farthest of a set of random candidates, then each point of the surface belongs to its nearest centre, measured after a 3D noise warp so the cracks wander, and with distance shortened along the way out from the impact so the cells near it run long.</p>
-        <p>Each cell becomes a piece with real thickness, inner and outer skins and rims, thrown out by how much it faces the burst side, with a random spin. Splinters (three-, four- and five-sided chips) come off the burst side, the smallest left out here. The shell keeps a solid core. Day 2's shapes are built at 60% of their tessellation for this, about 155 thousand vertices.</p>
-      </div></article>
-      <article class="item"><img src="explainer/scene-head.jpg" alt="Suzanne, Blender's monkey head, turned slightly, inside the glass plate." loading="lazy"><div>
-        <h3>Head</h3>
-        <p>Blender's Suzanne, parsed from its OBJ by the shared Suzanne module and Loop-subdivided twice into a smooth head, centred on its bounding box and given a satin finish. The mesh comes pitched nose-down, so she is tilted back 21° to face out of the card. Only her turn changes from seed to seed (up to 23° either way), so the subdivided mesh is built once while the page loads and each card takes a copy, so a change never stalls on subdividing it.</p>
-      </div></article>
-      <article class="item"><img src="explainer/scene-crystals.jpg" alt="A spiky star polyhedron surrounded by smaller faceted solids at different depths, inside the glass plate." loading="lazy"><div>
-        <h3>Crystals</h3>
-        <p>A Kepler–Poinsot star polyhedron (small or great stellated dodecahedron, great dodecahedron or great icosahedron, from the shared polyhedra module) in the middle, and up to nine smaller Platonic and Archimedean solids round it, each at a random direction and depth, refused if it would touch one already placed.</p>
-        <p>Star polyhedra have faces that cross themselves, which a simple triangle fan from a corner gets wrong. So every face is fanned from its centroid, with one normal per face from the sum of its edges' cross products, giving crisp flat facets that catch the key light one at a time.</p>
-      </div></article>
-      <article class="item"><img src="explainer/scene-gear.jpg" alt="One large spoked gear with several smaller gears meshing round its rim, some carrying a second wheel on a shaft, seen at an angle." loading="lazy"><div>
-        <h3>Gear train</h3>
-        <p>One big involute spur gear (40 to 51 teeth, with spokes, holes or a web) on its shaft, and three to five pinions of 10 to 19 teeth spread round its rim. Day 11's <code>meshSpur</code> places each pinion: at the sum of the two pitch radii, and turned by the phase that puts its teeth into the big gear's gaps, so they really mesh.</p>
-        <p>Each pinion is a compound gear, carrying a second, finer wheel out along its shaft in front or behind, so the train has depth when seen in three-quarter view, the way it is posed.</p>
-      </div></article>
-      <article class="item"><img src="explainer/scene-chess.jpg" alt="A small chessboard seen from above and in front, with a king, a queen and three other pieces standing on it." loading="lazy"><div>
-        <h3>Chess</h3>
-        <p>A four-by-four board of alternating dark and glossy squares, and five pieces in random squares, always a king and a queen. Each piece is a lathe: a profile of ten or so points, base to crown, spun round its axis in 40 segments, so a pawn, rook, bishop, queen and king are each just a short list of numbers. The king's cross is two boxes. The board is tipped toward the viewer and turned a little.</p>
-      </div></article>
-      <article class="item"><img src="explainer/scene-knot.jpg" alt="A thick glossy trefoil knot, its three loops spread across the plate." loading="lazy"><div>
-        <h3>Knot</h3>
-        <p>A torus knot: a tube following a curve that winds p times round a torus's axis while circling it q times. It is mostly the trefoil (2, 3), sometimes the cinquefoil (2, 5); denser knots would turn into a tangle once the bands smeared them. Its axis stays within 25° of the viewer, so the loops spread across the plate instead of stacking end-on.</p>
-      </div></article>
-      <article class="item"><img src="explainer/scene-atom.jpg" alt="A cluster of small balls in the middle with three or four thin elliptical orbits round it, each with a ball on it." loading="lazy"><div>
-        <h3>Atom</h3>
-        <p>The 1950s atom, still everywhere in the eighties: a nucleus of nine to fourteen balls, alternately metal and satin, packed into a small sphere (their distances drawn as the cube root of a random number, so they fill it evenly), and three or four orbits round it. Each orbit is a thin torus squashed into an ellipse, tipped steeply and turned a fraction of a half turn from the last, with an electron at a random point on it.</p>
-      </div></article>
-      <article class="item"><img src="explainer/scene-cube.jpg" alt="A Rubik's cube seen corner-on, its stickers in shades of grey, one layer twisted part of the way round." loading="lazy"><div>
-        <h3>Rubik's cube</h3>
-        <p>26 rounded cubies on a three-by-three-by-three grid, the hidden centre left out, with a rounded sticker on every outward face. Sticker colours become six greys, all the hologram can keep, scrambled: each sticker is its face's grey just over half the time. The cubies of one random outer layer are parented to a group that is twisted part way, 20° to 40°, as if caught mid-turn, and the cube is seen corner-on with three faces showing, set further back in the window so its corners stay in.</p>
-      </div></article>
-      <article class="item"><img src="explainer/scene-saturn.jpg" alt="Saturn, a banded planet with a wide tilted ring system and a small moon." loading="lazy"><div>
-        <h3>Saturn</h3>
-        <p>The planet is seven slices of a sphere, one per latitude band, in alternating lighter and darker tones, so the bands are real geometry rather than a texture. The rings are four flat annuli at increasing radii, each its own brightness, with a dark gap left between the second and third, after the Cassini division. One to three small moons sit beyond the rings, and the whole system is tipped toward the viewer and turned, so the rings are seen as an open ellipse.</p>
-      </div></article>
-      <article class="item"><img src="explainer/scene-pyramid.jpg" alt="A pyramid with its top floating separately above it, a small orb and a halo in the gap between." loading="lazy"><div>
-        <h3>Pyramid</h3>
-        <p>A truncated pyramid, smooth (a four-sided frustum, its vertices split so every face is flat) or stepped (six boxes shrinking toward the top), chosen by the seed. Its capstone floats above it, with a small orb and a thin halo ring in the gap: the mystic emblem of eighties stickers and posters. It sits a little further back in the window, and is seen from slightly above.</p>
-      </div></article>
+    <div class="pair">
+      <div class="media" data-swap>
+        <div class="seg seg-wide" role="group" aria-label="Scene">
+          <button type="button" aria-pressed="true" data-cap="Gears: 26 gears, each picked at random from thirteen of day 11's kinds (spur gears solid, webbed, spoked, holed, coarse or worn; helical, herringbone, bevel, an internal ring, a worm and its wheel), turned partly outward so the spray reads as flung from the centre.">Gears</button>
+          <button type="button" aria-pressed="false" data-cap="Burst: day 2's shell sphere (70 cells) or bronze torus (48), caught mid-flight: cells grown from evenly spread centres along noise-warped distances, each a piece with real thickness, plus splinters off the burst side.">Burst</button>
+          <button type="button" aria-pressed="false" data-cap="Head: Blender's Suzanne, smoothed by two rounds of Loop subdivision and given a satin finish. She is built once while the page loads; each card only takes a copy and turns it up to 23° either way, so a change never waits on subdivision.">Head</button>
+          <button type="button" aria-pressed="false" data-cap="Crystals: a Kepler–Poinsot star polyhedron among up to nine smaller Platonic and Archimedean solids. Star faces cross themselves, so each is fanned from its centroid with one normal per face, for crisp facets that catch the key one at a time.">Crystals</button>
+          <button type="button" aria-pressed="false" data-cap="Gear train: one big spur gear and three to five pinions round its rim, each placed at the sum of the pitch radii and turned by the phase that drops its teeth into the gaps, so they really mesh. Each pinion carries a second wheel on its shaft, for depth.">Gear train</button>
+          <button type="button" aria-pressed="false" data-cap="Chess: five pieces on a four-by-four board, always a king and a queen. Each piece is a lathe, a profile of ten or so points spun round its axis, so a whole chess set is a few short lists of numbers.">Chess</button>
+          <button type="button" aria-pressed="false" data-cap="Knot: a tube along a torus knot, mostly the trefoil, sometimes the cinquefoil; denser knots would smear into a tangle. Its axis stays within 25° of the viewer, so the loops spread across the plate.">Knot</button>
+          <button type="button" aria-pressed="false" data-cap="Atom: the 1950s emblem, still everywhere in the eighties: a nucleus of nine to fourteen balls clustered at random in a small sphere, and three or four squashed orbits, each tipped and turned from the last, with an electron on it.">Atom</button>
+          <button type="button" aria-pressed="false" data-cap="Rubik's cube: 26 rounded cubies with rounded stickers. Six sticker colours become six greys, all a hologram can keep, and one outer layer is caught 20° to 40° into a turn.">Rubik's cube</button>
+          <button type="button" aria-pressed="false" data-cap="Saturn: the bands are seven real slices of the sphere in alternating tones, the rings four flat annuli with the Cassini division left dark, and one to three moons beyond, the system tipped so the rings open into an ellipse.">Saturn</button>
+          <button type="button" aria-pressed="false" data-cap="Pyramid: smooth or stepped, its capstone floating above it with a small orb and a halo ring in the gap, the mystic emblem of eighties stickers and posters.">Pyramid</button>
+        </div>
+        <div class="stack">
+          <img class="on" src="explainer/scene-gears.jpg" width="900" height="900" loading="lazy" alt="A scatter of chunky spur gears glowing yellow-orange on a trading card, some face-on, some edge-on.">
+          <img src="explainer/scene-shatter.jpg" width="900" height="900" loading="lazy" alt="A round shell broken into curved fragments, a spray of chips and slivers flying up and to the right.">
+          <img src="explainer/scene-head.jpg" width="900" height="900" loading="lazy" alt="Suzanne, Blender's monkey head, facing almost straight out of the card in pale yellow.">
+          <img src="explainer/scene-crystals.jpg" width="900" height="900" loading="lazy" alt="A large faceted star polyhedron surrounded by six smaller faceted solids at different depths.">
+          <img src="explainer/scene-gear.jpg" width="900" height="900" loading="lazy" alt="One large gear seen at an angle, holes in its web, with smaller gears meshing round its rim, one carrying a second wheel.">
+          <img src="explainer/scene-chess.jpg" width="900" height="900" loading="lazy" alt="A small chessboard seen from above and in front, a tall king at the back left among shorter pieces.">
+          <img src="explainer/scene-knot.jpg" width="900" height="900" loading="lazy" alt="A thick orange trefoil knot, its three loops filling the card.">
+          <img src="explainer/scene-atom.jpg" width="900" height="900" loading="lazy" alt="A small cluster of balls in the middle with three thin elliptical orbits crossing round it, electrons on them.">
+          <img src="explainer/scene-cube.jpg" width="900" height="900" loading="lazy" alt="A Rubik's cube seen corner-on, all one yellow tone, one slice turned part of the way round.">
+          <img src="explainer/scene-saturn.jpg" width="900" height="900" loading="lazy" alt="Saturn, its wide tilted ring sweeping across the card in front of the globe, a small moon above.">
+          <img src="explainer/scene-pyramid.jpg" width="900" height="900" loading="lazy" alt="A large pyramid with its capstone floating above it, a small orb and halo in the gap.">
+        </div>
+        <p class="fig-cap" data-cap aria-live="polite"></p>
+        <p class="credit">Day 15, each scene on a trading card turned 8°, default hologram settings, the tunnel held still.</p>
+      </div>
+      <div class="prose">
+        <h3>Built for the plate</h3>
+        <p>Most scenes borrow from other days: the gears and the gear train come from day 11's procedural gear library, the bursts from day 2, the crystals from the shared polyhedra module, Suzanne from the shared Suzanne module.</p>
+        <p>Each is posed for the plate: the cube is seen corner-on with three faces showing, the gear train in three-quarter view so its compound pinions show their depth, and the cube and pyramid sit further back so their corners stay in the window.</p>
+        <p>Where pieces scatter, the gears and the crystals, they are placed by rejection: a random spot, refused if it would touch one already placed. The gears check a quick estimate first, then the built gear's exact bounds, one gear a frame.</p>
+      </div>
     </div>
-  </section>
-
-  <!-- 4. Recording -->
-  <section>
     <div class="col prose">
-      <div class="eyebrow">Recording once · <b>diorama.js mergeScene, bakeLighting</b></div>
-      <h2>Lit from 248 directions, once</h2>
-      <p>A hologram records its subject once, so the scene never moves, and its lighting doesn't need to either. When a new card is made, the scene is merged into one mesh, and its diffuse light is baked per vertex on the GPU: the scene's depth is rendered from each of 248 directions (64 across the softbox key, 24 for a rim light, 160 over the whole sky), and every vertex, drawn as a single point at its own texel, tests itself against each depth map and adds its share. The key also gets a proper shadow map, kept for the frame, for soft contact shadows that sharpen near what casts them; the reflections stay live.</p>
-      <p>Shadows lift to a third of the key rather than black: in a hologram, a black part reads as a hole cut in the plate.</p>
+      <h3>Lit from 184 directions, once</h3>
+      <p>A hologram records its subject once, so the scene never moves, and its lighting doesn't need to either. When a new card is made, the scene is merged into one mesh and its diffuse light is baked per vertex on the GPU: its depth is rendered from each of 184 directions (24 round a rim light, 160 over the whole sky), and every vertex tests itself against each depth map and adds its share. Each vertex is drawn as a single point at its own texel of a 2048-wide float target, so additive blending sums its light over the passes, and the card's vertex shader reads it back by gl_VertexID. The softbox key isn't baked: it gets one soft shadow map, kept for the card's life and read per pixel. Shadowed parts keep a third of the key's light instead of going black, because in a hologram a black part reads as a hole cut in the plate.</p>
     </div>
     <div class="fig">
       <div class="fig-head"><h3>Sky light, one direction at a time</h3>
@@ -273,17 +358,19 @@ footer { font: 400 13px/1.6 var(--mono); color: var(--muted); border-top: 1px so
         </div>
       </div>
       <canvas id="bakeCanvas" aria-label="A cross-section of a few round shapes on a floor. Their outlines are dotted, each dot shaded by how much of the sky it sees; with more directions the shading turns from patchy to smooth, darker in the crevices between shapes."></canvas>
-      <p class="fig-cap">Each dot on the outlines adds the light of every direction that reaches it unblocked, weighted by its angle. A handful of directions gives blotchy, hard-edged occlusion; a few hundred converge to smooth sky light, darker where the shapes crowd each other.</p>
+      <p class="fig-cap">Each dot on the outlines adds the light of every direction that reaches it unblocked, weighted by its angle. A handful of directions gives blotchy, hard-edged occlusion; a hundred or more converge to smooth sky light, darker where the shapes crowd each other.</p>
+    </div>
+    <div class="col prose">
+      <h3>Building the next card between frames</h3>
+      <p>A new card is a lot of work: building the scene (some 150 thousand vertices for the gears), merging it, 184 bake passes, a shadow map and a fresh set of fingerprints. All of it runs a slice a frame while the old card flies: a gear or a piece a frame, the merge in chunks, eight bake directions a frame, twenty fingerprints a frame. The new card goes on as the old one passes edge-on in its flip, and both card shaders are compiled while the page loads, so a change never hitches.</p>
     </div>
   </section>
 
-  <!-- 5. Foil -->
   <section>
     <div class="col prose">
-      <div class="eyebrow">The card · <b>hologram.js cardFoil, cardMarks, evalGlassWear</b></div>
-      <h2>Foil that throws rainbows</h2>
-      <p>The trading card's frame is holographic foil: a diffraction grating, fine ridges that send each wavelength off at its own angle. Which colour reaches the eye depends on the angle of each light and of the eye across the ridges, so the grating's direction is turned slowly across the card, and every part throws a different colour at a different tilt. A scatter of glitter flakes, tilted at random, glints one at a time. The name plate, text box, seal and stars are stamped into the window in the same foil.</p>
-      <p>Both cards carry wear: three layers of fine curved scratches that catch the light along their length, dust and lint, and real fingerprint scans laid on as grease (rougher reflections, a slight relief, a film over the hologram). A lamp just above the camera glints in the card as it swings through facing you.</p>
+      <div class="eyebrow">The card · <b>15/hologram.js</b> · <b>15/smudge.js</b></div>
+      <h2>Foil and grease</h2>
+      <p>The trading card's frame is holographic foil: a diffraction grating, fine ridges that send each wavelength off at its own angle. Which colour reaches the eye depends on the angle of each light and of the eye across the ridges (for ridges a spacing d apart, order m leaves at λ = d · (sin θin + sin θout) / m), and the ridges' direction turns slowly across the card, so every patch throws a different colour at a different tilt. Glitter flakes, tilted at random, glint one at a time, and the name plate, text box, seal and stars are stamped in the same foil.</p>
     </div>
     <div class="fig">
       <div class="fig-head"><h3>A strip of foil, tilted</h3>
@@ -294,34 +381,49 @@ footer { font: 400 13px/1.6 var(--mono); color: var(--muted); border-top: 1px so
       <canvas id="foilCanvas" aria-label="A wide strip of holographic foil in rainbow colours, its bands curving and drifting sideways as the tilt slider moves."></canvas>
       <p class="fig-cap">First-order colour from the grating equation, plus fainter second and third orders, with the grating direction wandering across the strip. Tilting moves every band at once, but each by a different amount.</p>
     </div>
+    <div class="col prose">
+      <p>Both cards carry wear: fine curved scratches that catch the light along their length, dust and lint, and real fingerprint scans laid on as grease (after genuary-2026 day 6), which roughens the reflection, adds a slight relief and films over the hologram. A lamp just above the camera glints in the card as it swings through facing you.</p>
+    </div>
   </section>
 
-  <!-- 6. Tunnel -->
   <section>
     <div class="col prose">
-      <div class="eyebrow">The tunnel · <b>tunnel.js</b></div>
-      <h2>One tube, bent in the vertex shader</h2>
-      <p>The tunnel is a single long cylinder. Its vertex shader bends it: each point is moved off the straight line by how far the path ahead has turned from where the card is heading, so the tube is straight at the card, curves away into the distance, and never shows its end. It also slowly rolls, and takes a hexagonal cross-section for the hex hall.</p>
-      <p>Its wall is drawn in the fragment shader in one of seven neon styles, from plainest to busiest: rings, laser lanes, a synthwave grid, retro suns, a hexagonal hall with embers, tiles, and Memphis shapes. All of them sit on one lattice (24 lanes round, a lane's width along), so a new style can come in from ahead tile by tile, each cell switching in an ordered dither and flaring as it lands.</p>
+      <div class="eyebrow">The tunnel · <b>15/tunnel.js</b> · <b>15/tunnelWall.js</b></div>
+      <h2>One tube, seven neon styles</h2>
+      <p>The tunnel is a single long cylinder, bent in its vertex shader: each point is moved off the straight line by how far the path ahead has turned from where the card is heading, so the tube is straight at the card, curves away into the distance and never shows its end. It also slowly rolls.</p>
+      <p>Its wall is a function of two numbers, the angle round the tube and the distance along it, evaluated per pixel. Every style sits on one shared lattice, 24 lanes round and a lane's width (0.84 m) along, so its cells are square, and draws mostly 2D distance-function shapes on it, antialiased by the screen's own derivatives: where a pattern gets finer than a few pixels it fades to its average instead of shimmering. Lines are a crisp, bright core; the glow comes from the pipeline's bloom. Every style fades with distance into a haze of its own colour.</p>
     </div>
-    <div class="fig">
-      <div class="fig-head"><h3>The tube, from the side</h3>
-        <div class="controls">
-          <label>Bend <input id="tB" type="range" min="0" max="2" step="0.01" value="1"><output id="tBo">1.00</output></label>
+    <div class="pair">
+      <div class="media" data-swap>
+        <div class="seg seg-wide" role="group" aria-label="Style">
+          <button type="button" aria-pressed="true" data-cap="Rings: a cyan or magenta ring every 3.35 m, fine rings between them and a purple glow along the floor. On every beat every fourth ring flashes, counted from the one at the card, so with the travel locked the flash lands there. The song's opening style.">Rings</button>
+          <button type="button" aria-pressed="false" data-cap="Laser lanes: a thin red or cyan line down every other lane over a near-black wall, each carrying beams, sharp at the head and fading behind, that race two cells a beat toward the card, staggered lane to lane.">Laser lanes</button>
+          <button type="button" aria-pressed="false" data-cap="Synthwave grid: the shared lattice itself, drawn as lines, every fourth ring brighter, its tint sliding from magenta to cyan round the tube. A narrow scan of light sweeps round once a bar.">Synthwave grid</button>
+          <button type="button" aria-pressed="false" data-cap="Retro suns: a sunset disc, a triangle or a square in every 2×2 block, filled with two-colour gradients from six palettes. Their striped lower halves slide on by a stripe every two beats, and the shapes breathe slowly in time, once a bar.">Retro suns</button>
+          <button type="button" aria-pressed="false" data-cap="Hex hall: the vertex shader turns the tube's cross-section into a hexagon. Dark panels in violet frames, a bright gate every twelve cells, a few panels glowing from behind, each fading in and out over a bar, and embers that flicker and flare on the hats.">Hex hall</button>
+          <button type="button" aria-pressed="false" data-cap="Tiles: a rounded square outline in every cell, in bands of colour, one in five dark. A spiral wave of light chases round them, stepping a quarter turn on each beat with a short ease, so it moves in time rather than gliding.">Tiles</button>
+          <button type="button" aria-pressed="false" data-cap="Memphis: after the Milan design group of the eighties, one shape to each 3×3 block (discs, triangles, zigzags, outlined squares, striped discs, hexagons), each nudged off centre and turned a little further on every beat.">Memphis</button>
+          <button type="button" aria-pressed="false" data-cap="Coming in: a new style arrives over 60 m from ahead, each cell switching whole when the style's progress passes its threshold in an ordered dither.">Coming in</button>
         </div>
+        <div class="stack">
+          <img class="on" src="explainer/style-rings.jpg" width="900" height="600" loading="lazy" alt="The rings style: pale cyan, violet and gold rings receding down a blue-violet tube.">
+          <img src="explainer/style-laser.jpg" width="900" height="600" loading="lazy" alt="The laser lanes: thin coral-red and mint-cyan lines radiating down a near-black tube.">
+          <img src="explainer/style-grid.jpg" width="900" height="600" loading="lazy" alt="The synthwave grid: neon lines along and round the tube, cyan blending to magenta.">
+          <img src="explainer/style-suns.jpg" width="900" height="600" loading="lazy" alt="The retro suns: striped sunset discs, bars and triangles in orange, pink and blue lining a dark tube.">
+          <img src="explainer/style-hex.jpg" width="900" height="600" loading="lazy" alt="The hex hall: a hexagonal tube of dark panels in violet frames, nested bright gates, orange embers.">
+          <img src="explainer/style-tiles.jpg" width="900" height="600" loading="lazy" alt="The tiles: rounded-square neon outlines in bands of pink, lavender, gold and cyan.">
+          <img src="explainer/style-memphis.jpg" width="900" height="600" loading="lazy" alt="Memphis: outlined hexagons, ellipses, triangles, zigzags and striped discs in eighties colours over a faint grid.">
+          <img src="explainer/style-transition.jpg" width="900" height="600" loading="lazy" alt="Rings turning into tiles: near cells still rings with tiles dotted in, the far end almost all tiles.">
+        </div>
+        <p class="fig-cap" data-cap aria-live="polite"></p>
+        <p class="credit">Day 15, each style seen from the card, the tube held straight and still.</p>
       </div>
-      <canvas id="tubeCanvas" aria-label="A side view of the tunnel: two walls with rings across them streaming leftward past a card at the left. Near the card the walls run straight; further down they swing up and down by the bend amount."></canvas>
-      <p class="fig-cap">The path's curve, minus its value and its slope at the card: what is left is zero and flat at the card, and grows with distance. The rings stream past as the card travels.</p>
-    </div>
-  </section>
-
-  <!-- Tunnel styles -->
-  <section>
-    <div class="col prose">
-      <div class="eyebrow">The tunnel's styles · <b>tunnelWall.js</b></div>
-      <h2>Seven neon styles</h2>
-      <p>Every style is a function of two numbers, the angle round the tube and the distance along it, evaluated per pixel and drawn as emission only. They share one lattice: 24 lanes round the tube, and a unit along it as long as a lane is wide (2π · 3.2 m / 24, about 0.84 m). In those units a style is mostly 2D shapes on a grid, written as distance functions, so their edges can be antialiased by the screen's own derivatives: every line is drawn as wide as a pixel at least, and where a pattern gets finer than a few pixels it fades to its average instead of shimmering. Lines are drawn as a crisp, bright core, and the glow round them comes from the pipeline's bloom. The whole wall rolls slowly, more the further down the tube.</p>
-      <p>The view below runs the day's own wall shader (imported from <code>tunnelWall.js</code>), looking down a straight stretch of the tube, with a stand-in beat at the song's 130 BPM.</p>
+      <div class="prose">
+        <h3>Plainest to busiest</h3>
+        <p>The seven styles are ranked from plainest to busiest: rings, laser lanes, grid, suns, hex hall, tiles, Memphis. A style turns the wall point into lattice coordinates, uv = (angle · 24 / 2π, distance / lane). floor(uv) is the cell's id, hashed to pick its shape, its colour or 'one in five dark'; fract(uv) − 0.5 places the shape's distance function in the cell. atan jumps at ±π, so the angle's screen derivative is taken twice, once shifted by π, and the smaller kept, which avoids a seam down the tube. Everything moves by the song's beat count, not the clock (see Keeping time).</p>
+        <p>Because they all share the lattice, a new style can come in from ahead tile by tile, each cell switching whole in an ordered dither and flaring as it lands, while the tube's cross-section blends to the new one's (round, or hexagonal for the hex hall).</p>
+        <p>Two overlays sit above any style: light-speed streaks along 48 thin lanes, each faster than the wall, and a spiral of glowing dots turning as it comes, both brought in by the song's most hectic stretches (below).</p>
+      </div>
     </div>
     <div class="fig">
       <div class="fig-head"><h3>Down the tube, live</h3>
@@ -338,53 +440,24 @@ footer { font: 400 13px/1.6 var(--mono); color: var(--muted); border-top: 1px so
       <canvas id="wallCanvas" aria-label="A live view down a neon tunnel, its wall drawn in the chosen style, pulsing on a steady beat. A new style comes in from ahead tile by tile when chosen."></canvas>
       <p class="fig-cap">Choosing a style sends it down the tube from ahead, tile by tile, as the day does on a phrase change. Kicks flash the wall, light a random scatter of its cells and send a ring of light away down the tube. The tube here stays round; in the day the hex hall's cross-section turns hexagonal.</p>
     </div>
-    <div class="styles">
-      <article class="item"><img src="explainer/style-rings.jpg" alt="The rings style: cyan and magenta rings receding down the tube over a deep blue wall." loading="lazy"><div>
-        <h3>Rings</h3>
-        <p>A ring every four units (3.35 m), alternately cyan and magenta, drawn from the distance to the nearest ring along the tube. Fine rings run between them at a tenth of the brightness, four light strips run along the tube at the quarter turns, and a purple glow lies along the floor, brighter close to each ring.</p>
-        <p>On every beat a set of rings flashes, every fourth one, counted from the ring passing the card at that moment. With the travel locked to the tempo, that ring is at the card on the beat, so the flash lands there. This plainest style plays the song's first twelve seconds.</p>
-      </div></article>
-      <article class="item"><img src="explainer/style-laser.jpg" alt="The laser lanes: thin red and cyan lines running down the tube over a near-black wall." loading="lazy"><div>
-        <h3>Laser lanes</h3>
-        <p>A thin line runs down every other lane over a near-black wall, red or cyan by a hash of the lane. Each lane carries beams: a profile along the tube that is sharp at its head and falls off as (1 − x)⁶ behind it, repeating every eight units, offset per lane by the same hash so they stagger, and moving two units a beat toward the card. A faint violet ring every eight units ties the lanes together.</p>
-      </div></article>
-      <article class="item"><img src="explainer/style-grid.jpg" alt="The synthwave grid: magenta and cyan lines along and round the tube." loading="lazy"><div>
-        <h3>Synthwave grid</h3>
-        <p>The lattice itself, drawn as lines: the distance to the nearest line in each direction, round and along, with every fourth ring brighter. The tint slides from magenta to cyan with the angle and slowly along the tube. A scan of light, a sharp lobe (a cosine to the twelfth power) of the angle minus the beat, sweeps round the tube once a bar, slightly spiralled by the distance.</p>
-      </div></article>
-      <article class="item"><img src="explainer/style-suns.jpg" alt="The retro suns: striped sunset discs, triangles and squares in gradients along the tube." loading="lazy"><div>
-        <h3>Retro suns</h3>
-        <p>One shape to each 2×2 block of the lattice, picked by a hash: a sunset disc, a downward triangle or a square, each a distance function filled with a two-colour gradient from six palettes. The lower half is cut into stripes that widen toward the bottom, the eighties sunset, and the stripes slide down by one stripe every two beats; where they would be finer than a few pixels they fade to their average. Discs glow round their edge, the shapes breathe gently on the beat, and about one in eight is dark.</p>
-      </div></article>
-      <article class="item"><img src="explainer/style-hex.jpg" alt="The hex hall: dark panels in violet frames, bright gates and orange embers." loading="lazy"><div>
-        <h3>Hex hall</h3>
-        <p>In the day, the vertex shader turns the tube's cross-section into a hexagon: each point's radius is scaled by the hexagon's distance at its angle. The wall is four dark panels across each side, in thin violet frames, with a bright gate every twelve units in violet or blue. A quarter of the panels glow from behind, fading in and out on the beat at their own phase, and six cells in a hundred hold an ember: a small soft orange spot that flickers, and flares on the hats.</p>
-      </div></article>
-      <article class="item"><img src="explainer/style-tiles.jpg" alt="The tiles: rounded square outlines in bands of colour, a wave of light chasing round them." loading="lazy"><div>
-        <h3>Tiles</h3>
-        <p>A rounded square in every cell, drawn as the outline of a rounded-box distance function, coloured in bands of nine rows from a four-colour palette with a few accents, and one tile in five dark. A wave of light chases round the tiles in a spiral: each tile's brightness is a sine of its lane plus its row minus the beat, cubed so the crest is narrow. The wave steps a quarter turn on each beat with a short ease, so it moves in time rather than gliding.</p>
-      </div></article>
-      <article class="item"><img src="explainer/style-memphis.jpg" alt="Memphis: discs, triangles, zigzags, squares and hexagons in eighties colours over a faint grid." loading="lazy"><div>
-        <h3>Memphis</h3>
-        <p>The eighties' Memphis design: one shape to each 3×3 block over a faint grid, nudged off centre and turned a random amount, then turned a little further, either way, on every beat. Each is one of six distance functions: a disc graded from purple to cyan, a pink triangle, a yellow zigzag (a triangle wave in a band), an outlined cyan square, a disc in pink or yellow stripes, and an outlined orange hexagon. Filled shapes are drawn at less than half the brightness of the outlines and zigzags, so the wall stays busy without burning out.</p>
-      </div></article>
-      <article class="item"><img src="explainer/style-transition.jpg" alt="Tiles coming in over the rings, cell by cell, in an ordered dither." loading="lazy"><div>
-        <h3>Coming in, and the overlays</h3>
-        <p>A new style comes in from ahead over 60 m, cell by cell. Each cell switches whole when the style's progress passes its threshold: a 4×4 ordered (Bayer) dither of the lattice, roughened by a hash, so the change reads as tiles flipping. Each flares briefly as it switches.</p>
-        <p>Two overlays layer on as the song gets more hectic. Light-speed streaks run along 48 thin lanes, each at its own speed, faster than the wall, in segments of 18 to 40 m with a bright head and a long tail. A dot spiral is rings of glowing points 1.1 m apart, each ring turned 0.21 rad further than the last, the whole spiral turning as it comes. Every style fades with distance into a haze of its own colour.</p>
-      </div></article>
-    </div>
-  </section>
-
-  <!-- 7. Motion blur -->
-  <section>
     <div class="col prose">
-      <div class="eyebrow">Motion blur · <b>tunnel.js tBand, tShape</b></div>
-      <h2>A smear in closed form</h2>
-      <p>At 14 metres a second, a neon ring near the camera crosses many pixels in one frame, and without blur it strobes. Averaging the wall at points along the frame's travel would cost an evaluation of the whole wall per point per pixel, and still show the ring as a few separate copies.</p>
-      <p>A ring is a line across the tube, and a line swept along its own normal for a distance L has an exact average: a band L longer and correspondingly dimmer, with the same total light. So the line styles draw their rings already smeared, in one evaluation. Lines along the tube don't change at all. Embers and dots stretch into dashes, and each kick's flashing cells spill into their neighbours by how much of the travel crosses into them. Only the three shape styles (tiles, suns, Memphis) still take taps, and then only for the pattern, not the whole wall.</p>
+      <h3>Reflections traced, not rendered</h3>
+      <p>The glass and foil reflect the tunnel, and the tunnel is all there is to reflect. Rather than render it round the card into a cube map every frame, each pixel of the card traces its own reflected ray into the tube and runs the wall's shader where it lands: sharp, with true parallax, and almost free. The tube is bent, so the ray first meets the straight tube, then the hit is bracketed and bisected against the bent one and the last step treats the tube as straight at that depth, shifted to where the bend puts it, and meets that circle exactly. On the dark glass, which reflects only a few percent, the reflection's range is compressed so the wall's dim fill still shows next to its bright lines.</p>
     </div>
-    <div class="formula">band(r) = min(2w + a, L + a) / (L + a) · (1 − smoothstep(|w − L/2|, w + L/2 + a, r))<br><span class="c">r: distance to the line along the tube; w: its half-width; a: a pixel; L: the travel during the shutter. At L = 0 it is the still line.</span></div>
+    <div class="fig">
+      <div class="fig-head"><h3>A reflected ray, finding the bent wall</h3>
+        <div class="controls">
+          <label>Card angle <input id="rA" type="range" min="-4" max="4" step="0.1" value="0.7"><output id="rAo">0.7°</output></label>
+          <label>Bend <input id="rB" type="range" min="0" max="2" step="0.01" value="1"><output id="rBo">1.00</output></label>
+        </div>
+      </div>
+      <canvas id="traceCanvas" aria-label="A side view of the bent tunnel with the card in it. A ray from the camera on the right bounces off the card and heads down the tunnel. A hollow dot marks where it would hit a straight tube; small dots mark the bisection's steps, converging on the true hit on the bent wall."></canvas>
+      <p class="fig-cap">Hollow dot: the straight tube's hit, the first guess. Small dots: the bisection, between a point inside and a point outside the bent tube. Filled dot: the hit. Far down the tube the straight guess can be metres off.</p>
+    </div>
+    <div class="col prose">
+      <h3>A smear in closed form</h3>
+      <p>At full speed a neon ring near the camera crosses many pixels in one frame, and without blur it strobes. Averaging the wall at points along the frame's travel would cost a whole wall per point per pixel and still show a few separate copies. But a line swept along its own normal for a distance L has an exact average: a band L longer and correspondingly dimmer, with the same total light. So rings, laser lanes, the grid and the hex hall draw their lines already smeared, in one evaluation; embers and dots stretch into dashes. Only suns, tiles and Memphis still average a few samples (taps) along the travel, and only of their pattern.</p>
+    </div>
     <div class="fig">
       <div class="fig-head"><h3>A ring, streaming past</h3>
         <div class="controls">
@@ -397,34 +470,45 @@ footer { font: 400 13px/1.6 var(--mono); color: var(--muted); border-top: 1px so
     </div>
   </section>
 
-  <!-- 8. Reflections -->
   <section>
     <div class="col prose">
-      <div class="eyebrow">Reflections · <b>tunnel.js traceTunnel, hologram.js traceReflection</b></div>
-      <h2>Reflections traced, not rendered</h2>
-      <p>The glass and foil reflect the tunnel, and the tunnel is all that is there to reflect. Rendering it round the card into a cube map every frame would mean six faces of the tunnel and a prefiltering pass over every mip. Instead each pixel of the card traces its own reflected ray into the tube and runs the wall's shader where it lands: sharp, with true parallax, and almost free.</p>
-      <p>The tube is bent, so the ray first meets the straight tube, then the hit is bracketed and bisected against the bent one, and finally solved exactly against the circle the bend puts there. The footprint comes from the screen, so the far wall fades to its average instead of shimmering. On the dark glass, which reflects only a few percent, the reflection's range is compressed so the wall's dim fill and its flashing cells still show next to the bright lines.</p>
+      <div class="eyebrow">The music · <b>15/main.js</b> · <b>15/music.js</b> · <b>15/tunnel.js</b> · <b>third_party/batec/</b></div>
+      <h2>Keeping time</h2>
+      <p>Nothing listens to the song while it plays. It was analysed once, offline, with batec, a work-in-progress library for syncing visuals to sound, into a beat map: a 350 KB JSON file next to the mp3. It holds the tempo grid (130 BPM, four beats a bar) and every beat; onsets, the moments a sound starts, each with a time and a strength, for three frequency bands, five drum voices and the notes, each with a threshold that weak onsets don't pass; the song's sections with tags (here just three: a 13 s intro, a long drop and a short breakdown); and curves of its character (intensity, energy, valence, how hectic it is) sampled twice a second. The day listens to two of the voices: kicks and hi-hats.</p>
+      <p>At run time batec's <code>Track</code> replays that map against the song's clock. Each frame it is told where the song is, fires the beats, bars, onsets and sections passed since the last frame, and gives the curves' values at that moment. A jump in the clock, when the song loops or a tab comes back, is a seek rather than a burst of events. The day only has to say what each one does.</p>
+      <p>A handler only raises a level: a kick sets the flash to at least 0.5 + 0.5 × its strength, and from there it decays by e<sup>−5t</sup> and is eased in over a few hundredths of a second, so a hit lands within a frame without a hard cut. Each kick also bumps a counter that the wall's shader hashes with each cell's id, which is why every kick lights a different scatter of cells. The wall itself sees the song as one float, <code>tunnelBeats</code>, the beat count with its fraction: a pattern that steps uses its floor, one that eases uses its fraction, a once-a-bar sweep divides it by four. Without music the same number just counts up at 130 BPM.</p>
+    </div>
+    <div class="col">
+      <table class="map">
+        <thead><tr><th>In the map</th><th>What it drives</th></tr></thead>
+        <tbody>
+          <tr><td>Beat grid</td><td>The tunnel's own clock: the tiles' chase steps on each beat, every fourth ring flashes as it reaches the card, the grid's scan goes round once a bar, the suns' stripes slide every two beats, panels fade in and out over each bar, Memphis shapes turn a step on each beat. The travel locks to it (below).</td></tr>
+          <tr><td>Kicks</td><td>Flash the wall, light a random scatter of its cells, and send a ring of light away down the tunnel, brighter for a stronger kick.</td></tr>
+          <tr><td>Hi-hats</td><td>Sparkle a fresh scatter of the wall's cells, flicker the hex hall's embers and the dot spiral, and glint the card's foil.</td></tr>
+          <tr><td>Bars</td><td>Auto change counts them: a new card spins up in the bar before a four-bar line and lands on its downbeat, at least 8 bars after the last (by default).</td></tr>
+          <tr><td>Sections</td><td>A new section gives the card a barrel roll; the drop spins in a new card instead (with Auto change on). This song's breakdown gets the roll.</td></tr>
+          <tr><td>Hectic curve</td><td>Picks the tunnel's style on each 8-bar phrase, and brings in the streaks in the song's most hectic quarter and the dot spiral in its most hectic tenth.</td></tr>
+          <tr><td>Intensity curve</td><td>How bright the whole tunnel burns, and so how much it blooms.</td></tr>
+          <tr><td>Valence × energy</td><td>How fast the card sways, turns and rolls: fastest when the song is happy and loud, slower when it is quiet or sad.</td></tr>
+        </tbody>
+      </table>
     </div>
     <div class="fig">
-      <div class="fig-head"><h3>A reflected ray, finding the bent wall</h3>
-        <div class="controls">
-          <label>Card angle <input id="rA" type="range" min="-10" max="10" step="0.1" value="2"><output id="rAo">2°</output></label>
-          <label>Bend <input id="rB" type="range" min="0" max="2" step="0.01" value="1"><output id="rBo">1.00</output></label>
-        </div>
+      <div class="fig-head"><h3>The song, mapped</h3>
+        <div class="controls"><label>Moment <input id="songT" type="range" min="0" max="168" step="0.5" value="60"></label></div>
+        <div class="readout" id="songRead"></div>
       </div>
-      <canvas id="traceCanvas" aria-label="A side view of the bent tunnel with the card in it. A ray from the camera on the right bounces off the card and heads down the tunnel. A hollow dot marks where it would hit a straight tube; small dots mark the bisection's steps, converging on the true hit on the bent wall."></canvas>
-      <p class="fig-cap">Hollow dot: the straight tube's hit, the first guess. Small dots: the bisection, between a point inside and a point outside the bent tube. Filled dot: the hit. Far down the tube the straight guess can be metres off.</p>
+      <canvas id="songCanvas" aria-label="The whole song as a timeline: its sections, its hectic and intensity curves, and below them the tunnel style each phrase gets. A second strip zooms into four bars around the chosen moment, showing the beat grid, kicks and hats."></canvas>
+            <div class="legend"><span style="color:#a07dff"><i></i>hectic</span><span style="color:var(--muted)"><i style="border-top-style:dashed"></i>eased level</span><span style="color:#ff5fa8"><i></i>intensity</span><span style="color:var(--muted)"><i></i>streaks</span><span style="color:#e0b020"><i></i>dot spiral</span><span><span class="dot" style="color:#5a7dff"></span>Rings</span><span><span class="dot" style="color:#e0405a"></span>Laser lanes</span><span><span class="dot" style="color:#d04cc0"></span>Synthwave grid</span><span><span class="dot" style="color:#ff9a3c"></span>Retro suns</span><span><span class="dot" style="color:#5cc070"></span>Hex hall</span><span><span class="dot" style="color:#3cc8c0"></span>Tiles</span><span><span class="dot" style="color:#e0b020"></span>Memphis</span></div>
+      <p class="fig-cap">The day's own beat map for the 2:48 song, read from its JSON. Top: the three sections, how hectic (violet) and how intense (pink) the song is, with the eased level the picks read (dashed), where the streaks and the dot spiral come in, and the style each 8-bar phrase gets, replayed with the day's own rule. Ticks under the strip mark where each pick is made, two bars before its phrase. Bottom: four bars round the chosen moment, beats and downbeats (each bar's first beat), kicks above and hi-hats below, each as tall as its strength. Drag along the top, or use the slider, to move.</p>
     </div>
-  </section>
-
-  <!-- 9. Music -->
-  <section>
     <div class="col prose">
-      <div class="eyebrow">The music · <b>main.js updateBeat, tunnel.js update, music.js</b></div>
-      <h2>Keeping time</h2>
-      <p>The soundtrack was analysed offline with batec<sup>*</sup> into a beat map: its tempo and bars, kicks and hats, sections, and curves of how intense and how hectic it is. While it plays, the tunnel's animations step on the song's beat (the tiles' chase, every fourth ring flashing as it passes the card, the grid's scan once a bar), kicks flash the wall, light a scatter of its cells and send a ring of light down it, and the style follows how hectic the song is, changing on 8-bar phrases. A new card spins up a bar early and lands on the next phrase's first beat, after a little wind-up.</p>
-      <p>Even the travel keeps time: the speed snaps to a whole number of rings a beat, and the travel is eased into phase so a ring passes the card on every beat. The music's clock is what the speakers play: the audio context runs ahead of them by its output latency, a fraction of a second over Bluetooth, and that is taken off. The song only starts once the page renders smoothly, with no shader left to compile.</p>
-      <p class="fig-cap"><sup>*</sup> batec is a work-in-progress library, a tool for analysing sound and syncing visuals to it. Its analysis, its beat-map format and its runtime are still changing; this day uses an early version, vendored in <code>third_party/batec/</code>.</p>
+      <h3>The style follows the song</h3>
+      <p>The Rings style opens the song. From twelve seconds on, two bars before each 8-bar phrase, the day reads how hectic the song is right now, spread over the song's own range (its 5th to 95th percentile, so the quiet ends don't squash the rest) and smoothed over about a second, so a single spike doesn't swing it. The first read comes while that level is still rising from zero, so the rings hold the first two phrases, to about 0:30.</p>
+      <p>The level points into the ranked list of styles, and the phrase gets one of the three at or just under it, stepping past the one already showing, chosen by a hash of the bar number, so the same song plays the same way each time.</p>
+      <p>The new style is sent down the tunnel early enough that the card is halfway through it on the phrase's first beat. Without music, a new style comes every 140 m in a fixed shuffle, and a stand-in beat at 130 BPM keeps the animations going.</p>
+      <h3>Travel on the beat</h3>
+      <p>Even the travel keeps time. Rings are 3.35 m apart, so at 130 BPM one ring a beat is 7.26 m/s, and the default 14 m/s snaps to two (14.5 m/s). Each frame the phase error, the travel in rings minus beats × rings wrapped to ±½, is taken off a little at a time (1 − e<sup>−4·dt</sup> of it), so the lock settles in about a quarter of a second without a visible jump. A ring then passes the card on every beat, which is what makes the every-fourth-ring flash land there.</p>
     </div>
     <div class="fig">
       <div class="fig-head"><h3>Rings and beats</h3>
@@ -434,46 +518,31 @@ footer { font: 400 13px/1.6 var(--mono); color: var(--muted); border-top: 1px so
       </div>
       <canvas id="lockCanvas" aria-label="Ticks for the rings slide left past a centre line, the card, which blinks on every beat. With the lock on, a ring sits on the line at each blink; off, they drift."></canvas>
       <div class="readout"><span>rings a beat <b id="lRings">2</b></span><span>phase error <b id="lErr">0 ms</b></span></div>
-      <p class="fig-cap">The centre line is the card, blinking on the beat. Locked, the travel is nudged until a ring crosses on every blink, and the ring passing each beat is always the same colour; unlocked, at the slider's speed, they drift through.</p>
+      <p class="fig-cap">The centre line is the card, blinking on the beat. Locked, the travel is nudged until a ring crosses on every blink, and the ring passing each beat is always the same colour; unlocked, at the day's default 14 m/s, they drift through.</p>
     </div>
-  </section>
-
-  <!-- 10. Changes -->
-  <section>
     <div class="col prose">
-      <div class="eyebrow">Smooth changes · <b>diorama.js prepare, scenes.js, smudge.js</b></div>
-      <h2>Building the next card between frames</h2>
-      <p>A new card is a lot of work: building the scene (some 150 thousand vertices for the gears), merging it, 248 bake passes, a shadow map, and a fresh set of fingerprints. All of it runs a slice a frame while the old card spins: a gear or a piece a frame, the merge in chunks of 15 thousand vertices, eight bake directions a frame, twenty fingerprints a frame. The new card goes on as the old one passes edge-on. Each card is its own shader program, both compiled while the page loads, so a flip never waits on a compile.</p>
-    </div>
-    <div class="facts">
-      <div class="fact"><b>Bands</b><span>8 a frame (6 on phones), each one draw into one channel, 2 buffers.</span></div>
-      <div class="fact"><b>Bake</b><span>248 directions, 8 a frame, the first frame alone (it uploads the mesh).</span></div>
-      <div class="fact"><b>Bursts</b><span>Day 2's shapes at 60% tessellation, the smallest chips left out: about 155k vertices.</span></div>
-      <div class="fact"><b>Reflections</b><span>Traced per pixel against the bent tube, with no cube map.</span></div>
-      <div class="fact"><b>Motion blur</b><span>Closed form for lines, pattern-only taps for shapes.</span></div>
-      <div class="fact"><b>Music</b><span>Starts after 3 smooth frames with no new shader, its clock corrected for output latency.</span></div>
+      <h3>The clock is the speakers</h3>
+      <p>Sync is only as good as the clock. The audio clock counts what has been sent to the speakers, not what you hear; the gap is the output latency, small on wired speakers and a fraction of a second over Bluetooth. The day subtracts it, minus the one frame the picture takes to reach the screen. And the song only starts once the page renders smoothly: three frames in a row under 100 ms with no new shader program, so a late compile can't stall the picture a few beats in.</p>
     </div>
   </section>
 
-  <!-- 11. Controls -->
   <section>
     <div class="col prose">
       <div class="eyebrow">Using it</div>
       <h2>Controls</h2>
     </div>
     <ul class="keys col">
-      <li><b>Drag</b> to spin the card; it keeps turning, then settles back to face you. <b>Scroll</b> to zoom.</li>
-      <li><b>R</b> or the button for a new card; with the music it changes every 8 bars by itself (<b>Auto change</b>, on by default), or every 10 s without it.</li>
-      <li><b>M</b> or the speaker button for sound; <b>C</b> copies a link to the exact moment.</li>
-      <li>The panel: card, scene and seed; the hologram's colour, bandwidth, swelling, viewing zone and dispersion; rings and their tracks; the glass and its reflection; the motion.</li>
+      <li><b>Drag</b> to spin the card; it keeps turning, then settles back to face you. Scroll (or pinch on a trackpad) to zoom.</li>
+      <li><b>R</b> or the button makes a new card. <b>Auto change</b> makes one every 8 bars with the music (Change every), or every 10&nbsp;s without it.</li>
+      <li><b>M</b> or the speaker button toggles the music; <b>C</b> copies a link to the exact moment, which replays paused.</li>
+      <li>The panel sets the card, scene and seed; the hologram's colour, bandwidth, swelling, viewing zone, dispersion and look; the dashed rings recorded round the scene and their tracks; the glass and its reflection; the motion; and the tunnel's streaks, dot spiral, bend, speed and motion blur.</li>
       <li><b>Space</b> pauses, <b>F</b> goes fullscreen and hides the UI, <b>Tab</b> hides the panel, <b>P</b> saves a screenshot (<b>Shift+P</b> at 2×).</li>
     </ul>
   </section>
+
   <footer class="col">
-    <div class="meta">
-      <span><b>three.js</b> r187</span><span>WebGL2</span><span>white-light hologram replay</span><span>beat-mapped with batec</span><span>started in <b>Antigravity</b> with Gemini 4 Carbon, finished in <b>Claude Code</b> with Opus 5.5</span>
-    </div>
-    Day 15 of <a href="../">Codevember 2026</a> by Jaume Sanchez Elias. See it live at <a href="https://spite.github.io/codevember-2026/15/">spite.github.io/codevember-2026/15</a>; the source is in <a href="https://github.com/spite/codevember-2026/tree/main/15">15/ of the codevember-2026 repository</a>. The card, the tunnel and the light are rendered with the <a href="../modules/pipeline/explainer.html">photographic pipeline</a>.
+    <div class="meta"><span><b>three.js</b> r187</span><span>WebGL2</span><span>white-light hologram replay</span><span>beat-mapped with batec</span><span>started in <b>Antigravity</b> with Gemini 4 Carbon, finished in <b>Claude Code</b> with Opus 5.5</span></div>
+    Day 15 of <a href="../">Codevember 2026</a> by Jaume Sanchez Elias. Source in <span class="mono">15/</span> of the <a href="https://github.com/spite/codevember-2026/tree/main/15">codevember-2026 repository</a>; the card, the tunnel and the light are rendered with the <a href="../modules/pipeline/explainer.html">photographic pipeline</a>.
   </footer>
 </main>
 
@@ -481,6 +550,7 @@ footer { font: 400 13px/1.6 var(--mono); color: var(--muted); border-top: 1px so
 (() => {
   const css = (n) => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
   const $ = (id) => document.getElementById(id);
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
   const font = (px, w = 400) => `${w} ${px}px ${css("--mono") || "monospace"}`;
   const smoothstep = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
@@ -491,7 +561,7 @@ footer { font: 400 13px/1.6 var(--mono); color: var(--muted); border-top: 1px so
     const fit = (force) => {
       if (force !== true && canvas.clientWidth === lastW) return;
       lastW = canvas.clientWidth;
-      W = canvas.clientWidth || 600; H = Math.round(W * aspect);
+      W = canvas.clientWidth || 600; H = Math.round(typeof aspect === "function" ? aspect(W) : W * aspect);
       const dpr = Math.min(2, devicePixelRatio || 1);
       canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr); canvas.style.height = H + "px";
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -616,7 +686,7 @@ footer { font: 400 13px/1.6 var(--mono); color: var(--muted); border-top: 1px so
   {
     const circles = [[0.35, 0.62, 0.17], [0.58, 0.68, 0.11], [0.72, 0.55, 0.14], [0.47, 0.4, 0.09]];
     const samples = [];
-    for (const [cx, cy, r] of circles) for (let i = 0; i < 70; i++) { const a = (i / 70) * Math.PI * 2; samples.push({ x: cx + Math.cos(a) * r, y: cy - Math.sin(a) * r, nx: Math.cos(a), ny: Math.sin(a) }); }
+    circles.forEach(([cx, cy, r], ci) => { for (let i = 0; i < 70; i++) { const a = (i / 70) * Math.PI * 2, x = cx + Math.cos(a) * r, y = cy - Math.sin(a) * r; if (circles.some(([qx, qy, qr], k) => k !== ci && Math.hypot(x - qx, y - qy) < qr)) continue; samples.push({ x, y, nx: Math.cos(a), ny: Math.sin(a) }); } });
     for (let i = 0; i <= 80; i++) samples.push({ x: 0.08 + (0.84 * i) / 80, y: 0.85, nx: 0, ny: 1 });
     const blocked = (x, y, dx, dy) => {
       for (const [cx, cy, r] of circles) {
@@ -659,7 +729,7 @@ footer { font: 400 13px/1.6 var(--mono); color: var(--muted); border-top: 1px so
     const T = bind("fT", "fTo", (v) => `${v}°`, () => fig.redraw());
     const fig = setup($("foilCanvas"), 0.28, (ctx, W, H) => {
       const tilt = (+T.value * Math.PI) / 180;
-      const img = ctx.createImageData(Math.ceil(W / 2), Math.ceil(H / 2));
+      const img = ctx.createImageData(Math.ceil(ctx.canvas.width / 2), Math.ceil(ctx.canvas.height / 2));
       const lx = Math.sin(0.5), ly = Math.sin(0.35);
       for (let j = 0; j < img.height; j++) for (let i = 0; i < img.width; i++) {
         const u = i / img.width, v = j / img.height;
@@ -683,34 +753,7 @@ footer { font: 400 13px/1.6 var(--mono); color: var(--muted); border-top: 1px so
   const offsetAt = (travel, d, bend) => (curve(travel + d) - curve(travel) - slope(travel) * d) * bend;
   const RADIUS = 3.2, RING = (4 * 2 * Math.PI * RADIUS) / 24;
 
-  // 5. The tube from the side, streaming.
-  {
-    let travel = 120;
-    const Bn = bind("tB", "tBo", (v) => v.toFixed(2), () => fig.redraw());
-    const fig = setup($("tubeCanvas"), 0.36, (ctx, W, H) => {
-      ctx.fillStyle = css("--stage"); ctx.fillRect(0, 0, W, H);
-      const bend = +Bn.value, x0 = W * 0.06, sx = (W * 0.9) / 100, cy = H * 0.5;
-      let reach = RADIUS; for (let d = 0; d <= 100; d += 2) reach = Math.max(reach, Math.abs(offsetAt(travel, d, bend)) + RADIUS);
-      const sy = (H * 0.46) / reach;
-      const at = (d, side) => [x0 + d * sx, cy - (offsetAt(travel, d, bend) + side * RADIUS) * sy];
-      for (const side of [-1, 1]) {
-        ctx.strokeStyle = "rgba(180,155,255,0.9)"; ctx.lineWidth = 2; ctx.beginPath();
-        for (let d = 0; d <= 100; d += 1) { const [x, y] = at(d, side); d ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }
-        ctx.stroke();
-      }
-      const first = Math.ceil(travel / RING);
-      for (let k = first; (k * RING - travel) <= 100; k++) {
-        const d = k * RING - travel, [x1, y1] = at(d, -1), [x2, y2] = at(d, 1);
-        ctx.strokeStyle = k % 2 ? "rgba(217,38,255,0.55)" : "rgba(31,140,255,0.6)"; ctx.lineWidth = 1.5;
-        ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
-      }
-      ctx.fillStyle = "#fff"; ctx.fillRect(x0 - 2, cy - RADIUS * sy * 0.35, 4, RADIUS * sy * 0.7);
-      ctx.fillStyle = css("--stage-ink"); ctx.font = font(11); ctx.fillText("card", x0 + 6, cy + RADIUS * sy * 0.35 + 12); ctx.fillText("100 m ahead →", W - 110, H - 8);
-    });
-    animate($("tubeCanvas"), (dt) => { travel += dt * 14.5; fig.redraw(); });
-  }
-
-  // 6. Motion blur: one ring's profile along the tube, still, as 10 taps, and in closed form.
+  // 5. Motion blur: one ring's profile along the tube, still, as 10 taps, and in closed form.
   {
     const width = 0.035, a = 0.01;
     const line = (r) => 1 - smoothstep(width, width + a, Math.abs(r));
@@ -729,7 +772,7 @@ footer { font: 400 13px/1.6 var(--mono); color: var(--muted); border-top: 1px so
     });
   }
 
-  // 7. Tracing a reflected ray into the bent tube: the straight guess, the bisection, the hit.
+  // 6. Tracing a reflected ray into the bent tube: the straight guess, the bisection, the hit.
   {
     const A = bind("rA", "rAo", (v) => `${v.toFixed(1)}°`, () => fig.redraw());
     const Bn = bind("rB", "rBo", (v) => v.toFixed(2), () => fig.redraw());
@@ -767,7 +810,8 @@ footer { font: 400 13px/1.6 var(--mono); color: var(--muted); border-top: 1px so
       for (let i = 0; i < 4 && outside(hi) <= 0; i++) { lo = hi; hi *= 2; }
       const steps = [];
       for (let i = 0; i < 7; i++) { const m = 0.5 * (lo + hi); steps.push(m); if (outside(m) > 0) hi = m; else lo = m; }
-      const hit = hi;
+      const off = offsetAt(travel, R[0] * hi, bend), sgn = Math.sign(R[1] * hi - off) || 1;
+      const hit = Math.abs(R[1]) > 1e-4 ? (off + sgn * RADIUS) / R[1] : hi;
       ctx.strokeStyle = "rgba(255,122,184,0.9)"; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(...P(0, 0)); ctx.lineTo(...P(R[0] * hit, R[1] * hit)); ctx.stroke();
       ctx.strokeStyle = "rgba(255,255,255,0.8)"; ctx.lineWidth = 1.5; { const [x, y] = P(R[0] * straight, R[1] * straight); ctx.beginPath(); ctx.arc(x, y, 6, 0, 7); ctx.stroke(); }
       ctx.fillStyle = "rgba(255,255,255,0.55)"; for (const m of steps) { const [x, y] = P(R[0] * m, R[1] * m); ctx.beginPath(); ctx.arc(x, y, 2.2, 0, 7); ctx.fill(); }
@@ -776,14 +820,14 @@ footer { font: 400 13px/1.6 var(--mono); color: var(--muted); border-top: 1px so
     });
   }
 
-  // 8. The beat lock: rings sliding past the card, the card blinking on the beat.
+  // 7. The beat lock: rings sliding past the card, the card blinking on the beat.
   {
     const bpm = 130, beatLen = 60 / bpm, slider = 14;
     let beats = 0, travel = 1.3;
     const on = $("lOn");
     const fig = setup($("lockCanvas"), 0.18, (ctx, W, H) => {
       ctx.fillStyle = css("--stage"); ctx.fillRect(0, 0, W, H);
-      const flash = Math.exp(-(beats - Math.floor(beats)) * 10);
+      const flash = reduce ? 0 : Math.exp(-(beats - Math.floor(beats)) * 10);
       const px = W / 2 / (4 * RING);
       ctx.fillStyle = `rgba(255,255,255,${0.2 + 0.8 * flash})`; ctx.fillRect(W / 2 - 2, 0, 4, H);
       for (let n = Math.floor(travel / RING) - 5; n <= Math.ceil(travel / RING) + 5; n++) {
@@ -809,6 +853,166 @@ footer { font: 400 13px/1.6 var(--mono); color: var(--muted); border-top: 1px so
       $("lErr").textContent = `${Math.round(((err * RING) / speed) * 1000)} ms`;
       fig.redraw();
     });
+  }
+  /* ---------- Stacked and compared renders: no lightbox, they take their own clicks ---------- */
+  const unzoom = () => {
+    for (const img of document.querySelectorAll(".stack img")) {
+      img.classList.remove("zoomable"); img.removeAttribute("tabindex"); img.removeAttribute("role"); img.removeAttribute("title");
+    }
+  };
+  for (const box of document.querySelectorAll(".stack")) box.addEventListener("click", (e) => e.stopPropagation(), true);
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", unzoom); else unzoom();
+
+  /* ---------- Segmented image sets ---------- */
+  for (const box of document.querySelectorAll("[data-swap]")) {
+    const btns = [...box.querySelectorAll(".seg button")], stacks = [...box.querySelectorAll(".stack")], cap = box.querySelector("[data-cap]:not(button)");
+    const pick = (i) => {
+      btns.forEach((b, j) => b.setAttribute("aria-pressed", String(i === j)));
+      for (const st of stacks) [...st.children].forEach((im, j) => im.classList.toggle("on", i === j));
+      cap.textContent = btns[i].dataset.cap;
+    };
+    btns.forEach((b, i) => b.addEventListener("click", () => pick(i)));
+    box.pick = pick;
+    pick(Math.max(0, btns.findIndex((b) => b.getAttribute("aria-pressed") === "true")));
+  }
+
+  /* ---------- Tilt strip ---------- */
+  {
+    const steps = [...document.querySelectorAll("#tiltStep button")], imgs = [...document.querySelectorAll("#tiltStrip .stack img")];
+    const cap = document.getElementById("tiltCap"), play = document.getElementById("tiltPlay");
+    const CAPS = ["Facing: Suzanne in orange, the recorded yellow (575 nm) pulled warmer by the gelatin's swelling.", "Turned 20°: the light meets the fringes at a new angle, and the whole head turns yellow-green.", "Turned 40°: green.", "Turned 55°: teal, and fading toward the edge of the viewing zone.", "Turned 72°: past the viewing zone the image is gone; only the foil and the frame are left."];
+    let at = Math.max(0, steps.findIndex((b) => b.getAttribute("aria-pressed") === "true")), timer = 0;
+    const show = () => {
+      steps.forEach((b, i) => b.setAttribute("aria-pressed", String(i === at)));
+      imgs.forEach((im, i) => im.classList.toggle("on", i === at));
+      cap.textContent = CAPS[at];
+    };
+    const stop = () => { clearInterval(timer); timer = 0; play.textContent = "Play"; play.setAttribute("aria-pressed", "false"); };
+    steps.forEach((b, i) => b.addEventListener("click", () => { stop(); at = i; show(); }));
+    play.addEventListener("click", () => {
+      if (timer) return stop();
+      play.textContent = "Stop"; play.setAttribute("aria-pressed", "true");
+      at = 0; show();
+      let k = 0; timer = setInterval(() => { k = (k + 1) % (steps.length + 2); if (k >= steps.length) return; at = k; show(); }, 700);
+    });
+    show();
+  }
+
+  /* ---------- The song, mapped: the day's beat map and its style picks ---------- */
+  {
+    const canvas = $("songCanvas");
+    const ORDER = ["rings", "laser", "grid", "suns", "hex", "tiles", "memphis"];
+    const NAMES = { rings: "Rings", laser: "Laser lanes", grid: "Synthwave grid", suns: "Retro suns", hex: "Hex hall", tiles: "Tiles", memphis: "Memphis" };
+    const COLS = { rings: "#5a7dff", laser: "#e0405a", grid: "#d04cc0", suns: "#ff9a3c", hex: "#5cc070", tiles: "#3cc8c0", memphis: "#e0b020" };
+    const bytes = (b64) => { const s = atob(b64 || ""); const o = new Float32Array(s.length); for (let i = 0; i < s.length; i++) o[i] = s.charCodeAt(i) / 255; return o; };
+    const onsets = (b) => { const f = b?.onsets || [], out = []; for (let i = 0; i + 1 < f.length; i += 2) if (f[i + 1] >= (b.threshold ?? 0)) out.push([f[i], f[i + 1]]); return out; };
+    let map = null, sel = 60;
+    // The day's pickTunnel, replayed frame by frame at 60 fps: rings for 12 s, then a pick two bars before each phrase.
+    function replay(m) {
+      const hc = m.curves.hectic, rate = m.curves.rate, beats = m.beats;
+      const sample = (c, t) => { const x = clamp(t * rate, 0, c.length - 1), i = Math.floor(x), f = x - i; return c[i] + ((c[Math.min(i + 1, c.length - 1)] ?? c[i]) - c[i]) * f; };
+      const h = [...hc].filter((v) => v > 0.05).sort((a, b) => a - b);
+      const lo = h[Math.floor(h.length * 0.05)] ?? 0, hi = h[Math.floor(h.length * 0.95)] ?? 1;
+      const top75 = h[Math.floor(h.length * 0.75)] ?? 1, top90 = h[Math.floor(h.length * 0.9)] ?? 1;
+      const spans = [{ start: 0, style: "rings" }], over = [], level = [], picks = [];
+      let eased = 0, raw = 0, style = "rings", lastBar = -1e9, bi = 0;
+      for (let t = 0; t < m.duration; t += 1 / 60) {
+        while (bi + 1 < beats.length && beats[bi + 1] <= t) bi++;
+        if (t < 12) continue;
+        const v = sample(hc, t);
+        eased += (clamp((v - lo) / Math.max(hi - lo, 1e-3), 0, 1) - eased) * 0.02;
+        raw += (v - raw) * 0.02;
+        level.push([t, eased]);
+        over.push([t, smoothstep(top75 - 0.01, top75 + 0.02, raw), smoothstep(top90 - 0.005, top90 + 0.015, raw)]);
+        const bar = Math.floor(bi / 4);
+        if (bar === lastBar || bar % 8 !== 6) continue;
+        const n = ORDER.length, topI = Math.round(eased * (n - 1)), now = ORDER.indexOf(style);
+        let pick = clamp(topI - Math.floor((((Math.sin((bar + 2) * 12.9898) * 43758.5453) % 1) + 1) % 1 * 3), 0, n - 1);
+        if (pick === now) pick = pick === topI ? Math.max(0, pick - 1) : pick + 1;
+        lastBar = bar; picks.push(t);
+        if (ORDER[pick] === style) continue;
+        style = ORDER[pick];
+        const at = beats[Math.min((bar + 2) * 4, beats.length - 1)] ?? t;
+        spans.push({ start: at, style });
+      }
+      return { spans, over, level, picks };
+    }
+    let limit = 0, lastRead = "";
+    const slider = $("songT");
+    const view = setup(canvas, (W) => Math.max(320, Math.round(W * 0.5)), draw);
+    function draw(ctx, W, H) {
+      ctx.fillStyle = css("--stage"); ctx.fillRect(0, 0, W, H);
+      const ink = css("--stage-ink");
+      ctx.font = font(11); ctx.fillStyle = ink;
+      if (!map) { ctx.fillText(map === false ? "Couldn't load the beat map." : "Loading the beat map…", 14, 22); return; }
+      const m = map, D = m.duration, x0 = 14, x1 = W - 14, X = (t) => x0 + (t / D) * (x1 - x0);
+      const yS = 8, hS = 16, yC = yS + hS + 6, hC = Math.round(H * 0.34), yO = yC + hC + 4, yT = yO + 10, hT = 14, yZ = yT + hT + 34, hZ = H - yZ - 22;
+      limit = yT + hT + 20;
+      // Sections.
+      for (const s of m.sections) {
+        ctx.fillStyle = "rgba(255,255,255,0.07)"; ctx.fillRect(X(s.start) + 1, yS, X(s.end) - X(s.start) - 2, hS);
+        let label = `${s.label}${s.tags.includes("drop") ? " · drop" : s.tags.includes("breakdown") ? " · breakdown" : ""}`;
+        if (ctx.measureText(label).width > X(s.end) - X(s.start) - 10) label = s.label;
+        ctx.fillStyle = ink; ctx.fillText(label, X(s.start) + 6, yS + 12);
+      }
+      // Curves.
+      const curve = (c, col) => { ctx.strokeStyle = col; ctx.lineWidth = 1.5; ctx.beginPath(); for (let i = 0; i < c.length; i++) { const x = X(i / m.curves.rate), y = yC + hC - c[i] * hC; i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); } ctx.stroke(); };
+      curve(m.curves.intensity, "rgba(255,95,168,0.85)");
+      curve(m.curves.hectic, "rgba(160,125,255,1)");
+      ctx.setLineDash([4, 3]); ctx.strokeStyle = "#fff"; ctx.lineWidth = 1.2; ctx.beginPath();
+      m.replay.level.forEach(([t, v], i) => { if (i % 6) return; const x = X(t), y = yC + hC - v * hC; i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); });
+      ctx.stroke(); ctx.setLineDash([]);
+      // Overlays: streaks and dots, as thin bars under the curves.
+      for (const [t, s, d] of m.replay.over) {
+        if (s > 0.5) { ctx.fillStyle = "rgba(255,255,255,0.7)"; ctx.fillRect(X(t), yO, Math.max(1, X(1 / 60) - X(0) + 0.5), 2); }
+        if (d > 0.5) { ctx.fillStyle = "rgba(255,210,60,0.9)"; ctx.fillRect(X(t), yO + 4, Math.max(1, X(1 / 60) - X(0) + 0.5), 2); }
+      }
+      // Styles.
+      const sp = m.replay.spans;
+      sp.forEach((s, i) => { const e = i + 1 < sp.length ? sp[i + 1].start : D; ctx.fillStyle = COLS[s.style]; ctx.fillRect(X(s.start), yT, Math.max(1, X(e) - X(s.start) - 1), hT); });
+      ctx.fillStyle = "rgba(255,255,255,0.6)"; for (const t of m.replay.picks) ctx.fillRect(X(t) - 0.5, yT + hT + 2, 1.5, 5);
+      // The chosen moment.
+      const xs = X(sel);
+      ctx.strokeStyle = "#fff"; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(xs, yS); ctx.lineTo(xs, yT + hT); ctx.stroke();
+      // Zoom: four bars round the moment.
+      const beats = m.beats, spb = 60 / (m.tempo.bpm || 130);
+      let bi = 0; while (bi + 1 < beats.length && beats[bi + 1] <= sel) bi++;
+      const b0 = Math.max(0, Math.floor(bi / 4) * 4 - 4), t0 = beats[b0] ?? 0, t1 = t0 + 16 * spb, Z = (t) => x0 + ((t - t0) / (t1 - t0)) * (x1 - x0);
+      ctx.strokeStyle = "rgba(255,255,255,0.25)"; ctx.beginPath(); ctx.moveTo(xs, yT + hT); ctx.lineTo(x0, yZ - 4); ctx.moveTo(xs, yT + hT); ctx.lineTo(x1, yZ - 4); ctx.stroke();
+      ctx.fillStyle = "rgba(255,255,255,0.04)"; ctx.fillRect(x0, yZ, x1 - x0, hZ);
+      const mid = yZ + hZ / 2;
+      for (let i = b0; i < beats.length && beats[i] <= t1; i++) {
+        const down = i % 4 === 0, x = Z(beats[i]);
+        ctx.strokeStyle = down ? "rgba(255,255,255,0.6)" : "rgba(255,255,255,0.18)"; ctx.lineWidth = down ? 1.5 : 1;
+        ctx.beginPath(); ctx.moveTo(x, yZ); ctx.lineTo(x, yZ + hZ); ctx.stroke();
+        if (down && x < x1 - 44) { ctx.fillStyle = ink; ctx.fillText(`bar ${i / 4 + 1}`, x + 4, yZ + hZ + 14); }
+      }
+      const tick = (list, col, dir) => { ctx.fillStyle = col; for (const [t, s] of list) if (t >= t0 && t <= t1) { const x = Z(t), len = (hZ / 2 - 4) * Math.min(1, s); ctx.fillRect(x - 1.5, dir < 0 ? mid - len : mid, 3, len); } };
+      tick(m.kicks, "#ff5fa8", -1);
+      tick(m.hats, "#5ad0ff", 1);
+      ctx.strokeStyle = "rgba(255,255,255,0.3)"; ctx.beginPath(); ctx.moveTo(x0, mid); ctx.lineTo(x1, mid); ctx.stroke();
+      if (sel >= t0 && sel <= t1) { ctx.strokeStyle = "#fff"; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(Z(sel), yZ); ctx.lineTo(Z(sel), yZ + hZ); ctx.stroke(); }
+      ctx.fillStyle = ink; ctx.textAlign = "right"; ctx.fillText("kicks ▲ · hi-hats ▼", x1, yZ - 8); ctx.textAlign = "left";
+      // Readout.
+      let cur = sp[0]; for (const s of sp) if (s.start <= sel) cur = s;
+      const r = $("songRead"), txt = `<span><b>${Math.floor(sel / 60)}:${String(Math.floor(sel % 60)).padStart(2, "0")}</b></span><span>bar <b>${Math.floor(bi / 4) + 1}</b></span><span>style <b>${NAMES[cur.style]}</b></span>`;
+      if (r && txt !== lastRead) { r.innerHTML = txt; lastRead = txt; }
+      if (slider && +slider.value !== sel) slider.value = sel;
+    }
+    const pick = (e, dragging) => { if (!map) return; const r = canvas.getBoundingClientRect(), [W] = view.size(); if (!dragging && e.clientY - r.top > limit) return false; sel = clamp(((e.clientX - r.left - 14) / (W - 28)) * map.duration, 0, map.duration - 0.01); view.redraw(); return true; };
+    let drag = false;
+    canvas.addEventListener("pointerdown", (e) => { if (pick(e)) { drag = true; canvas.setPointerCapture(e.pointerId); } });
+    canvas.addEventListener("pointermove", (e) => { if (drag) pick(e, true); });
+    slider?.addEventListener("input", () => { if (!map) return; sel = clamp(+slider.value, 0, map.duration - 0.01); view.redraw(); });
+    canvas.addEventListener("pointerup", () => (drag = false));
+    canvas.addEventListener("pointercancel", () => (drag = false));
+    fetch("sound/tunnel.batec.json").then((r) => { if (!r.ok) throw r.status; return r.json(); }).then((m) => {
+      const band = (n) => m.bands.find((b) => b.name === n);
+      map = { duration: m.duration, tempo: m.tempo, beats: m.beats, sections: m.sections, curves: { rate: m.curves.rate, hectic: bytes(m.curves.hectic), intensity: bytes(m.curves.intensity) }, kicks: onsets(band("kick")), hats: onsets(band("hat")) };
+      map.replay = replay(map);
+      if (slider) slider.max = Math.floor(map.duration);
+      view.redraw();
+    }).catch(() => { map = false; view.redraw(); });
   }
 })();
 </script>
@@ -857,6 +1061,7 @@ void main() {
   const RING = (4 * 2 * Math.PI * RADIUS) / 24, BPM = 130;
   const st = { time: 0, beats: 0, travel: 40, from: 1, to: 1, gate: -1e9, kick: 0, kickN: 0, hat: 0, hatN: 0, waveAt: -1e4, wave: 0, cardRing: 0, beat: -1, streaks: 0, dots: 0 };
   const $ = (id) => document.getElementById(id);
+if (matchMedia("(prefers-reduced-motion: reduce)").matches) $("wKick").checked = false;
   $("wS").addEventListener("change", (e) => {
     // What the card is in becomes the old style; the new one comes from ahead.
     if (st.travel >= st.gate + 30) st.from = st.to;
