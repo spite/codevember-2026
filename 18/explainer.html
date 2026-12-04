@@ -93,19 +93,8 @@ button.ghost { background: transparent; color: var(--ink); box-shadow: inset 0 0
 button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .readout { display: flex; flex-wrap: wrap; gap: 6px 22px; font: 400 13px/1.3 var(--mono); color: var(--muted); font-variant-numeric: tabular-nums; }
 .readout b { color: var(--ink); font-weight: 600; }
-.items { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; }
-.item { background: var(--panel); border-radius: 4px; overflow: hidden; display: flex; flex-direction: column; min-width: 0; }
-.item img { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; background: var(--stage); }
-.item > div { padding: 16px 18px 18px; display: flex; flex-direction: column; gap: 10px; }
-.item h3 { font-size: 20px; }
-.item p { font-size: 15px; line-height: 1.55; color: var(--muted); }
-.facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
-.fact { background: var(--panel); border-radius: 4px; padding: 14px 16px; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
-.fact b { font: 700 15px/1.2 var(--display); }
-.fact span { font-size: 14px; line-height: 1.45; color: var(--muted); }
-.fact code { font-size: 12.5px; }
-.formula { font: 400 14px/1.6 var(--mono); background: var(--panel); border-radius: 4px; padding: 14px 16px; overflow-x: auto; white-space: nowrap; }
-.formula .c { color: var(--muted); }
+.formula { font: 400 14px/1.6 var(--mono); background: var(--panel); border-radius: 4px; padding: 14px 16px; overflow-x: auto; }
+.formula .c { display: block; margin-top: 6px; font-size: 12.5px; line-height: 1.5; color: var(--muted); }
 footer { font: 400 13px/1.6 var(--mono); color: var(--muted); border-top: 1px solid var(--line); padding-top: 20px; }
 @media (max-width: 760px) {
   .hero { grid-template-columns: minmax(0, 1fr); padding-top: 28px; gap: 28px; }
@@ -115,6 +104,47 @@ footer { font: 400 13px/1.6 var(--mono); color: var(--muted); border-top: 1px so
 .keys { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 6px 24px; font-size: 15px; line-height: 1.45; margin: 0; padding: 0; list-style: none; }
 .keys li { padding: 6px 0; border-bottom: 1px solid var(--line); }
 .keys b { font: 600 13px/1 var(--mono); }
+.prose ul { margin: 0; padding-left: 1.2em; display: flex; flex-direction: column; gap: 6px; }
+.fig .controls .seg { align-self: center; }
+
+/* Renders: segmented sets and the pass strip */
+.media { display: flex; flex-direction: column; gap: 10px; min-width: 0; width: 100%; max-width: 560px; }
+.media-head { display: flex; gap: 8px; align-items: center; min-width: 0; }
+.media-head .seg { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; min-width: 0; }
+.media-head .seg button { flex: none; white-space: nowrap; padding-left: 8px; padding-right: 8px; }
+.media-head > button { flex: none; }
+.seg { display: inline-flex; flex-wrap: wrap; gap: 2px; padding: 2px; border-radius: 4px; background: var(--panel); align-self: flex-start; }
+.fig .seg { background: var(--bg); }
+.seg button { background: transparent; color: var(--muted); font-weight: 400; padding: 7px 11px; }
+.seg button[aria-pressed="true"] { background: var(--ink); color: var(--bg); font-weight: 600; }
+.stack { position: relative; border-radius: 2px; overflow: hidden; }
+.stack img { display: block; width: 100%; height: auto; }
+.stack img + img { position: absolute; inset: 0; }
+.stack img:not(.on) { opacity: 0; visibility: hidden; }
+
+figcaption, .credit { font: 400 12px/1.4 var(--mono); color: var(--muted); margin-top: 8px; }
+.pair { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 32px; align-items: center; }
+.pair > .prose { min-width: 0; }
+.seg.seg-wide { flex-wrap: wrap; overflow: visible; }
+.stack::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink) 10%, transparent); pointer-events: none; }
+@media (max-width: 760px) {
+  .pair { grid-template-columns: minmax(0, 1fr); }
+  .seg button { min-height: 40px; padding: 10px 12px; }
+  .media-head > button { min-height: 40px; }
+}
+@media (max-width: 540px) {
+  .media-head { flex-wrap: wrap; }
+  .media-head .seg { width: 100%; }
+  #passStrip .media-head { flex-wrap: nowrap; }
+  #passStrip .media-head .seg { width: auto; }
+}
+@media (max-width: 420px) {
+  .seg:not(.seg-wide) { flex-wrap: nowrap; max-width: 100%; overflow-x: auto; scrollbar-width: none; }
+  .seg button { flex: none; white-space: nowrap; padding: 10px 9px; }
+}
+.nw { white-space: nowrap; }
+.fig-cap { text-wrap: pretty; }
+code { white-space: nowrap; }
 </style>
 </head>
 <body>
@@ -123,287 +153,298 @@ footer { font: 400 13px/1.6 var(--mono); color: var(--muted); border-top: 1px so
     <div class="hero-text">
       <div class="eyebrow"><a href="../">Codevember 2026</a> · <b>Day 18</b> · Pendulum</div>
       <h1>How Pendulum <span class="glow">swings</span></h1>
-      <p class="lede">A pendulum swings through gate after gate that turn, slide and open into line just in time. Here is how a new contraption is designed and built around a swing solved exactly, how every hole is cut by the swing itself, how the gates keep time, and how the whole thing comes and goes.</p>
+      <p class="lede">A pendulum swings through gate after gate that turn, slide and open into line just in time. Here is how a swing solved exactly lets every gate know when the bob will come, how every hole is cut by the swing itself, how the turning parts keep one speed and still land on every pass, and what the heroes and layouts are built from.</p>
       <a class="live" href="./">See it live <svg viewBox="0 0 12 12" width="11" height="11" aria-hidden="true"><path d="M3 1.8v8.4c0 .5.5.8.9.5l6.6-4.2a.6.6 0 0 0 0-1L3.9 1.3c-.4-.3-.9 0-.9.5z" fill="currentColor"/></svg></a>
     </div>
     <figure>
-      <img src="../screenshots/18.jpg" width="1080" height="1080" alt="Three pendulums over a white block, mint tori around their bobs: the main bob at the bottom of its swing in one torus, the two crossing bobs at the bottoms of theirs in two more, gates on posts either side." fetchpriority="high" decoding="async">
+      <img src="../screenshots/18.jpg" width="1080" height="1080" alt="Three pendulums over a white block, a mint torus round each bob at the bottom of its swing (the right crosser's ball hidden behind a shutter), shutter pairs on columns either side." fetchpriority="high" decoding="async">
       <figcaption>Three pendulums and three tori, every bob at the bottom of its swing inside its own.</figcaption>
     </figure>
   </header>
 
-  <!-- 1. The idea -->
   <section>
     <div class="col prose">
       <div class="eyebrow">The idea</div>
       <h2>Everything just in time</h2>
-      <p>The day comes from the "oddly satisfying" machines of looping animation: a weight swings, and everything in its way moves aside at the last moment, then closes behind it. Discs turn their keyholes into line as the bob arrives, a wall of bars shuffles open, an iris spirals back, rings spinning like coins come face on. Nothing ever touches; every miss is a matter of millimetres.</p>
-      <p>None of it is animated by hand. Each press of R designs a contraption from a seed: a layout, a bob, a hero mechanism at the bottom of the swing, supporting gates either side, now and then pendulums swinging across it, a finish. Then it is built: every moving piece is a slab whose holes are cut by the swing itself, so whatever the bob's shape and however the gates move, they fit. The same seed always builds the same contraption.</p>
+      <p>The day comes from the "oddly satisfying" machines of looping animation: a weight swings, and everything in its way moves aside at the last moment. Discs turn their keyholes into line as the bob arrives, a wall of bars shuffles into a tunnel, an iris opens, rings spinning like coins come face on. Nothing ever touches; most misses are a few millimetres.</p>
+      <p>None of it is animated by hand. Each press of R designs a contraption from a seed (a layout, a bob, a hero mechanism, supporting gates, sometimes pendulums swinging across, a finish) and then builds it, cutting every hole from the swing. The same seed always builds the same contraption.</p>
+      <p>Gates move in one of two ways. In constant motion, the default, they never stop, turning steadily into line as the bob arrives; in quick motion they hold still through each pass and snap into line between.</p>
     </div>
-    <div class="items">
-      <article class="item"><img src="explainer/rings.jpg" alt="A peach clay block with a cage of spinning rings at the bottom of the swing and a tunnel of keyhole discs either side, standing on thin bent rails." loading="lazy"><div>
-        <h3>Rings and tunnels</h3>
-        <p>The rings hero at the bottom, tunnels of thin discs either side, keyhole plates further up. The base drops away under the rings, so the tunnels' rails stand on bent legs.</p>
-      </div></article>
-      <article class="item"><img src="explainer/trench.jpg" alt="A white marble rocker with brass tunnels of discs sitting in trenches cut through it, keyhole plates at each end." loading="lazy"><div>
-        <h3>Brass on marble</h3>
-        <p>A rocker whose tips are sockets, with tunnels whole in open trenches through the stone, riding on two rails.</p>
-      </div></article>
-      <article class="item"><img src="explainer/iris.jpg" alt="A pale blue and white rocker with an iris at the bottom and keyhole gates either side, two crossing pendulums behind." loading="lazy"><div>
-        <h3>An iris</h3>
-        <p>Five blades on pivots, shut between passes and spiralling open as the bob comes, inside a housing with a slot for the rod.</p>
-      </div></article>
-      <article class="item"><img src="explainer/wall.jpg" alt="A pink and white block with a wall of sliding bars in the middle and two pendulums crossing the main one, keyhole gates on posts." loading="lazy"><div>
-        <h3>A wall of bars</h3>
-        <p>Bars sliding apart into a tunnel for the bob, with crossing pendulums threading their own gates either side.</p>
-      </div></article>
+    <div class="pair">
+      <div class="media" id="passStrip">
+        <div class="media-head">
+          <button type="button" class="ghost" id="passPlay" aria-pressed="false">Play</button>
+          <div class="seg" role="group" aria-label="Moment of the pass" id="passStep"><button type="button" aria-pressed="true">−0.35 s</button><button type="button" aria-pressed="false">−0.26 s</button><button type="button" aria-pressed="false">−0.18 s</button><button type="button" aria-pressed="false">−0.09 s</button><button type="button" aria-pressed="false">Pass</button></div>
+        </div>
+        <div class="stack">
+          <img class="on" src="explainer/pass-0.jpg" width="900" height="600" loading="lazy" alt="A keyhole disc with a star cutout turned at an angle, a disc tunnel at left.">
+          <img src="explainer/pass-1.jpg" width="900" height="600" loading="lazy" alt="The keyhole turned a little further, a rod above the tunnel.">
+          <img src="explainer/pass-2.jpg" width="900" height="600" loading="lazy" alt="A white star bob coming out of the tunnel beside the keyhole.">
+          <img src="explainer/pass-3.jpg" width="900" height="600" loading="lazy" alt="The bob behind the keyhole plate, the star almost upright.">
+          <img src="explainer/pass-4.jpg" width="900" height="600" loading="lazy" alt="The white star bob filling the star cutout in the keyhole disc.">
+        </div>
+        <p class="fig-cap" id="passCap" aria-live="polite"></p>
+        <p class="credit">Day 18, paused at five moments 0.0875 s apart; constant motion, peach clay.</p>
+      </div>
+      <div class="prose">
+        <h3>One pass</h3>
+        <p>A keyhole lining up as the bob arrives, frame by frame. It turns at one steady speed the whole time, and its star comes round under the rod at the moment the bob reaches it; the tunnel the bob leaves does the same, disc by disc.</p>
+      </div>
     </div>
   </section>
 
-  <!-- 2. The pendulum -->
   <section>
     <div class="col prose">
-      <div class="eyebrow">The swing · <b>pendulum.js</b></div>
+      <div class="eyebrow">The swing · <b>18/pendulum.js</b></div>
       <h2>A pendulum solved exactly</h2>
-      <p>A gate that has to be in line the moment the bob arrives needs to know exactly when that is, forever. So the swing isn't stepped through time at all: its angle is a closed formula of time. A pendulum released from amplitude <i>A</i> swings as θ(t) = 2·asin(k·sn(ω₀t, k²)), where k = sin(A/2), ω₀ = √(g/L) and sn is the Jacobi elliptic sine; its period is 4K(k²)/ω₀, with K the complete elliptic integral of the first kind. Both are computed with the arithmetic–geometric mean, to machine precision, in a dozen steps. There is no small-angle approximation: at the 40–55° the day swings, that would be 3–6% out, and a gate a few swings in would be visibly late.</p>
-      <p>Time 0 is a pass through the bottom, swinging toward positive angles. The inverse is exact too: <code>timeTo(angle)</code> is the incomplete elliptic integral F, so for any station on the arc the two times in a period when the bob passes it are known in closed form, and every gate's motion is written as a function of those times. Pausing, changing speed, slow motion and scrubbing all just move the clock.</p>
-      <p>The plane swings use a 2 m pendulum (the ring layout 1.25–1.45 m, swinging up to 115–150°), with g = 9.81, so a period is about 3 s.</p>
+      <p>A gate that has to be in line the moment the bob arrives needs to know exactly when that is, forever. So the swing is never stepped through time: its angle is a closed formula of time. Released from amplitude <i>A</i>, its angle is a closed formula in sn, the Jacobi elliptic sine, and its period is <span class="nw">4K/ω₀</span>, with K the complete elliptic integral of the first kind (below). K comes from the arithmetic–geometric mean and sn from Landen's descending transformation, both to machine precision in a dozen steps.</p>
+      <p>There is no small-angle approximation. The plane layouts swing a 2 m pendulum at 40–55°, a period of 2.93–3.01 s, which a small-angle clock would get 3–6% wrong, so a gate would be visibly late within a few swings. The ring layout's shorter pendulum (1.25–1.45 m) swings to 115–150°, and there the exact period is up to 1.76 times the small-angle one: at 145° the bob spends 40% of its time beyond 125°, crawling through the gates near the top.</p>
+      <p>Time 0 is a pass through the bottom. The inverse is exact too: the time to reach an angle is the incomplete elliptic integral F, computed with Carlson's symmetric form, so the two moments in a period when the bob passes any station (an angle on the arc where a gate stands) are known in closed form. Every gate's motion is a function of those times, so pausing, speed, slow motion and scrubbing only move the clock.</p>
     </div>
-    <div class="formula">θ(t) = 2·asin(k·sn(ω₀t, k²)) &nbsp; k = sin(A/2), ω₀ = √(g/L), T = 4K(k²)/ω₀<br><span class="c">passes of a station s: t₁ = F(asin(sin(s/2)/k), k²)/ω₀ and T/2 − t₁ (for s &gt; 0)</span></div>
+    <div class="formula"><span class="nw">θ(t) = 2·asin(k·sn(ω₀t, k²))</span> &nbsp; <span class="nw">k = sin(A/2), ω₀ = √(g/L), T = 4K(k²)/ω₀</span><span class="c">passes of a station s &gt; 0: <span class="nw">t₁ = F(asin(sin(s/2)/k) | k²)/ω₀</span> and T/2 − t₁</span></div>
     <div class="fig">
       <div class="fig-head"><h3>Exact against small angles</h3>
         <div class="controls"><label>amplitude <input id="pA" type="range" min="5" max="160" step="1" value="50"><output id="pAo"></output></label></div>
       </div>
       <canvas id="penCanvas" aria-label="Two curves of a pendulum's angle over six seconds: the exact swing and the small-angle sine with the same amplitude, drifting apart as the amplitude grows."></canvas>
-      <div class="readout"><span>exact period <b id="pT"></b></span><span>small-angle period <b id="pT0"></b></span><span>late after 10 swings <b id="pLate"></b></span></div>
-      <p class="fig-cap">The exact swing (solid) against the sine a small-angle model would give (dashed), at the same amplitude. At the day's angles the two come apart within a few swings; the ring layout's 150° swing spends most of its time crawling near the top.</p>
+      <div class="readout"><span>exact period <b id="pT"></b></span><span>small-angle period <b id="pT0"></b></span><span>late after 10 periods <b id="pLate"></b></span></div>
+      <p class="fig-cap">The exact swing (solid) against the sine a small-angle model would give (dashed), at the same amplitude and length (2 m). Turn it up past 120° to see the ring layout's flattened swing, slow at the ends.</p>
     </div>
-  </section>
-
-  <!-- 3. Stations -->
-  <section>
     <div class="col prose">
-      <div class="eyebrow">Where gates stand · <b>design.js RATIOS, stationForRatio, steady</b></div>
-      <h2>Two gaps a period</h2>
-      <p>Away from the bottom, a gate is passed twice a period, and the two gaps between passes aren't equal: a short one while the bob goes on up toward the top and comes back, and a long one while it swings out the other side. A gate that turns at a constant rate and has to be in line at both passes needs those gaps to stand in a small whole ratio, so stations are chosen where they do: the gaps 3 : 4, 2 : 3, 3 : 5, 1 : 2, 2 : 5, 1 : 3, 1 : 4 or 1 : 5, each solved exactly with <code>stationForRatio</code>. A disc there turning p + q steps a period lands on a step at every pass.</p>
-      <p>Supporting gates go in mirrored pairs at those stations, out from the hero, keeping clear of each other and of the sockets at the top of the swing; how far each reaches along the arc is known per family (a tunnel's 8–12 discs 3.3 cm apart, a ring cage half a metre).</p>
+      <h3>Two gaps a period</h3>
+      <p>Away from the bottom, a station is passed twice a period, and the two gaps between passes aren't equal: a short one while the bob goes on up and comes back, and a long one while it swings out the other side. A gate turning at a constant rate can land in line on both passes only if the gaps stand in a whole ratio p&nbsp;:&nbsp;q, so supporting gates stand only at twelve stations, from 3&nbsp;:&nbsp;4 near the bottom to 1&nbsp;:&nbsp;14 near the top (the gold ticks below), each solved exactly as <span class="nw">θ(T·(¼ − p/(2(p + q))))</span>. For a 2 m pendulum at 47.5° they run from 10.7° out to 46.5°. A disc there turning p + q steps a period, a step being the turn that maps the bob onto itself (a fifth of a turn for a five-pointed star), lands in line at every pass with no correction.</p>
+      <p>In quick motion a gate holds in line only while the bob is within its reach (close enough along the arc to touch it), plus 20 ms, so pieces lock in the nick of time: ±42 ms for a tunnel disc at the bottom, ±52 ms for the wall, ±56 ms for a keyhole at 1&nbsp;:&nbsp;2, but ±426 ms at 1&nbsp;:&nbsp;8, where the bob is crawling toward the top. In constant motion only the parts that open wait like this, standing open for the same window.</p>
     </div>
     <div class="fig">
       <div class="fig-head"><h3>Where the gaps split</h3>
         <div class="controls"><label>station <input id="sS" type="range" min="0" max="0.98" step="0.01" value="0.5"><output id="sSo"></output></label></div>
       </div>
-      <canvas id="gapCanvas" aria-label="An arc of the pendulum's swing with a gate marked on it, and below a timeline of one period with the two passes of that gate and the gaps between them labelled with their lengths and ratio."></canvas>
-      <div class="readout"><span>gaps <b id="sG"></b></span><span>ratio <b id="sR"></b></span><span>nearest whole ratio <b id="sN"></b></span></div>
-      <p class="fig-cap">Slide the gate up the arc (as a fraction of the amplitude). At the bottom the two gaps are equal; toward the top the short one shrinks to nothing. The day only puts steady gates where the ratio is one of the small whole ones.</p>
+      <canvas id="gapCanvas" aria-label="An arc of the pendulum's swing with the twelve whole-ratio stations ticked in gold and a gate marked on it; beside it a timeline of one period with the gate's two passes, the gaps between them and the time it holds in line round each."></canvas>
+      <div class="readout"><span>gaps <b id="sG"></b></span><span>nearest station <b id="sN"></b></span><span>in quick motion a keyhole holds <b id="sH"></b></span></div>
+      <p class="fig-cap">Slide the gate up the arc (as a fraction of the 47.5° amplitude); the gold ticks are the twelve stations. At the bottom the two gaps are equal; toward the top the short one shrinks to nothing. The shaded bands are how long a keyhole there holds still for each pass in quick motion: the bob's time within its reach, plus 20 ms.</p>
     </div>
   </section>
 
-  <!-- 4. Cutting -->
   <section>
     <div class="col prose">
-      <div class="eyebrow">No hole is designed · <b>cutter.js, sweep.js, field.js, slab.js, cut.worker.js</b></div>
+      <div class="eyebrow">No hole is designed · <b>18/cutter.js</b> · <b>18/cut.worker.js</b></div>
       <h2>Holes cut by the swing</h2>
-      <p>Every moving piece starts as a plain 2D outline: a disc, a bar, a plate, a blade. Its holes are whatever the bob and its rod pass through it. For each pass of the piece over a whole loop of the contraption (twelve periods, or one loop of a gimbal), the cutter steps through the window in which the arm is within reach of the piece's slab, in steps fine enough that the turning piece moves no more than about a millimetre between them, and the bob less than most of the slab's thickness (up to 500 steps), and at each step rasterizes the bob and rod, as triangle soups in the piece's own frame, into the piece's grid, clipped to the slab's thickness. Passes that find the piece in the same pose going the same way are only cut once.</p>
-      <p>The union is turned into a distance field by a distance transform, and the piece's outline is compiled into a signed-distance function (circles, rounded rectangles, polygons, stars, wedges, combined with unions, subtractions and clips). The two are combined so the solid is the outline minus everything within the clearance of the swept volume, 4 mm by default and anything from 1 to 20 on the panel. The result is contoured, simplified and smoothed (Taubin), and extruded with rounded edges into a slab: a keyhole disc's grid cell is 1.25 mm. All of it runs in a web worker, batch by batch, while the old contraption is still leaving.</p>
-      <p>So the fit is exact by construction. A gate that turns while the bob is inside it gets a hole that is the union of the bob's outline at every angle it was at, which is why steady discs have slightly wider holes than ones that hold still for the pass. Bobs come in eight kinds: stars, polygons, crosses, gears, flowers, a key, a sphere and Blender's Suzanne; the flat ones are prisms of their outline, thin along the swing, 13–17 cm in radius.</p>
+      <p>Every moving piece starts as a plain 2D outline (a disc, a bar, a plate, a blade) extruded across the bob's path into a slab. Its holes are wherever the bob and its rod pass through it. Nothing is modelled to fit: the cutter replays the exact swing and the piece's own motion, and takes out everything the swing touches, plus a clearance.</p>
+      <p>It does so over twelve periods of a plane swing, so 24 passes of a station, or once round a gimbal's figure. Passes that find the piece in the same pose, going the same way, give the same cut and are done once, so the 24 come down to 2 to 4 in either motion. Round each pass it samples the window in which the bob is within reach, finely enough that the piece's surface moves at most a millimetre and the bob at most 0.8 of the slab's half-thickness between samples, up to 500 of them (600 on a gimbal or the Foucault pendulum).</p>
     </div>
     <div class="fig">
       <div class="fig-head"><h3>Cutting a keyhole</h3>
         <div class="controls">
+          <div class="seg" role="group" aria-label="Bob" id="cB"><button type="button" aria-pressed="true" data-v="cross">Cross</button><button type="button" aria-pressed="false" data-v="star">Star</button><button type="button" aria-pressed="false" data-v="gear">Gear</button></div>
           <label>disc turns during the pass <input id="cW" type="range" min="0" max="60" step="1" value="0"><output id="cWo"></output></label>
-          <label>clearance <input id="cC" type="range" min="1" max="20" step="1" value="4"><output id="cCo"></output></label>
+          <label>clearance <input id="cC" type="range" min="2" max="20" step="2" value="4"><output id="cCo"></output></label>
         </div>
       </div>
-      <canvas id="cutCanvas" aria-label="A disc seen face on with a cross-shaped bob outline stamped into it several times at slightly different angles, the union forming the keyhole, with the clearance drawn as a margin round it."></canvas>
-      <p class="fig-cap">A cross-shaped bob passing through a disc. Each stamp is the bob in the disc's frame at one moment of the pass; the hole is their union, grown by the clearance. A disc that holds still for the pass (0°) gets a hole the bob's shape; one that keeps turning gets the shape swept round.</p>
+      <canvas id="cutCanvas" aria-label="A coloured disc seen face on with a bob-shaped pocket cut into it and a slot from the pocket up to the rim, where the rod runs; the swept area in the background colour and the clearance round it in gold."></canvas>
+      <div class="readout"><span>stamps <b id="cN"></b></span></div>
+      <p class="fig-cap">A bob and its rod passing through a disc 48 cm across, stamped into the disc's grid at every sample (background colour), then grown by the clearance through a distance transform (gold). The rod always leaves through the rim, so a keyhole is a notch open to the edge, never a hole. A disc that holds still for the pass gets the bob's own shape; one that keeps turning gets the shape swept round.</p>
+    </div>
+    <div class="col prose">
+      <p>At each sample the bob and rod are placed in the piece's own frame and rasterized into its grid, clipped to the slab's thickness:</p>
+      <ul>
+        <li>The flat bobs (stars, polygons, crosses, gears, flowers, a key) are prisms of their outline, so only their two end caps are sent: seen along the path, a prism's silhouette is its cap, and the sampling step makes sure each cap is caught inside the slab. A sphere and Blender's Suzanne go whole, at lower detail than they are drawn. The rod is a 12-sided cylinder 9 mm in radius.</li>
+        <li>Each triangle is clipped against the slab's two faces (Sutherland–Hodgman) and filled into the grid by cell centres, projected onto the slab's face. A keyhole disc's cell is 1.25 mm, a grid of about 392 × 392.</li>
+        <li>An exact Euclidean distance transform (Felzenszwalb and Huttenlocher's, over columns then rows) turns the swept mask into distances. The piece's outline is a signed distance function of circles, rounded rectangles, polygons, stars and wedges, and the solid is where max(outline, clearance − distance) is negative. So the clearance (4 mm; 1–20 mm on the panel) is just a threshold on that distance: no outline is ever offset.</li>
+        <li>Marching squares contours the field; loops under 4 mm² are dropped, the rest are resampled, smoothed with Taubin's filter (which, unlike plain smoothing, doesn't shrink them) and simplified to 0.1 mm.</li>
+        <li>Each loop is extruded with rounded edges, a 14-vertex quarter-round profile per outline vertex: a keyhole disc comes out at 8–12 thousand triangles, a whole set of gates at 35–210 thousand.</li>
+      </ul>
+      <p>All of it runs in a web worker, batch by batch, while the old contraption is still leaving. The cut is deterministic from the seed, so the same url always cuts the same pieces.</p>
+      <p>A disc that turns while the bob is inside it gets the union of the bob's outline at every angle it was at, which is why constant-motion discs have wider, smoother holes, with about 40% more triangles, than discs that hold still for the pass. And a disc that meets the rod at different angles on different passes gets a slot for each, which can split it: a keyhole disc in two pieces with a star bob, four with a flower. The <b>Physical</b> switch (off by default) makes every turning part make whole turns between passes, so it meets every pass at the same angle, is cut a single slot and stays whole; any fragment not held by the base, a housing's rim, a column or a pin is removed.</p>
     </div>
   </section>
 
-  <!-- 5. Gates -->
   <section>
     <div class="col prose">
-      <div class="eyebrow">The gates · <b>gates.js</b></div>
-      <h2>Eight ways to get out of the way</h2>
-      <p>Every gate is a set of pieces in a frame square to the path at its station, each with a motion (a function of time) and a support (what holds it up, for the physical mode). The hero goes at the bottom of the swing (or, now and then, as a mirrored pair part way up); supporting gates are keyholes, shutters and short tunnels.</p>
+      <div class="eyebrow">Keeping time · <b>18/motion.js</b> · <b>18/knock.js</b></div>
+      <h2>One speed, every pass</h2>
+      <p>Every piece's motion is plain data that the page and the cutting worker evaluate the same way. In <b>constant</b> motion, the default, nothing ever stops: a turning part spins at one rate and is exactly in line at every pass. Its rate is n steps a period. n is the smallest count that keeps whole turns every period (every two for a bob of even symmetry) and needs little correction, trying up to a turn a period, then up to two.</p>
+      <p>Not every turning part can stand at one of the twelve stations: a tunnel's discs fill a stretch of the arc, 3.3 cm apart, and a hero part way up stands where it fits. Where the two gaps don't split the period as the steps do, the speed swells and eases once a period by a sine that cancels over a whole period, sized so both passes land exactly. Over 400 seeds, most turning parts need a swell under 5% of their steady speed and only the odd one goes past 30%; supporting keyholes stand only where it is under 1%. A tunnel's discs differ in how many slits they have for the rod (numbers that divide the bob's count of points), most in the middle disc and fewer outward, so the tunnel is symmetric and each disc turns at its own speed, the fewer slits the faster. Opening parts swing smoothly shut and back between passes and are open only while the bob is near.</p>
     </div>
-    <div class="facts">
-      <div class="fact"><b>Keyhole</b><span>A disc 48 cm across in a plate 60 cm wide, turning in its own plane; its hole is the bob, cut. Held at its rim by the plate.</span></div>
-      <div class="fact"><b>Tunnel</b><span>8–12 thin discs (2.6 cm thick, 3.3 cm apart, 62 cm across), each at its own station, turning alternately each way; they line up into one tunnel only as the bob comes. A gold arc marks either side of every slit for the rod.</span></div>
-      <div class="fact"><b>Shutter</b><span>Two halves meeting on the path that part, by 3 cm or by the bob's radius plus 3, over 0.12–0.24 s around the pass; whatever they don't clear is notched out of their edges.</span></div>
-      <div class="fact"><b>Wall</b><span>6–12 bars 6.4 cm apart, from 40 cm over the path down into the base, each sliding 8–26 cm one way or the other, the ones the bob goes through locking last.</span></div>
-      <div class="fact"><b>Iris</b><span>Five blades turning on pivots, 82° from open to shut, in a housing 2.42 apertures across: shut between passes, open for each.</span></div>
-      <div class="fact"><b>Rings</b><span>Three or four concentric rings, the outermost 84 cm across, spinning on the upright like coins, neighbours opposite ways; two in three have a solid disc in the middle with the bob's outline cut through it.</span></div>
-      <div class="fact"><b>Torus</b><span>A ring of round tube, parted by a slit for the rods, spinning on the upright and face on whenever a bob goes through; it stands on the base by its lowest point, like a spinning coin.</span></div>
-      <div class="fact"><b>Socket</b><span>At the top of each swing on some layouts: a cradle the bob slides into and stops a hair from its back, with a pop.</span></div>
-    </div>
-    <div class="col prose">
-      <h3>The iris</h3>
-      <p>The iris follows a real camera iris: five identical blades, each turning on a fixed pivot at the housing, with a pin riding a slot so that all of them turn together. Each blade is a crescent traced from a measured diagram, turned 72° from the next, overlapping like shingles; they are thin sheets 1.5 mm apart in a stack between a front and a back plate, with a rim between the plates closing the housing just beyond the blades' reach. A gap is left between two blades for the rod, which is harmless: when the blades are drawn back for the pass, the rod runs through it.</p>
-      <h3>The rings</h3>
-      <p>The rings all spin steadily, at different speeds: the innermost half a turn between passes, each one further out a half turn more, and neighbours the opposite way, so they all come face on together as the bob comes through. A ring's marker dot tells them apart as they cross.</p>
-      <h3>The tunnel's trench and rails</h3>
-      <p>A tunnel sits whole in an open trench cut through the base, 3.5 cm below its discs and as long as the stack, open at both faces so the discs are seen turning all the way round. They ride on two steel rails, 2.4 cm round, either side of their lowest point (30° from it) and set into the trench's end walls. Where the base lies further down, as under the rings, where it drops away so their sweep clears it, there is no trench: each rail bends down at its ends through a 4 cm curve into a leg of the same rod.</p>
-    </div>
-  </section>
-
-  <!-- 6. Motion -->
-  <section>
-    <div class="col prose">
-      <div class="eyebrow">Keeping time · <b>motion.js; design.js constantly, steadySteps, steadySwell</b></div>
-      <h2>Constant or quick</h2>
-      <p>Every piece's motion is plain data both the page and the cutting worker evaluate the same way. In <b>constant</b> motion (the default), nothing ever stops: a turning part spins at one steady rate and lands exactly in line at every pass, like the rings. Its rate is a whole number of steps a period, the slowest that needs little correction: up to a turn a period first (three whole turns physically), then up to two, and whole turns every loop so the grand alignment holds. Where the two gaps don't split the period exactly as the steps do, the speed swells and eases once a period, a sine with no effect at the passes' midpoint, sized so both passes land exactly: a few per cent typically, a third at worst. Keyholes stand where no swell is needed.</p>
-      <p>A tunnel's discs differ in how many slits they have for the rod: a count dividing the bob's symmetry (a disc lines up again at every slit), set by each disc's distance from the tunnel's middle, so the tunnel is symmetric and its discs turn at different speeds, the fewer slits the faster; where a disc's count can't turn smoothly (far up the swing, the gaps very uneven), it takes more. Opening parts (shutters, bars, irises) swing smoothly shut and back between passes, open only while the bob goes through.</p>
-      <p>In <b>quick</b> motion, pieces wait, then snap into line. A tick moves right after the bob clears, with a little overshoot; a burst drifts back, then dashes over and lands just before the next pass; a spin turns like a coin over the same window. Shutters, bars and the iris open over 0.12–0.26 s around each pass.</p>
-      <p>Every turning part makes whole turns (half turns for even bobs) every period or two, so every so often everything comes round at once: the <b>grand alignment</b>. Each turning part carries a gold mark placed so that at time 0 all of them face front, a stripe along each tunnel disc's rim lining up into one bar, a dot on each keyhole disc and ring. When they come round, a bell rings and the marks glow for half a second.</p>
-    </div>
-    <div class="formula">v(t) = phase + rate·t + swell·sin(2π(t − t̄)/T) &nbsp; rate = n·step/T<br><span class="c">swell = (a·step − rate·g₀) / (2·sin(π·g₀/T)), a = round(n·g₀/T): exact at both passes</span></div>
+    <div class="formula"><span class="nw">α(t) = φ + r·t + w·sin(2π(t − t̄)/T)</span> &nbsp; <span class="nw">r = n·step/T</span><span class="c">w = (a·step − r·g₀) / (2·sin(π·g₀/T)), a = round(n·g₀/T); t̄ is midway between the two passes and φ the phase, so the short gap g₀ gets exactly a steps and the whole period n</span></div>
     <div class="fig">
       <div class="fig-head"><h3>A disc landing on both passes</h3>
         <div class="controls">
           <label>station <input id="dS" type="range" min="0" max="0.9" step="0.01" value="0.3"><output id="dSo"></output></label>
-          <label>slits <input id="dK" type="range" min="1" max="4" step="1" value="2"><output id="dKo"></output></label>
+          <label>bob symmetry <input id="dK" type="range" min="3" max="8" step="1" value="5"><output id="dKo"></output></label>
           <label><input id="dSw" type="checkbox" checked> swell</label>
         </div>
       </div>
-      <canvas id="discCanvas" aria-label="A disc with slits turning steadily, and below it a plot of its angle within one step over two periods, with the passes marked; with the swell on, the curve passes through zero at every pass."></canvas>
-      <div class="readout"><span>steps a period <b id="dN"></b></span><span>speed <b id="dV"></b></span><span>swell <b id="dW"></b></span><span>miss at the passes <b id="dM"></b></span></div>
-      <p class="fig-cap">A disc at a station turning at the day's chosen rate. Below, how far it runs ahead of a plain constant rate, over two periods; each circle is where it has to be at a pass (the grey lines) for a slit to be straight up the rod. Without the swell the curve stays flat and misses the circles unless the gaps happen to split as the steps do; with it, the curve goes through every one, for a gentle change in speed once a period.</p>
+      <canvas id="discCanvas" aria-label="A slotted disc turning steadily under a rod, and a plot of how far it runs ahead of a plain constant rate over two periods, with circles where each pass needs it; with the swell on, the curve passes through every circle."></canvas>
+      <div class="readout"><span>steps a period <b id="dN"></b></span><span>swell <b id="dW"></b></span><span>miss at the passes <b id="dM"></b></span></div>
+      <p class="fig-cap">A disc at a station (as a fraction of the 47.5° amplitude), with the day's choice of steps. Below, how far it runs ahead of a plain constant rate; each circle is where it has to be at a pass (grey lines) for a slot to be under the rod. Without the swell it misses unless the gaps happen to split as the steps do.</p>
     </div>
-  </section>
-
-  <!-- 7. Knocks -->
-  <section>
     <div class="col prose">
-      <div class="eyebrow">Knocking a gate · <b>knock.js, gates.js knock, main.js</b></div>
-      <h2>Always back in time</h2>
-      <p>Click a gate and it jolts: a disc spins the way the click pushes it, harder the further from its axis (up to 9 radians a second); a sliding piece is shoved 0.9 m/s the way of the click. The jolt is a quintic put on top of the piece's schedule: from its offset and speed at the knock to an offset its own cut pattern repeats under (a whole symmetry step for a turning part, zero for a sliding one), at rest and with no acceleration, by the next moment the arm comes within reach of the piece. So it is always back in line before the bob comes: the later the knock, the shorter the curve and the gentler it is, and none is taken while the bob is close. A shutter half can only be pushed open, not shut; a bar can't be pushed off its track; an iris's five blades share one knock, as their actuator ring would.</p>
+      <p>In <b>quick</b> motion, pieces wait, then snap into line. A clockwork tick moves right after the bob clears, with a 7% overshoot like an escapement; a burst winds back a little, then dashes over and lands just before the next pass. Shutters, bars and irises open over 0.12–0.26 s around each pass.</p>
+      <p>Either way, every turning part makes whole turns every period (every two periods for a bob of even symmetry, whose half turns look the same but whose gold mark doesn't), so everything comes round at once: the <b>grand alignment</b>. Each turning part carries a gold mark placed so that at time 0 all of them face front, a stripe along each tunnel disc's rim lining up into one bar, a dot on each keyhole disc and ring. When they come round, a synthesized bell rings (five inharmonic partials, on the root, then a whole tone up, then a major third up, and round again) and the marks flare and fade.</p>
+      <h3>Always back in time</h3>
+      <p>Click a gate and it jolts: a disc spins the way the click pushes it, up to 9 radians a second, harder the further from its axis; a sliding piece is shoved at 0.9 m/s. The jolt is a quintic (a fifth-degree curve in time) laid over the piece's schedule, from its offset and speed at the click to the whole number of turns nearest where it would coast (back to zero for a slide), at rest and with no acceleration 40 ms before the bob next comes within reach. A knock with less than 0.12 s to undo itself is refused, and one with under 0.9 s is scaled down, so the later the knock, the gentler. The extra turns stay, unseen.</p>
     </div>
     <div class="fig">
       <div class="fig-head"><h3>A knock dying away</h3>
-        <div class="controls"><button id="kGo">Knock</button><button id="kLate" class="ghost">Knock late</button></div>
+        <div class="controls"><button type="button" id="kGo">Knock</button><button type="button" id="kLate" class="ghost">Knock late</button></div>
       </div>
-      <canvas id="knockCanvas" aria-label="A plot of a gate's offset over time: grey bands where the pendulum is near the gate, and after each knock a curve that jumps and then eases back to a whole step before the next band."></canvas>
-      <p class="fig-cap">The offset a knock adds, over time; the shaded bands are where the arm is within reach. A knock early in a gap swings out far and eases back; one just before a band has little time, so it comes out small. Each ends on a whole step, at rest, before the band.</p>
+      <canvas id="knockCanvas" aria-label="A plot of a gate's offset over time: grey bands where the pendulum is near the gate, and after each knock a curve that jumps and eases back to a whole turn before the next band."></canvas>
+      <p class="fig-cap">The offset a knock adds to a keyhole at the 1&nbsp;:&nbsp;2 station, over time; the shaded bands are the bob within reach. Knock early in a gap and it swings out far and settles a turn or two on; knock late and it comes out small, or is refused.</p>
     </div>
   </section>
 
-  <!-- 8. Layouts -->
   <section>
     <div class="col prose">
-      <div class="eyebrow">Layouts · <b>design.js designContraption, designGimbal; contraption.js baseJobs, buildGimbal; gimbal.js</b></div>
-      <h2>Block, rocker, posts, ring, gimbal</h2>
-      <p>The base is an outline in the swing's plane, extruded across it, deep enough that nothing a gate hides in it shows through its sides. A <b>block</b> is a slab with the swing's circle cut out of its top; a <b>rocker</b> is a band round the pivot, its tips sockets; <b>posts</b> give each gate a short piece of band on a column down to the floor; the <b>ring</b> stands on the floor round its pivot, its axle held from behind by a spoked hub, with a shorter pendulum swinging most of the way round. The base comes up to just under each gate: further down under the rings, so their sweep clears it, and up to just under a torus's lowest point.</p>
-      <p>The <b>gimbal</b> hangs its bob from two hinges, one above the other: the upper arm swings about one axis and the lower one, hinged at its end, about the other, each solved exactly as its own pendulum at frequencies 1 : 2 or 2 : 3 (the upper over the bob's whole distance from the pivot, 2.2 m, the lower over its own arm), so the bob draws a closed figure eight or pretzel, inlaid in gold on a plinth like a harmonograph's drawing. The bob turns on a swivel to face the way it goes. Its gates stand upright along the loop on pedestals and columns, each placed only where nothing of the swing ever comes near it but its own pass: its box is checked against the bob, the lower rod and the upper arm at every sample of the loop. Its tunnel is a straight stack on one pedestal, square to the path at its middle disc, each disc cut and timed for its own pass.</p>
+      <div class="eyebrow">The gates · <b>18/gates.js</b> · <b>18/design.js</b></div>
+      <h2>Five heroes</h2>
+      <p>Every gate is a set of pieces in a frame square to the path at its station. The hero is one of five, picked evenly: a wall, an iris, rings, a tunnel or a torus. It stands at the bottom of the swing 72% of the time (always for rings and the torus, and whenever pendulums cross), otherwise as a mirrored pair part way up. Supporting gates go in mirrored pairs at the whole-ratio stations further out: keyholes (a 48 cm disc turning in a 60 cm plate), shutters and short tunnels. On some layouts each swing ends in a socket.</p>
     </div>
-    <div class="items">
-      <article class="item"><img src="explainer/gimbal.jpg" alt="A lilac and white plinth with a figure eight inlaid in gold, a two-hinged pendulum above it, and gates on columns along the loop: a stack of discs and keyhole plates." loading="lazy"><div>
-        <h3>The gimbal</h3>
-        <p>A 1 : 2 swing drawing a figure eight, its gates on columns along the loop, a straight stack of discs at one end.</p>
-      </div></article>
-      <article class="item"><img src="explainer/ring.jpg" alt="A large white ring standing on the floor, with a pendulum swinging round inside it from a hub and gates set round the ring's inside." loading="lazy"><div>
-        <h3>The ring</h3>
-        <p>A shorter pendulum swinging up to 150°, slowing to a crawl through the gates near the top.</p>
-      </div></article>
+    <div class="pair">
+      <div class="media" data-swap>
+        <div class="seg seg-wide" role="group" aria-label="Hero">
+          <button type="button" aria-pressed="true" data-cap="A wall of pink bars between two columns, each slid into line so their notches make a gear-shaped tunnel; the gear bob is about to go through.">Wall</button>
+          <button type="button" aria-pressed="false" data-cap="A star bob at the mouth of a tunnel of lilac discs riding on two rails in an open trench, gold marks either side of every slit.">Tunnel</button>
+          <button type="button" aria-pressed="false" data-cap="Three rings round a solid disc with the gear's outline cut through it, each at its own angle a moment before they all come face on to the bob. On butter clay the marks are red.">Rings</button>
+          <button type="button" aria-pressed="false" data-cap="The torus nearly face on as the star bob reaches it, each end of its tube at the slit on top capped with a gold dome.">Torus</button>
+          <button type="button" aria-pressed="false" data-cap="An iris 0.4 s before the pass, the bob not yet in frame: its five blades are still part way in, and fully drawn back by the time it arrives.">Iris</button>
+          <button type="button" aria-pressed="false" data-cap="A star bob sliding into a socket at the top of its swing, into a pocket its own sweep cut; it comes to rest 4 mm from the back.">Socket</button>
+        </div>
+        <div class="stack">
+          <img class="on" src="explainer/hero-wall.jpg" width="900" height="900" loading="lazy" alt="A gear-shaped bob entering a gear-shaped hole through a stack of pink bars held between white columns.">
+          <img src="explainer/hero-tunnel.jpg" width="900" height="900" loading="lazy" alt="A star-shaped bob about to enter a stack of thin lilac discs with star cutouts, gold marks on their rims, the stack resting on a steel rail.">
+          <img src="explainer/hero-rings.jpg" width="900" height="900" loading="lazy" alt="A gear bob in front of a cage of three yellow rings at different angles around a disc with a gear-shaped hole.">
+          <img src="explainer/hero-torus.jpg" width="900" height="900" loading="lazy" alt="A star bob about to pass through a mint torus standing on its edge, a small gold cap at the top.">
+          <img src="explainer/hero-iris.jpg" width="900" height="900" loading="lazy" alt="A white housing with five peach blades turned part way in, leaving a pinwheel-shaped opening.">
+          <img src="explainer/hero-socket-entering.jpg" width="900" height="900" loading="lazy" alt="A star-shaped bob half way into a star-shaped pocket in a white block, its rod through a slit above.">
+        </div>
+        <p class="fig-cap" data-cap aria-live="polite"></p>
+        <p class="credit">Day 18, paused, the camera moved in close; each hero and clay look picked in the panel.</p>
+      </div>
+      <div class="prose">
+        <h3>What they are made of</h3>
+        <p>A <b>wall</b> is 6–12 bars, each 6 cm tall and 7 cm thick, held 8–26 cm out of line on alternating sides and sliding in for each pass; the bars the bob goes through lock last, 12 ms apart. A <b>tunnel</b> is 8–12 discs 2.6 cm thick and 62 cm across, 3.3 cm apart, each at its own station, riding in an open trench on two rails and marked in gold either side of every slit. <b>Rings</b> are three or four, the outermost 88 cm across, spinning on the upright like coins: the innermost half a turn between passes, each further out a half turn more, neighbours opposite ways; in two of three the innermost is a solid disc with the bob's outline cut through it.</p>
+        <p>A <b>torus</b> isn't cut. Its tube is fixed (6 cm plus a tenth of the bob's radius); its hole is opened up until, spinning, it clears every bob going through by 12 mm, sampled round each pass, and the slit parting its tube for the rod is sized from every rod through it over a period, about 15–19° for one rod. A <b>socket</b> stands at the exact top of the swing: its pocket is cut by the bob's own sweep, so the bob slides in and stops one clearance, 4 mm, from the back.</p>
+      </div>
+    </div>
+    <div class="col prose">
+      <h3>The iris</h3>
+      <p>The iris is built as a camera's is: five broad lobed blades, traced from a drawing of one, thin 1.5 mm sheets stacked between a front and a back plate, each turning on its own pivot. Their lobes are drawn out 1.35 times further than the drawing so they shut with no gap, and their leading ends are trimmed back so that, open, they stand a little apart: the iris is turned so one of those gaps lies under the rod, which comes down between two blades and cuts neither. Each turned 82° about its pivot, the blades swing in over one another and close the aperture to a pinhole. The rim between the plates closes the housing just beyond the furthest any blade reaches at any turn, computed by sampling.</p>
+    </div>
+    <div class="fig">
+      <div class="fig-head"><h3>Five blades</h3>
+        <div class="controls"><label>turned <input id="iB" type="range" min="0" max="82" step="1" value="0"><output id="iBo"></output></label></div>
+      </div>
+      <canvas id="irisCanvas" aria-label="An iris of five lobed blades in a pale housing, the rod coming down into a gap between two of them; turned, the blades swing in on their pivots and overlap until only a pinhole is left at the centre."></canvas>
+      <div class="readout"><span>opening <b id="iC"></b></span></div>
+      <p class="fig-cap">The day's blade outline, five times round, each turning about its pivot (the dots). Open, the aperture (solid circle) is clear and the rod sits in the gap at the top; at 82° they overlap, leaving a pinhole at the centre. The readout is the radius left open. The dashed circle is how far any blade ever reaches: the housing's rim.</p>
+    </div>
+  </section>
+
+  <section>
+    <div class="col prose">
+      <div class="eyebrow">Layouts · <b>18/design.js</b> · <b>18/gimbal.js</b> · <b>18/crossing.js</b></div>
+      <h2>Six ways to hang it</h2>
+      <p>The base is an outline in the swing's plane, extruded across it and coming up to just under each gate. A <b>block</b> is a slab with the swing's circle cut from its top; a <b>rocker</b> is a band round the pivot that ends just past its outermost gates, in sockets when the swing ends in them; <b>posts</b> give each gate its own short piece of band on a column; the <b>ring</b> stands on the floor round its pivot, its axle held from behind by a spoked hub, with the shorter pendulum swinging most of the way round. A <b>gimbal</b> hangs its bob from two hinges and draws a closed loop, and the <b>Foucault</b> pendulum turns its swing plane and raises its gates from the floor.</p>
+    </div>
+    <div class="pair">
+      <div class="media" data-swap>
+        <div class="seg seg-wide" role="group" aria-label="Layout">
+          <button type="button" aria-pressed="true" data-cap="A block with the swing's circle cut from its top: the rings at the bottom, shutters and keyholes either side.">Block</button>
+          <button type="button" aria-pressed="false" data-cap="A rocker: a band round the pivot, here ending in a socket at each tip, a disc tunnel at the bottom.">Rocker</button>
+          <button type="button" aria-pressed="false" data-cap="Posts: each gate on its own short piece of band and column, the rings on a low plinth in the middle and a socket on a tall post at each end.">Posts</button>
+          <button type="button" aria-pressed="false" data-cap="The ring standing on edge round its pivot, held from behind by a spoked hub, its gates round the inside. Its shorter pendulum swings most of the way round (here in nero marble; the bob is the small pale shape right of the hub).">Ring</button>
+          <button type="button" aria-pressed="false" data-cap="A gimbal's 1 : 2 swing, its figure eight inlaid in gold on the plinth, gates standing upright along it.">Gimbal</button>
+          <button type="button" aria-pressed="false" data-cap="The Foucault plinth: gates lying flat in their slots, one iris up on its column as the bob comes through.">Foucault</button>
+          <button type="button" aria-pressed="false" data-cap="Three pendulums and three tori: two crossers swinging across the main plane, each through its own torus where it crosses the main path.">Crossing</button>
+        </div>
+        <div class="stack">
+          <img class="on" src="explainer/layout-block.jpg" width="900" height="900" loading="lazy" alt="A white block with a curved top, a ring cage in the middle and gates on either side, the gear bob by the right shutter.">
+          <img src="explainer/layout-rocker.jpg" width="900" height="900" loading="lazy" alt="A curved white band with sockets at both tips, a gold disc tunnel in the middle and keyholes between.">
+          <img src="explainer/layout-posts.jpg" width="900" height="900" loading="lazy" alt="White gates standing on separate posts with a green ring cage in the middle.">
+          <img src="explainer/layout-ring.jpg" width="900" height="900" loading="lazy" alt="A dark grey veined marble ring standing on edge, three spokes to a hub, small gates set around its inside, the rod pointing up and right from the hub.">
+          <img src="explainer/layout-gimbal.jpg" width="900" height="900" loading="lazy" alt="An oval white plinth with a gold figure eight inlaid, a lilac disc stack and keyholes standing on columns along it and the rod coming down to the far keyhole.">
+          <img src="explainer/layout-foucault.jpg" width="900" height="900" loading="lazy" alt="A round white plinth with flat gates in slots and one gate standing up on a column under the rod.">
+          <img src="explainer/layout-crossing.jpg" width="900" height="900" loading="lazy" alt="A white block with three mint tori and three pendulum rods, two of them crossing the main one.">
+        </div>
+        <p class="fig-cap" data-cap aria-live="polite"></p>
+        <p class="credit">Day 18, paused, framed as the day frames each contraption.</p>
+      </div>
+      <div class="prose">
+        <h3>How often each comes</h3>
+        <p>R picks a block or a rocker most often, a gimbal a fifth of the time, a ring one in six and posts rarely; the Foucault pendulum comes only when it is picked in the panel. Sockets come on 55% of rockers, posts and rings, and 45% of blocks, rockers and posts try for a pair of crossing pendulums (a single one, with the torus, half the time), kept only when the hero leaves room for them.</p>
+      </div>
+    </div>
+    <div class="col prose">
+      <h3>A gimbal's figure</h3>
+      <p>The gimbal's upper arm swings about one axis and its lower arm, hinged at its end, about the other, each solved exactly as its own pendulum: the upper over the whole 2.2 m to the bob, the lower over a length solved to swing at twice (or one and a half times) its rate. So the bob draws a closed figure eight, or a pretzel, inlaid in gold on its plinth like a harmonograph's drawing, and turns on a swivel to face the way it goes. The pretzel needs room for at least three gates and seldom finds it, so most gimbals draw the eight. Its gates stand upright along the loop. Each goes only where, over the whole loop, the bob and lower rod come into its box just once, round its own pass, and the upper arm never does (checked every 4 ms).</p>
+      <h3>Gates that pop up</h3>
+      <p>The <b>Foucault</b> pendulum is one 2.2 m arm whose swing plane turns once every six or eight periods, so each of its 12 or 16 swings ends somewhere new and the bob draws a rosette. Its gates can't stand anywhere for good, since other swings cross where they would be, so they lie flat in slots in the plinth. Each swing proposes one, 45–85% of the way out on either side; it is kept only if its pass is at least 1.23 s from the last one's, so only one gate is ever up, and if its slot clears the others by 3 cm. Four to eight survive. For its pass, a gate's column telescopes up and the gate turns upright on top of it, over 0.45 s, the rise leading and the turn finishing after it; it stands fully upright for 0.14 s either side of the pass, then folds back down.</p>
     </div>
     <div class="fig">
       <div class="fig-head"><h3>Two swings drawn from above</h3>
         <div class="controls">
-          <label><input id="lG" type="radio" name="lay" checked> gimbal 1 : 2</label>
-          <label><input id="lG2" type="radio" name="lay"> gimbal 2 : 3</label>
-          <label><input id="lF" type="radio" name="lay"> Foucault</label>
-          <label>swings a turn <input id="lS" type="range" min="4" max="10" step="2" value="8"><output id="lSo"></output></label>
+          <div class="seg" role="group" aria-label="Swing" id="lMode"><button type="button" aria-pressed="true" data-v="g12">Gimbal 1 : 2</button><button type="button" aria-pressed="false" data-v="g23">Gimbal 2 : 3</button><button type="button" aria-pressed="false" data-v="f">Foucault</button></div>
+          <div class="seg" role="group" aria-label="Periods a turn" id="lSw"><button type="button" aria-pressed="false" data-v="6">6 a turn</button><button type="button" aria-pressed="true" data-v="8">8 a turn</button></div>
         </div>
       </div>
-      <canvas id="pathCanvas" aria-label="A top view of the bob's path: a figure eight or pretzel for the gimbal, or a rosette of long lobes for the Foucault pendulum, with the bob moving along it."></canvas>
-      <p class="fig-cap">The bob's path from above. The gimbal's two swings at a whole ratio close into a loop; the Foucault pendulum's plane turns a whole turn every few swings, so each swing ends at its own place and the path is a rosette. The dots on the rosette are where its gates could stand, one per swing on a lobe's long side; the highlighted one is up.</p>
+      <canvas id="pathCanvas" aria-label="A top view of the bob's path: a figure eight or pretzel for the gimbal, or a rosette of long lobes for the Foucault pendulum with dots where its gates lie, one lit while it is up."></canvas>
+      <div class="readout" id="lRead"><span>candidates past the 1.23 s rule <b id="lG"></b></span></div>
+      <p class="fig-cap">The bob's path from above. The gimbal's two swings at a whole ratio close into a loop. The Foucault pendulum's plane turns once every six or eight periods, so the path is a rosette; the dots are its swings' candidates that pass the 1.23 s rule, each out of its slot from 0.59 s before its pass to 0.59 s after (0.45 s rising, 0.14 s upright); the slot check then leaves four to eight.</p>
+    </div>
+    <div class="col prose">
+      <h3>Three pendulums, three tori</h3>
+      <p>Crossing pendulums (crossers) swing across the main plane, one either side of the bottom, at the same period and a smaller swing (24–34°, their length solved to keep the period), with balls 7.5–9.5 cm in radius. They swing opposite each other, one coming forward as the other goes back, in time with the main one, and their stations are solved by bisection so the closest approach over a whole period, bob against ball and each rod against the other's bob, is exactly 2.5 cm: the main bob passes just behind each, 0.12–0.16 s after the bottom. They thread keyholes and shutters of their own.</p>
+      <p>With the torus as hero, the crossers share it or get their own. Half the time a single crosser hangs through the bottom of the main swing, a quarter period out of step, and the torus, turning half a turn between passes, is face on to each in turn. Otherwise both crossers move to where the main bob is an eighth of a period past the bottom, and each gets a torus of its own there spinning at twice the rate: face on to the main bob as it passes, and a quarter turn later face on to its crosser at the bottom of its swing.</p>
     </div>
   </section>
 
-  <!-- 9. Foucault -->
   <section>
     <div class="col prose">
-      <div class="eyebrow">Layout: foucault (only when picked) · <b>gimbal.js Foucault; design.js tryLifted, slotFrame; lift.js</b></div>
-      <h2>Gates that pop up from the floor</h2>
-      <p>The Foucault pendulum is one long arm whose swing plane turns steadily round the upright, a whole turn every six or eight swings, at 43–46°; it is built on the gimbal's machinery, as a path with the same interface, so its gates are placed, cut and timed the same way. Its gates can't stand anywhere for good: every swing goes somewhere new, and its neighbours' swings cross where a gate would be. So they live in slots in the plinth and come up only for their pass.</p>
-      <p>Each swing gets one gate, a keyhole cut down to the bob, a pair of shutters or an iris, on one of its lobe's long sides, 45–85% of the way out, square to the swing there. Down, it lies flat in its slot, flush with the plinth, face up or down, along the swing or across it, whichever keeps its slot clear of the others' (so 4 to 10 fit). For its pass, its column telescopes up out of the slot and the gate turns upright into place on top of it, pivoting on its foot so that the foot never leaves the column: the rise leads and the turn finishes after it, 0.45 s in all. It stays up 0.14 s either side of the pass and folds back down the same way, with a slide and a thump. Passes are at least 1.29 s apart, so only one gate is ever up.</p>
-      <p>A gate is checked against the swing only while it is up or on its way, in the exact pose it has at each moment, column and all, so it can stand where the other swings cross. While up, a keyhole spins steadily, a third to half a turn a second, landing in line as the bob goes through; shutters and irises snap open for it, which is all a second's view shows.</p>
-    </div>
-    <div class="items">
-      <article class="item"><img src="explainer/foucault.jpg" alt="A round plinth with flat slots in it, gates lying in most of them, and one keyhole gate standing upright on a column as the bob swings through it." loading="lazy"><div>
-        <h3>One gate up</h3>
-        <p>The rest lie flat in their slots; this one has come up on its column and turned into place for the bob.</p>
-      </div></article>
-    </div>
-  </section>
-
-  <!-- 10. Crossing -->
-  <section>
-    <div class="col prose">
-      <div class="eyebrow">Crossing pendulums · <b>crossing.js, design.js torusClear, gates.js TorusGate</b></div>
-      <h2>Three pendulums, three tori</h2>
-      <p>Some contraptions add a pair of pendulums swinging across the main plane, one either side of the bottom of its arc, at the same period and a smaller swing (24–34°, their length solved for the same period), with balls 7.5–9.5 cm in radius. They swing in opposition, scissoring past each other, and in step with the main one: each crosses the main plane as the main bob passes the bottom, so the main bob passes just behind it. Their stations are solved so the closest approach over a whole period, bob against bob and each rod against the other's bob, is 2.5 cm. They thread gates of their own, keyholes and shutters on posts either side.</p>
-      <p>With the torus as hero, a crossing turns into sharing. Half the time a single crosser hangs through the bottom of the main swing, a quarter period out of step, and the torus, spinning at the single rate (half a turn between passes), is face on to each in turn. The other half both crossers stay, and each gets a torus of its own where it crosses the main path, an eighth of a period past the bottom: spinning at the double rate, each is face on to the main bob as it passes, and a quarter turn later face on to its crosser, which goes through at the bottom of its swing, while the main bob has its own torus at the bottom. Three pendulums, three tori.</p>
-      <p>A torus isn't cut. Its tube (6 cm plus a tenth of the bob's radius) is opened up until, spinning, it clears every ball going through by 12 mm, sampled over each pass; its slit is worked out from every rod through it: each rod is sampled over a period, the torus turning under it, and every angle round the tube at which a rod comes within reach of the tube's centre line goes into the slit, plus room for the gold domed ends. One rod through the top needs about 18°; a crosser's upright rod, at an angle to the main one, opens it to one side, to about 60°. Out of step, a shared pair is never at rest together, so that set is caught and let go wherever nothing is near a gate.</p>
-    </div>
-    <div class="formula">torus at θ(T/8): ω = 4π/T &nbsp; main passes T/8, 3T/8 → face on &nbsp; crosser passes 0, T/2 → a quarter turn round, face on to it<br><span class="c">shared at the bottom: crosser phase T/4, ω = 2π/T, face on to each pendulum in turn</span></div>
-  </section>
-
-  <!-- 11. Physical -->
-  <section>
-    <div class="col prose">
-      <div class="eyebrow">Physical · <b>contraption.js support check; design.js physical</b></div>
-      <h2>Nothing floating on air</h2>
-      <p>The cut is ruthless: a bob's sweep can split a slab into pieces nothing holds. The <b>Physical</b> switch (off by default) keeps every piece held by something, without changing the designs: each piece has a support (its bottom in the base, a rim in a housing, a single cradle, guide columns for sliding bars, a pin), fragments the cut leaves unsupported are removed, and the design keeps to what can be held: turning parts make whole turns between passes so a disc keeps a single slot for the rod, wall bars slide no further than keeps both halves between their columns, shutter halves keep their feet on a pedestal however far they part, rocker and ring bands reach the floor, and gimbal shutters split along the rod.</p>
-    </div>
-  </section>
-
-  <!-- 12. Stage -->
-  <section>
-    <div class="col prose">
-      <div class="eyebrow">Comings and goings · <b>stage.js; main.js swapTo, slowAt</b></div>
-      <h2>Piece by piece</h2>
-      <p>A new contraption is designed and cut in the worker while the old one is still there. It leaves on its last swing: each gate flies up as soon as the bob has passed it for good (0.6 × 0.85 s flights, launched up to 0.09 s apart), the pendulum is whisked up from the top of that swing, the gates it hung over follow, and the base goes last. A ring's gates slide forward out of it first. Then the backdrop and floor ease to the new look over 0.6 s, the new base comes down and lands with a centimetre's dip, its gates drop in one by one (0.85 s each, up to 0.22 s apart, 1.6 s for the lot), and the pendulum is lowered last and let go from the top of its swing; the gates run in step all the while, so everything is in line the moment the bob moves. A gimbal's bob, never at rest, is caught and let go wherever it is clear of every gate, easing up to speed. Each piece's shadow shrinks away as it leaves, so none is left on the floor once it's gone. <b>Instant change</b> cuts straight to the next one instead, the camera with it.</p>
-      <p><b>Slow motion</b> eases time right down, to a twenty-fifth, as the bob goes through each gate (a bell curve 0.09 s of pendulum time either side of the pass) and picks up again between. Everything goes with it: each sound plays slowed and lowered by the pace at its moment (down to 0.15 of its speed) and timed by the pace on the way to it, the air past the bobs drops with their real speed, the grand alignment's bell rings lower, and the camera drifts slower. <b>Pendulum view</b> rolls the camera about its line of sight to the pivot so the rod stays upright on screen while the rest swings round it.</p>
-    </div>
-    <div class="facts">
-      <div class="fact"><b>Auto change</b><span>A new contraption every 15 s of no interaction, once the last has settled; randomizing, pausing or any input starts the count over.</span></div>
-      <div class="fact"><b>Camera</b><span>Three-quarter on from a fresh side each time (22–40° round, 9–18° up, higher for a gimbal), fitted to the contraption with a 24° lens; after 4 s untouched it drifts slowly round that angle.</span></div>
-      <div class="fact"><b>Looks</b><span>Seven pastel clays (two-tone: white slabs, coloured discs), five one-colour monos and four stones with brass: carrara, travertine, nero and verde.</span></div>
-      <div class="fact"><b>Recordings</b><span><code>app.nextLook</code>, <code>stage.pace</code> (faster comings and goings), <code>director.orbit</code> and an offline soundtrack timed by the capture's clock.</span></div>
-    </div>
-  </section>
-
-  <!-- 13. Sound -->
-  <section>
-    <div class="col prose">
-      <div class="eyebrow">Foley · <b>foley.js, sound.js</b></div>
-      <h2>Clicks, slides and air</h2>
-      <p>The sound is made from the motion, not the other way round. Every frame, the foley looks 0.12 s ahead and schedules what happens in that window from each piece's motion: a tick and a clack for a clockwork step, a slide and a latch for a burst, a shift for a shutter, a clack as it closes, a soft slide for a steady wave, a pop for a socket, and a swish of air through every gate as the bob passes, louder and brighter the faster it goes. Each is a one-shot from a set of 73 CC0 recordings in 17 kinds (ticks, clicks, latches, ratchets, bolts, cogs and more), a random variant at a slightly random pitch, panned by where the gate is on screen, with at most 32 voices and a minimum spacing per kind so a cascade becomes a patter. The air past each bob is a loop of brown noise through a low-pass that opens and swells with its speed; the swish is a short burst of the same, swept up and back down. The bell is synthesized, five inharmonic partials each dying away at its own rate.</p>
-    </div>
-  </section>
-
-  <!-- 14. Rendering -->
-  <section>
-    <div class="col prose">
-      <div class="eyebrow">Rendering · <b>modules/pipeline, materials.js, looks.js</b></div>
+      <div class="eyebrow">Finish and foley · <b>18/looks.js</b> · <b>18/foley.js</b></div>
       <h2>A product shot in a studio</h2>
-      <p>The day renders through the shared pipeline: soft PCSS shadows from a key light high to one side, half-resolution ambient occlusion and one bounce of light (GTAO and SSIL), MSAA, AgX tonemapping, and a touch of grain and vignette. Motion blur over a 1/90 s shutter (16 samples) streaks the bob at the bottom of its swing and the fastest discs. Clay is rough and matte, the stones are veined procedurally, brass is a polished metal, and the gold marks are an accent glaze that glows when everything lines up.</p>
+      <p>Sixteen looks in three finishes: seven pastel clays, five monochromes, every piece in one colour, and four stones with brass. Clay plates and discs are matte plaster with an object-space mottle and a 0.16 mm grain bump, turned into a normal from screen-space derivatives with no tangents or UVs; the bobs and gold marks are glazed, a sharp clearcoat over a softer coloured body. Marble is veined procedurally, sines bent by turbulence, and brass is brushed, its roughness streaked thirty times finer across its axis than along it. Every look recolours one material set per finish, so a change compiles nothing, and only while the stage is empty, so a frame never mixes two.</p>
+    </div>
+    <div class="pair">
+      <div class="media" data-swap>
+        <div class="seg seg-wide" role="group" aria-label="Finish">
+          <button type="button" aria-pressed="true" data-cap="Peach clay: pale tinted plaster, coloured discs, near-white glazed bob.">Peach</button>
+          <button type="button" aria-pressed="false" data-cap="Mint clay, the same contraption.">Mint</button>
+          <button type="button" aria-pressed="false" data-cap="Terracotta, one of the monochromes: every piece the colour of the backdrop, the marks in cream.">Terracotta</button>
+          <button type="button" aria-pressed="false" data-cap="Graphite, a grey mono; its marks stay gold.">Graphite</button>
+          <button type="button" aria-pressed="false" data-cap="Carrara marble and brass: veined white stone, brushed brass discs.">Carrara</button>
+          <button type="button" aria-pressed="false" data-cap="Nero marble: black stone with pale veins, brass discs.">Nero</button>
+        </div>
+        <div class="stack">
+          <img class="on" src="explainer/finish-peach.jpg" width="900" height="900" loading="lazy" alt="A white rocker with peach discs and a cream-gold disc tunnel.">
+          <img src="explainer/finish-mint.jpg" width="900" height="900" loading="lazy" alt="The same rocker with mint green discs.">
+          <img src="explainer/finish-terracotta.jpg" width="900" height="900" loading="lazy" alt="The same rocker all in terracotta against a terracotta backdrop.">
+          <img src="explainer/finish-graphite.jpg" width="900" height="900" loading="lazy" alt="The same rocker all in grey.">
+          <img src="explainer/finish-carrara.jpg" width="900" height="900" loading="lazy" alt="The same rocker in white marble with brass discs on a dark grey backdrop.">
+          <img src="explainer/finish-nero.jpg" width="900" height="900" loading="lazy" alt="The same rocker in black veined marble with brass discs.">
+        </div>
+        <p class="fig-cap" data-cap aria-live="polite"></p>
+        <p class="credit">Day 18, one seed in six looks, paused on the same frame and camera.</p>
+      </div>
+      <div class="prose">
+        <h3>Comings and goings</h3>
+        <p>A new contraption is cut while the old one is still on its last swing. Each gate flies up as soon as the bob has passed it for good, the pendulum is whisked up from the top of its swing and the base goes last; then the new base lands, its gates drop in one by one, and the pendulum is lowered and let go from the top of its swing, with every gate already in step. A piece's shadow is drawn shrunk toward its own centre in the shadow pass alone, so it fades into its penumbra as the piece rises and none is left on the floor.</p>
+        <p>The sound comes from the motion. Each frame the foley looks 0.12 s ahead and schedules what happens on the audio clock: a swish of air through every gate, a pop as the bob docks in a socket, slides and shifts as gates open, and in quick motion the ticks, clacks and latches of every step, from day 6's set of CC0 recordings. The air past each bob is brown noise through a low-pass that opens with its speed. <b>Slow motion</b> eases time down to a twenty-fifth through each gate, and slows every sound with it, dropping in pitch like tape, though never below 0.15 of its speed.</p>
+      </div>
     </div>
   </section>
 
-  <!-- Controls -->
   <section>
     <div class="col prose">
       <div class="eyebrow">Using it</div>
       <h2>Controls</h2>
     </div>
     <ul class="keys col">
-      <li>Click or tap a gate to knock it; drag to orbit, scroll or pinch to zoom.</li>
+      <li>Click or tap a gate to knock it; drag to orbit, scroll or pinch to zoom. Left alone for a few seconds, the camera drifts slowly round the view it framed.</li>
       <li><b>Motion</b>: constant (the default) or quick. <b>Instant change</b> cuts straight to the next contraption.</li>
-      <li><b>Slow motion</b> slows time as the bob goes through each gate; <b>Pendulum view</b> keeps the rod upright on screen.</li>
+      <li><b>Slow motion</b> slows time as the bob goes through each gate; <b>Pendulum view</b> rolls the view so the rod stays upright on screen.</li>
       <li><b>Physical</b> keeps every piece held by something.</li>
-      <li><b>Layout</b>, <b>Hero</b>, <b>Crossing</b>, <b>Bob</b>, <b>Finish</b> and <b>Look</b> pin what R picks; <b>Clearance</b> (1–20 mm) and <b>Speed</b>.</li>
-      <li><b>Auto change</b> (on by default): a new contraption every 15 s (<b>Change every</b>, 5–60 s), once the last has settled.</li>
+      <li><b>Layout</b>, <b>Hero</b>, <b>Crossing</b>, <b>Bob</b>, <b>Finish</b> and <b>Look</b> pin what R picks; <b>Glaze clearcoat</b> (on by default) coats the bobs and gold marks; <b>Clearance</b> (1–20 mm) sets the gap cut round the bob, and <b>Speed</b> how fast the clock runs.</li>
+      <li><b>Auto change</b> (on by default): a new contraption every 15 s (<b>Change every</b>, 5–60 s).</li>
       <li><b>R</b> for a new contraption, <b>M</b> or the speaker button toggles sound.</li>
       <li><b>Space</b> pauses, <b>F</b> goes fullscreen, <b>Tab</b> hides the panel, <b>P</b> saves a screenshot (<b>Shift+P</b> at 2×).</li>
     </ul>
@@ -424,6 +465,7 @@ footer { font: 400 13px/1.6 var(--mono); color: var(--muted); border-top: 1px so
   const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
   const font = (px, w = 400) => `${w} ${px}px ${css("--mono") || "monospace"}`;
   const TAU = Math.PI * 2;
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   function setup(canvas, aspect, draw) {
     const ctx = canvas.getContext("2d");
@@ -431,7 +473,7 @@ footer { font: 400 13px/1.6 var(--mono); color: var(--muted); border-top: 1px so
     const fit = (force) => {
       if (force !== true && canvas.clientWidth === lastW) return;
       lastW = canvas.clientWidth;
-      W = canvas.clientWidth || 600; H = Math.round(W * aspect);
+      W = canvas.clientWidth || 600; H = Math.round(typeof aspect === "function" ? aspect(W) : W * aspect);
       const dpr = Math.min(2, devicePixelRatio || 1);
       canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr); canvas.style.height = H + "px";
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -442,7 +484,9 @@ footer { font: 400 13px/1.6 var(--mono); color: var(--muted); border-top: 1px so
     new MutationObserver(() => fit(true)).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
     return { redraw: () => fit(true), paint: () => draw(ctx, W, H) };
   }
+  // Runs `step(dt)` every frame while the canvas is on screen; with reduced motion, not at all.
   function animate(canvas, step) {
+    if (reduce) return;
     let on = false, last = 0;
     new IntersectionObserver(([e]) => { on = e.isIntersecting; if (on) { last = performance.now(); requestAnimationFrame(loop); } }).observe(canvas);
     function loop(now) {
@@ -454,8 +498,14 @@ footer { font: 400 13px/1.6 var(--mono); color: var(--muted); border-top: 1px so
   }
   const bind = (id, out, fmt, fn) => { const el = $(id); const o = $(out); const show = () => { if (o) o.textContent = fmt(+el.value); }; el.addEventListener("input", () => { show(); fn(); }); show(); return el; };
   const stage = (ctx, W, H) => { ctx.fillStyle = css("--stage"); ctx.fillRect(0, 0, W, H); };
+  const seg = (id, fn) => {
+    const btns = [...$(id).querySelectorAll("button")];
+    let v = btns.find((b) => b.getAttribute("aria-pressed") === "true").dataset.v;
+    btns.forEach((b) => b.addEventListener("click", () => { btns.forEach((o) => o.setAttribute("aria-pressed", String(o === b))); v = b.dataset.v; fn(); }));
+    return () => v;
+  };
 
-  // The exact pendulum: complete and incomplete elliptic integrals by the AGM, sn by Landen's descending transformation.
+  // The exact pendulum: K by the AGM, sn by Landen's descending transformation, as pendulum.js does.
   function ellipK(m) { let a = 1, b = Math.sqrt(1 - m); for (let i = 0; i < 20; i++) [a, b] = [(a + b) / 2, Math.sqrt(a * b)]; return Math.PI / (2 * a); }
   function sn(u, m) {
     if (m < 1e-12) return Math.sin(u);
@@ -469,18 +519,21 @@ footer { font: 400 13px/1.6 var(--mono); color: var(--muted); border-top: 1px so
   function pendulum(A, L = 2) {
     const k = Math.sin(A / 2), m = k * k, w0 = Math.sqrt(9.81 / L), T = (4 * ellipK(m)) / w0;
     const angle = (t) => 2 * Math.asin(clamp(k * sn(w0 * t, m), -1, 1));
-    // Time after a bottom pass to reach |a| (incomplete F by bisection on the exact angle: fine for a figure).
+    // Time after a bottom pass to reach |a| (bisection on the exact angle; the day uses Carlson's R_F).
     const timeTo = (a) => { let lo = 0, hi = T / 4; for (let i = 0; i < 50; i++) { const mid = (lo + hi) / 2; if (angle(mid) < a) lo = mid; else hi = mid; } return lo; };
-    return { k, w0, T, angle, timeTo, A };
+    const passes = (s) => (s < 1e-9 ? [0, T / 2] : [timeTo(s), T / 2 - timeTo(s)]);
+    const ratio = (p, q) => angle(T * (0.25 - p / (2 * (p + q))));
+    return { k, w0, T, L, angle, timeTo, passes, ratio, A };
   }
+  const RATIOS = [[3, 4], [2, 3], [3, 5], [1, 2], [2, 5], [1, 3], [1, 4], [1, 5], [1, 6], [1, 8], [1, 10], [1, 14]];
 
   // 1. Exact against small angles.
   {
     const A = bind("pA", "pAo", (v) => v + "°", () => fig.redraw());
-    const fig = setup($("penCanvas"), 0.4, (ctx, W, H) => {
+    const fig = setup($("penCanvas"), (W) => Math.round(clamp(W * 0.4, 220, 340)), (ctx, W, H) => {
       stage(ctx, W, H);
       const a = (A.value * Math.PI) / 180, p = pendulum(a), T0 = TAU / p.w0, span = 6;
-      const X = (t) => 12 + ((W - 24) * t) / span, Y = (v) => H / 2 - (v / a) * (H / 2 - 16);
+      const X = (t) => 12 + ((W - 24) * t) / span, Y = (v) => H / 2 - (v / a) * (H / 2 - 22);
       ctx.strokeStyle = css("--line"); ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(12, H / 2); ctx.lineTo(W - 12, H / 2); ctx.stroke();
       ctx.setLineDash([5, 4]); ctx.strokeStyle = css("--stage-ink"); ctx.lineWidth = 1.5; ctx.beginPath();
       for (let i = 0; i <= 600; i++) { const t = (span * i) / 600, v = a * Math.sin((TAU * t) / T0); i ? ctx.lineTo(X(t), Y(v)) : ctx.moveTo(X(t), Y(v)); }
@@ -496,122 +549,179 @@ footer { font: 400 13px/1.6 var(--mono); color: var(--muted); border-top: 1px so
     });
   }
 
-  // 2. Where the gaps split.
+  // 2. Where the gaps split: a station's two passes, the twelve whole-ratio stations, and how long a gate there holds.
   {
     const S = bind("sS", "sSo", (v) => Math.round(v * 100) + "%", () => fig.redraw());
-    const ratios = [[1, 1], [3, 4], [2, 3], [3, 5], [1, 2], [2, 5], [1, 3], [1, 4], [1, 5]];
-    const fig = setup($("gapCanvas"), 0.46, (ctx, W, H) => {
+    const p = pendulum((47.5 * Math.PI) / 180), T = p.T, stations = RATIOS.map(([a, b]) => ({ a, b, s: p.ratio(a, b) }));
+    // A keyhole's reach on the arc, as the day's reachTo: 1.1·(35 mm + bob/2 + 12 mm)/(L − 0.36).
+    const reach = (1.1 * (0.035 + 0.035 + 0.012)) / (2 - 0.36);
+    const lock = (st) => {
+      let half = 0;
+      for (const tp of p.passes(st)) for (const dir of [-1, 1]) { let t = tp; while (Math.abs(p.angle(t + dir * 0.002) - st) < reach && Math.abs(t - tp) < T / 2) t += dir * 0.002; half = Math.max(half, Math.abs(t - tp)); }
+      return half + 0.02;
+    };
+    const fig = setup($("gapCanvas"), (W) => Math.round(W < 520 ? clamp(W * 0.46, 260, 420) : clamp(W * 0.3, 240, 300)), (ctx, W, H) => {
       stage(ctx, W, H);
-      const p = pendulum((48 * Math.PI) / 180), st = S.value * p.A, T = p.T;
-      // The arc, the gate on it.
-      const cx = W * 0.28, cy = 18, R = Math.min(W * 0.24, H * 0.75);
+      const narrow = W < 520, st = S.value * p.A;
+      const cx = narrow ? W / 2 : W * 0.27, cy = 16, R = narrow ? Math.min(W * 0.4, H * 0.42) : Math.min(W * 0.24, H * 0.8);
+      const at = (a, r = R) => [cx + r * Math.sin(a), cy + r * Math.cos(a)];
       ctx.strokeStyle = css("--line"); ctx.lineWidth = 6; ctx.lineCap = "round"; ctx.beginPath(); ctx.arc(cx, cy, R, Math.PI / 2 - p.A, Math.PI / 2 + p.A); ctx.stroke();
-      const t = performance.now() / 1000, th = p.angle(t % T);
-      ctx.strokeStyle = css("--rod"); ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + R * Math.sin(th), cy + R * Math.cos(th)); ctx.stroke();
+      ctx.lineCap = "butt";
+      for (const { s } of stations) for (const sg of [1, -1]) { const [x0, y0] = at(sg * s, R - 7), [x1, y1] = at(sg * s, R + 7); ctx.strokeStyle = css("--gold"); ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke(); }
+      const t = reduce ? T * 0.1 : performance.now() / 1000, th = p.angle(t % T);
+      ctx.strokeStyle = css("--rod"); ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(...at(th)); ctx.stroke();
       ctx.fillStyle = css("--slab"); ctx.strokeStyle = css("--stage-ink"); ctx.lineWidth = 1;
-      ctx.save(); ctx.translate(cx + R * Math.sin(st), cy + R * Math.cos(st)); ctx.rotate(-st); ctx.fillRect(-4, -16, 8, 32); ctx.strokeRect(-4, -16, 8, 32); ctx.restore();
-      ctx.fillStyle = css("--accent"); ctx.beginPath(); ctx.arc(cx + R * Math.sin(th), cy + R * Math.cos(th), 7, 0, TAU); ctx.fill();
-      // The period, its two passes.
-      const t1 = p.timeTo(st), passes = st < 1e-6 ? [0, T / 2] : [t1, T / 2 - t1];
-      const x0 = W * 0.56, x1 = W - 16, y = H / 2, X = (tt) => x0 + ((x1 - x0) * tt) / T;
+      ctx.save(); ctx.translate(...at(st)); ctx.rotate(-st); ctx.fillRect(-4, -16, 8, 32); ctx.strokeRect(-4, -16, 8, 32); ctx.restore();
+      ctx.fillStyle = css("--accent"); ctx.beginPath(); ctx.arc(...at(th), 7, 0, TAU); ctx.fill();
+      // The period and its two passes, with the gate's hold shaded round each.
+      const passes = p.passes(st), hold = lock(st);
+      const x0 = narrow ? 16 : W * 0.56, x1 = W - 16, y = narrow ? H - 40 : H / 2, X = (tt) => x0 + ((x1 - x0) * tt) / T;
+      ctx.fillStyle = `color-mix(in srgb, ${css("--gold")} 35%, transparent)`;
+      for (const tp of passes) ctx.fillRect(X(tp - hold), y - 20, Math.max(2, X(tp + hold) - X(tp - hold)), 40);
       ctx.strokeStyle = css("--line"); ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(x0, y); ctx.lineTo(x1, y); ctx.stroke();
       const g0 = passes[1] - passes[0], g1 = T - g0;
       ctx.lineWidth = 6;
       ctx.strokeStyle = css("--accent"); ctx.beginPath(); ctx.moveTo(X(passes[0]), y); ctx.lineTo(X(passes[1]), y); ctx.stroke();
       ctx.strokeStyle = css("--accent2"); ctx.beginPath(); ctx.moveTo(X(passes[1]), y); ctx.lineTo(x1, y); ctx.moveTo(x0, y); ctx.lineTo(X(passes[0]), y); ctx.stroke();
       ctx.fillStyle = css("--ink");
-      for (const tp of passes) { ctx.fillRect(X(tp) - 1, y - 14, 2, 28); }
+      for (const tp of passes) ctx.fillRect(X(tp) - 1, y - 14, 2, 28);
       ctx.fillStyle = css("--stage-ink"); ctx.font = font(11);
-      ctx.fillText("0", x0 - 3, y + 30); ctx.fillText("T", x1 - 4, y + 30);
+      ctx.fillText("0", x0 - 3, y + 32); ctx.fillText("T", x1 - 4, y + 32);
       ctx.fillStyle = css("--ink");
-      ctx.beginPath(); ctx.arc(X(t % T), y - 24, 4, 0, TAU); ctx.fill();
+      ctx.beginPath(); ctx.arc(X(t % T), y - 26, 4, 0, TAU); ctx.fill();
       $("sG").textContent = g0.toFixed(2) + " s and " + g1.toFixed(2) + " s";
-      $("sR").textContent = (g0 / g1).toFixed(3);
-      const best = ratios.reduce((b, [a, c]) => (Math.abs(a / c - g0 / g1) < Math.abs(b[0] / b[1] - g0 / g1) ? [a, c] : b));
-      $("sN").textContent = best[0] + " : " + best[1] + (Math.abs(best[0] / best[1] - g0 / g1) < 0.01 ? " (a station)" : "");
+      const best = st < 1e-6 ? { a: 1, b: 1, s: 0 } : stations.reduce((b, c) => (Math.abs(c.s - st) < Math.abs(b.s - st) ? c : b));
+      $("sN").textContent = best.a + " : " + best.b + (Math.abs(best.s - st) < 0.004 ? " (a station)" : "");
+      $("sH").textContent = "±" + Math.round(hold * 1000) + " ms";
     });
     animate($("gapCanvas"), () => fig.paint());
   }
 
-  // 3. Cutting a keyhole: stamps of a cross rotated by the disc's turn over the pass, unioned and grown by the clearance.
+  // 3. Cutting a keyhole: the bob and rod stamped into a disc at every sample of a pass (the disc turning), the union
+  // turned into a distance field by an exact distance transform, and everything within the clearance taken out.
   {
-    const Wd = bind("cW", "cWo", (v) => v + "°", () => fig.redraw());
-    const C = bind("cC", "cCo", (v) => v + " mm", () => fig.redraw());
-    const cross = (r, w) => [[-w, -r], [w, -r], [w, -w], [r, -w], [r, w], [w, w], [w, r], [-w, r], [-w, w], [-r, w], [-r, -w], [-w, -w]];
-    const fig = setup($("cutCanvas"), 0.5, (ctx, W, H) => {
+    let q = 0;
+    const later = () => q || (q = requestAnimationFrame(() => { q = 0; fig.redraw(); }));
+    const Wd = bind("cW", "cWo", (v) => v + "°", later);
+    const C = bind("cC", "cCo", (v) => v + " mm", later);
+    const getBob = seg("cB", later);
+    let key = "", mask = null, used = 1;
+    const RD = 0.24, N = 240, cell = (2 * RD) / N;
+    const bobs = {
+      cross: (x, y) => (Math.abs(x) < 0.05 && Math.abs(y) < 0.15) || (Math.abs(x) < 0.15 && Math.abs(y) < 0.05),
+      star: (x, y) => { const r = Math.hypot(x, y), a = Math.atan2(x, y), f = Math.abs((((a / TAU) * 5) % 1 + 1) % 1 - 0.5) * 2; return r < 0.075 + 0.075 * f ** 1.6; },
+      gear: (x, y) => { const r = Math.hypot(x, y), a = Math.atan2(x, y); return r < 0.115 || (r < 0.15 && Math.cos(a * 8) > 0.2); },
+    };
+    // Felzenszwalb–Huttenlocher 1D squared distance transform.
+    const edt1 = (f, n, d, v, z) => {
+      let k = 0; v[0] = 0; z[0] = -Infinity; z[1] = Infinity;
+      for (let q = 1; q < n; q++) {
+        let s;
+        while ((s = (f[q] + q * q - (f[v[k]] + v[k] * v[k])) / (2 * q - 2 * v[k])) <= z[k]) k--;
+        k++; v[k] = q; z[k] = s; z[k + 1] = Infinity;
+      }
+      k = 0;
+      for (let q = 0; q < n; q++) { while (z[k + 1] < q) k++; d[q] = (q - v[k]) ** 2 + f[v[k]]; }
+    };
+    const fig = setup($("cutCanvas"), (W) => Math.round(clamp(W * 0.5, 300, 440)), (ctx, W, H) => {
       stage(ctx, W, H);
-      const D = Math.min(H - 24, W * 0.42), cx = W / 2, cy = H / 2, s = D / 2 / 0.24;
-      const N = 160, cell = 0.48 / N, grid = new Uint8Array(N * N);
-      const shape = cross(0.15, 0.045), turn = (Wd.value * Math.PI) / 180, stamps = Wd.value ? 13 : 1;
-      const inside = (x, y, poly) => { let c = false; for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) { const [xi, yi] = poly[i], [xj, yj] = poly[j]; if (yi > y !== yj > y && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) c = !c; } return c; };
-      for (let k = 0; k < stamps; k++) {
-        const a = stamps > 1 ? turn * (k / (stamps - 1) - 0.5) : 0, c = Math.cos(a), sn_ = Math.sin(a);
-        const poly = shape.map(([x, y]) => [x * c - y * sn_, x * sn_ + y * c]);
-        for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) if (inside(-0.24 + (i + 0.5) * cell, -0.24 + (j + 0.5) * cell, poly)) grid[j * N + i] = 1;
-      }
-      const grow = Math.round((C.value / 1000) / cell);
-      const hole = new Uint8Array(N * N);
-      for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
-        if (!grid[j * N + i]) continue;
-        for (let dj = -grow; dj <= grow; dj++) for (let di = -grow; di <= grow; di++) {
-          if (di * di + dj * dj > grow * grow) continue;
-          const ii = i + di, jj = j + dj; if (ii >= 0 && jj >= 0 && ii < N && jj < N) hole[jj * N + ii] = 1;
+      const turn = (Wd.value * Math.PI) / 180;
+      if (key !== getBob() + ":" + Wd.value) {
+        key = getBob() + ":" + Wd.value;
+        const inside = bobs[getBob()];
+        // A stamp each time the disc's rim moves a cell (the day: a millimetre).
+        used = turn ? Math.ceil((turn * RD) / cell) + 1 : 1;
+        const cs = [], sn = [];
+        for (let k = 0; k < used; k++) { const a = used > 1 ? turn * (k / (used - 1) - 0.5) : 0; cs.push(Math.cos(a)); sn.push(Math.sin(a)); }
+        mask = new Float64Array(N * N).fill(1e20);
+        for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
+          const x = -RD + (i + 0.5) * cell, y = RD - (j + 0.5) * cell, r2 = x * x + y * y;
+          if (r2 > (RD + cell) ** 2) continue;
+          const far = r2 > 0.16 * 0.16;
+          for (let k = 0; k < used; k++) {
+            const u = x * cs[k] - y * sn[k], v = x * sn[k] + y * cs[k];
+            if ((Math.abs(u) < 0.009 && v > 0) || (!far && inside(u, v))) { mask[j * N + i] = 0; break; }
+          }
         }
+        const f = new Float64Array(N), d = new Float64Array(N), vv = new Int32Array(N), z = new Float64Array(N + 1);
+        for (let i = 0; i < N; i++) { for (let j = 0; j < N; j++) f[j] = mask[j * N + i]; edt1(f, N, d, vv, z); for (let j = 0; j < N; j++) mask[j * N + i] = d[j]; }
+        for (let j = 0; j < N; j++) { for (let i = 0; i < N; i++) f[i] = mask[j * N + i]; edt1(f, N, d, vv, z); for (let i = 0; i < N; i++) mask[j * N + i] = d[i]; }
       }
+      const clr = C.value / 1000, D = Math.min(H - 28, W < 520 ? W - 24 : W * 0.5), cx = W / 2, cy = (H - 14) / 2, s = D / 2 / RD, px = cell * s;
       ctx.fillStyle = css("--disc"); ctx.beginPath(); ctx.arc(cx, cy, D / 2, 0, TAU); ctx.fill();
-      const px = cell * s;
-      ctx.fillStyle = css("--stage");
-      for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) if (hole[j * N + i]) ctx.fillRect(cx + (-0.24 + i * cell) * s, cy + (-0.24 + j * cell) * s, px + 0.6, px + 0.6);
-      ctx.strokeStyle = css("--ink"); ctx.globalAlpha = 0.35; ctx.lineWidth = 1;
-      for (let k = 0; k < stamps; k++) {
-        const a = stamps > 1 ? turn * (k / (stamps - 1) - 0.5) : 0, c = Math.cos(a), sn_ = Math.sin(a);
-        ctx.beginPath(); shape.forEach(([x, y], i) => { const X = cx + (x * c - y * sn_) * s, Y = cy + (x * sn_ + y * c) * s; i ? ctx.lineTo(X, Y) : ctx.moveTo(X, Y); }); ctx.closePath(); ctx.stroke();
+      const swept = css("--stage"), grown = css("--gold");
+      for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
+        const x = -RD + (i + 0.5) * cell, y = RD - (j + 0.5) * cell;
+        if (x * x + y * y > RD * RD) continue;
+        const dist = Math.max(0, Math.sqrt(mask[j * N + i]) - 0.5) * cell;
+        if (dist >= clr) continue;
+        ctx.fillStyle = dist === 0 ? swept : grown;
+        ctx.fillRect(cx + x * s - px / 2, cy - y * s - px / 2, px + 0.6, px + 0.6);
+      }
+      ctx.strokeStyle = css("--ink"); ctx.globalAlpha = 0.3; ctx.lineWidth = 1;
+      const ghosts = Math.min(used, 7);
+      for (let k = 0; k < ghosts; k++) {
+        const a = ghosts > 1 ? turn * (k / (ghosts - 1) - 0.5) : 0;
+        ctx.save(); ctx.translate(cx, cy); ctx.rotate(a);
+        ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, -D / 2); ctx.stroke();
+        ctx.restore();
       }
       ctx.globalAlpha = 1;
       ctx.fillStyle = css("--stage-ink"); ctx.font = font(11);
-      ctx.fillText("disc 24 cm, cell 1.25 mm (drawn coarser)", 12, H - 10);
+      ctx.fillText(W < 480 ? `cell ${(cell * 1000).toFixed(0)} mm (the day: 1.25 mm)` : `disc 48 cm across · cell ${(cell * 1000).toFixed(0)} mm here, 1.25 mm in the day`, 12, H - 8);
+      $("cN").textContent = String(used);
     });
   }
 
-  // 4. A disc landing on both passes: the day's slowest-smooth steps, with or without the swell.
+  // 4. A disc landing on both passes: steadySteps and steadySwell from design.js.
   {
     const S = bind("dS", "dSo", (v) => Math.round(v * 100) + "%", () => fig.redraw());
     const K = bind("dK", "dKo", (v) => String(v), () => fig.redraw());
     const Sw = $("dSw"); Sw.addEventListener("change", () => fig.redraw());
+    const p = pendulum((47.5 * Math.PI) / 180), T = p.T;
+    const swellOf = (g0, step, n) => {
+      const rate = (n * step) / T, a = Math.min(n - 1, Math.max(1, Math.round((n * g0) / T)));
+      const w = (a * step - rate * g0) / (2 * Math.sin((Math.PI * g0) / T));
+      return { rate, a, w, swell: (Math.abs(w) * TAU) / T / rate };
+    };
+    const stepsFor = (g0, step, loop) => {
+      let best = null;
+      for (const cap of [1, 2]) for (let n = 2; n * step <= Math.max(cap * TAU, 3 * step) + 1e-9; n++) {
+        const whole = (loop * n * step) / TAU;
+        if (Math.abs(whole - Math.round(whole)) > 1e-6) continue;
+        const sw = swellOf(g0, step, n).swell;
+        if (sw <= 0.3) return n;
+        if (!best || sw < best.swell - 1e-9) best = { swell: sw, n };
+      }
+      return best.n;
+    };
     let model = null;
     const fit = () => {
-      const p = pendulum((48 * Math.PI) / 180), T = p.T, st = S.value * p.A;
-      const t1 = p.timeTo(st), passes = st < 1e-6 ? [0, T / 2] : [t1, T / 2 - t1], g0 = passes[1] - passes[0];
-      const step = TAU / K.value;
-      const swellOf = (n) => { const rate = (n * step) / T, a = Math.min(n - 1, Math.max(1, Math.round((n * g0) / T))); const w = (a * step - rate * g0) / (2 * Math.sin((Math.PI * g0) / T)); return { rate, a, w, swell: (Math.abs(w) * TAU) / T / rate }; };
-      let n = 2, best = null;
-      for (const cap of [1, 2]) { for (let k = 2; k * step <= Math.max(cap * TAU, 3 * step) + 1e-9; k++) { const s = swellOf(k); if (s.swell <= 0.3) { best = k; break; } if (!best || s.swell < swellOf(best).swell) best = best ?? k; } if (best && swellOf(best).swell <= 0.3) break; }
-      n = best ?? 2;
-      const sw = swellOf(n), mid = (passes[0] + passes[1]) / 2, w = Sw.checked ? sw.w : 0;
+      const st = S.value * p.A, passes = p.passes(st), g0 = passes[1] - passes[0], sym = +K.value, step = TAU / sym, loop = sym % 2 ? 1 : 2;
+      const n = stepsFor(g0, step, loop), sw = swellOf(g0, step, n), mid = (passes[0] + passes[1]) / 2, w = Sw.checked ? sw.w : 0;
       const phase = -sw.rate * passes[0] - w * Math.sin((TAU * (passes[0] - mid)) / T);
       const v = (t) => phase + sw.rate * t + w * Math.sin((TAU * (t - mid)) / T);
       const off = (x) => { const r = ((x % step) + step) % step; return Math.min(r, step - r); };
       const miss = Math.max(off(v(passes[1])), off(v(passes[0] + T)));
-      model = { T, passes, step, n, v, rate: sw.rate, swell: sw.swell, miss };
-      $("dN").textContent = String(n);
-      $("dV").textContent = Math.round((sw.rate * 180) / Math.PI) + "°/s";
+      model = { passes, step, sym, v, rate: sw.rate, miss };
+      $("dN").textContent = `${n} (${+(n / sym).toFixed(2)} turn${n === sym ? "" : "s"})`;
       $("dW").textContent = Sw.checked ? Math.round(sw.swell * 100) + "%" : "off";
       $("dM").textContent = ((miss * 180) / Math.PI).toFixed(miss < 1e-6 ? 0 : 1) + "°";
     };
-    const fig = setup($("discCanvas"), 0.5, (ctx, W, H) => {
+    const fig = setup($("discCanvas"), (W) => Math.round(clamp(W * 0.5, 280, 420)), (ctx, W, H) => {
       fit();
       stage(ctx, W, H);
-      const { T, passes, step, v } = model, t = (performance.now() / 1000) % (2 * T);
-      const R = Math.min(H * 0.32, W * 0.16), cx = R + 24, cy = H / 2;
+      const { passes, step, v } = model, t = reduce ? passes[0] : (performance.now() / 1000) % (2 * T);
+      const narrow = W < 520, R = narrow ? Math.min(W * 0.2, H * 0.17) : Math.min(H * 0.32, W * 0.16), cx = narrow ? W / 2 : R + 24, cy = narrow ? R + 22 : H / 2;
       ctx.save(); ctx.translate(cx, cy); ctx.rotate(v(t));
       ctx.fillStyle = css("--disc"); ctx.beginPath(); ctx.arc(0, 0, R, 0, TAU); ctx.fill();
       ctx.fillStyle = css("--stage");
-      for (let k = 0; k < K.value; k++) { ctx.save(); ctx.rotate((k * TAU) / K.value); ctx.fillRect(-4, -R - 1, 8, R * 0.62); ctx.restore(); }
+      for (let k = 0; k < model.sym; k++) { ctx.save(); ctx.rotate(k * step); ctx.fillRect(-3, -R - 1, 6, R * 0.62); ctx.restore(); }
       ctx.beginPath(); ctx.arc(0, 0, R * 0.36, 0, TAU); ctx.fill();
+      ctx.fillStyle = css("--gold"); ctx.strokeStyle = css("--ink"); ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(0, R * 0.7, 5, 0, TAU); ctx.fill(); ctx.stroke();
       ctx.restore();
       ctx.strokeStyle = css("--rod"); ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(cx, cy - R - 14); ctx.lineTo(cx, cy - R * 0.6); ctx.stroke();
-      // How far the disc is ahead of a constant rate, against where it has to be at each pass to land on a slit.
-      const x0 = cx + R + 30, x1 = W - 12, y0 = 16, y1 = H - 22, X = (tt) => x0 + ((x1 - x0) * tt) / (2 * T);
+      const x0 = narrow ? 12 : cx + R + 30, x1 = W - 12, y0 = narrow ? cy + R + 18 : 16, y1 = H - 30, X = (tt) => x0 + ((x1 - x0) * tt) / (2 * T);
       const line = (tt) => model.rate * (tt - passes[0]);
       const need = (tt) => { const l = line(tt); return Math.round(l / step) * step - l; };
       const marks = [0, 1].flatMap((c) => passes.map((tp) => tp + c * T));
@@ -626,96 +736,189 @@ footer { font: 400 13px/1.6 var(--mono); color: var(--muted); border-top: 1px so
       ctx.strokeStyle = css("--ink"); ctx.lineWidth = 1.5;
       for (const tp of marks) { ctx.beginPath(); ctx.arc(X(tp), Y(need(tp)), 5, 0, TAU); ctx.stroke(); }
       ctx.fillStyle = css("--ink"); ctx.beginPath(); ctx.arc(X(t), y1 + 10, 3.5, 0, TAU); ctx.fill();
-      ctx.fillStyle = css("--stage-ink"); ctx.font = font(11); ctx.fillText("ahead of a constant rate; circles: where a pass needs it", x0, H - 4);
+      ctx.fillStyle = css("--stage-ink"); ctx.font = font(11); ctx.fillText(narrow ? "ahead of a constant rate, two periods" : "ahead of a constant rate over two periods; circles: where each pass needs it", x0, H - 4);
     });
     animate($("discCanvas"), () => fig.paint());
   }
 
-  // 5. A knock dying away: quintic to a whole step, at rest, before the next band.
+  // 5. A knock dying away: knock.js's quintic to a whole turn, at rest, 40 ms before the bob comes within reach.
   {
-    const p = pendulum((48 * Math.PI) / 180), T = p.T, st = 0.45 * p.A, t1 = p.timeTo(st), reach = 0.35 / 2;
-    const passes = [t1, T / 2 - t1];
-    const near = (t) => Math.abs(p.angle(t) - st) < reach;
-    const step = TAU / 6;
-    const curves = [];
-    let now = 0;
-    const quintic = (a, b, d, h, s) => { const x = clamp(s / h, 0, 1), x3 = x ** 3, x4 = x3 * x, x5 = x4 * x; return a * (1 - 10 * x3 + 15 * x4 - 6 * x5) + b * h * (x - 6 * x3 + 8 * x4 - 3 * x5) + d * (10 * x3 - 15 * x4 + 6 * x5); };
-    const offsetAt = (t) => { let o = 0; for (const c of curves) if (t >= c.t0) o = t < c.t0 + c.h ? quintic(c.a, c.b, c.d, c.h, t - c.t0) : c.d; return o; };
-    const knock = (late) => {
-      let t = now;
-      if (late) { let u = t; while (!near(u)) u += 0.01; t = Math.max(t, u - 0.25); }
-      if (near(t)) return;
-      let end = t; while (!near(end) && end < t + T) end += 0.005;
-      const a = offsetAt(t), b = 9 * (Math.random() < 0.5 ? 1 : -1) * (0.5 + 0.5 * Math.random());
-      const h = end - t, guess = a + (b * h) / 2, d = Math.round(guess / step) * step;
-      curves.push({ t0: t, a, b, d, h });
+    const p = pendulum((47.5 * Math.PI) / 180), T = p.T, st = p.ratio(1, 2), reach = (0.0276 + 0.035 + 0.03) / (2 - 0.245);
+    const near = (t) => Math.abs(p.angle(((t % T) + T) % T) - st) < reach;
+    const quintic = (c, s) => {
+      const x = clamp(s / c.h, 0, 1), x3 = x ** 3, x4 = x3 * x, x5 = x4 * x;
+      const value = c.a * (1 - 10 * x3 + 15 * x4 - 6 * x5) + c.b * c.h * (x - 6 * x3 + 8 * x4 - 3 * x5) + c.d * (10 * x3 - 15 * x4 + 6 * x5);
+      const dv = (c.a * (-30 * x * x + 60 * x3 - 30 * x4) + c.b * c.h * (1 - 18 * x * x + 32 * x3 - 15 * x4) + c.d * (30 * x * x - 60 * x3 + 30 * x4)) / c.h;
+      return { value, speed: dv };
     };
-    $("kGo").addEventListener("click", () => knock(false));
-    $("kLate").addEventListener("click", () => knock(true));
+    const curves = [];
+    let now = 0, refused = 0;
+    const state = (t) => { let c = null; for (const k of curves) if (t >= k.t0) c = k; if (!c) return { value: 0, speed: 0 }; return t < c.t0 + c.h ? quintic(c, t - c.t0) : { value: c.d, speed: 0 }; };
+    const kick = (t, speed) => {
+      if (near(t)) return false;
+      let end = t; while (end < t + T && !near(end)) end += 0.005;
+      const h = end - t - 0.04;
+      if (h < 0.12) return false;
+      const { value: a, speed: b0 } = state(t), b = b0 + speed * Math.min(1, h / 0.9);
+      curves.push({ t0: t, a, b, d: Math.round((a + (b * h) / 2) / TAU) * TAU, h });
+      return true;
+    };
+    const go = (late) => {
+      let t = now;
+      if (late) { let u = t; while (!near(u)) u += 0.005; t = Math.max(t, u - 0.3); }
+      const ok = kick(t, 9 * (Math.random() < 0.5 ? 1 : -1));
+      if (!ok) refused = now;
+      if (reduce) { if (ok) now = t + 1.5; fig.paint(); }
+    };
+    $("kGo").addEventListener("click", () => go(false));
+    $("kLate").addEventListener("click", () => go(true));
     const span = 2 * T;
-    const fig = setup($("knockCanvas"), 0.36, (ctx, W, H) => {
+    const fig = setup($("knockCanvas"), (W) => Math.round(clamp(W * 0.36, 200, 300)), (ctx, W, H) => {
       stage(ctx, W, H);
-      const t0 = now - span * 0.6, X = (t) => ((t - t0) / span) * W, Y = (o) => H / 2 - (o / (2 * step)) * (H / 2 - 10);
+      const t0 = now - span * 0.6, X = (t) => ((t - t0) / span) * W, Y = (o) => H / 2 - (o / (1.6 * TAU)) * (H / 2 - 14);
+      const base = TAU * Math.round(state(t0).value / TAU);
       ctx.fillStyle = css("--line");
-      for (let t = Math.floor(t0 / 0.01) * 0.01; t < t0 + span; t += 0.01) if (near(((t % T) + T) % T)) ctx.fillRect(X(t), 0, Math.ceil(W / (span / 0.01)) + 1, H);
+      for (let t = Math.floor(t0 / 0.005) * 0.005; t < t0 + span; t += 0.005) if (near(t)) ctx.fillRect(X(t), 0, Math.ceil(W / (span / 0.005)) + 1, H);
       ctx.strokeStyle = css("--stage-ink"); ctx.lineWidth = 1; ctx.setLineDash([3, 4]);
-      for (let k = -2; k <= 2; k++) { ctx.beginPath(); ctx.moveTo(0, Y(k * step)); ctx.lineTo(W, Y(k * step)); ctx.stroke(); }
+      for (let k = -1; k <= 1; k++) { ctx.beginPath(); ctx.moveTo(0, Y(k * TAU)); ctx.lineTo(W, Y(k * TAU)); ctx.stroke(); }
       ctx.setLineDash([]);
       ctx.strokeStyle = css("--accent"); ctx.lineWidth = 2.5; ctx.beginPath();
-      for (let i = 0; i <= 400; i++) { const t = t0 + (span * i) / 400; if (t > now) break; const o = offsetAt(t); i ? ctx.lineTo(X(t), Y(o)) : ctx.moveTo(X(t), Y(o)); }
+      for (let i = 0; i <= 500; i++) { const t = t0 + (span * i) / 500; if (t > now) break; const o = state(t).value - base; i ? ctx.lineTo(X(t), Y(o)) : ctx.moveTo(X(t), Y(o)); }
       ctx.stroke();
       ctx.fillStyle = css("--ink"); ctx.fillRect(X(now) - 1, 0, 2, H);
-      ctx.fillStyle = css("--stage-ink"); ctx.font = font(11); ctx.fillText("offset (dashed: whole steps); shaded: the arm near the gate", 8, H - 6);
+      ctx.fillStyle = css("--stage-ink"); ctx.font = font(11);
+      ctx.fillText(W < 480 ? "offset (dashed: whole turns)" : "offset (dashed: whole turns); shaded: the bob within reach", 8, H - 6);
+      if (now - refused < 1 && refused > 0) { ctx.fillStyle = css("--accent"); ctx.fillText("refused: too close", 8, 16); }
     });
-    void passes;
     animate($("knockCanvas"), (dt) => { now += dt; fig.paint(); });
   }
 
-  // 6. Two swings from above: a gimbal's Lissajous loop or the Foucault rosette with its lifted gates.
+  // 6. The iris: five blades from gates.js, each turning on its own pivot from open (0) to shut (82°).
   {
-    const S = bind("lS", "lSo", (v) => String(v), () => fig.redraw());
-    let mode = "g12";
-    $("lG").addEventListener("change", () => (mode = "g12"));
-    $("lG2").addEventListener("change", () => (mode = "g23"));
-    $("lF").addEventListener("change", () => (mode = "f"));
-    let t = 0;
-    const fig = setup($("pathCanvas"), 0.56, (ctx, W, H) => {
+    const START = 26;
+    const BLADE = [[1.05, START], ...[[1.57, 31.0], [1.74, 37.9], [1.86, 44.8], [1.87, 51.2], [1.8, 58.0], [1.66, 66.9], [1.54, 74.2], [1.39, 81.0], [1.25, 85.2], [1.11, 86.4], [1.03, 86.1]].map(([r, a]) => [1 + (r - 1) * 1.35, a]), ...Array.from({ length: 24 }, (_, i) => [1, 86 - ((86 - START) * i) / 23])];
+    const PIVOT = [1.158, 77.4], GAP = (86.1 - 72 + START) / 2;
+    const xy = ([r, a]) => [r * Math.sin((a * Math.PI) / 180), r * Math.cos((a * Math.PI) / 180)];
+    const B = bind("iB", "iBo", (v) => v + "°", () => fig.redraw());
+    const fig = setup($("irisCanvas"), (W) => Math.round(clamp(W * 0.5, 300, 420)), (ctx, W, H) => {
       stage(ctx, W, H);
-      const cx = W / 2, cy = H / 2, R = Math.min(W, H) * 0.44;
+      const b = (-B.value * Math.PI) / 180, c = Math.cos(b), s = Math.sin(b), cx = W / 2, cy = H / 2 - 8, sc = (H / 2 - 22) / 2.45;
+      const P = ([x, y]) => [cx + x * sc, cy - y * sc];
+      ctx.fillStyle = css("--slab"); ctx.beginPath(); ctx.arc(cx, cy, 2.42 * sc, 0, TAU); ctx.fill();
+      ctx.fillStyle = css("--stage"); ctx.beginPath(); ctx.arc(cx, cy, sc, 0, TAU); ctx.fill();
+      ctx.globalAlpha = clamp(1 - B.value / 20, 0, 1); ctx.strokeStyle = css("--rod"); ctx.lineWidth = Math.max(2, 0.009 / 0.2 * sc * 2); ctx.beginPath(); ctx.moveTo(cx, cy - 2.5 * sc); ctx.lineTo(cx, cy); ctx.stroke(); ctx.globalAlpha = 1;
+      ctx.strokeStyle = css("--stage-ink"); ctx.lineWidth = 1; ctx.setLineDash([3, 4]);
+      ctx.beginPath(); ctx.arc(cx, cy, 2.175 * sc, 0, TAU); ctx.stroke(); ctx.setLineDash([]);
+      let inner = 9, covered = false;
+      for (let k = 0; k < 5; k++) {
+        const turn = k * 72 - GAP, [px, py] = xy([PIVOT[0], PIVOT[1] + turn]);
+        const pts = BLADE.map((q) => { const [x, y] = xy([q[0], q[1] + turn]), dx = x - px, dy = y - py; return [px + dx * c + dy * s, py + dy * c - dx * s]; });
+        // The open radius: nearest blade edge to the centre, or none if a blade covers it.
+        let wn = false;
+        pts.forEach((a, i) => { const e = pts[(i + 1) % pts.length], dx = e[0] - a[0], dy = e[1] - a[1], u = clamp(-(a[0] * dx + a[1] * dy) / (dx * dx + dy * dy), 0, 1); inner = Math.min(inner, Math.hypot(a[0] + u * dx, a[1] + u * dy)); if ((a[1] > 0) !== (e[1] > 0) && 0 < a[0] - (a[1] * dx) / dy) wn = !wn; });
+        covered ||= wn;
+        ctx.fillStyle = css(k % 2 ? "--disc" : "--disc2"); ctx.strokeStyle = css("--stage"); ctx.lineWidth = 1.2;
+        ctx.beginPath(); pts.forEach((q, i) => (i ? ctx.lineTo(...P(q)) : ctx.moveTo(...P(q)))); ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = css("--ink"); ctx.beginPath(); ctx.arc(...P([px, py]), 2.5, 0, TAU); ctx.fill();
+      }
+      ctx.strokeStyle = css("--ink"); ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(cx, cy, sc, 0, TAU); ctx.stroke();
+      ctx.fillStyle = css("--stage-ink"); ctx.font = font(11);
+      ctx.fillText("solid: aperture · dashed: blades' reach", 10, H - 8);
+      $("iC").textContent = (covered ? 0 : Math.min(1, inner)).toFixed(2) + " × aperture radius";
+    });
+  }
+
+  // 7. Two swings drawn from above: a gimbal's closed loop, or the Foucault rosette with its pop-up gates.
+  {
+    const getMode = seg("lMode", () => fig.redraw());
+    const getSw = seg("lSw", () => fig.redraw());
+    let t = 0;
+    const fp = pendulum((44 * Math.PI) / 180, 2.2);
+    // One candidate per end-to-end swing, at 45–85% reach, kept only at least 1.23 s from the last (and the first).
+    const gatesFor = (M) => {
+      const total = fp.T * M, out = [];
+      for (let k = 0; k < 2 * M; k++) {
+        const f = 0.45 + 0.4 * ((k * 0.618 + 0.3) % 1), ts = fp.timeTo(Math.asin(f * Math.sin(fp.A)));
+        const tg = (k * fp.T) / 2 + ((k * 7) % 3 ? ts : fp.T / 2 - ts);
+        if (out.length && tg - out[out.length - 1] < 1.23) continue;
+        if (out.length && out[0] + total - tg < 1.23) continue;
+        out.push(tg);
+      }
+      return out;
+    };
+    const fig = setup($("pathCanvas"), (W) => Math.round(clamp(W * 0.56, 300, 480)), (ctx, W, H) => {
+      stage(ctx, W, H);
+      const mode = getMode(), M = +getSw(), cx = W / 2, cy = H / 2, R = Math.min(W, H) * 0.44;
+      $("lSw").style.display = $("lRead").style.display = mode === "f" ? "" : "none";
       const pt = (tt) => {
-        if (mode === "f") {
-          const p = pendulum((44 * Math.PI) / 180, 2.2), M = S.value, psi = (TAU * tt) / (p.T * M), r = Math.sin(p.angle(tt)) / Math.sin(p.A);
-          return [r * Math.cos(psi), r * Math.sin(psi), p.T * M];
-        }
-        const [q1, q2] = mode === "g12" ? [1, 2] : [2, 3];
-        const Ta = 3, T = Ta * q1;
-        return [Math.sin((TAU * tt) / Ta), Math.sin((TAU * tt * q2) / (q1 * Ta)), T];
+        if (mode === "f") { const psi = (TAU * tt) / (fp.T * M), r = Math.sin(fp.angle(tt)) / Math.sin(fp.A); return [r * Math.cos(psi), r * Math.sin(psi)]; }
+        const [q1, q2] = mode === "g12" ? [1, 2] : [2, 3], Ta = 3;
+        return [Math.sin((TAU * tt) / Ta), Math.sin((TAU * tt * q2) / (q1 * Ta))];
       };
-      const total = pt(0)[2];
+      const total = mode === "f" ? fp.T * M : mode === "g12" ? 3 : 6;
       ctx.strokeStyle = css("--gold"); ctx.lineWidth = 1.5; ctx.beginPath();
       for (let i = 0; i <= 2000; i++) { const [x, y] = pt((total * i) / 2000); i ? ctx.lineTo(cx + x * R, cy + y * R) : ctx.moveTo(cx + x * R, cy + y * R); }
       ctx.stroke();
+      const local = reduce ? total * 0.3 : t % total;
       if (mode === "f") {
-        const p = pendulum((44 * Math.PI) / 180, 2.2), M = S.value, T0 = p.T;
-        const gates = [];
-        for (let k = 0; k < 2 * M; k++) {
-          const f = 0.45 + 0.4 * (((k * 0.618) % 1));
-          const ts = p.timeTo(Math.asin(f * Math.sin(p.A)));
-          const tg = (k * T0) / 2 + (k % 2 ? T0 / 2 - ts : ts);
-          gates.push(tg);
-        }
-        const local = t % total;
+        const gates = gatesFor(M);
         for (const tg of gates) {
-          const [x, y] = pt(tg), up = Math.abs(local - tg) < 0.6;
+          const [x, y] = pt(tg), up = Math.abs(local - tg) < 0.59;
           ctx.fillStyle = up ? css("--accent") : css("--slab"); ctx.strokeStyle = css("--stage-ink"); ctx.lineWidth = 1;
           ctx.beginPath(); ctx.arc(cx + x * R, cy + y * R, up ? 8 : 5, 0, TAU); ctx.fill(); ctx.stroke();
         }
+        $("lG").textContent = gates.length + " of " + 2 * M;
       }
-      const [bx, by] = pt(t % total);
+      const [bx, by] = pt(local);
       ctx.fillStyle = css("--ink"); ctx.beginPath(); ctx.arc(cx + bx * R, cy + by * R, 6, 0, TAU); ctx.fill();
     });
     animate($("pathCanvas"), (dt) => { t += dt; fig.paint(); });
   }
+
+  /* ---------- Stacked and compared renders: no lightbox, they take their own clicks ---------- */
+  const unzoom = () => {
+    for (const img of document.querySelectorAll(".stack img")) {
+      img.classList.remove("zoomable"); img.removeAttribute("tabindex"); img.removeAttribute("role"); img.removeAttribute("title");
+    }
+  };
+  for (const box of document.querySelectorAll(".stack")) box.addEventListener("click", (e) => e.stopPropagation(), true);
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", unzoom); else unzoom();
+
+  /* ---------- Segmented image sets ---------- */
+  for (const box of document.querySelectorAll("[data-swap]")) {
+    const btns = [...box.querySelectorAll(".seg button")], stacks = [...box.querySelectorAll(".stack")], cap = box.querySelector("[data-cap]:not(button)");
+    const pick = (i) => {
+      btns.forEach((b, j) => b.setAttribute("aria-pressed", String(i === j)));
+      for (const st of stacks) [...st.children].forEach((im, j) => im.classList.toggle("on", i === j));
+      cap.textContent = btns[i].dataset.cap;
+    };
+    btns.forEach((b, i) => b.addEventListener("click", () => pick(i)));
+    box.pick = pick;
+    pick(Math.max(0, btns.findIndex((b) => b.getAttribute("aria-pressed") === "true")));
+  }
+
+  /* ---------- Pass strip ---------- */
+  {
+    const steps = [...document.querySelectorAll("#passStep button")], imgs = [...document.querySelectorAll("#passStrip .stack img")];
+    const cap = document.getElementById("passCap"), play = document.getElementById("passPlay");
+    const CAPS = ["0.35 s before the pass: the keyhole's star and rod slot are 30° off, the bob still inside the tunnel at left.", "The keyhole keeps turning; the bob is in the tunnel, only its rod showing.", "The bob comes out of the tunnel, its discs turning behind it.", "Just behind the plate, the star nearly in line.", "At the pass the star is in line and the bob fills it, at least 4 mm clear all round."];
+    let at = Math.max(0, steps.findIndex((b) => b.getAttribute("aria-pressed") === "true")), timer = 0;
+    const show = () => {
+      steps.forEach((b, i) => b.setAttribute("aria-pressed", String(i === at)));
+      imgs.forEach((im, i) => im.classList.toggle("on", i === at));
+      cap.textContent = CAPS[at];
+    };
+    const stop = () => { clearInterval(timer); timer = 0; play.textContent = "Play"; play.setAttribute("aria-pressed", "false"); };
+    steps.forEach((b, i) => b.addEventListener("click", () => { stop(); at = i; show(); }));
+    play.addEventListener("click", () => {
+      if (timer) return stop();
+      play.textContent = "Stop"; play.setAttribute("aria-pressed", "true");
+      at = 0; show();
+      let k = 0; timer = setInterval(() => { k = (k + 1) % (steps.length + 2); if (k >= steps.length) return; at = k; show(); }, 700);
+    });
+    show();
+  }
+
 })();
 </script>
 </body>
