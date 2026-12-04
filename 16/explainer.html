@@ -95,25 +95,11 @@ button {
 }
 button.ghost { background: transparent; color: var(--ink); box-shadow: inset 0 0 0 1px var(--line); }
 button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-.legend { display: flex; flex-wrap: wrap; gap: 6px 18px; font: 400 12.5px/1.2 var(--mono); color: var(--muted); }
-.legend i { display: inline-block; width: 18px; height: 0; border-top: 2px solid currentColor; vertical-align: middle; margin-right: 6px; }
-.legend .dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: currentColor; vertical-align: middle; margin-right: 6px; }
 .readout { display: flex; flex-wrap: wrap; gap: 6px 22px; font: 400 13px/1.3 var(--mono); color: var(--muted); font-variant-numeric: tabular-nums; }
 .readout b { color: var(--ink); font-weight: 600; }
 
-.items { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; }
-.item { background: var(--panel); border-radius: 4px; overflow: hidden; display: flex; flex-direction: column; min-width: 0; }
-.item img { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; background: var(--stage); }
-.item > div { padding: 16px 18px 18px; display: flex; flex-direction: column; gap: 10px; }
-.item h3 { font-size: 20px; }
-.item p { font-size: 15px; line-height: 1.55; color: var(--muted); }
-.facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
-.fact { background: var(--panel); border-radius: 4px; padding: 14px 16px; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
-.fact b { font: 700 15px/1.2 var(--display); }
-.fact span { font-size: 14px; line-height: 1.45; color: var(--muted); }
-.fact code { font-size: 12.5px; }
-.formula { font: 400 14px/1.6 var(--mono); background: var(--panel); border-radius: 4px; padding: 14px 16px; overflow-x: auto; white-space: nowrap; }
-.formula .c { color: var(--muted); }
+.formula { font: 400 14px/1.6 var(--mono); background: var(--panel); border-radius: 4px; padding: 14px 16px; overflow-x: auto; }
+.formula .c { display: block; margin-top: 6px; font-size: 12.5px; line-height: 1.5; color: var(--muted); }
 .keys { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 6px 24px; font-size: 15px; line-height: 1.45; margin: 0; padding: 0; list-style: none; }
 .keys li { padding: 6px 0; border-bottom: 1px solid var(--line); }
 .keys b { font: 600 13px/1 var(--mono); }
@@ -124,9 +110,48 @@ footer { font: 400 13px/1.6 var(--mono); color: var(--muted); border-top: 1px so
   .fig { padding: 16px; }
   main { gap: 56px; }
 }
-.keys { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 6px 24px; font-size: 15px; line-height: 1.45; margin: 0; padding: 0; list-style: none; }
-.keys li { padding: 6px 0; border-bottom: 1px solid var(--line); }
-.keys b { font: 600 13px/1 var(--mono); }
+
+/* Renders: segmented sets and drag-to-compare */
+.media { display: flex; flex-direction: column; gap: 10px; min-width: 0; width: 100%; max-width: 560px; }
+.media-head { display: flex; gap: 8px; align-items: center; min-width: 0; }
+.media-head .seg { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; min-width: 0; }
+.media-head .seg button { flex: none; white-space: nowrap; padding-left: 8px; padding-right: 8px; }
+.media-head > button { flex: none; }
+.seg { display: inline-flex; flex-wrap: wrap; gap: 2px; padding: 2px; border-radius: 4px; background: var(--panel); align-self: flex-start; }
+.fig .seg { background: var(--bg); }
+.seg button { background: transparent; color: var(--muted); font-weight: 400; padding: 7px 11px; }
+.seg button[aria-pressed="true"] { background: var(--ink); color: var(--bg); font-weight: 600; }
+.stack { position: relative; border-radius: 2px; overflow: hidden; }
+.stack img { display: block; width: 100%; height: auto; }
+.stack img + img { position: absolute; inset: 0; }
+.stack img:not(.on) { opacity: 0; visibility: hidden; }
+
+figcaption, .credit { font: 400 12px/1.4 var(--mono); color: var(--muted); margin-top: 8px; }
+.pair { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 32px; align-items: center; }
+.pair > .prose, .pair > .fig { min-width: 0; }
+.seg.seg-wide { flex-wrap: wrap; overflow: visible; }
+.stack::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink) 10%, transparent); pointer-events: none; }
+@media (max-width: 760px) {
+  .pair { grid-template-columns: minmax(0, 1fr); }
+  .seg button { min-height: 40px; padding: 10px 12px; }
+  .media-head > button { min-height: 40px; }
+}
+@media (max-width: 540px) {
+  .media-head { flex-wrap: wrap; }
+  .media-head .seg { width: 100%; }
+  
+  
+}
+@media (max-width: 420px) {
+  .seg:not(.seg-wide) { flex-wrap: nowrap; max-width: 100%; overflow-x: auto; scrollbar-width: none; }
+  .seg button { flex: none; white-space: nowrap; padding: 10px 9px; }
+}
+.nw { white-space: nowrap; }
+.fig-cap { text-wrap: pretty; }
+code { white-space: nowrap; }
+#wildStrip .media-head { flex-wrap: wrap; }
+#wildStrip .media-head .seg { flex: 1 1 100%; display: grid; grid-template-columns: repeat(5, 1fr); overflow: visible; order: -1; }
+#wildStrip .media-head .seg button { padding-left: 4px; padding-right: 4px; }
 </style>
 </head>
 <body>
@@ -135,7 +160,7 @@ footer { font: 400 13px/1.6 var(--mono); color: var(--muted); border-top: 1px so
     <div class="hero-text">
       <div class="eyebrow"><a href="../">Codevember 2026</a> · <b>Day 16</b> · Spore</div>
       <h1>How Spore <span class="glow">lives</span></h1>
-      <p class="lede">A colony of spores hangs in a shaft of light, folding, swelling, budding and shedding grains, a waxy golden crust over dark caviar. Here is how 160,000 particles hold together on the GPU, how a colony turns calm or wild without ever jumping, and how the light, the camera and the sound are made to follow it.</p>
+      <p class="lede">A colony of spores hangs in a shaft of light, folding, swelling, budding and shedding grains, a waxy golden crust over dark beads. Here is how 160,000 particles hold together on the GPU, how a colony turns calm or wild without ever jumping, and how the light, the lens and the camera follow it.</p>
       <a class="live" href="./">See it live <svg viewBox="0 0 12 12" width="11" height="11" aria-hidden="true"><path d="M3 1.8v8.4c0 .5.5.8.9.5l6.6-4.2a.6.6 0 0 0 0-1L3.9 1.3c-.4-.3-.9 0-.9.5z" fill="currentColor"/></svg></a>
     </div>
     <figure>
@@ -144,81 +169,118 @@ footer { font: 400 13px/1.6 var(--mono); color: var(--muted); border-top: 1px so
     </figure>
   </header>
 
-  <!-- 1. The idea -->
   <section>
     <div class="col prose">
       <div class="eyebrow">The idea</div>
       <h2>A living mass, lit like a specimen</h2>
-      <p>Day 16's prompt was Spore. It is shot like a macro photograph that couldn't be taken: a clump of pollen-like grains floating in the dark, a waxy yellow crust in patches over dark, glossy beads, a shaft of light cutting through dust behind it, and the clump's own shadow running down the beam. The piece builds that clump out of particles and keeps it alive: it folds slowly, swells in uneven pulses, lets ripe patches burst, buds off lobes that wander and come back, and splits into two or three colonies that drift apart and fuse again.</p>
-      <p>Everything renders through the <a href="../modules/pipeline/explainer.html">shared photographic pipeline</a>: soft shadows, ambient occlusion and bounce light, depth of field and AgX tonemapping. What is specific to the day is the simulation that drives the grains, the way it changes from one colony to the next, and the light, camera and sound around it.</p>
+      <p>Day 16's prompt was Spore. It is shot like a macro photograph that couldn't be taken: a mass of pollen-like grains floating in the dark, a waxy golden crust in patches over dark, glossy beads, a shaft of light through dust behind it, and the colony's own shadow running down the beam. The day builds the colony out of particles and keeps it alive: it folds slowly, swells in uneven pulses, lets ripe patches burst, buds off lobes that drift and come back, and splits into two or three colonies that part and fuse again.</p>
+      <p>It all renders through the <a href="../modules/pipeline/explainer.html">shared photographic pipeline</a>. The day's own work is the simulation, the way one colony turns into the next, how each grain is lit through the others, and the air, lens and camera around it.</p>
     </div>
   </section>
 
-  <!-- 2. The simulation -->
   <section>
     <div class="col prose">
-      <div class="eyebrow">The simulation · <b>spores.js step, updateFragment</b></div>
+      <div class="eyebrow">The simulation · <b>16/spores.js</b></div>
       <h2>A goo of grains, on two grids</h2>
-      <p>Every spore is a particle whose position, velocity, bonds and state live in float textures, 512 by 512 (up to 262,144 spores; 160,000 on desktops, 90,000 on phones). A step never asks a spore about its neighbours one by one. Instead, all the spores are splatted into two grids, the grids are read back where each spore is, and the forces come from the grids.</p>
-      <p>The coarse grid is 64 cells a side over the box the colony lives in, stored as eight by eight slices of a 512 by 512 atlas. Every spore adds itself to the cells round it, and the grid is blurred along x, y and z in turn: once narrowly, for pressure, and once widely, for cohesion. Pressure pushes spores down the gradient of the narrow density wherever it rises above the density the colony settles at, so the mass keeps its volume. Cohesion pulls them up the gradient of the wide density, only near the surface, so the mass holds together like a goo and rounds itself off.</p>
-      <p>The fine grid is 128 cells a side, about a grain across, and measures packing. Each spore spreads its grain volume over its eight neighbouring cells; it is drawn as two points of two by two pixels, one per depth slice, and each fragment takes its own corner's share. Spores packed tighter than grains allow are pushed apart by its gradient: these are the collisions.</p>
-      <p>Each spore also has four bonds to mates in its clump, springs at the length they started at. Stretched past the Tear distance, a bond snaps; when the two come close again, it grows back. On top of all this a current stirs the mass: the curl of a slowly drifting simplex noise field, which has no divergence, so it folds the colony into lobes and overhangs without bunching it up or tearing it open. The noise's analytic gradient gives the curl from three lookups instead of eighteen finite differences.</p>
+      <p>Apart from its four bond mates, no spore looks its neighbours up one by one: all of them are splatted into two grids, and every force between spores that isn't a bond is read back from those grids where each spore is. Every spore is a particle in float textures 512 texels square: up to 262,144 of them, 160,000 on desktops, 90,000 on phones. Four render targets hold each spore's position, its velocity, the health of its four bonds, and its state (burst age, size, bud and grab flags, the share of crust around it), all written in one pass per step.</p>
+      <p>The coarse grid has 64 cells a side over a box 4.4 units wide, the colony's radius being 1, its 64 depth slices laid out as an 8 × 8 grid of tiles in one texture (an atlas). Each spore is drawn as a one-pixel point into the two slices it lies between, in its nearest cell within each, split linearly between them, and adds a weight and the weight times its velocity. The weight is (4π/3) / (count · cell³), so density 1 means the spores fill a ball of radius 1, whether there are ten thousand or a quarter of a million. Three passes, along x, y and z, then blur the density with two Gaussians at once: a narrow one, one cell wide, for pressure, and a wide one, two and a half cells, for cohesion and for telling the surface from the inside. The momentum is blurred with the narrow one.</p>
+      <p>Pressure pushes down the gradient of the narrow density only where it is above the density the colony settles at, so the mass keeps its volume without being pushed apart. Cohesion pulls up the gradient of the wide density, only in the skin, where the wide density falls off, so the mass rounds itself off like a goo. And each spore eases toward the velocity of the mass around it, the blurred momentum over the density, about a sixth of the way each step, so the whole moves as one body instead of a swarm.</p>
     </div>
-    <div class="formula">v ← v · e<sup>−drag·dt</sup> + dt · (−pressure·∇ρ<sub>narrow</sub> + cohesion·skin·∇ρ<sub>wide</sub> − collisions·∇packing + bonds + current)<br><span class="c">ρ: the blurred densities read at the spore; skin: 1 at the colony's surface, 0 deep inside; current: turbulence · curl(noise(p · scale + offset + time))</span></div>
     <div class="fig">
       <div class="fig-head"><h3>Grains on a grid, in two dimensions</h3>
         <div class="controls">
-          <label>turbulence <input id="sT" type="range" min="0" max="3" step="0.05" value="1.2"><output id="sTo"></output></label>
-          <label>cohesion <input id="sC" type="range" min="0" max="3" step="0.05" value="1"><output id="sCo"></output></label>
+          <label>Turbulence <input id="sT" type="range" min="0" max="3" step="0.05" value="1.3"><output id="sTo"></output></label>
+          <label>Cohesion <input id="sC" type="range" min="0" max="2" step="0.05" value="0.9"><output id="sCo"></output></label>
+          <button id="sPulse" class="ghost">Pulse</button>
           <button id="sReset" class="ghost">Reset</button>
         </div>
       </div>
-      <canvas id="simCanvas" aria-label="A few hundred golden and dark dots in a rounded clump, stirred by a slow current: with more turbulence the clump stretches into lobes, with more cohesion it pulls back into a ball."></canvas>
-      <div class="readout"><span>grains <b>600</b></span><span>grid <b>32 × 32</b></span></div>
-      <p class="fig-cap">The same recipe on a flat bench: every grain is splatted into a coarse grid, the grid is blurred, and each grain moves down the pressure gradient, up the cohesion gradient near the surface, and along a slowly turning curl current. Turn the current up and the clump throws out lobes; turn cohesion down and they come loose.</p>
+      <div class="seg seg-wide" role="group" aria-label="Show" id="simView">
+        <button type="button" aria-pressed="true" data-view="grains">Grains</button><button type="button" aria-pressed="false" data-view="narrow">Narrow density</button><button type="button" aria-pressed="false" data-view="over">Overpressure</button><button type="button" aria-pressed="false" data-view="wide">Wide density</button><button type="button" aria-pressed="false" data-view="skin">Skin</button>
+      </div>
+      <canvas id="simCanvas" aria-label="About two thousand golden and dark dots in a rounded clump, stirred by a slow current. The buttons above swap the dots for the grids the forces read: the narrow and wide densities, the overpressure and the skin."></canvas>
+      <div class="readout"><span>grains <b>1,800</b></span><span>grid <b>64 × 64</b>, cell 0.069</span><span>step <b>1/60 s</b></span></div>
+      <p class="fig-cap">The coarse-grid half of the day's step in two dimensions: the same box, cell size, blur widths, rest density and forces, with the current scaled down to fit. The overpressure is zero almost everywhere: it only switches on where grains crowd. The skin is bright only at the rim, which is where cohesion pulls. Turn Turbulence up and Cohesion down and the colony throws out arms; Pulse lowers the rest density and pushes the mass out, the way the colony swells.</p>
     </div>
     <div class="col prose">
-      <p>The step runs on a fixed clock of 60 steps a second, so a seed, the settings and a time always give the same colony. It updates once a step, with drag scaled to that step's length.</p>
+      <p>The fine grid, 128 cells a side over a smaller box, measures packing: each cell is about one and a fifth grains across. Here the splat is trilinear rather than nearest-cell, the grain's volume spread over the eight cells around it: each spore is drawn as two points of 2 × 2 pixels, one per depth slice, centred on the corner four cells share, and each of the four fragments picks its cell by its quarter of the point and takes that cell's share. The cells add up the volume of grain in them, and spores are pushed down the gradient of the packing wherever grain fills more than 0.35 of a cell, the average at the largest count, so collisions only act where grains crowd. A second channel adds up the crust grains' volume, and a Sorting force pushes crust grains up the gradient of the crust share and dark grains down it, which is what gathers the colours into patches and streams.</p>
+      <p>Bonds hold clumps together. Spores are laid out in clumps of 4 to 40 consecutive indices, scattered through the colony in random order, so the first N spores, for any N, are an even sample of it and the Spores slider only changes how many are drawn and stepped. Each spore is bonded to the clump-mates one and two indices either side, springs at the lengths they started at. Both ends of a bond compute the same distance, so they snap in the same step without ever talking to each other. A bond snaps when stretched 0.1 · (1 − 0.85 · Tear) past its rest length, so a higher Tear is a shorter fuse, and grows back over two seconds once the pair is back within a quarter of that snapping stretch.</p>
+      <p>On top of it all a current stirs the mass: the curl of a drifting simplex noise field, which has no divergence, so it folds the colony into lobes and overhangs without bunching it up or opening holes. Curl needs derivatives, and finite differences would take eighteen noise lookups; three simplex fields at offset points, each returning its analytic gradient with its value, give the curl in three. The current is cut to a fifth outside the mass, and strays are pulled home by a constant force, however far they are.</p>
+    </div>
+    <div class="formula">F = <span class="nw">−8P · ∇max(ρ<sub>n</sub> − rest, 0)</span> <span class="nw">+ 5C · skin · ∇ρ<sub>w</sub></span> <span class="nw">− 1.5K · ∇max(φ − 0.35, 0)</span> <span class="nw">+ bonds + sorting + current</span> <span class="nw">+ 1.5 · (centre − p) + pull home</span><br>v ← <span class="nw">(v + F·dt)</span> eased toward <span class="nw">m / ρ<sub>n</sub>,</span> <span class="nw">then · e<sup>−1.3D·dt</sup></span><br><span class="c">ρ<sub>n</sub>, ρ<sub>w</sub>: narrow and wide density; skin = 1 − smoothstep(0.55, 0.9, ρ<sub>w</sub>); φ: packing on the fine grid; m: blurred momentum; P, C, K, D: the Pressure, Cohesion, Collisions and Drag sliders; pull home: 12 · (1 − smoothstep(0.15, 0.55, ρ<sub>w</sub>)) toward the centre; |F| capped at 30</span></div>
+    <div class="col prose">
+      <h3>Two clocks</h3>
+      <p>The step runs on a fixed clock of 60 steps a second, at most four a frame (a backlog is dropped, not replayed), so a seed, the settings and a step count give back the same colony, give or take where single grains land, which varies a little from run to run on the GPU. Speed runs that clock: how fast spores move, settle and react. Pace runs the colony's own life: how fast the current drifts, how often it pulses, bursts and buds, how the colonies circle. Pace time runs at Pace times the step clock, so at the default 0.5 a unit is two seconds. At the default Pace of 0.5 the colony lives at half speed and still answers a poke at full speed. The current's push falls only with the square root of Pace, so a slow colony still folds deeply instead of flattening out.</p>
+      <p>At a low Speed steps come only every few frames, so the drawn positions are blended between the last two steps, as far as the next step has come: the mass moves every frame at any speed, and the motion vectors the pipeline uses for its blur and its AO history follow the drawn positions too.</p>
+      <p>That is what a view link (L) relies on: it holds the query the page opened with plus every randomize and panel change since, each at its step, and the page replays up to ten minutes of steps behind the loading pill. Pointer input, the camera's path and changes made while paused aren't recorded.</p>
+      <h3>Touch</h3>
+      <p>The pointer reaches the step as a ray in the colony's own space; nothing is read back. Hovering is a soft tube along it that drags spores with the ray's motion and parts them round it, on the near side only. A click blows the spores round the hit point outward for one step. A drag flags the spores near the ray, in front of the colony's centre, as grabbed when it starts; they are pulled toward the pointer, the mass stretches after them and the bonds tear. Holding the right button draws spores in, swirling round the ray, and releasing throws them out, harder the longer it was held.</p>
     </div>
   </section>
 
-  <!-- 3. Speed and pace -->
   <section>
     <div class="col prose">
-      <div class="eyebrow">Two clocks · <b>main.js simStep, spores.js interpolate</b></div>
-      <h2>Slow life, quick reflexes</h2>
-      <p>Speed runs the physics: how fast spores move, settle and react to anything done to them. Pace runs the colony's own life: how fast its current drifts, how often it pulses, bursts and buds, and how the colonies circle. At the default Pace of 0.5 the colony lives at half speed and still answers a poke or a drag at full speed. The current's push scales with the square root of Pace, so a slow colony still folds as deeply.</p>
-      <p>At a low Speed the steps come only every few frames, which would show as a stutter, so the spores are drawn between the last two steps, as far between as the next step has come, so the mass moves every frame at any speed, and the motion vectors the pipeline uses for its blur and its AO history follow the drawn positions.</p>
+      <div class="eyebrow">Life · <b>16/main.js</b> · <b>16/spores.js</b></div>
+      <h2>A colony with a life of its own</h2>
+      <p>No spore is ever created or destroyed; the colony's life is forces and recycling. The events draw from a random stream of their own, apart from the one the panel randomizes from and restarted from the colony's seed, so a link replays them.</p>
+    </div>
+    <div class="pair">
+      <div class="media" data-swap>
+        <div class="seg seg-wide" role="group" aria-label="Moment">
+          <button type="button" aria-pressed="true" data-cap="At rest: a calm colony, just before a pulse.">At rest</button>
+          <button type="button" aria-pressed="false" data-cap="Swelling: the same colony half a second into a strong pulse, a little bigger all round and its crust stirred. Flip between the two to see it.">Swelling</button>
+          <button type="button" aria-pressed="false" data-cap="Burst: a patch of ripe crust has popped; forty or so freed gold spores drift away below it.">Burst</button>
+          <button type="button" aria-pressed="false" data-cap="Bud: just after the pinch, the right-hand lobe pulling away from the rest at a narrowed waist.">Bud</button>
+          <button type="button" aria-pressed="false" data-cap="Three colonies: one gold, two in a deeper orange-red crust, still joined by a thin neck as they part.">Three colonies</button>
+        </div>
+        <div class="stack">
+          <img class="on" src="explainer/life-pulse-rest.jpg" width="900" height="900" loading="lazy" alt="A rounded colony of dark grains with gold vein patterns, at rest.">
+          <img src="explainer/life-pulse.jpg" width="900" height="900" loading="lazy" alt="The same colony, slightly bigger, its crust stirred by the swell.">
+          <img src="explainer/life-burst.jpg" width="900" height="900" loading="lazy" alt="A close view of the colony's edge, with a few dozen gold spores drifting away below and to the right of it.">
+          <img src="explainer/life-bud.jpg" width="900" height="900" loading="lazy" alt="A colony in two lobes joined at a pinched waist, the right lobe pulling away.">
+          <img src="explainer/life-colonies.jpg" width="900" height="900" loading="lazy" alt="Three separate colonies, a gold one at the left and two orange-red ones at the right joined by a thin neck.">
+        </div>
+        <p class="fig-cap" data-cap aria-live="polite"></p>
+        <p class="credit">Day 16, events started by hand with the day's own mechanics; camera held still.</p>
+      </div>
+      <div class="prose">
+        <h3>Swell, pop, bud, part</h3>
+        <p><strong>Pulses.</strong> Every 1 to 5 units of Pace time, divided by 0.4 + Pulse (about every 2.4 to 12 seconds at the defaults), sometimes with a quick double beat, a pulse rises in a fraction of a second and sags over a few. It lowers the density the colony settles at, more on one side, and pushes the spores outward directly at the rate the pulse is rising, so the swell shows at once and the mass shrinks back as it sags. Pulses overlap and add up.</p>
+        <p><strong>Bursts.</strong> Every 3 to 7 units of Pace time, divided by Sporulation, about half the crust spores at the skin in a narrow cone ripen, swelling half again over 0.6 seconds, then are kicked off. Free of their bonds, they drift on the current, shrink away, and come back beside a clump-mate, growing over a second.</p>
+        <p><strong>Buds.</strong> With a single colony, a lobe swells out, a neck squeezes it until the bonds across it snap, and the bud is held round its own centre as it swings about 20° round the colony and is drawn back in: 15 units of Pace time in all, half a minute at the defaults.</p>
+        <p><strong>Colonies.</strong> With two or three, each clump belongs to one by a hash of its first index, the same in the simulation step and in the shader that colours it. Their centres ride an ellipse that turns and breathes, apart, then together until they fuse, then apart. A spore far from its colony drops cohesion and viscosity and heads home harder, so a merged mass splits back cleanly along colony lines.</p>
+      </div>
     </div>
   </section>
 
-  <!-- 4. Life -->
   <section>
     <div class="col prose">
-      <div class="eyebrow">Life · <b>main.js updatePulses, updateSporulation, updateBud, updateColonies</b></div>
-      <h2>Pulses, bursts, buds and colonies</h2>
-      <p>Every one to five seconds, unevenly, with now and then a quick double beat, the colony swells: the density it settles at drops on one side, it fills out in a fraction of a second, and sags back over a second or two. Every few seconds a patch of ripe crust facing one way swells and pops, and its spores fly off, shrink to nothing and grow back beside their clump-mates. Now and then a lobe swells out, a neck pinches it off, and the bud is held round its own centre as it drifts round the colony and comes home.</p>
-      <p>With two or three colonies, each spore belongs to one (by its clump, so clumps never straddle two) and heads for its colony's centre. The centres circle on a ring that turns to face the camera, and its radius breathes: well apart for a while, then together until they fuse at the surface, then apart again. When the number of colonies changes, they first draw together into one place, the count changes there, and they spread out again, so no spore is ever yanked across the screen.</p>
-    </div>
-    <div class="items">
-      <article class="item"><img src="explainer/colonies.jpg" alt="Three colonies apart in the beam, one yellow and two orange, each streaked with dark grains." loading="lazy"><div>
-        <h3>Three colonies</h3>
-        <p>Each colony keeps a colour of its own (the palette's two crust colours and a third between them), streaked with the others' where they have mixed.</p>
-      </div></article>
-      <article class="item"><img src="explainer/backlit.jpg" alt="A colony seen from behind, against the light: dark, with a glowing amber rim and lobes, the beam bright behind it." loading="lazy"><div>
-        <h3>Against the light</h3>
-        <p>From behind, the light comes through the thin edges and lobes, and the haze round the colony glows with streaks toward the light.</p>
-      </div></article>
-    </div>
-  </section>
-
-  <!-- 5. Wildness -->
-  <section>
-    <div class="col prose">
-      <div class="eyebrow">Wildness · <b>main.js applyWildness, randomWildness, breaksRules</b></div>
+      <div class="eyebrow">Wildness · <b>16/main.js</b></div>
       <h2>From a calm blob to a mass of arms</h2>
-      <p>One slider, Wildness, sets the colony's physics in one go. At 0 it is a slow, rounded blob that barely pulses: a weak current, strong cohesion and pressure, few bursts and buds. At 0.5 it is the usual colony. At 1 the current is strong and coarse against weak cohesion and pressure, and tough bonds hold the mass together as it stretches into arms, pulsing, budding and bursting more. Between the three anchors every setting is interpolated, and a randomized colony nudges each by up to eight percent.</p>
-      <p>Randomizing alternates sides: a calmer colony, then a wilder one. On each side the distance from the middle is at least 0.1 and leans small: half the colonies land within 0.2 of the middle, and the extremes are rare. It also never repeats the palette, and after two or three colonies always goes back to one. Each of these choices depends on the seed alone: a seed that would break a rule is simply passed over for another. So a seed's url always gives back its own colony.</p>
+    </div>
+    <div class="pair">
+      <div class="media" id="wildStrip">
+        <div class="media-head">
+          <button type="button" class="ghost" id="wildPlay" aria-pressed="false">Play</button>
+          <div class="seg" role="group" aria-label="Wildness" id="wildStep">
+            <button type="button" aria-pressed="true">0.05</button><button type="button" aria-pressed="false">0.3</button><button type="button" aria-pressed="false">0.5</button><button type="button" aria-pressed="false">0.7</button><button type="button" aria-pressed="false">0.95</button>
+          </div>
+        </div>
+        <div class="stack">
+          <img class="on" src="explainer/wild-0.jpg" width="900" height="900" loading="lazy" alt="A compact, rounded colony of dark grains with a few broad swirls of gold crust, in a slanting beam.">
+          <img src="explainer/wild-1.jpg" width="900" height="900" loading="lazy" alt="A rounded colony with a few folds and gold crust streaks.">
+          <img src="explainer/wild-2.jpg" width="900" height="900" loading="lazy" alt="A knobbly, crumpled colony with lobes starting to form.">
+          <img src="explainer/wild-3.jpg" width="900" height="900" loading="lazy" alt="A wide, folded colony, a lip curling over at the upper left and a lobe reaching right.">
+          <img src="explainer/wild-4.jpg" width="900" height="900" loading="lazy" alt="A sprawling colony with a thin arm reaching left and a looped ribbon right, gold crust strung along them.">
+        </div>
+        <p class="fig-cap" id="wildCap" aria-live="polite"></p>
+        <p class="credit">Day 16, one seed at five wildness values, each 45 to 60 seconds in; the camera held still.</p>
+      </div>
+      <div class="prose">
+        <h3>One dial</h3>
+        <p>Wildness sets ten sliders in one go (Turbulence, Scale, Flow, Cohesion, Pressure, Bonds, Tear, Pulse, Sporulation and Budding), interpolated between three anchors: calm at 0, usual at 0.5, wild at 1. Calm is a weak, fine current against strong cohesion and pressure, with few pulses, bursts and buds. Wild is a strong, coarse current against weak cohesion and pressure, more of everything, and bonds that are stronger and slower to tear, or the arms would shred.</p>
+        <p>Randomizing picks the other side from last time, calmer or wilder, then a distance from the middle of at least 0.1 that leans small, so half the colonies land between 0.1 and 0.2 from the middle and the extremes are rare. Every derived setting is nudged by up to 8%, and the current's place in noise space moves on, which reshapes the mass.</p>
+      </div>
     </div>
     <div class="fig">
       <div class="fig-head"><h3>Where randomized colonies land</h3>
@@ -231,27 +293,12 @@ footer { font: 400 13px/1.6 var(--mono); color: var(--muted); border-top: 1px so
       <div class="readout"><span>turbulence <b id="wTu"></b></span><span>cohesion <b id="wCo"></b></span><span>pressure <b id="wPr"></b></span><span>bonds <b id="wBo"></b></span></div>
       <p class="fig-cap">Top: 20,000 draws, either side of the middle and leaning toward it. Middle: a run of randomized colonies, alternating calm and wild. Bottom: the physics each wildness stands for, interpolated between the calm, usual and wild anchors.</p>
     </div>
-    <div class="items">
-      <article class="item"><img src="explainer/calm.jpg" alt="A small, rounded colony at wildness 0.12, finely marbled gold and black." loading="lazy"><div>
-        <h3>Wildness 0.12</h3>
-        <p>A calm colony: compact and rounded, its crust worked into fine marbling by a weak current.</p>
-      </div></article>
-      <article class="item"><img src="explainer/wild.jpg" alt="A large colony at wildness 0.9, stretched into two long arms, streaked gold and black." loading="lazy"><div>
-        <h3>Wildness 0.9</h3>
-        <p>A wild one: the current pulls it into arms and overhangs, and tough bonds keep them attached as they stretch.</p>
-      </div></article>
-    </div>
-  </section>
-
-  <!-- 6. Never jumps -->
-  <section>
     <div class="col prose">
-      <div class="eyebrow">Changes · <b>main.js staggerChange, ease, easeOffset; spores.js vertex</b></div>
-      <h2>Nothing jumps</h2>
-      <p>When a new colony arrives, its colours, crust and grain size don't switch all at once. Each spore changes on its own schedule: a start delay shared loosely by its clump (up to 0.8 s), an offset of its own (up to 0.9 s), and a pace of its own (0.5 to 1.4 s). The change spreads through the mass in patches and speckles, the old and new colours mixed on the surface for a moment. A change in the number of colonies has its own clock, so each spore takes its new colony's colour on the same kind of schedule.</p>
-      <p>The physics follows critically damped springs instead of easing: they start gently, move smoothly and settle without overshoot. The bigger the jump in wildness, the slower the springs, from about four seconds for a small change to about fifteen for the most extreme, with the per-spore stagger stretched to match. The current's place in noise space, which reshapes the mass, has a spring of its own. Auto change waits for a change to settle before counting toward the next one.</p>
+      <p>A new colony never repeats the palette, and after two or three colonies the count goes back to one. Each of those choices comes from the seed alone: a seed that would break a rule is passed over for another, so a seed's link always gives back its own colony.</p>
+      <h3>Nothing jumps</h3>
+      <p>The physics follows critically damped springs instead of easing curves: they start gently and settle without overshoot. The bigger the jump in wildness, the longer they take: their settling time is multiplied by 1 + 4 · max(0, |Δwildness| − 0.25), so a small change settles in about four seconds and a jump from one end to the other in fifteen or so. Auto change waits for the springs to come within 12% of their targets, the new colony count to be swapped in and the current to arrive in noise space, before counting toward the next one.</p>
+      <p>Colours, crust and grain size don't switch at once either. Each spore changes on its own schedule: a delay shared loosely by its clump (up to 0.8 s), an offset of its own (up to 0.9 s) and a pace of its own (0.5 to 1.4 s), on a clock that runs up to twice as slow for a big jump. So a new look spreads through the mass in patches and speckles. A change in the number of colonies first draws them together, swaps the count there, and spreads them out again, each spore taking its new colony's colour in its own time.</p>
     </div>
-    <div class="formula">delay = 0.8 · hash(clump) + 0.9 · hash(spore) &nbsp; change = smoothstep(delay, delay + 0.5 + 0.9 · hash′(spore), age)<br><span class="c">springs: slower by 1 + 4 · max(0, |Δwildness| − 0.25); auto change counts only once every setting is within 12% of where it is heading</span></div>
     <div class="fig">
       <div class="fig-head"><h3>A palette change, spore by spore</h3>
         <div class="controls">
@@ -259,54 +306,116 @@ footer { font: 400 13px/1.6 var(--mono); color: var(--muted); border-top: 1px so
           <label><input id="gStag" type="checkbox" checked> staggered</label>
         </div>
       </div>
-      <canvas id="staggerCanvas" aria-label="A field of round grains in clumps, pollen yellow over dark. On Change, the yellow grains turn coral in patches, clump by clump with stragglers, over about two seconds; with stagger off they all turn at once."></canvas>
-      <p class="fig-cap">Each clump starts at its own moment and each grain finishes at its own pace, so the new palette arrives in patches. Turn the stagger off to see the switch it replaces: everything at once.</p>
+      <canvas id="staggerCanvas" aria-label="A field of round grains in clumps, pollen yellow over dark. On Change, the yellow grains turn coral in patches, clump by clump with stragglers, over about three seconds; with stagger off they all turn at once."></canvas>
+      <p class="fig-cap">Each clump starts at its own moment and each grain finishes at its own pace, so the new palette arrives in patches. Turn the stagger off to see the switch it replaces: everything at once. The last stragglers finish about three seconds in.</p>
     </div>
   </section>
 
-  <!-- 7. Grains -->
   <section>
     <div class="col prose">
-      <div class="eyebrow">Shading · <b>spores.js material, lightFragment, sporeThrough</b></div>
+      <div class="eyebrow">Shading · <b>16/spores.js</b></div>
       <h2>Grains lit through each other</h2>
-      <p>A sphere a few pixels across is all sub-pixel triangles, which the rasterizer handles badly, so every spore is a single quad facing the camera, shaded as a sphere: its normal comes from where the pixel sits in the quad, slightly squashed into an oval along the spore's own axis. Depth is drawn before shading, so each pixel is shaded once however many grains lie behind it.</p>
-      <p>How much light reaches a grain is worked out once per grain per frame, in a pass of its own, not per pixel. The key light is looked up at the grain's lit side, with hardware-filtered taps, so it doesn't flicker as the camera moves. Light also scatters through the mass: from the shadow map, the thickness between a grain and the first grain the light meets gives how much gets through, averaged over a small disc so it spreads sideways. Thin lobes and edges glow when the light is behind them, deep and saturated; the waxy crust lets most through, the dark grains little. Both are eased over a few frames so grains near a shadow's edge don't flicker as they jostle.</p>
-      <p>Up close, the crust grains show a net and a furrow along their length and the dark grains small spines, as a bump. It is the costliest part of the shading, so it only runs on grains big enough on screen to show it.</p>
+      <p>A sphere a few pixels across would be all sub-pixel triangles, so every spore is a single quad facing the camera, shaded as a slightly oval sphere along its own axis. The quad is pushed toward the camera by one grain radius, so the depth it writes is each grain's nearest point and packed neighbours overlap in the right order without writing depth per pixel. The pipeline switches the key off wherever the geometric normal faces away from the light, and a flat quad's faces the camera, so its normal is bulged per pixel like the sphere's. Each grain's rim is also darkened, as packed grains shade each other's edges; without that every bead wears a white rim.</p>
+      <p>How much light reaches a grain is worked out once per grain per frame, in a pass of its own: one pixel per spore. The key is looked up just outside the grain on the light's side, four hardware depth-compare taps averaged into one value, and that value shades the whole grain in place of the pipeline's per-pixel soft shadow, so a disc a few pixels wide never speckles. It is eased from frame to frame so grains jostling at a shadow's edge don't flicker.</p>
+      <p>The same pass measures the light scattered through the mass. The shadow map holds the depth of the first grain the light meets; how far a grain lies behind that is the thickness of colony the light has crossed, and light gets through as e<sup>−thickness / free path</sup>, averaged over five taps across a small disc so it spreads sideways. The free path is about two grain diameters by default. Thin lobes and edges glow when the light is behind them, and because the glow is weighted by the albedo squared it comes out deep and saturated; the waxy crust lets most through, the dark grains little.</p>
     </div>
-    <div class="items">
-      <article class="item"><img src="explainer/grains.jpg" alt="A close-up of the colony's surface: individual round grains, golden ones over dark ones, lit from the upper left." loading="lazy"><div>
-        <h3>Close up</h3>
-        <p>Impostor spheres, each its own size, lit by its own lookup of the key and of the light through the mass.</p>
-      </div></article>
+    <div class="fig">
+      <div class="fig-head"><h3>Light through the mass</h3>
+        <div class="controls">
+          <label>Translucency <input id="tT" type="range" min="0" max="1" step="0.01" value="0.5"><output id="tTo"></output></label>
+          <label>Light <input id="tA" type="range" min="-180" max="180" step="1" value="-45"><output id="tAo"></output></label>
+        </div>
+      </div>
+      <div class="seg" role="group" aria-label="Show" id="tMode">
+        <button type="button" aria-pressed="true" data-mode="both">Both</button><button type="button" aria-pressed="false" data-mode="lit">Key only</button><button type="button" aria-pressed="false" data-mode="through">Through only</button>
+      </div>
+      <canvas id="thickCanvas" aria-label="A slice through a colony of grains, with a lobe and a thin arm, lit by parallel rays. Grains on the lit side are bright; the thin arm and the edges glow warm with light that came through. Pointing at a grain draws its five lookups: lines from where the light first meets the mass to the grain."></canvas>
+      <div class="readout"><span>key <b id="tLit"></b></span><span>through <b id="tThru"></b></span></div>
+      <p class="fig-cap">A slice through a colony, grains and free path drawn twice their size. A grain is lit if the point just outside it on the light's side is in front of the first grain the light meets there. Point at a grain to see the key's lookup (gold ring) and the five through it (white lines). The thin arm and the edges glow; the core stays dark.</p>
+    </div>
+    <div class="pair">
+      <div class="media" data-swap>
+        <div class="seg seg-wide" role="group" aria-label="Light">
+          <button type="button" aria-pressed="true" data-cap="Seen from behind and below, against the light: the thin edges and lobes glow orange where the light comes through.">Scattering on</button>
+          <button type="button" aria-pressed="false" data-cap="The same frame with Translucency at 0: the glowing rim is gone and the silhouette's edge turns dark.">Scattering off</button>
+        </div>
+        <div class="stack">
+          <img class="on" src="explainer/light-backlit.jpg" width="900" height="900" loading="lazy" alt="A colony seen against a bright haze, a dark silhouette with orange glowing rims along its thin edges.">
+          <img src="explainer/light-backlit-noscatter.jpg" width="900" height="900" loading="lazy" alt="The same colony against the light, its rim now dark.">
+        </div>
+        <p class="fig-cap" data-cap aria-live="polite"></p>
+        <p class="credit">Day 16, camera looking up the light's axis from behind the colony; only Translucency changes.</p>
+      </div>
+      <div class="prose">
+        <h3>Against the light</h3>
+        <p>The glow is strongest looking toward the light through thin, shadowed material, where the key itself doesn't reach: a forward-scattering term grows with how directly the light comes at the eye, and a wrapped term lights the band just past the line where each grain turns from the light. With it off, the lit side is unchanged; only the shadowed side and the thin edges lose their glow, and from behind the colony loses its glowing outline.</p>
+      </div>
+    </div>
+    <div class="pair">
+      <div class="media" data-swap>
+        <div class="seg seg-wide" role="group" aria-label="Look">
+          <button type="button" aria-pressed="true" data-cap="Pollen, the default palette: golden crust over near-black beads.">Pollen</button>
+          <button type="button" aria-pressed="false" data-cap="Coral: salmon-red crust.">Coral</button>
+          <button type="button" aria-pressed="false" data-cap="Ultraviolet: lavender-violet crust.">Ultraviolet</button>
+          <button type="button" aria-pressed="false" data-cap="Verdigris: mint-teal crust.">Verdigris</button>
+          <button type="button" aria-pressed="false" data-cap="Up close, dark beads among dark beads: oval grains with a raised net along the borders of their cells.">Net</button>
+          <button type="button" aria-pressed="false" data-cap="Crust grains up close: pale gold and larger, several with a faint groove along their length.">Furrow</button>
+        </div>
+        <div class="stack">
+          <img class="on" src="explainer/palette-0.jpg" width="900" height="900" loading="lazy" alt="A colony with gold crust over dark grains.">
+          <img src="explainer/palette-1.jpg" width="900" height="900" loading="lazy" alt="The same colony with salmon-red crust.">
+          <img src="explainer/palette-2.jpg" width="900" height="900" loading="lazy" alt="The same colony with lavender-violet crust.">
+          <img src="explainer/palette-3.jpg" width="900" height="900" loading="lazy" alt="The same colony with mint-teal crust.">
+          <img src="explainer/grain-net.jpg" width="900" height="900" loading="lazy" alt="A close-up of dark glossy egg-shaped grains with a fine raised net on them; a patch of pale-gold crust at the upper right and a few orange grains among them.">
+          <img src="explainer/grain-furrow.jpg" width="900" height="900" loading="lazy" alt="A close-up of large pale-gold grains, a few with a faint groove along their length, next to dark ones.">
+        </div>
+        <p class="fig-cap" data-cap aria-live="polite"></p>
+        <p class="credit">Day 16, the same frame in four of its eight palettes, then close-ups about 0.3 units from the surface at full Detail.</p>
+      </div>
+      <div class="prose">
+        <h3>Crust, beads and relief</h3>
+        <p>Whether a grain is crust or dark bead is fixed per spore: a pattern of random plane waves over the colony, sampled at its clump's centre, against the Crust slider's threshold. Raising Crust recolours grains without moving any; patches mix only as grains move. Crust grains get a little more size, roughness and specular; a grain's shade deepens where it sits among dark ones.</p>
+        <p>Up close each grain carries a relief, as a bump: a raised net along the borders of 3D cells or small spines at their centres, depending on its shade: the net mostly on dark beads among dark ones, the spines, tiny even up close, mostly on crust inside crust patches. Crust grains also get a furrow along their long axis. It costs the most of the shading, so it fades in as a grain grows from four to nine pixels in radius on screen, and is skipped below four.</p>
+      </div>
     </div>
   </section>
 
-  <!-- 8. Light and air -->
   <section>
     <div class="col prose">
-      <div class="eyebrow">Light and air · <b>atmosphere.js</b></div>
+      <div class="eyebrow">Light and air · <b>16/atmosphere.js</b></div>
       <h2>A shaft of light the colony cuts</h2>
-      <p>The air is ray-marched at half resolution after the colony is lit: along each view ray, up to whatever the pixel shows, 48 steps gather key light scattered toward the eye from a soft cylinder of light along the key (the shaft) and a thin haze round the colony, each step asking the key's shadow map whether it is lit. So the colony's real shape cuts shadow volumes into the beam, and seen from below, looking toward the light, its gaps let through god rays. A depth-aware upsample adds the result back at full resolution, and while the light is in or near view, streaks are smeared toward it on screen.</p>
+      <p>The air is ray-marched at half resolution, after the colony is lit. Along each view ray, within 9 units either side of where it passes the colony and no further than the surface it hits, 48 steps on desktops (32 on phones) gather light from a soft cylinder along the key, the shaft, and from a thin haze round the colony. Each step asks the key's own shadow map whether it is lit, so the colony's real shape cuts shadow volumes into the beam with no extra geometry, and from below, looking toward the light, its gaps let god rays through. A noise offset on the first step trades banding for grain that the upsample hides.</p>
+      <p>Scattering toward the eye follows a Henyey–Greenstein phase with g = 0.75, mixed in more strongly for the shaft than for the haze, so looking into the light brightens the beam about twelvefold and the haze only about four, and the view doesn't wash out. A depth-aware upsample brings the result back to full resolution, keeping the colony's silhouette sharp against it, and while the light is in or near view, a screen-space radial blur smears its glow toward its place on screen, so every gap in the silhouette throws a streak.</p>
+    </div>
+    <div class="pair">
+      <div class="media" data-swap>
+        <div class="seg seg-wide" role="group" aria-label="Air and lens">
+          <button type="button" aria-pressed="true" data-cap="The default: the beam slanting in from the upper left, the colony's shadow running down it, dust soft in the out-of-focus air.">Default</button>
+          <button type="button" aria-pressed="false" data-cap="Beam and Haze at 0: the shaft and the glow round the colony are gone and the air goes dark blue-black; the dust is the same, and stands out more against it.">No beam or haze</button>
+          <button type="button" aria-pressed="false" data-cap="Depth of field at 0: the colony's far side sharpens and the dust shrinks to small points.">No depth of field</button>
+        </div>
+        <div class="stack">
+          <img class="on" src="explainer/light-default.jpg" width="900" height="900" loading="lazy" alt="A crumpled colony with gold crust in a warm beam slanting from the upper left, out-of-focus dust round it.">
+          <img src="explainer/light-nobeam.jpg" width="900" height="900" loading="lazy" alt="The same colony against dark blue-black air, with no shaft of light and the same dust round it.">
+          <img src="explainer/light-nodof.jpg" width="900" height="900" loading="lazy" alt="The same colony and beam, the far side sharp and the dust as small points.">
+        </div>
+        <p class="fig-cap" data-cap aria-live="polite"></p>
+        <p class="credit">Day 16, the same frame with one setting changed; stills averaged over 128 lens samples.</p>
+      </div>
+      <div class="prose">
+        <h3>A lens that settles</h3>
+        <p>Focus sits a little in front of the colony's middle, softening toward its far side and into the air; Focus (or Shift + scroll) moves the plane through it. While anything moves the blur is gathered from the depth buffer. Once the view holds still, on a screen of ordinary density the pipeline renders the frame again from points across the lens and averages them, which makes the blur, and which grain hides which, exact. Meanwhile the last live frame is held and faded into the average, so settling doesn't shake. On high-density screens the temporal upscaler converges the still instead.</p>
+        <p>The dust is the exception: 30,000 specks and 1,400 larger motes that glint only inside the beam. Each draws its own out-of-focus disc, sized by the same lens, after the depth of field, so it isn't blurred twice, and once on the averaged frame rather than once per lens sample.</p>
+      </div>
     </div>
   </section>
 
-  <!-- Depth of field -->
   <section>
     <div class="col prose">
-      <div class="eyebrow">Depth of field · <b>the pipeline's depthOfField (holdLive), afterFocus</b></div>
-      <h2>A lens that settles</h2>
-      <p>The colony is shot like a macro photograph: sharp a little in front of its middle, softening toward its far side and into the air, with the Focus slider (or Shift + scroll) moving the plane through it. While anything moves, the blur is gathered from the depth buffer, a fast approximation. Once the view holds still, the pipeline renders the frame again from many points across the lens and averages them, which gets the blur and what hides what exactly; with grains this small, enough points that wide blur melts into bokeh instead of showing the copies. While that average builds up, the last live frame is held and faded into it, so settling doesn't shake.</p>
-      <p>The dust specks are the exception. They are light that draws its own blur: each one is a disc sized by the same lens, drawn after the depth of field so it isn't blurred a second time by whatever lies behind it. And because the idle camera's focus pull is a spring, it settles exactly on its target, or the still would never begin.</p>
-    </div>
-  </section>
-
-  <!-- 9. The camera -->
-  <section>
-    <div class="col prose">
-      <div class="eyebrow">The idle camera · <b>main.js updateIdleOrbit, updateFocus, focusPuller</b></div>
+      <div class="eyebrow">Camera · <b>16/main.js</b></div>
       <h2>An operator who keeps to the light</h2>
-      <p>Left alone for five seconds, the camera takes over. It circles the light's axis while its angle from the light swings between 35 and 100 degrees: mostly on the lit side, in three-quarter light, dipping just past the terminator into shadow for a few seconds each swing and never swinging round to the back. It follows its path with a short lag and a capped turn rate, frames the bulk of the colony (all of them, wider for wilder ones) and slowly zooms between a close fill and a looser view, always leaving a margin.</p>
-      <p>Focus has an operator too. Every six to twelve seconds it racks to another spot between the colony's front and its middle, or scans slowly between two. It normally trails lazily; when it falls too far out of focus, it refocuses fast with a little overshoot, then settles. Dragging orbits gimbal-free, turning the camera's up with it, so it goes over and under the colony; any input hands the camera back.</p>
+      <p>The light never moves; the colony spins slowly, and the camera keeps to its lit side. Left alone for five seconds with auto change on, the camera takes over: it circles the light's axis once every 48 seconds or so while its angle from the light swings between 35° and 100° over 40 seconds, so it spends about a quarter of each swing just past the terminator and never swings round to the back. It joins that path from wherever it is, with a short lag and a capped turn rate, frames the bulk of the colony (all the colonies when there are several, framed wider for wilder ones), and slowly zooms between a close fill and a looser view. Dragging orbits freely, the camera's up turning with it, so it goes over and under the colony.</p>
+      <p>Focus has an operator too. Every six to twelve seconds it racks to a new spot between the colony's front and middle, or scans between two. It trails on a lazy spring; when the colony falls too far out of focus it snaps back on a fast, underdamped one that overshoots by about a third, then settles.</p>
     </div>
     <div class="fig">
       <div class="fig-head"><h3>The orbit, seen from the side</h3>
@@ -316,21 +425,18 @@ footer { font: 400 13px/1.6 var(--mono); color: var(--muted); border-top: 1px so
       </div>
       <canvas id="orbitCanvas" aria-label="A colony in the middle, the key light arrow coming from the upper left. A band around it marks the camera's range, 35 to 100 degrees from the light, most of it on the lit side. A dot travels within the band, a trail behind it, briefly crossing into the shaded side."></canvas>
       <div class="readout"><span>angle from the light <b id="oAng"></b></span><span>side <b id="oSide"></b></span></div>
-      <p class="fig-cap">The band is where the camera may be: 35° to 100° from the light. The dot circles the light's axis (here unrolled onto the page) while its angle swings over 40 seconds; past 90° it is on the shaded side, briefly.</p>
+      <p class="fig-cap">The band is where the camera may be: 35° to 100° from the light. The dot's angle from the light swings over 40 seconds, played here four times faster; it circles the axis too, which this side view leaves out. Past 90° it is on the shaded side, about a quarter of the time.</p>
     </div>
   </section>
 
-  <!-- 10. Sound -->
   <section>
     <div class="col prose">
-      <div class="eyebrow">Sound · <b>sound.js</b></div>
+      <div class="eyebrow">Sound · <b>16/sound.js</b></div>
       <h2>Low, rough and close</h2>
-      <p>Under everything is a bed: a recording time-stretched ten times at its own pitch, by layering half-second grains four deep under smooth windows, read from a point that creeps through the track at a tenth of real time, each grain jittered a little so they don't phase.</p>
-      <p>The colony's sounds are synthesized from filtered noise and sines and placed in 3D where they happen, with the listener at the camera, so they come from their side of the colony and move as the camera orbits. The swarm seethes all the time, as lively as the colony; swells breathe a low rush; bursts crackle; buds gulp; hovering over a colony rustles; a tap lands with a low thump; grabbing a colony comes unstuck and stretching it creaks; gathering builds and a fling whooshes; colonies tear apart and fuse with a wet merge; a new colony groans in through an unpitched rush over tumbling ticks. They all go through a soft saturation and a low-pass, so they come out low, rough and muffled, into a shared five-second room where faint knocks come from behind the listener. A hidden tab silences it all.</p>
+      <p>Under everything is a bed: a recording stretched ten times at its own pitch, by layering half-second grains four deep under smooth windows, read from a point that creeps through the track at a tenth of real time, each grain jittered so they don't phase. The colony's own sounds are synthesized from filtered noise and sines and placed in 3D where they happen, the listener at the camera. The swarm seethes, swells breathe, bursts crackle, buds gulp, hovering rustles, stretching creaks, colonies tear and fuse with a wet merge, a fling whooshes, a new colony groans in. The colony's sounds go through a soft saturation and a low-pass at 700 Hz, so they come out low, rough and muffled, and send into a reverb with a five-second tail, where faint clacks come from behind the listener.</p>
     </div>
   </section>
 
-  <!-- 11. Controls -->
   <section>
     <div class="col prose">
       <div class="eyebrow">Using it</div>
@@ -339,30 +445,29 @@ footer { font: 400 13px/1.6 var(--mono); color: var(--muted); border-top: 1px so
     <ul class="keys col">
       <li>Hover to stir the spores; click a colony to puff spores out of it; drag one to stretch it.</li>
       <li>Hold the right button (long-press on touch) to gather spores, and release to fling them.</li>
-      <li>Drag around the colony to orbit, freely, over and under; scroll or pinch to zoom; <b>Shift</b> + scroll moves the focus. While paused, every drag orbits.</li>
+      <li>Drag around the colony to orbit, over and under; scroll or pinch to zoom; <b>Shift</b> + scroll moves the focus. While paused, every drag orbits.</li>
       <li><b>Look</b>: Palette, Crust, Translucency, Detail. <b>Colony</b>: Wildness, Colonies, Sorting, Spores, Size.</li>
       <li><b>Motion</b>: Speed, Pace, Flow, Turbulence, Scale. <b>Body</b>: Cohesion, Bonds, Tear, Pressure, Collisions, Drag.</li>
       <li><b>Life</b>: Pulse, Sporulation, Budding. <b>Touch</b>: Disrupt, Puff.</li>
-      <li><b>Light &amp; air</b>: Halo, Beam, Haze, Dust, Depth of field, Focus, Camera speed, Motion blur, Spin.</li>
-      <li><b>Auto change</b> (on by default): a new colony every 10 s (<b>Change every</b>, 5–60 s), once the last change has settled. After 5 s without input the camera takes over.</li>
+      <li><b>Light &amp; air</b>: Halo, Beam, Haze, Dust. <b>Camera</b>: Depth of field, Focus, Camera speed, Motion blur, Spin.</li>
+      <li><b>Auto change</b> (on by default): a new colony every 10 s (<b>Change every</b>, 5–60 s), once the last change has settled. With it on, after 5 s without input the camera takes over.</li>
       <li><b>R</b> for a new colony, <b>L</b> copies a link to the view, <b>M</b> or the speaker button toggles sound.</li>
       <li><b>Space</b> pauses, <b>F</b> goes fullscreen, <b>Tab</b> hides the panel, <b>P</b> saves a screenshot (<b>Shift+P</b> at 2×).</li>
     </ul>
   </section>
 
-
   <footer class="col">
     <div class="meta">
-      <span><b>three.js</b> r187</span><span>WebGL2</span><span>GPU particles on density grids</span><span>HRTF soundscape</span><span>started in <b>Antigravity</b> with Opus 5.5, finished in <b>Claude Code</b> with Opus 5.5</span>
+      <span><b>three.js</b> r187</span><span>WebGL2</span><span>GPU particles on density grids</span><span>3D soundscape</span><span>started in <b>Antigravity</b> with Opus 5.5, finished in <b>Claude Code</b> with Opus 5.5</span>
     </div>
     Day 16 of <a href="../">Codevember 2026</a> by Jaume Sanchez Elias. See it live at <a href="https://spite.github.io/codevember-2026/16/">spite.github.io/codevember-2026/16</a>; the source is in <a href="https://github.com/spite/codevember-2026/tree/main/16">16/ of the codevember-2026 repository</a>. Simplex noise with analytic gradient from webgl-noise (Ian McEwan, Stefan Gustavson, MIT).
   </footer>
 </main>
-
 <script>
 (() => {
   const css = (n) => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
   const $ = (id) => document.getElementById(id);
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
   const font = (px, w = 400) => `${w} ${px}px ${css("--mono") || "monospace"}`;
   const smoothstep = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
@@ -374,7 +479,7 @@ footer { font: 400 13px/1.6 var(--mono); color: var(--muted); border-top: 1px so
     const fit = (force) => {
       if (force !== true && canvas.clientWidth === lastW) return;
       lastW = canvas.clientWidth;
-      W = canvas.clientWidth || 600; H = Math.round(W * aspect);
+      W = canvas.clientWidth || 600; H = Math.round(typeof aspect === "function" ? aspect(W) : W * aspect);
       const dpr = Math.min(2, devicePixelRatio || 1);
       canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr); canvas.style.height = H + "px";
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -397,68 +502,121 @@ footer { font: 400 13px/1.6 var(--mono); color: var(--muted); border-top: 1px so
   }
   const bind = (id, out, fmt, fn) => { const el = $(id); const o = $(out); const show = () => { if (o) o.textContent = fmt(+el.value); }; el.addEventListener("input", () => { show(); fn(); }); show(); return el; };
 
-  // 1. Grains on a grid: splat into a coarse grid, blur, pressure and cohesion gradients, a curl current, drag.
+  // 1. Grains on a grid: the day's coarse-grid step in two dimensions.
   {
-    const N = 600, GN = 32;
-    const T = bind("sT", "sTo", (v) => v.toFixed(2), () => {});
-    const C = bind("sC", "sCo", (v) => v.toFixed(2), () => {});
-    let px, py, vx, vy, kind, time = 0;
+    const N = 1800, G = 64, BOX = 2.2, CELL = (2 * BOX) / G, STEP = 1 / 60;
+    const T = bind("sT", "sTo", (v) => v.toFixed(2), () => { wake = 3; });
+    const C = bind("sC", "sCo", (v) => v.toFixed(2), () => { wake = 3; });
+    let px, py, vx, vy, kind, time = 0, acc = 0, view = "grains", pulses = [], pulsePrev = 0, wake = 0, warmed = false;
+    const W0 = Math.PI / (N * CELL * CELL);
     const reset = () => {
       px = new Float32Array(N); py = new Float32Array(N); vx = new Float32Array(N); vy = new Float32Array(N); kind = new Uint8Array(N);
       for (let i = 0; i < N; i++) {
-        const a = hash(i) * Math.PI * 2, r = 0.45 * Math.sqrt(hash(i + 0.5));
+        const a = hash(i) * Math.PI * 2, r = Math.sqrt(hash(i + 0.5));
         px[i] = Math.cos(a) * r; py[i] = Math.sin(a) * r;
-        kind[i] = Math.sin(a * 3 + r * 9) > 0.1 ? 1 : 0;
+        kind[i] = Math.sin(px[i] * 2.8 + Math.cos(py[i] * 3.1) * 1.7) > 0.15 ? 1 : 0;
       }
+      time = 0; acc = 0; pulses = []; pulsePrev = 0;
     };
     reset();
-    $("sReset").addEventListener("click", reset);
-    const dens = new Float32Array(GN * GN), wide = new Float32Array(GN * GN), tmp = new Float32Array(GN * GN);
-    const blur = (src, dst, r) => {
-      for (let y = 0; y < GN; y++) for (let x = 0; x < GN; x++) { let s = 0, w = 0; for (let k = -r; k <= r; k++) { const xx = x + k; if (xx < 0 || xx >= GN) continue; const g = Math.exp(-(k * k) / (r * r)); s += src[y * GN + xx] * g; w += g; } tmp[y * GN + x] = s / w; }
-      for (let y = 0; y < GN; y++) for (let x = 0; x < GN; x++) { let s = 0, w = 0; for (let k = -r; k <= r; k++) { const yy = y + k; if (yy < 0 || yy >= GN) continue; const g = Math.exp(-(k * k) / (r * r)); s += tmp[yy * GN + x] * g; w += g; } dst[y * GN + x] = s / w; }
+    $("sReset").addEventListener("click", () => { reset(); for (let i = 0; i < 90; i++) step(); wake = 3; fig.paint(); });
+    $("sPulse").addEventListener("click", () => { pulses.push(0); wake = 4; });
+    const splat = new Float32Array(G * G * 3), fine = new Float32Array(G * G * 3), wide = new Float32Array(G * G), tA = new Float32Array(G * G * 3), tW = new Float32Array(G * G);
+    const KF = [], KW = [];
+    for (let k = -6; k <= 6; k++) { KF.push(Math.abs(k) <= 3 ? Math.exp(-(k * k) / 2) : 0); KW.push(Math.exp(-(k * k) / 12.5)); }
+    // One separable pass along x or y: the narrow kernel on density and momentum, the wide one on density.
+    const pass = (srcF, srcW, dstF, dstW, dx, dy) => {
+      for (let y = 0; y < G; y++) for (let x = 0; x < G; x++) {
+        let f0 = 0, f1 = 0, f2 = 0, wf = 0, ww = 0, sw = 0;
+        for (let k = -6; k <= 6; k++) {
+          const xx = x + k * dx, yy = y + k * dy;
+          const kf = KF[k + 6], kw = KW[k + 6];
+          wf += kf; sw += kw;
+          if (xx < 0 || yy < 0 || xx >= G || yy >= G) continue;
+          const j = yy * G + xx;
+          if (kf) { f0 += srcF[j * 3] * kf; f1 += srcF[j * 3 + 1] * kf; f2 += srcF[j * 3 + 2] * kf; }
+          ww += (srcW ? srcW[j] : srcF[j * 3]) * kw;
+        }
+        const i = y * G + x;
+        dstF[i * 3] = f0 / wf; dstF[i * 3 + 1] = f1 / wf; dstF[i * 3 + 2] = f2 / wf; dstW[i] = ww / sw;
+      }
     };
-    const toG = (p) => (p + 1) * 0.5 * (GN - 1);
-    const sample = (g, x, y) => { const gx = clamp(toG(x), 0, GN - 1.001), gy = clamp(toG(y), 0, GN - 1.001); const ix = Math.floor(gx), iy = Math.floor(gy), fx = gx - ix, fy = gy - iy; const a = g[iy * GN + ix], b = g[iy * GN + ix + 1], c = g[(iy + 1) * GN + ix], d = g[(iy + 1) * GN + ix + 1]; return (a * (1 - fx) + b * fx) * (1 - fy) + (c * (1 - fx) + d * fx) * fy; };
-    // A stream function of a few drifting waves; its curl is the current (divergence-free).
-    const stream = (x, y, t) => Math.sin(x * 3.1 + t * 0.4) * Math.cos(y * 2.7 - t * 0.3) + 0.6 * Math.sin((x + y) * 4.3 + t * 0.55) + 0.4 * Math.cos((x - y) * 5.1 - t * 0.35);
-    const fig = setup($("simCanvas"), 0.56, (ctx, W, H) => {
+    const toG = (p) => (p + BOX) / CELL - 0.5;
+    const samp = (g, c, n, x, y) => { const gx = clamp(toG(x), 0, G - 1.001), gy = clamp(toG(y), 0, G - 1.001), ix = Math.floor(gx), iy = Math.floor(gy), fx = gx - ix, fy = gy - iy, at = (a, b) => g[(b * G + a) * n + c]; return (at(ix, iy) * (1 - fx) + at(ix + 1, iy) * fx) * (1 - fy) + (at(ix, iy + 1) * (1 - fx) + at(ix + 1, iy + 1) * fx) * fy; };
+    // The current: the curl of a drifting potential, from its analytic gradient.
+    const grad = (x, y, t) => {
+      const a = x * 1.9 + t * 0.21, b = y * 1.7 - t * 0.17, c = (x + y) * 2.9 + t * 0.29, d = (x - y) * 3.3 - t * 0.23;
+      return [1.9 * Math.cos(a) * Math.cos(b) + 0.6 * 2.9 * Math.cos(c) - 0.4 * 3.3 * Math.sin(d), -1.7 * Math.sin(a) * Math.sin(b) + 0.6 * 2.9 * Math.cos(c) + 0.4 * 3.3 * Math.sin(d)];
+    };
+    const pulseAmp = (t) => (t < 0 ? 0 : 0.6 * (1 - Math.exp(-t / 0.15)) * Math.exp(-t / 1.6));
+    const step = () => {
+      const dt = STEP, P = 8 * 0.9, Co = 5 * +C.value, turb = 1.4 * +T.value * Math.SQRT1_2;
+      pulses = pulses.map((t) => t + dt * 0.5).filter((t) => t < 10);
+      const amp = pulses.reduce((a, t) => a + pulseAmp(t), 0), rate = (amp - pulsePrev) / dt;
+      pulsePrev = amp;
+      const rest = 1 / (1 + amp);
+      splat.fill(0);
+      for (let i = 0; i < N; i++) {
+        const gx = Math.round(toG(px[i])), gy = Math.round(toG(py[i]));
+        if (gx < 0 || gy < 0 || gx >= G || gy >= G) continue;
+        const j = (gy * G + gx) * 3; splat[j] += W0; splat[j + 1] += W0 * vx[i]; splat[j + 2] += W0 * vy[i];
+      }
+      pass(splat, null, tA, tW, 1, 0); pass(tA, tW, fine, wide, 0, 1);
+      const h = CELL, over = (x, y) => Math.max(samp(fine, 0, 3, x, y) - rest, 0);
+      for (let i = 0; i < N; i++) {
+        const x = px[i], y = py[i];
+        const gpx = (over(x + h, y) - over(x - h, y)) / (2 * h), gpy = (over(x, y + h) - over(x, y - h)) / (2 * h);
+        const w = samp(wide, 0, 1, x, y), gwx = (samp(wide, 0, 1, x + h, y) - samp(wide, 0, 1, x - h, y)) / (2 * h), gwy = (samp(wide, 0, 1, x, y + h) - samp(wide, 0, 1, x, y - h)) / (2 * h);
+        const skin = 1 - smoothstep(0.55, 0.9, w), inMass = smoothstep(0.15, 0.55, w);
+        const [gx, gy] = grad(x, y, time), cur = 0.4 * turb * (0.2 + 0.8 * inMass);
+        let fx = -P * gpx + Co * skin * gwx + cur * gy - 1.5 * x, fy = -P * gpy + Co * skin * gwy - cur * gx - 1.5 * y;
+        const d = Math.hypot(x, y) || 1; fx -= (12 * (1 - inMass) * x) / d; fy -= (12 * (1 - inMass) * y) / d;
+        const fl = Math.hypot(fx, fy); if (fl > 30) { fx *= 30 / fl; fy *= 30 / fl; }
+        vx[i] += fx * dt; vy[i] += fy * dt;
+        const here = samp(fine, 0, 3, x, y), k = (1 - Math.exp(-12 * dt)) * smoothstep(0.05, 0.3, here);
+        if (k > 0) { vx[i] += (samp(fine, 1, 3, x, y) / Math.max(here, 0.05) - vx[i]) * k; vy[i] += (samp(fine, 2, 3, x, y) / Math.max(here, 0.05) - vy[i]) * k; }
+        const dr = Math.exp(-1.5 * 0.875 * dt); vx[i] *= dr; vy[i] *= dr;
+        px[i] += vx[i] * dt; py[i] += vy[i] * dt;
+        if (rate) { px[i] += x * 0.15 * rate * dt; py[i] += y * 0.15 * rate * dt; }
+      }
+      time += dt * 0.5;
+    };
+    const field = document.createElement("canvas"); field.width = G; field.height = G;
+    const fctx = field.getContext("2d"), img = fctx.createImageData(G, G);
+    const fig = setup($("simCanvas"), (W) => Math.round(clamp(W * 0.62, 300, 560)), (ctx, W, H) => {
       ctx.fillStyle = css("--stage"); ctx.fillRect(0, 0, W, H);
-      const s = H * 0.5 * 0.95;
-      const crust = css("--crust"), core = css("--core");
+      const s = (H * 0.5) / 1.6, ox = W / 2, oy = H / 2;
+      if (view !== "grains") {
+        const rest = 1 / (1 + pulses.reduce((a, t) => a + pulseAmp(t), 0));
+        for (let y = 0; y < G; y++) for (let x = 0; x < G; x++) {
+          const i = y * G + x, n = fine[i * 3], wv = wide[i];
+          const v = view === "narrow" ? n / 1.6 : view === "wide" ? wv / 1.6 : view === "over" ? Math.max(n - rest, 0) / 0.5 : 1 - smoothstep(0.55, 0.9, wv);
+          const sk = view === "skin" ? (wv > 0.02 ? v : 0) : v;
+          const c = clamp(sk, 0, 1), o = ((G - 1 - y) * G + x) * 4;
+          img.data[o] = 30 + 225 * c; img.data[o + 1] = 22 + 170 * c ** 1.3; img.data[o + 2] = 40 + 40 * c ** 3; img.data[o + 3] = 255;
+        }
+        fctx.putImageData(img, 0, 0);
+        const span = (2 * BOX) * s;
+        ctx.imageSmoothingEnabled = true; ctx.drawImage(field, ox - span / 2, oy - span / 2, span, span);
+      }
+      const crust = css("--crust"), core = "#7a6a5a", r = Math.max(1.4, s * 0.016);
+      ctx.globalAlpha = view === "grains" ? 1 : 0.35;
       for (const k of [0, 1]) {
         ctx.fillStyle = k ? crust : core;
-        for (let i = 0; i < N; i++) if (kind[i] === k) { ctx.beginPath(); ctx.arc(W / 2 + px[i] * s, H / 2 + py[i] * s, Math.max(1.6, s * 0.012), 0, Math.PI * 2); ctx.fill(); }
+        for (let i = 0; i < N; i++) if (kind[i] === k) { ctx.beginPath(); ctx.arc(ox + px[i] * s, oy - py[i] * s, r, 0, Math.PI * 2); ctx.fill(); }
       }
+      ctx.globalAlpha = 1;
     });
-    const h = 2 / (GN - 1);
+    document.querySelectorAll("#simView button").forEach((b) => b.addEventListener("click", () => {
+      view = b.dataset.view;
+      document.querySelectorAll("#simView button").forEach((o) => o.setAttribute("aria-pressed", o === b ? "true" : "false"));
+      fig.paint();
+    }));
     animate($("simCanvas"), (dt) => {
-      time += dt;
-      const turb = +T.value, coh = +C.value;
-      for (let sub = 0; sub < 2; sub++) {
-        const st = dt / 2;
-        dens.fill(0);
-        for (let i = 0; i < N; i++) { const gx = Math.round(toG(px[i])), gy = Math.round(toG(py[i])); if (gx >= 0 && gx < GN && gy >= 0 && gy < GN) dens[gy * GN + gx] += 1; }
-        blur(dens, wide, 4);
-        blur(dens, dens, 1);
-        for (let i = 0; i < N; i++) {
-          const x = px[i], y = py[i];
-          const pdx = (sample(dens, x + h, y) - sample(dens, x - h, y)) / (2 * h), pdy = (sample(dens, x, y + h) - sample(dens, x, y - h)) / (2 * h);
-          const wdx = (sample(wide, x + h, y) - sample(wide, x - h, y)) / (2 * h), wdy = (sample(wide, x, y + h) - sample(wide, x, y - h)) / (2 * h);
-          const here = sample(dens, x, y), w = sample(wide, x, y);
-          const skin = 1 - smoothstep(1.6, 3.6, w);
-          const e = 0.01;
-          const cx = (stream(x, y + e, time) - stream(x, y - e, time)) / (2 * e), cy = -(stream(x + e, y, time) - stream(x - e, y, time)) / (2 * e);
-          // Pressure above the resting density (4 grains a cell), cohesion at the surface, the current, a faint pull home.
-          const press = here > 4 ? 0.01 : 0.0015;
-          const fx = -press * pdx + coh * skin * wdx * 0.006 + turb * cx * 0.08 - x * 0.08;
-          const fy = -press * pdy + coh * skin * wdy * 0.006 + turb * cy * 0.08 - y * 0.08;
-          vx[i] = vx[i] * Math.exp(-3 * st) + fx * st;
-          vy[i] = vy[i] * Math.exp(-3 * st) + fy * st;
-          px[i] = clamp(px[i] + vx[i] * st, -0.98, 0.98);
-          py[i] = clamp(py[i] + vy[i] * st, -0.98, 0.98);
-        }
-      }
+      if (!warmed) { warmed = true; for (let i = 0; i < 90; i++) step(); fig.paint(); }
+      if (reduce) { if (wake <= 0) return; wake -= dt; }
+      acc = Math.min(acc + dt, 4 * STEP);
+      while (acc >= STEP) { step(); acc -= STEP; }
       fig.paint();
     });
   }
@@ -485,7 +643,7 @@ footer { font: 400 13px/1.6 var(--mono); color: var(--muted); border-top: 1px so
     makeRun();
     const Wl = bind("wW", "wWo", (v) => v.toFixed(2), () => fig.redraw());
     $("wDraw").addEventListener("click", () => { makeRun(); fig.redraw(); });
-    const fig = setup($("wildCanvas"), 0.62, (ctx, W, H) => {
+    const fig = setup($("wildCanvas"), (W) => Math.round(Math.max(W * 0.62, 340)), (ctx, W, H) => {
       ctx.fillStyle = css("--stage"); ctx.fillRect(0, 0, W, H);
       const ink = css("--stage-ink"), crust = css("--crust"), crust2 = css("--crust2");
       const L = 44, R = W - 16, x = (w) => L + (R - L) * w;
@@ -498,9 +656,12 @@ footer { font: 400 13px/1.6 var(--mono); color: var(--muted); border-top: 1px so
       const ry = top + hh + 44;
       ctx.fillStyle = ink; ctx.fillText("run", 8, ry + 4);
       run.forEach((w, i) => {
+        if (!i) return;
+        const pw = run[i - 1]; ctx.strokeStyle = ink; ctx.globalAlpha = 0.4; ctx.beginPath(); ctx.moveTo(L + ((R - L) * (i - 0.5)) / run.length, ry + (0.5 - pw) * 34); ctx.lineTo(L + ((R - L) * (i + 0.5)) / run.length, ry + (0.5 - w) * 34); ctx.stroke(); ctx.globalAlpha = 1;
+      });
+      run.forEach((w, i) => {
         const cx = L + ((R - L) * (i + 0.5)) / run.length;
         const cy = ry + (0.5 - w) * 34;
-        if (i) { const pw = run[i - 1]; ctx.strokeStyle = ink; ctx.globalAlpha = 0.4; ctx.beginPath(); ctx.moveTo(L + ((R - L) * (i - 0.5)) / run.length, ry + (0.5 - pw) * 34); ctx.lineTo(cx, cy); ctx.stroke(); ctx.globalAlpha = 1; }
         ctx.fillStyle = w >= 0.5 ? crust : crust2; ctx.beginPath(); ctx.arc(cx, cy, 5, 0, Math.PI * 2); ctx.fill();
       });
       // Anchors
@@ -510,7 +671,7 @@ footer { font: 400 13px/1.6 var(--mono); color: var(--muted); border-top: 1px so
         ctx.strokeStyle = col; ctx.lineWidth = 2; ctx.beginPath();
         for (let i = 0; i <= 100; i++) { const w = i / 100, yy = ay + ah - (at(w, k) / mx) * ah; i ? ctx.lineTo(x(w), yy) : ctx.moveTo(x(w), yy); }
         ctx.stroke();
-        ctx.fillStyle = col; ctx.fillText(k, x(1) - 76, ay + ah - (at(1, k) / mx) * ah - 6);
+        ctx.fillStyle = col; ctx.fillText(k, x(1) - 76, ay + ah - (at(1, k) / mx) * ah + (k === "cohesion" ? 15 : -6));
       }
       ctx.lineWidth = 1;
       const w = +Wl.value;
@@ -544,12 +705,12 @@ footer { font: 400 13px/1.6 var(--mono); color: var(--muted); border-top: 1px so
         ctx.beginPath(); ctx.arc(ox + (g.x + 0.5) * cell, oy + (g.y + 0.5) * cell, cell * 0.42 * g.size, 0, Math.PI * 2); ctx.fill();
       }
     });
-    $("gGo").addEventListener("click", () => { if (age < 3) return; next = 1 - cur; age = 0; });
+    $("gGo").addEventListener("click", () => { if (age < 3.2) return; next = 1 - cur; age = 0; });
     $("gStag").addEventListener("change", () => fig.redraw());
     animate($("staggerCanvas"), (dt) => {
-      if (age >= 3) return;
+      if (age >= 3.2) return;
       age += dt;
-      if (age >= 3) (cur = next), (age = 99);
+      if (age >= 3.2) (cur = next), (age = 99);
       fig.paint();
     });
   }
@@ -573,15 +734,15 @@ footer { font: 400 13px/1.6 var(--mono); color: var(--muted); border-top: 1px so
       ctx.strokeStyle = crust; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(cx + Math.cos(light) * r * 1.2, cy + Math.sin(light) * r * 1.2); ctx.lineTo(cx + Math.cos(light) * r * 0.3, cy + Math.sin(light) * r * 0.3); ctx.stroke();
       ctx.fillStyle = crust; ctx.font = font(11); ctx.fillText("light", cx + Math.cos(light) * r * 1.2 - 10, cy + Math.sin(light) * r * 1.2 - 8);
       // The band where the camera may be, both sides of the axis.
-      ctx.fillStyle = "rgba(240,165,64,0.10)";
+      ctx.fillStyle = "rgba(240,165,64,0.22)";
       for (const s of [1, -1]) { ctx.beginPath(); ctx.arc(cx, cy, r * 1.02, light + s * (35 * Math.PI) / 180, light + s * (100 * Math.PI) / 180, s < 0); ctx.arc(cx, cy, r * 0.86, light + s * (100 * Math.PI) / 180, light + s * (35 * Math.PI) / 180, s > 0); ctx.closePath(); ctx.fill(); }
       ctx.strokeStyle = ink; ctx.setLineDash([3, 4]); ctx.lineWidth = 1;
       ctx.beginPath(); ctx.moveTo(cx + Math.cos(light + Math.PI / 2) * r * 1.2, cy + Math.sin(light + Math.PI / 2) * r * 1.2); ctx.lineTo(cx - Math.cos(light + Math.PI / 2) * r * 1.2, cy - Math.sin(light + Math.PI / 2) * r * 1.2); ctx.stroke(); ctx.setLineDash([]);
       ctx.fillStyle = ink; ctx.fillText("terminator (90°)", cx - Math.cos(light + Math.PI / 2) * r * 1.2 - 40, cy - Math.sin(light + Math.PI / 2) * r * 1.2 + 16);
       // The camera: around the axis (phi, shown as the side it is on), its angle from the light swinging.
       for (let i = 0; i < trail.length; i++) { const p = trail[i]; ctx.fillStyle = `rgba(239,233,223,${(i / trail.length) * 0.5})`; ctx.beginPath(); ctx.arc(p[0], p[1], 2, 0, Math.PI * 2); ctx.fill(); }
-      const theta = MID + SWING * Math.sin((t * 2 * Math.PI) / 40), side = Math.cos(t * 0.13) >= 0 ? 1 : -1;
-      const a = light + (side * theta * Math.PI) / 180, d = r * (0.94 + 0.04 * Math.sin(t * 0.11));
+      const theta = MID + SWING * Math.sin((t * 2 * Math.PI) / 40);
+      const a = light + (theta * Math.PI) / 180, d = r * (0.94 + 0.04 * Math.sin(t * 0.11));
       const x = cx + Math.cos(a) * d, y = cy + Math.sin(a) * d;
       ctx.fillStyle = "#efe9df"; ctx.beginPath(); ctx.arc(x, y, 6, 0, Math.PI * 2); ctx.fill();
       ctx.strokeStyle = "rgba(239,233,223,0.5)"; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(cx + (x - cx) * 0.3, cy + (y - cy) * 0.3); ctx.stroke();
@@ -596,11 +757,127 @@ footer { font: 400 13px/1.6 var(--mono); color: var(--muted); border-top: 1px so
       fig.paint();
       const [W, H] = fig.size();
       const r = Math.min(W, H) * 0.36, light = -Math.PI * 0.75;
-      const theta = MID + SWING * Math.sin((t * 2 * Math.PI) / 40), side = Math.cos(t * 0.13) >= 0 ? 1 : -1;
-      const a = light + (side * theta * Math.PI) / 180, d = r * (0.94 + 0.04 * Math.sin(t * 0.11));
+      const theta = MID + SWING * Math.sin((t * 2 * Math.PI) / 40);
+      const a = light + (theta * Math.PI) / 180, d = r * (0.94 + 0.04 * Math.sin(t * 0.11));
       if (t - last > 0.25) { trail.push([W * 0.5 + Math.cos(a) * d, H * 0.55 + Math.sin(a) * d]); if (trail.length > 160) trail.shift(); last = t; }
-    });
+    });    if (reduce) $("oRun").checked = false;
+
   }
+  // Light through the mass: a 1D shadow map of first hits, the key at each grain's lit side, Beer–Lambert over 5 taps.
+  {
+    const R = 0.024, grains = [];
+    const inside = (x, y) => Math.hypot(x, y) < 0.52 || Math.hypot(x - 0.5, y - 0.32) < 0.27 || Math.hypot(x + 0.1, y + 0.55) < 0.2 ||
+      (() => { const ax = -0.4, ay = -0.2, bx = -1.1, by = -0.6, t = clamp(((x - ax) * (bx - ax) + (y - ay) * (by - ay)) / ((bx - ax) ** 2 + (by - ay) ** 2), 0, 1); return Math.hypot(x - ax - (bx - ax) * t, y - ay - (by - ay) * t) < 0.07 * (1 - 0.5 * t) + 0.02; })();
+    for (let j = 0; j < 80; j++) for (let i = 0; i < 100; i++) {
+      const x = -1.25 + i * R * 1.9 + (j % 2) * R * 0.95 + (hash(i * 7.1 + j) - 0.5) * R * 0.5, y = -0.9 + j * R * 1.65 + (hash(i + j * 3.3) - 0.5) * R * 0.5;
+      if (inside(x, y)) grains.push({ x, y, crust: Math.sin(x * 6 + Math.cos(y * 5) * 2) > -0.2 });
+    }
+    const Tr = bind("tT", "tTo", (v) => v.toFixed(2), () => fig.redraw());
+    const La = bind("tA", "tAo", (v) => `${v}°`, () => fig.redraw());
+    let hover = null, mode = "both";
+    const fig = setup($("thickCanvas"), (W) => Math.round(clamp(W * 0.56, 300, 520)), (ctx, W, H) => {
+      ctx.fillStyle = css("--stage"); ctx.fillRect(0, 0, W, H);
+      const s = Math.min(W / 2.9, H / 2.1), ox = W * 0.55, oy = H * 0.5;
+      const a = (+La.value * Math.PI) / 180, lx = Math.cos(a), ly = Math.sin(a);
+      const tr = +Tr.value, mfp = 2 * (0.01 + (0.08 - 0.01) * tr);
+      // Light space: depth along the light's travel, u across it; the map stores the first centre depth per texel.
+      const TEX = R, depth = (g) => g.x * lx + g.y * ly, across = (g) => -g.x * ly + g.y * lx;
+      const map = new Map(), bin = (u) => Math.floor(u / TEX);
+      for (const g of grains) { const u = across(g), d = depth(g); for (let b = bin(u - R); b <= bin(u + R); b++) { const du = clamp((b + 0.5) * TEX - u, -R, R), f = d - Math.sqrt(R * R - du * du); if (!map.has(b) || f < map.get(b)) map.set(b, f); } }
+      const first = (u) => map.get(bin(u)) ?? Infinity;
+      for (const g of grains) {
+        const u = across(g), d = depth(g);
+        g.lit = ([-0.75, -0.25, 0.25, 0.75].reduce((s, o) => s + (d - R <= first(u + o * TEX) + 0.002 ? 1 : 0), 0)) / 4;
+        let sum = 0;
+        for (let k = 0; k < 5; k++) { const uo = k ? u + 1.5 * mfp * Math.sin(0.4 + ((k - 1) * Math.PI) / 2) : u; sum += Math.exp(-Math.max(d - first(uo), 0) / mfp); }
+        g.through = sum / 5;
+      }
+      // The light, coming from the upper left.
+      ctx.strokeStyle = css("--crust"); ctx.lineWidth = 2;
+      for (const o of [-0.35, 0, 0.35]) { const sx = ox + (-0.95 * lx - o * ly) * s, sy = oy - (-0.95 * ly + o * lx) * s; ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(sx + lx * s * 0.2, sy - ly * s * 0.2); ctx.stroke(); }
+      const crust = css("--crust"), rgb = (c) => [1, 3, 5].map((k) => parseInt(c.slice(k, k + 2), 16));
+      const C = rgb(crust.length === 7 ? crust : "#f0a540"), D = rgb("#7a6a5a");
+      for (const g of grains) {
+        const t = g.crust ? tr : 0.15 * tr, alb = g.crust ? C : D;
+        const lit = mode === "through" ? 0 : g.lit * 0.85, glow = mode === "lit" ? 0 : g.through * t * 1.6;
+        const col = alb.map((v, k) => Math.round(Math.min(255, v * (0.12 + lit) + v * (v / 255) * glow)));
+        ctx.fillStyle = `rgb(${col})`; ctx.beginPath(); ctx.arc(ox + g.x * s, oy - g.y * s, Math.max(1.5, R * s * 0.92), 0, Math.PI * 2); ctx.fill();
+      }
+      if (hover) {
+        const g = hover, u = across(g), d = depth(g);
+        ctx.lineWidth = 1;
+        for (let k = 0; k < 5; k++) {
+          const uo = k ? u + 1.5 * mfp * Math.sin(0.4 + ((k - 1) * Math.PI) / 2) : u, f = first(uo);
+          if (!isFinite(f)) continue;
+          const p0 = [f * lx - uo * ly, f * ly + uo * lx], p1 = [d * lx - uo * ly, d * ly + uo * lx];
+          ctx.strokeStyle = k ? "rgba(255,255,255,0.55)" : "#fff"; ctx.beginPath(); ctx.moveTo(ox + p0[0] * s, oy - p0[1] * s); ctx.lineTo(ox + p1[0] * s, oy - p1[1] * s); ctx.stroke();
+          ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(ox + p0[0] * s, oy - p0[1] * s, 2.5, 0, Math.PI * 2); ctx.fill();
+        }
+        ctx.strokeStyle = "#fff"; ctx.beginPath(); ctx.arc(ox + g.x * s, oy - g.y * s, R * s + 3, 0, Math.PI * 2); ctx.stroke();
+        const dk = d - 1.5 * R; ctx.strokeStyle = css("--crust"); ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(ox + (dk * lx - u * ly) * s, oy - (dk * ly + u * lx) * s, 4, 0, Math.PI * 2); ctx.stroke();
+        $("tLit").textContent = g.lit.toFixed(2); $("tThru").textContent = g.through.toFixed(2);
+      } else { $("tLit").textContent = "–"; $("tThru").textContent = "–"; }
+    });
+    const pick = (e) => {
+      const r = $("thickCanvas").getBoundingClientRect(), [W, H] = fig.size(), s = Math.min(W / 2.9, H / 2.1);
+      const x = (e.clientX - r.left - W * 0.55) / s, y = -(e.clientY - r.top - H * 0.5) / s;
+      let best = null, bd = 0.08;
+      for (const g of grains) { const d = Math.hypot(g.x - x, g.y - y); if (d < bd) { bd = d; best = g; } }
+      if (best && best !== hover) { hover = best; fig.redraw(); }
+    };
+    $("thickCanvas").addEventListener("pointermove", pick);
+    $("thickCanvas").addEventListener("pointerdown", pick);
+    document.querySelectorAll("#tMode button").forEach((b) => b.addEventListener("click", () => {
+      mode = b.dataset.mode;
+      document.querySelectorAll("#tMode button").forEach((o) => o.setAttribute("aria-pressed", o === b ? "true" : "false"));
+      fig.redraw();
+    }));
+    hover = grains.reduce((b, g) => (Math.hypot(g.x + 0.72, g.y + 0.46) < Math.hypot(b.x + 0.72, b.y + 0.46) ? g : b), grains[0]);
+  }
+  /* ---------- Stacked and compared renders: no lightbox, they take their own clicks ---------- */
+  const unzoom = () => {
+    for (const img of document.querySelectorAll(".stack img")) {
+      img.classList.remove("zoomable"); img.removeAttribute("tabindex"); img.removeAttribute("role"); img.removeAttribute("title");
+    }
+  };
+  for (const box of document.querySelectorAll(".stack")) box.addEventListener("click", (e) => e.stopPropagation(), true);
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", unzoom); else unzoom();
+
+  /* ---------- Segmented image sets ---------- */
+  for (const box of document.querySelectorAll("[data-swap]")) {
+    const btns = [...box.querySelectorAll(".seg button")], stacks = [...box.querySelectorAll(".stack")], cap = box.querySelector("[data-cap]:not(button)");
+    const pick = (i) => {
+      btns.forEach((b, j) => b.setAttribute("aria-pressed", String(i === j)));
+      for (const st of stacks) [...st.children].forEach((im, j) => im.classList.toggle("on", i === j));
+      cap.textContent = btns[i].dataset.cap;
+    };
+    btns.forEach((b, i) => b.addEventListener("click", () => pick(i)));
+    box.pick = pick;
+    pick(Math.max(0, btns.findIndex((b) => b.getAttribute("aria-pressed") === "true")));
+  }
+
+  /* ---------- Wildness strip ---------- */
+  {
+    const steps = [...document.querySelectorAll("#wildStep button")], imgs = [...document.querySelectorAll("#wildStrip .stack img")];
+    const cap = document.getElementById("wildCap"), play = document.getElementById("wildPlay");
+    const CAPS = ["Wildness 0.05: a compact, rounded blob, the crust in a few broad swirls under a weak, fine current.", "Wildness 0.3: still a rounded lump, with a few folds starting and the crust drawn into streaks.", "Wildness 0.5, the usual colony: knobbly and crumpled, lobes beginning to push out.", "Wildness 0.7: wider and deeply folded, a lip curling over at the upper left and a lobe reaching right.", "Wildness 0.95: a sprawling mass, a thin arm reaching left and a looped ribbon right, held on by tough bonds against a strong, coarse current."];
+    let at = Math.max(0, steps.findIndex((b) => b.getAttribute("aria-pressed") === "true")), timer = 0;
+    const show = () => {
+      steps.forEach((b, i) => b.setAttribute("aria-pressed", String(i === at)));
+      imgs.forEach((im, i) => im.classList.toggle("on", i === at));
+      cap.textContent = CAPS[at];
+    };
+    const stop = () => { clearInterval(timer); timer = 0; play.textContent = "Play"; play.setAttribute("aria-pressed", "false"); };
+    steps.forEach((b, i) => b.addEventListener("click", () => { stop(); at = i; show(); }));
+    play.addEventListener("click", () => {
+      if (timer) return stop();
+      play.textContent = "Stop"; play.setAttribute("aria-pressed", "true");
+      at = 0; show();
+      let k = 0; timer = setInterval(() => { k = (k + 1) % (steps.length + 2); if (k >= steps.length) return; at = k; show(); }, 700);
+    });
+    show();
+  }
+
 })();
 </script>
 </body>
