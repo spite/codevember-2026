@@ -92,17 +92,6 @@ button.ghost { background: transparent; color: var(--ink); box-shadow: inset 0 0
 button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .readout { display: flex; flex-wrap: wrap; gap: 6px 22px; font: 400 13px/1.3 var(--mono); color: var(--muted); font-variant-numeric: tabular-nums; }
 .readout b { color: var(--ink); font-weight: 600; }
-.items { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 16px; }
-.item { background: var(--panel); border-radius: 4px; overflow: hidden; display: flex; flex-direction: column; min-width: 0; }
-.item img { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; background: var(--stage); }
-.item > div { padding: 16px 18px 18px; display: flex; flex-direction: column; gap: 10px; }
-.item h3 { font-size: 20px; }
-.item p { font-size: 15px; line-height: 1.55; color: var(--muted); }
-.facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
-.fact { background: var(--panel); border-radius: 4px; padding: 14px 16px; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
-.fact b { font: 700 15px/1.2 var(--display); }
-.fact span { font-size: 14px; line-height: 1.45; color: var(--muted); }
-.fact code { font-size: 12.5px; }
 .formula { font: 400 14px/1.6 var(--mono); background: var(--panel); border-radius: 4px; padding: 14px 16px; overflow-x: auto; white-space: pre; }
 .formula .c { color: var(--muted); }
 .table-wrap { overflow-x: auto; background: var(--panel); border-radius: 4px; }
@@ -121,6 +110,51 @@ footer { font: 400 13px/1.6 var(--mono); color: var(--muted); border-top: 1px so
 .keys { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 6px 24px; font-size: 15px; line-height: 1.45; margin: 0; padding: 0; list-style: none; }
 .keys li { padding: 6px 0; border-bottom: 1px solid var(--line); }
 .keys b { font: 600 13px/1 var(--mono); }
+.prose ul { margin: 0; padding-left: 1.2em; display: flex; flex-direction: column; gap: 6px; }
+.fig .controls .seg { align-self: center; }
+.pads { display: flex; flex-wrap: wrap; gap: 8px; }
+.pads button.busy { opacity: 0.6; }
+
+/* Renders */
+.media { display: flex; flex-direction: column; gap: 10px; min-width: 0; width: 100%; max-width: 560px; }
+.media-head { display: flex; gap: 8px; align-items: center; min-width: 0; }
+.media-head .seg { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; min-width: 0; }
+.media-head .seg button { flex: none; white-space: nowrap; padding-left: 8px; padding-right: 8px; }
+.media-head > button { flex: none; }
+.seg { display: inline-flex; flex-wrap: wrap; gap: 2px; padding: 2px; border-radius: 4px; background: var(--panel); align-self: flex-start; }
+.fig .seg { background: var(--bg); }
+.seg button { background: transparent; color: var(--muted); font-weight: 400; padding: 7px 11px; }
+.seg button[aria-pressed="true"] { background: var(--ink); color: var(--bg); font-weight: 600; }
+.stack { position: relative; border-radius: 2px; overflow: hidden; }
+.stack img { display: block; width: 100%; height: auto; }
+.stack img + img { position: absolute; inset: 0; }
+.stack img:not(.on) { opacity: 0; visibility: hidden; }
+
+figcaption, .credit { font: 400 12px/1.4 var(--mono); color: var(--muted); margin-top: 8px; }
+.pair { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 32px; align-items: center; }
+.pair > .prose { min-width: 0; }
+.seg.seg-wide { flex-wrap: wrap; overflow: visible; }
+.stack::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink) 10%, transparent); pointer-events: none; }
+@media (max-width: 760px) {
+  .pair { grid-template-columns: minmax(0, 1fr); }
+  .seg button { min-height: 40px; padding: 10px 12px; }
+  .media-head > button { min-height: 40px; }
+}
+@media (max-width: 540px) {
+  .media-head { flex-wrap: wrap; }
+  .media-head .seg { width: 100%; }
+}
+@media (max-width: 420px) {
+  .seg:not(.seg-wide) { flex-wrap: nowrap; max-width: 100%; overflow-x: auto; scrollbar-width: none; }
+  .seg button { flex: none; white-space: nowrap; padding: 10px 9px; }
+}
+.nw { white-space: nowrap; }
+.fig-cap { text-wrap: pretty; }
+code { white-space: nowrap; }
+.media.wide { max-width: none; }
+.stack .tag { position: absolute; top: 10px; font: 600 11px/1 var(--mono); letter-spacing: 0.06em; text-transform: uppercase; color: #fff; background: rgb(0 0 0 / 0.45); padding: 5px 7px; border-radius: 2px; }
+.stack .tag.l { left: 10px; }
+.stack .tag.r { left: calc(50% + 10px); }
 </style>
 </head>
 <body>
@@ -129,7 +163,7 @@ footer { font: 400 13px/1.6 var(--mono); color: var(--muted); border-top: 1px so
     <div class="hero-text">
       <div class="eyebrow"><a href="../">Codevember 2026</a> · <b>Day 20</b> · Cocoon</div>
       <h1>How Cocoon <span class="glow">hatches</span></h1>
-      <p class="lede">A figure dances while silk winds round it, feet first, until a felted shell holds it still. A small lamp circles it and the shell glows from inside, with the body a shadow in it. Ask for a new one and the figure breaks out in a new colour, scattering the shell as flakes. Here is how the silk is put on a moving body, how light gets through it, what the floss, webs and wisps are, and how the shell comes apart.</p>
+      <p class="lede">A figure dances while silk winds round it, feet first, until a felted shell holds it still. A small lamp circles it and the shell glows from inside, with the body a shadow in it. Then the figure breaks out in a new colour, scattering the shell as chips, and the silk starts again. Here is how the silk is put on a moving body, how light gets through it, what the floss, webs and wisps are, and how the shell comes apart.</p>
       <a class="live" href="./">See it live <svg viewBox="0 0 12 12" width="11" height="11" aria-hidden="true"><path d="M3 1.8v8.4c0 .5.5.8.9.5l6.6-4.2a.6.6 0 0 0 0-1L3.9 1.3c-.4-.3-.9 0-.9.5z" fill="currentColor"/></svg></a>
     </div>
     <figure>
@@ -138,167 +172,216 @@ footer { font: 400 13px/1.6 var(--mono); color: var(--muted); border-top: 1px so
     </figure>
   </header>
 
-  <!-- 1. The idea -->
   <section>
     <div class="col prose">
       <div class="eyebrow">The idea</div>
-      <h2>A life in four parts</h2>
-      <p>A silkworm spins its cocoon round itself while it moves, and it moves less as the wall closes in. The sketch follows the same arc with a person: a figure dancing on a studio cyc is wound in silk over ten seconds, slows as the bands close, and stands nearly still in a finished shell. A small lamp circles at about chest height, so every twelve seconds or so the cocoon passes from lit felt to a glowing lantern with a body inside it. A finished cocoon holds for three and a half seconds and hatches (or at once, on <code>R</code>), and the figure comes out in another colour and another dance, to be wound again.</p>
-      <p>Nothing here is simulated in the physical sense. The silk is a second skin with a pattern cut into it, the light through it is read off two depth maps, and the flakes follow spirals written down in closed form. All of it is driven by a few numbers per frame: how much silk is on (<code>wrapped</code>, 0 to 1), how far the hatching has got (<code>hatch</code>, 0 to 1), and the lamp's position.</p>
+      <h2>A life in a cocoon</h2>
+      <p>A silkworm spins its cocoon round itself while it moves, and moves less as the wall closes in. The day follows the same arc with a person: a figure dancing on a studio cyc is wound in silk over ten seconds, slows as the bands close, and stands nearly still in a finished shell. A small lamp circles it, so every 12.6 seconds the cocoon turns from lit felt into a lantern with a body inside it. Four seconds after the shell closes (the panel's <b>Change every</b>), or at once on <code>R</code>, the figure shoves at it, splits it and comes out in another colour, to be wound again.</p>
+      <p>Little here is simulated in the physical sense. The silk is a second skin with a pattern cut into it, the light through it is read off two depth maps, and the chips are stepped along spirals; only the floss's springs and the chips' knocks off the limbs are integrated. A few numbers drive it all: how much silk is on (<code>wrapped</code>, 0 to 1), how far a hatch has got (<code>hatch</code>, 0 to 1, or 0 when there is none), and where the lamp is.</p>
     </div>
-    <div class="items">
-      <article class="item"><img src="explainer/winding-30.jpg" alt="A green figure dancing with crossing white silk bands wound round its legs and hips." loading="lazy"><div>
-        <h3>Winding</h3><p>Two sets of bands go on feet first and widen. At 30% they reach the hips; the figure still dances at full pace.</p></div></article>
-      <article class="item"><img src="explainer/winding-60.jpg" alt="The figure mostly covered in silk, with gaps at the chest and head, lamp behind it." loading="lazy"><div>
-        <h3>Closing</h3><p>Past 60% the silk starts to hold the body back. The head is the last place the bands close, at 87%.</p></div></article>
-      <article class="item"><img src="explainer/complete-front.jpg" alt="A white felted cocoon of a figure lit from the front by a small lamp, crouched mid-step." loading="lazy"><div>
-        <h3>Lit from the front</h3><p>The lamp lights the felt directly, wrapping a little past the terminator, red furthest.</p></div></article>
-      <article class="item"><img src="explainer/complete-behind.jpg" alt="The same cocoon lit from behind: its outline glows warm and the limbs show darker inside." loading="lazy"><div>
-        <h3>Lit from behind</h3><p>What crosses only silk comes out amber; what crosses the body comes out a dull red, so the limbs read as shadows.</p></div></article>
-      <article class="item"><img src="explainer/strain.jpg" alt="A cocoon lit red from behind, swelling in patches as the figure pushes from inside." loading="lazy"><div>
-        <h3>Straining</h3><p>For the first 22% of the hatch nothing tears: the shell swells in patches, four pushes, each quicker and harder.</p></div></article>
-      <article class="item"><img src="explainer/hatch-40.jpg" alt="The shell breaking into hundreds of flakes, a purple figure showing underneath." loading="lazy"><div>
-        <h3>Breaking</h3><p>The split opens at the breastbone, runs over the head and works round to the back and out along the limbs.</p></div></article>
-      <article class="item"><img src="explainer/hatch-70.jpg" alt="A pink figure dancing out of the last of its shell, flakes spiralling round it." loading="lazy"><div>
-        <h3>Out</h3><p>Each chip winds outward on its own spiral, sinking, turning over and shrinking away before the floor; the ones a limb meets bounce off it.</p></div></article>
+    <div class="pair">
+      <div class="media" data-swap>
+        <div class="seg seg-wide" role="group" aria-label="Moment">
+          <button type="button" aria-pressed="true" data-cap="About 30% on: crossing bands climb from the feet, wide at the ankles and thinning to threads further up, while the figure dances at full pace.">Winding</button>
+          <button type="button" aria-pressed="false" data-cap="Past 60% the silk starts to hold the dance back. The head is the last place the bands close.">Closing</button>
+          <button type="button" aria-pressed="false" data-cap="A finished cocoon with the lamp in front and to the left: the felt it sees is lit directly, the light wrapping a little past the terminator, red furthest; the far arm and shin, which it can&#x27;t see, fall dark.">Front-lit</button>
+          <button type="button" aria-pressed="false" data-cap="The lamp behind it and to the right: where its light crossed the body inside, the trunk, near arm and thigh glow a deep red-orange; the far leg, out of its reach, stays plain felt.">Backlit</button>
+          <button type="button" aria-pressed="false" data-cap="The first two seconds of a hatch: nothing tears yet, but the figure shoves at the shell from inside and it swells in patches (clearest in motion, and in the strain figure below).">Straining</button>
+          <button type="button" aria-pressed="false" data-cap="About three seconds in: the first patches open at the breastbone, their rims sloping down to the skin, and the first chips leave.">Splitting</button>
+          <button type="button" aria-pressed="false" data-cap="Most of the shell gone at once: the head and trunk are bare, silk still clings to the shins and forearms, and hundreds of chips are in the air.">Breaking</button>
+          <button type="button" aria-pressed="false" data-cap="No silk left on the body; the chips wind outward on their spirals round where the hips stood, turning over and shrinking before they reach the floor.">Out</button>
+        </div>
+        <div class="stack">
+          <img class="on" src="explainer/winding-30.jpg" width="720" height="720" loading="lazy" alt="A green figure dancing with crossing white silk bands wound round its legs and hips.">
+          <img src="explainer/winding-60.jpg" width="720" height="720" loading="lazy" alt="The figure mostly covered in silk, with gaps at the chest and head, the lamp beside it.">
+          <img src="explainer/complete-front.jpg" width="720" height="720" loading="lazy" alt="A white felted cocoon of a figure lit from the front by a small lamp, crouched mid-step.">
+          <img src="explainer/complete-behind.jpg" width="720" height="720" loading="lazy" alt="A finished cocoon with the lamp behind it to the right: the trunk, near arm and thigh glow red-orange from inside, the far leg stays white.">
+          <img src="explainer/strain.jpg" width="720" height="720" loading="lazy" alt="A finished cocoon lit from behind and to the left, the figure straining inside it.">
+          <img src="explainer/split.jpg" width="720" height="720" loading="lazy" alt="A backlit cocoon with its first holes torn at the chest, a teal body showing through and a few chips flying.">
+          <img src="explainer/hatch-40.jpg" width="720" height="720" loading="lazy" alt="A purple figure mostly out of its shell, silk left on its shins and forearms, chips bursting round it.">
+          <img src="explainer/hatch-70.jpg" width="720" height="720" loading="lazy" alt="The pink figure free of its shell, dancing beside a cloud of chips that trails away to its right.">
+        </div>
+        <p class="fig-cap" data-cap aria-live="polite"></p>
+        <p class="credit">Day 20 at capture quality: moments from several cocoons, from the first bands to the hatch.</p>
+      </div>
+      <div class="prose">
+        <h3>One cocoon</h3>
+        <p>Winding takes ten seconds, on the wall clock. The bands close over the head at 87%, after 8.7 s; by then the dance is down to a fifth of its speed, and half a second later it is all but still. A hatch takes nine more: two seconds of shoving, then the split, which runs from the breastbone over the head, round to the back and out along the limbs. With the defaults a whole cycle is about 22 s.</p>
+      </div>
     </div>
   </section>
 
-  <!-- 2. The figure -->
   <section>
     <div class="col prose">
       <div class="eyebrow">The figure · <b>figure.js</b></div>
       <h2>A dancer in a pipeline that knows nothing of bones</h2>
-      <p>The figure is three.js's Xbot example model: a Mixamo character of two skinned meshes, the body and its joints (15,901 and 12,473 vertices, 49,112 triangles together), on one 67-bone skin. Its file brings a walk, a run and two poses, of which <code>sneak_pose</code> is used. Eight more motions are dances retargeted to its skeleton offline (the samba from three's Michelle example): samba, salsa, swing, house, hip hop, wave, belly and capoeira, 254 to 382 frames each.</p>
-      <p>Those eight are not glTF files. Each is a small JSON (frame count, bone names) and a raw <code>Float32Array</code>: the frame times, then the hips' position track, then one quaternion track per bone, 65 of them. At 274 frames that is 274 × (1 + 3 + 65 × 4) floats, 289 kB for the samba, read straight into <code>VectorKeyframeTrack</code> and <code>QuaternionKeyframeTrack</code> with no parsing beyond a slice. Eleven motions are offered: the ten clips, plus "sneak", which is the walk with a pose laid over it. The pose is made additive and cut down to its last frame (frames 2–3 at 30 fps), then eased in and out at 5 per second, so changing between walk and sneak bends the same gait rather than restarting it. A randomize that would follow a gait (walk, run, sneak) with another gait picks a dance instead, so a cocoon never opens on a figure that just walks on.</p>
-      <p>Changing motion cross-fades over half a second. Three's cross-fade can also <em>warp</em>, matching the two clips' speeds through the fade so the feet stay in step. That is right between a one-second walk and a run, and badly wrong between a one-second walk and an eighteen-second dance, which it would play at nineteen times its speed for the length of the fade. So the warp is used only when the two durations are within a factor of two.</p>
-      <p>The shared <code>PipelineMaterial</code> has no skinning. It does have a <code>displace()</code> hook that runs in every variant (colour, prepass, shadow), so the skinning is written there by hand, using three's own bone texture and <code>bindMatrix</code> uniforms, which three uploads for any material drawn on a <code>SkinnedMesh</code>:</p>
+      <p>The figure is three.js's Xbot example model, a Mixamo character: two skinned meshes, the body and its joints (15,901 and 12,473 vertices, 49,112 triangles together), on one skeleton of 67 bones. Its file holds seven clips; the day uses three of them: <code>walk</code>, <code>run</code> and <code>sneak_pose</code>. Eight dances are retargeted to its skeleton (the samba from three's Michelle example, the others from Mixamo): samba, salsa, swing, house, hip hop, wave, belly and capoeira, 17 to 25 seconds each, sampled at 15 frames a second.</p>
+      <p>The dances are not glTF. Each is a small JSON (frame count, bone names) and a raw <code>Float32Array</code>: the frame times, then the hips' position track, then one quaternion track for each of 65 bones. The samba's 274 frames are 274 × (1 + 3 + 65 × 4) floats, 289 kB, read straight into keyframe tracks with no parsing beyond a slice. "Sneak" is the walk with the sneak pose laid over it: the pose is made additive (stored as a difference from its own first frame, so it bends whatever clip plays under it) and cut down to its last frame, then eased in and out at a rate of 5 a second, so walk and sneak bend the same gait rather than restarting it. A randomize that would follow a gait with another gait picks a dance instead, so a cocoon never opens on a figure that just walks on.</p>
+      <p>Changing motion cross-fades over half a second. Three's cross-fade can also <em>warp</em>, matching the two clips' speeds so the feet stay in step through the fade. That suits a 0.97 s walk and a 0.7 s run, but between the walk and an 18 s samba it would play the walk at nineteen times its speed for the length of the fade. So the warp is used only when the two durations are within a factor of two.</p>
+      <p>The shared <code>PipelineMaterial</code> has no skinning. It does have a <code>displace()</code> hook that runs in every variant (colour, prepass, shadow), so the skinning is written there by hand, with the bone texture and <code>bindMatrix</code> uniforms that three uploads for any material drawn on a <code>SkinnedMesh</code>:</p>
     </div>
     <div class="formula"><span class="c">// skin space → world, blended over four bones</span>
-mat4 B = skinWeight.x * getBoneMatrix(skinIndex.x) + … + skinWeight.w * getBoneMatrix(skinIndex.w);
-p = (bindMatrixInverse * (B * (bindMatrix * vec4(p, 1.0)))).xyz;
-n = normalize(mat3(bindMatrixInverse) * (mat3(B) * (mat3(bindMatrix) * n)));</div>
+<span class="c">// bone(): last frame's bones instead when pipelinePrevPose is set</span>
+mat4 B = skinWeight.x · bone(skinIndex.x) + … + skinWeight.w · bone(skinIndex.w)
+p = (bindMatrixInverse · B · bindMatrix · p).xyz
+n = normalize(mat3(bindMatrixInverse) · mat3(B) · mat3(bindMatrix) · n)</div>
     <div class="col prose">
-      <p>The pipeline's prepass writes a velocity buffer, which its temporally accumulated AO and GI reproject through. It finds the previous position by running <code>displace()</code> a second time with <code>pipelinePrevPose</code> set. Fed the current bones both times, a dancing body would have no velocity at all and its AO would smear behind every move. So before the mixer advances, the figure copies the bone matrices of the pose just drawn into a texture of the same layout (20 × 20 texels for 67 bones), and the prev-pose run reads that instead. While paused the two are the same and the velocity is zero.</p>
+      <p>The prepass writes a velocity for every pixel, and three things reproject through it: the temporally accumulated AO and GI, and on high-density screens the temporal upscaler that resolves the whole image (the day renders at no more than 1.25 device pixels per CSS pixel, so at 0.625 of the canvas on a 2× screen). The pipeline finds a vertex's previous position by running <code>displace()</code> a second time with <code>pipelinePrevPose</code> set. Given the current bones both times, a dancing body would have no velocity at all, and everything reprojected would smear behind every move. So every frame, before the mixer advances, the figure copies the bone matrices of the pose just drawn into a texture laid out like three's own (four texels per bone, 20 × 20 for 67 bones), and the prev-pose run reads that instead. Paused, the two are the same and the velocity is zero, as it should be.</p>
+    </div>
+    <div class="fig">
+      <div class="fig-head"><h3>Last frame's bones</h3>
+        <div class="controls">
+          <div class="seg" id="skinMode" role="group" aria-label="The prev-pose run reads"><button type="button" data-v="last" aria-pressed="true">last frame's bones</button><button type="button" data-v="this" aria-pressed="false">this frame's bones</button></div>
+          <button class="ghost" id="skinPlay">Pause</button>
+        </div>
+      </div>
+      <canvas id="skinFig" aria-label="A two-bone arm skinned by linear blending: on the left the velocity arrows of its vertices, on the right what a history reprojected by them shows."></canvas>
+      <p class="fig-cap">An arm of two bones, its skin blended over the elbow, stepping at 15 frames a second. Left: this frame's arm, last frame's as the prev-pose run puts it (dashed), and each vertex's velocity, the step from the dashed arm to this one (arrows, ×3). Right: a history that keeps 88% of itself each frame, reprojected by those velocities. With last frame's bones the history follows the arm; given this frame's bones the velocity is zero and the history stays where the arm was.</p>
+    </div>
+    <div class="col">
+      <div class="media wide">
+        <div class="stack"><img class="on" src="explainer/velocity.jpg" width="1440" height="720" loading="lazy" alt="Left, a purple figure in a low capoeira step with silk bands round its legs; right, the same pose in red and green velocity, brightest on the forearms and the raised foot."><span class="tag l">colour</span><span class="tag r">velocity</span></div>
+        <p class="fig-cap">The real thing: a capoeira step with a fifth of the silk on, and the prepass's velocity one frame later (horizontal speed in red, vertical in green). The swinging forearms and the lifted foot are fastest; the background, which doesn't move, is black.</p>
+        <p class="credit">Day 20, two consecutive frames, the second with <code>pipeline.debug = "velocity"</code>.</p>
+      </div>
     </div>
   </section>
 
-  <!-- 3. The silk -->
   <section>
     <div class="col prose">
       <div class="eyebrow">The silk · <b>figure.js</b></div>
       <h2>A second skin, cut into bands</h2>
-      <p>The silk is the body's own geometry drawn a second time: a new <code>SkinnedMesh</code> on the same <code>BufferGeometry</code>, bound to the same skeleton. It is skinned exactly like the body and then pushed out along the normal, so it fits in every pose with no cloth simulation and no collisions. Two meshes, body and joints, get one each.</p>
-      <p>Pushing out along the model's own normals would tear it at every seam, where vertices at one place carry different normals (the UV and hard-edge splits). So each vertex also gets <code>aSmooth</code>: the sum of the normals of every vertex at the same place, rounded to 0.1 mm, normalised. Vertices that share a place then move together.</p>
-      <p>How far out is <code>uThick × lift</code>. The panel's thickness (0.5 to 5 cm, 2 cm by default) is scaled by <code>0.25 + 0.75 × wrapped</code>, so the first turns lie on the skin and the wall builds as more goes on. <code>lift</code> runs from 0.08 at a band's edge to 1 a third of the way in, so each band comes down to the body at its sides: a closed strip lying on it, not a sheet held off it that can be seen under.</p>
-      <p>Where the silk is comes from the rest pose, so the pattern stays put on the moving body. Each point gets two turn counts, from its height <code>y</code>, its angle round the upright axis <code>θ</code> (in turns) and its distance from that axis <code>r</code>. The <code>r</code> term makes the bands spiral along outstretched arms as well as round the trunk.</p>
+      <p>The silk is the body's own geometry drawn a second time: a new <code>SkinnedMesh</code> on the same <code>BufferGeometry</code>, bound to the same skeleton. Both meshes, body and joints, get one. Skinned exactly like the body and then pushed out along its normals, the silk fits every pose with no cloth simulation and no collisions.</p>
+      <p>Pushed along the model's own normals, it would tear at every seam, where vertices at one place carry different normals (the UV and hard-edge splits). So each vertex also gets <code>aSmooth</code>: the sum of the normals of every vertex at the same place, rounded to 0.1 mm, normalised. Vertices that share a place move as one. Only the push uses it; the shading keeps the model's normals.</p>
+      <p>How far out is <code>uThick × lift</code>. The panel's <b>Thickness</b> (0.5 to 5 cm, 2 cm by default) is scaled by <code>0.25 + 0.75 × wrapped</code>, so the first turns lie at a quarter of it and the wall builds as more goes on. <code>lift</code> runs from 0.08 at a band's edge up to 1 about 2 cm in from it (for the first set of bands, below), so each band comes down to the skin at its sides: a closed strip lying on the body, not a sheet held off it that can be seen under. The first narrow threads never reach full height.</p>
+      <p>Where the silk is comes from the rest pose, so the pattern stays put on the moving body. Each point gets two turn counts, from its height <code>y</code>, its angle round the upright axis <code>θ</code> (in turns) and its distance from that axis <code>r</code>:</p>
     </div>
-    <div class="formula"><span class="c">// how far the silk has got at a height: feet first, the head last</span>
-coverAt(y) = clamp(1.6 · cover − 0.6 · y / height, 0, 1)
+    <div class="formula"><span class="c">// how far the silk has got at a height: the feet first, the head last</span>
+coverAt(y) = clamp(1.6 · wrapped − 0.6 · y / height, 0, 1)
 turn₁ = 9y + θ + 4r + 0.6 · noise(3p)
 turn₂ = 6y − 2θ − 3r + 0.9 · noise(3p) + 0.37
-width = 1.3 · coverAt(y) · (0.8 + 0.4 · noise(7p))
+width = 1.3 · coverAt(y) · (0.8 + 0.4 · noise(7p + 3))
 inside = max(width − |fract(turn₁) − ½| · 2,  0.8 · width − |fract(turn₂) − ½| · 2)   <span class="c">// silk where > 0</span></div>
+    <div class="col prose">
+      <p>The two sets have opposite hands, so they cross. The first is one helix that climbs 11 cm a turn; the second is two helices running the other way, 33 cm a turn. The <code>r</code> terms make the bands spiral along the arms too: on an outstretched arm they repeat every 25 and 33 cm along it rather than skipping it. Silk first shows at a height once <code>wrapped</code> passes <code>0.375 · y / height</code>, so the feet start at once and the top of the head at 37.5%; the feet are fully covered at 62.5%. At 87% the head is mostly closed (the first set is gap-free wherever its width noise is high, and elsewhere the two sets leave at most about 6% open), the dance is all but held and the figure changes colour; the last pinholes close by 100%.</p>
+    </div>
     <div class="fig">
       <div class="fig-head"><h3>The bands, unrolled</h3>
         <div class="controls">
-          <label>silk on <input id="bC" type="range" min="0" max="1" step="0.01" value="0.45"><output id="bCo"></output></label>
+          <label>silk on <input id="bC" type="range" min="0" max="1" step="0.01" value="0.3"><output id="bCo"></output></label>
           <label><input id="bT2" type="checkbox" checked> second set</label>
         </div>
       </div>
       <canvas id="bandFig" aria-label="The silk pattern on a cylinder unrolled flat: angle across, height up, with bands that widen from the feet as the slider rises."></canvas>
-      <p class="fig-cap">The trunk as a cylinder of radius 15 cm, cut down the back and laid flat (front in the middle, height up). The first set of bands climbs nine turns per metre, the second set six turns per metre the other way and twice round. Both widen with <code>coverAt</code>, which is 1.6 × cover at the feet and 0.6 less at the top of the head, so the head closes last: at a cover of 0.87, the value the page calls "closed".</p>
+      <div class="readout" id="bRead"></div>
+      <p class="fig-cap">The trunk as a cylinder of radius 15 cm, cut down the back and laid flat, the front in the middle, with the formulas above. The second set is tinted. The dashed line is as high as the silk reaches; each band dims to 80% at its edge, where it is thin. At 30% the feet are about half wound, the hips carry narrow bands and thin threads already reach the chest; the head is still bare.</p>
     </div>
   </section>
 
-  <!-- 4. Felt -->
   <section>
     <div class="col prose">
       <div class="eyebrow">The felt · <b>figure.js</b></div>
       <h2>Domes over a scatter of points</h2>
-      <p>Close up, a cocoon is felt: a mat of tiny bumps. Each is drawn as a dome over the nearest of a scatter of points, one point per cell, searched over the 27 cells round the sample (a Worley lookup). The search returns the offset to the nearest point as well as its distance, and for a dome <code>1 − d²</code> that offset is the slope, so the bump's normal costs nothing more than the lookup. Two scales are layered: 45 cells per metre for the bumps (about 2 cm), and 100 per metre for a grain on them, tilting the normal by 0.45 and 0.25 of their offsets.</p>
-      <p>The lookups are made in the rest pose, so the relief stays on the body, and the offsets are turned to the world by the bones' own rotation (three axes passed down as varyings). Before the lookup the point is bent by 1.4 cm of noise so the cells are not visibly round. The albedo darkens to 74% between domes and 92% between grains, carries a thread along the first set of bands (seven stripes per turn) and dims to 80% at a band's edge, where the silk is thin.</p>
-      <p>In the shadow and depth variants all of this is skipped: they only need to know whether the silk is there, and the felt is two 27-cell searches per pixel, in two shadow passes a frame.</p>
+      <p>Close up, a cocoon is felt: a mat of small bumps. Each is a dome over the nearest of a scatter of points, one per cell, found by searching the 27 cells round the sample (a Worley lookup). The search returns the vector to the nearest point as well as its distance, and for a dome <code>1 − d²</code> that vector, doubled, is the slope: the bump's normal costs nothing beyond the lookup, where finite differences would need four more. Two scales are layered, 45 cells per metre for the bumps (about 2 cm) and 100 for a grain on them, tilting the normal away from each peak by 0.45 and 0.25 of their vectors.</p>
+      <p>The lookups are made in the rest pose, so the relief stays on the body, and the slope is turned into the world by the bones' own blended rotation (three axes passed down as varyings). Before the lookup the point is bent by up to 1.4 cm of noise so the cells don't look round. The albedo darkens to 74% between domes and 92% between grains, carries a thread along the first set of bands (seven stripes per turn) and dims to 80% at a band's edge.</p>
     </div>
     <div class="fig">
       <div class="fig-head"><h3>Two scales of domes</h3>
         <div class="controls">
-          <label>light angle <input id="fA" type="range" min="0" max="360" step="1" value="135"><output id="fAo"></output></label>
+          <label>light round <input id="fA" type="range" min="0" max="360" step="1" value="135"><output id="fAo"></output></label>
+          <label>light height <input id="fE" type="range" min="2" max="70" step="1" value="30"><output id="fEo"></output></label>
           <label>grain <input id="fG" type="range" min="0" max="1" step="0.01" value="0.25"><output id="fGo"></output></label>
         </div>
       </div>
-      <canvas id="feltFig" aria-label="A square patch of felt shaded from the slopes of two layers of Worley domes, lit from an adjustable angle."></canvas>
-      <p class="fig-cap">A patch about 9 cm across, shaded only from the slopes the cell search returns: the coarse domes tilt the normal by 0.45 of their offset, the fine ones by the grain amount (0.25 in the sketch). The albedo uses the same domes, darker in the creases between them.</p>
+      <canvas id="feltFig" aria-label="A square patch of felt shaded from the slopes of two layers of Worley domes, lit from an adjustable direction."></canvas>
+      <p class="fig-cap">A patch 9 cm across, shaded only from the slopes the two cell searches return, with the silk's soft terminator. Lower the light to rake across the domes; the albedo uses the same domes, darker in the creases.</p>
     </div>
     <div class="col prose">
-      <p>The silk also scatters the studio's key light. Past the key's terminator, where a hard surface would go dark, a band of light that went in nearby comes back out (<code>through</code>, from N·L of −0.7 up to 0.55), and a rim at grazing angles is stronger when the eye looks toward the light. The material turns on the pipeline's soft terminator and a sheen lobe of 0.6 at roughness 0.6, and AO gets the multi-bounce brightening for white materials, so the hollows between arm and body fill with light bounced inside them rather than going grey.</p>
+      <p>The shadow variants (the key's shadow map, and the lamp's depth map below) only test whether the silk is there and skip the felt; the prepass computes it, for the normals that AO and GI use.</p>
+      <p>The silk also scatters the studio's key light: past the terminator, where a hard surface would go dark, a band of light comes back out (from N·L of −0.7 up to 0.55), and a rim at grazing angles is stronger when the eye looks toward the light. The material turns on the pipeline's soft terminator, which lets the bumped normal stay lit a little past the geometric one, and a sheen of 0.6; AO gets the multi-bounce brightening for white materials, so the hollow between an arm and the body fills with bounced light instead of going grey.</p>
     </div>
   </section>
 
-  <!-- 5. Pace -->
-  <section>
-    <div class="col prose">
-      <div class="eyebrow">Winding · <b>main.js</b></div>
-      <h2>The silk holds it still</h2>
-      <p>The silk goes on at a constant rate: ten seconds from bare to finished, on the wall clock, so it takes the same time at any frame rate (only a stall longer than half a second is cut short). It stops while the page is paused.</p>
-      <p>The animation's time step is multiplied by a pace. It is 1 until the silk is 60% on, then falls with the square of how far it has got toward closed, down to 0.03 at 87%:</p>
-    </div>
-    <div class="formula">pace = 1 − 0.97 · clamp((wrapped − 0.6) / (0.87 − 0.6), 0, 1)²
-paceₑ += (pace − paceₑ) · (1 − e^(−4·Δt))      <span class="c">// eased on the wall clock</span></div>
-    <div class="fig">
-      <div class="fig-head"><h3>Winding and pace</h3>
-        <div class="controls"><button class="ghost" id="pPlay">play</button><label>t <input id="pT" type="range" min="0" max="12" step="0.05" value="7"><output id="pTo"></output></label></div>
-      </div>
-      <canvas id="paceFig" aria-label="A graph over twelve seconds of how much silk is on, the coverage at the feet, waist and head, and the animation pace."></canvas>
-      <p class="fig-cap">Over the ten seconds of winding: silk on (the straight ramp), the coverage it gives at the feet, the waist and the top of the head, and the pace the clip plays at. The feet are fully covered at 62% of the way, the head only at 100%; the pace has all but stopped by the time the head closes.</p>
-    </div>
-  </section>
-
-  <!-- 6. The lamp -->
   <section>
     <div class="col prose">
       <div class="eyebrow">The lamp · <b>main.js, figure.js</b></div>
       <h2>Light through silk, read off two depth maps</h2>
-      <p>The lamp is a 3 cm sphere on a circle of 1.1 m round the figure, at 1.05 m rising and falling 35 cm, once round every 12.6 seconds at the default orbit. It is not one of the pipeline's lights: every material that should see it adds it to its emissive term itself, with a warm colour (<code>#ffd9a8</code> × 90) and a falloff of <code>1 / (1 + 0.6 r²)</code>. As the lamp comes up the pipeline's exposure comes down by 75%, so the studio steps back and what the lamp sends through the silk is what is seen.</p>
-      <p>What the lamp needs to know at any point is how much of the figure its light crossed to get there. Each frame the scene is drawn twice from the lamp, with a 110° perspective camera looking at the figure's chest, into two 512 × 512 float targets, using the materials' own shadow variants (they write depth as colour):</p>
+      <p>The lamp is a glowing sphere 3 cm in radius on a 1.1 m circle round the figure, 1.05 m up and rising and falling 35 cm, once round every 12.6 seconds at the default orbit. Its height cycles every 20.3 s, so the path never quite repeats. It is not one of the pipeline's lights: every material that should see it adds it to its own emissive term, with a warm colour (<code>#ffd9a8</code> × 90) and a falloff of <code>1 / (1 + 0.6 r²)</code>, an inverse square softened to stay finite close up.</p>
+      <p>As the panel's <b>Lamp</b> (0 to 2, 1 by default) comes up to 1, the pipeline's exposure comes down to a quarter, two stops, so the studio steps back and what the lamp sends through the silk carries the image. Past 1 the lamp only gets brighter. Its own glow is the sphere's emissive (× 50) through the bloom.</p>
+      <p>What a point needs to know is how much of the figure the lamp's light crossed to reach it. So while the lamp is on, the scene is drawn twice each frame from the lamp, with a 110° camera aimed at a fixed point at the figure's middle, into two 512 × 512 float targets, using the materials' own shadow variants (they write depth, and discard where the silk's bands are not):</p>
+      <ul>
+        <li><b>Everything</b> (<code>uLampDepth</code>): body, joints and silk. Where the lamp's light first meets the figure.</li>
+        <li><b>The body alone</b> (<code>uLampBody</code>): whether the body itself stood in the way.</li>
+        <li><b>Neither</b>: the floss, webs and wisps (too fine), the backdrop, and the chips, since a chip next to a small light would throw a huge hard streak where its real shadow would be too soft to see.</li>
+      </ul>
     </div>
-    <div class="facts">
-      <div class="fact"><b>Everything</b><span><code>uLampDepth</code>: body and silk, everything that casts a shadow. Where the lamp's light first meets the figure.</span></div>
-      <div class="fact"><b>The body alone</b><span><code>uLampBody</code>: only the meshes marked <code>userData.body</code>. Whether the body itself stood in the way.</span></div>
-      <div class="fact"><b>Not in either</b><span>Floss, webs and wisps (too fine), the backdrop, and the flakes: a chip near a small light would throw a huge hard streak where its real shadow is too soft to see.</span></div>
+    <div class="col">
+      <div class="media wide">
+        <div class="stack"><img class="on" src="explainer/lamp-depth.jpg" width="1440" height="720" loading="lazy" alt="Two depth images of the figure seen from the lamp: on the left with ridged silk bands over the head and arm, on the right a smooth bare body."><span class="tag l">everything</span><span class="tag r">body alone</span></div>
+        <p class="fig-cap">The two maps for a cocoon 62% wound, the lamp behind and to one side, cropped to the figure (near is pale, far is dark, shaded a little by slope so the 1–2 cm of silk reads). In the first, the silk's bands stand off the skin over the head and upper arm, with the body showing through their gaps; the second is the bare body.</p>
+        <p class="credit">Day 20, the lamp's two 512 × 512 targets read back and linearised.</p>
+      </div>
     </div>
     <div class="col prose">
-      <p>A point's distance from the lamp, minus the depth the lamp saw at it, is how far the light went inside the figure. It is averaged over 12 taps on a golden-angle disc of 1.4% of the map (about 7 texels), which softens it and thins it toward an outline as scattering would, and the axial depth difference is scaled by <code>r / w</code> to be measured along the ray. The same 12 taps in the body map say what share of that light met the body.</p>
+      <p>A point's distance from the lamp, minus the depth the lamp saw at it, is how far the light travelled since it first met the figure: through the near silk wall, any gap, and the body if it was in the way. It is averaged over 12 taps on a golden-angle disc of 1.4% of the map (about 7 texels, 4.4 cm at the figure), which softens it, and taps that miss the figure count as nothing, so it thins toward an outline as scattering would. The difference is measured along the lamp camera's axis, so it is scaled by the point's distance from the lamp over its depth on that axis to measure it along the ray. The same 12 taps in the body map give the share of them where the body lay more than 4 mm in front of the point, so a limb's shadow has a soft edge:</p>
     </div>
-    <div class="formula"><span class="c">// a point on the silk that the lamp does not see directly</span>
-left  = exp(−crossed · (0.8 + 0.4 · (1 − dome)) · mix((2.5, 5, 9), (12, 26, 48), body))   <span class="c">// per channel: blue lost first</span>
-phase = 0.35 + 1.2 · max(−V·l, 0)⁴ + 0.5 · edge²                                       <span class="c">// toward an eye that looks at the lamp, and at the outline</span>
-lit   = albedo / π · (direct + (1, 0.86, 0.7) · left · phase · (1 − direct))</div>
+    <div class="formula"><span class="c">// a point on the silk: lit directly where the lamp sees it, by what is left where it does not</span>
+<span class="c">// per channel, red wrapping furthest past the terminator</span>
+wrap   = clamp((N·l + (0.55, 0.3, 0.15)) / (1 + (0.55, 0.3, 0.15)), 0, 1)
+seen   = 1 − smoothstep(1 cm, 6 cm, crossed)
+direct = wrap² · seen · (1 + 1.5 · (bumped N·l − N·l))
+<span class="c">// per metre, blue lost first; about 5× more where the body was in the way</span>
+<span class="c">// body: the share of taps with the body in front; dome: the felt's height, 1 at a peak</span>
+left   = exp(−crossed · (0.8 + 0.4 · (1 − dome)) · mix((2.5, 5, 9), (12, 26, 48), body))
+<span class="c">// more toward an eye that looks at the lamp, and at the outline (edge = 1 − N·V)</span>
+phase  = 0.35 + 1.2 · max(−V·l, 0)⁴ + 0.5 · edge²
+lit    = albedo / π · (direct + (1, 0.86, 0.7) · left · phase · (1 − wrap² · seen))</div>
     <div class="fig">
       <div class="fig-head"><h3>A slice through the cocoon</h3>
         <div class="controls">
           <label>lamp <input id="lA" type="range" min="0" max="360" step="1" value="200"><output id="lAo"></output></label>
+          <label>silk wall <input id="lW" type="range" min="0.5" max="5" step="0.1" value="2"><output id="lWo"></output></label>
           <label><input id="lB" type="checkbox" checked> body inside</label>
         </div>
       </div>
-      <canvas id="lampFig" aria-label="A horizontal slice through a cocoon: an outer silk ring with a body inside and a lamp outside; the ring is coloured by the light that reaches each point."></canvas>
-      <p class="fig-cap">A horizontal slice at chest height: the silk ring (drawn thick), the body inside, the lamp outside. Each point on the ring is coloured by what the formulas give it. On the lamp's side it is lit directly, wrapping past the terminator by 0.55, 0.3 and 0.15 in red, green and blue. On the far side it gets what is left after crossing the cocoon: amber through silk alone, a dull red where the body was in the way.</p>
+      <canvas id="lampFig" aria-label="A horizontal slice through a cocoon at chest height: the trunk and arms inside a thin silk wall, the lamp outside; the outer surface is coloured by the light that reaches each point, and one point's twelve taps are drawn."></canvas>
+      <div class="readout" id="lRead"></div>
+      <p class="fig-cap">A slice at chest height seen from above, the camera toward the bottom edge: trunk and arms in a silk wall that lies on them (2 cm by default), the lamp 1.1 m out. Each point of the outer surface is lit by the formulas above, with the lamp's 12 taps in one dimension. Click or drag to move the probe; its taps are drawn from where each first met the figure, red where the body was in front of it. The far side glows amber at the edges, where the light crossed only silk, and dims to red and dark behind the trunk.</p>
+    </div>
+    <div class="fig">
+      <div class="fig-head"><h3>What is left</h3>
+        <div class="controls">
+          <label>crossed <input id="kX" type="range" min="0" max="40" step="0.5" value="20"><output id="kXo"></output></label>
+          <label>through the body <input id="kB" type="range" min="0" max="1" step="0.01" value="0"><output id="kBo"></output></label>
+          <label>dome <input id="kD" type="range" min="0" max="1" step="0.01" value="1"><output id="kDo"></output></label>
+        </div>
+      </div>
+      <canvas id="leftFig" aria-label="Curves of the red, green and blue light left after crossing up to forty centimetres of silk or body, with a swatch of the colour that comes out."></canvas>
+      <div class="readout" id="kRead"></div>
+      <p class="fig-cap">Red, green and blue left after crossing, through silk only (dashed), through the body (dotted) and the mix the slider asks for. On a dome's top, after 20 cm of silk two thirds of the red and a quarter of the blue are left, so the light is amber; after 10 cm with the body in the way, about 2% of the blue and 12% of the green, a dull red; 30 cm of body leaves almost nothing. Between domes, where the felt lies thicker, it absorbs half as much again as on a dome's top.</p>
+    </div>
+    <div class="col">
+      <div class="media wide">
+        <div class="stack"><img class="on" src="explainer/backlit-pair.jpg" width="1440" height="720" loading="lazy" alt="Left, a white felted cocoon in a grey studio; right, the same cocoon in a dark studio, glowing amber at its outline and limbs with a halo of lit floss."><span class="tag l">lamp 0</span><span class="tag r">lamp 1</span></div>
+        <p class="fig-cap">A finished cocoon with the lamp straight behind it. At 0 the studio lights white felt; at 1 the exposure drops two stops and the cocoon lights itself: amber at the outline, arms and legs, where the light crossed only silk, warm and darker across the trunk, and the floss blazing round the edge.</p>
+        <p class="credit">Day 20, belly dance held in a finished cocoon, paused.</p>
+      </div>
     </div>
     <div class="col prose">
-      <p>The direct term has its own softening: the wrap is per channel, so past the terminator red carries on furthest, as light that went in nearby comes back out. It also follows the felt's bent normal, so the domes catch the lamp. The floss uses the same crossing test with steeper coefficients (9, 20, 38 per metre) and is lit as fibres: brightest square to the light, and with a strong forward lobe, so hairs against the lamp blaze. The body under the silk sees the lamp only where nothing crossed (a smoothstep from 2 to 6 cm), and the flakes are lit from either face.</p>
-      <p>The cyc behind the figure gets the lamp too, and the figure's shadow in it. That is a share of taps rather than a thickness: 16 taps on a disc of 2% of the map, each blocked if the lamp saw something more than 5 cm nearer. The wall is metres away, where any thickness would saturate at once and show the depth map's texels as steps; the share of a disc gives a soft edge instead.</p>
+      <p>The other surfaces use the same crossing test. The body under the silk sees the lamp only where nothing crossed (through gaps in the bands, before winding, and as the shell breaks). The floss uses steeper coefficients (9, 20 and 38 per metre) and is lit as fibres, brightest square to the light and with a strong forward lobe, so hairs against the lamp blaze. The chips are lit from either face. All of it is emissive, added after the pipeline's lighting, so neither the key's shadow nor AO dims it; but the GI reads last frame's image, so the lamp's glow on silk and floor does bounce.</p>
+      <p>The cyc gets the lamp too, with the figure's shadow in it. That is a share rather than a thickness: 16 taps on a disc of 2% of the map, each blocked if the lamp saw something more than 5 cm nearer. The wall is metres away, where a thickness would saturate at once and show the map's texels as steps; the share of a disc gives a soft edge instead.</p>
+      <p>The lamp keeps its circle but steps round the body, which is sixteen capsules between bones (below). Where the circle passes near one, the point it would be at is pushed out to 18 cm clear, twice, since one push can land it in the next capsule, and the lamp eases toward that offset at a rate of 8 a second, so it glides round a hand instead of jumping. A last push holds it at least 10 cm off whatever the easing has not caught up with.</p>
     </div>
   </section>
 
-  <!-- 7. Floss -->
   <section>
     <div class="col prose">
       <div class="eyebrow">The floss · <b>figure.js</b></div>
       <h2>Thousands of hairs that ride the bones</h2>
-      <p>A cocoon's outline is fuzzy: loose floss stands off it. That fuzz is real geometry, built once per cocoon from a seeded generator, so the panel can thicken or thin the same one. Each hair is a three-sided tube that tapers to nothing at its ends, rooted at a point spread over the skin by area (a running total of the triangle areas, binary-searched for a random share of it).</p>
+      <p>A cocoon's outline is fuzzy: loose floss stands off it. The fuzz is real geometry, built once per cocoon from a seeded generator, so the panel's <b>Floss</b> thickens or thins the same fuzz. Each hair is a three-sided tube that pinches to 30% at its ends, rooted at a point spread over the skin by area (a running total of the triangle areas, binary-searched for a random share of it).</p>
     </div>
     <div class="table-wrap"><table>
-      <thead><tr><th>kind</th><th class="num">count at floss 1</th><th>segments</th><th>reach</th><th>width</th><th>trails by</th></tr></thead>
+      <thead><tr><th>kind</th><th class="num">count</th><th>segments</th><th>reach</th><th>width</th><th>carried by the lag (s: 0 at the root, 1 at the tip)</th></tr></thead>
       <tbody>
         <tr><td>nap</td><td class="num">2,500 + 9,000 × floss</td><td>3</td><td>0.4–2.4 cm</td><td>0.7–1.4 mm</td><td>¼ s²</td></tr>
         <tr><td>frizz, free end (55%)</td><td class="num" rowspan="2">400 + 2,600 × floss</td><td rowspan="2">5–28</td><td>1–9 cm</td><td rowspan="2">1–2.4 mm</td><td>s<sup>1.5</sup></td></tr>
@@ -306,153 +389,210 @@ lit   = albedo / π · (direct + (1, 0.86, 0.7) · left · phase · (1 − direc
       </tbody>
     </table></div>
     <div class="col prose">
-      <p>A hair walks over the skin as it rises: each step (3–9 mm for the nap, 6–18 mm for the frizz) turns by a curl that drifts, with a 6% chance of a sharp kink. A free hair rises by <code>reach · s<sup>0.7</sup></code> and droops by 0.3 reach toward its end; a loop rises and lands again, <code>reach · sin(πs)</code>. Every vertex carries the four bone weights of its root's nearest corner, so the whole hair is skinned with it, and is pushed out by the silk's thickness so it grows from the silk, not the body. A hair appears once the silk at its root's height has passed its own lateness (0.35 to 0.95), so the fuzz grows in after the bands, not with them.</p>
-      <p>At the default floss of 0.6 that is about 7,900 nap hairs and 2,000 frizz, some 160,000 vertices. They are blended and kept out of the prepass and both shadow maps: hair this fine would only be noise in any of them. Medium quality builds 60% of them and low 35%, and dragging the slider rebuilds once it rests for 150 ms rather than on every step.</p>
-      <p>Longer hairs trail and swing. Every bone has a point that follows it on a spring (stiffness 90, damping 7, stepped at no more than 1/30 s), and how far that point is behind its bone, clamped to 7 cm, goes to the GPU as one texel per bone. A hair's vertices are carried by that lag, blended over their four bones, times a share that grows along the hair: all of it at a free end, a quarter at most for the nap, the middle of a loop. The springs run on real time, not the animation's: a closing cocoon slows the dance to 3%, and on the animation's clock the hairs would freeze mid-swing. On real time they settle onto the still body in about a second. The wisps and chips in the air go by the same clock.</p>
+      <p>A hair walks over the skin as it rises: each step (3–9 mm for the nap, 6–18 mm for the frizz) turns by a curl that drifts, with a 6% chance of a sharp kink. A free hair rises by <code>reach · s<sup>0.7</sup></code> and droops toward its end; a loop rises and lands again, <code>reach · sin(πs)</code>. The whole hair takes the four bone weights of its root triangle's nearest corner, so it is skinned with the body, and it is pushed out by the silk's thickness so it grows from the silk. A hair appears once the silk's coverage at its root's height passes its own lateness (0.35 to 0.95), so the fuzz grows in behind the bands.</p>
+      <p>At the default floss of 0.6 that is 7,900 nap hairs and 1,960 frizz, about 160,000 vertices in one draw; medium quality builds 60% of them and low 35%. They are blended, and kept out of the prepass and both shadow maps: hair this fine would only be noise in any of them. Dragging the slider rebuilds once it rests for 150 ms.</p>
+      <p>Longer hairs trail and swing. Each bone has a point that follows it on a spring (stiffness 90, damping 7, stepped at no more than 1/30 s): about 1.5 swings a second, with a damping ratio of 0.37, so it overshoots once. How far it lags its bone, clamped to 7 cm, goes to the GPU as one texel per bone, and a hair's vertices are carried by that lag, blended over their four bones, times the share in the table's last column. The springs run on the wall clock, not the animation's: a closing cocoon slows the dance to 3%, and on its clock the hairs would freeze mid-swing. On the wall clock they settle onto the still body in about a second. The wisps, webs and chips go by the same clock.</p>
     </div>
     <div class="fig">
       <div class="fig-head"><h3>A bone and its follower</h3>
         <div class="controls"><label>speed <input id="sS" type="range" min="0.2" max="3" step="0.05" value="1.4"><output id="sSo"></output></label><label><input id="sC" type="checkbox" checked> clamp at 7 cm</label></div>
       </div>
-      <canvas id="springFig" aria-label="A bone moving along a figure eight with a follower point on a spring behind it, and hairs on the bone whose free ends are carried by the lag."></canvas>
-      <p class="fig-cap">The bone (solid) moves along a figure eight; its follower (hollow) is pulled toward it at 90 per second² and damped at 7, so it lags on the way and swings past when the bone turns. The hairs' tips are carried by the gap, free ends fully and loops by their middle. Without the 7 cm clamp a fast spin flings them far off the body.</p>
+      <canvas id="springFig" aria-label="A bone moving along a figure eight with a follower point on a spring behind it, and hairs on the bone whose tips are carried by the lag."></canvas>
+      <p class="fig-cap">The bone (solid) moves along a figure eight; its follower (hollow) is pulled toward it by a spring of stiffness 90 and damping 7, so it lags on the way and swings past when the bone turns. Free hairs (amber) are carried by the whole lag at their tips, loops (grey) by half at their middle, the nap (pale) by a quarter at most. Without the 7 cm clamp a fast turn flings them off the body.</p>
     </div>
   </section>
 
-  <!-- 8. Webs and wisps -->
   <section>
     <div class="col prose">
       <div class="eyebrow">Webs and wisps · <b>figure.js</b></div>
       <h2>Silk that is not on the body</h2>
-      <p>When two parts of a wound body come close (a hand to a hip, a knee to a knee), silk sticks them together; as they part it stretches into a sheet of filaments, necks and tears. To find those moments, 300 places are picked on the skin, evenly through its vertex list, each with its nearest neighbour more than 2 cm away at rest. Each frame those 300 are skinned on the CPU, and 100 of them are checked against all the others, round-robin. A web is made between two places that are within 14 cm of each other now but were more than 20 cm apart at rest (so not two points of one forearm), both wound, at most four new webs a frame and 40 at once.</p>
-      <p>A web is a ribbon of nine steps whose two long edges run between the pair and between their neighbours, so it is a sheet with a width. Its length when it was made is its rest length. If the two ends come closer it hangs slack, its middle dropping by <code>½ √(L² − d²)</code>; if they part it necks, its width at the middle cut by <code>0.2 + 0.6 · min(1, d / 25 cm)</code>, and it thins. Past 40 cm, or once either end is no longer wound, it tears and fades. In the shader it is mostly separate filaments with a little between them, from a beating sine across it.</p>
+      <p>When two wound parts of the body come close (a hand to a hip, a knee to a knee), silk sticks them together; as they part it stretches into a sheet of filaments, necks and tears. To find those moments, 300 places are picked on the skin, evenly through its vertex list, each with a neighbour: its nearest other place more than 2 cm away at rest. Each frame the 300 are skinned on the CPU, and a different third of them (100) is checked against all the others. A web is made between two places that are within 14 cm of each other now but were more than 20 cm apart at rest (so not two points of one forearm), and both wound, meaning the silk's coverage at their rest height is over a half. At most four webs are made a frame, and 40 can exist at once.</p>
+      <p>A web is a ribbon of nine steps, each centred between the line joining the pair and the line joining their neighbours, 1.6 times as wide as the gap between those lines. Where pairing the neighbours would twist the sheet, that end comes to a point. Its length when made is its rest length. If the ends come closer it hangs slack, its middle dropping by <code>½ √(L² − d²)</code>; its middle always narrows, by <code>0.2 + 0.6 · min(1, d / 25 cm)</code> of its width, so it necks more the further apart the ends are, and past the length it was made at it also thins toward 60% opacity. It tears past 40 cm, when either end is no longer wound, or when a hatch begins, and fades at a rate of 6 a second. In the shader it is mostly separate filaments with a little film between them, from a beating sine across it.</p>
     </div>
     <div class="fig">
       <div class="fig-head"><h3>A web as its ends part</h3>
         <div class="controls"><label>apart <input id="wD" type="range" min="0.03" max="0.45" step="0.005" value="0.18"><output id="wDo"></output></label><label>made at <input id="wL" type="range" min="0.05" max="0.14" step="0.005" value="0.1"><output id="wLo"></output></label></div>
       </div>
-      <canvas id="webFig" aria-label="A ribbon between two pairs of points that sags when they are closer than its rest length and necks when they are further apart, tearing past 40 centimetres."></canvas>
-      <p class="fig-cap">Closer than it was made, a web sags; further, it necks and fades toward 60% of its opacity, and at 40 cm it is gone.</p>
+      <canvas id="webFig" aria-label="A ribbon between two pairs of points that sags when they are closer than its rest length and necks more the further apart they are, tearing past 40 centimetres."></canvas>
+      <p class="fig-cap">The upper dots are the two places, the lower ones their neighbours; the ribbon runs between the lines joining them, and "made at" is its rest length. Closer than it was made, a web sags; further, it necks and thins toward 60% opacity, and past 40 cm it is gone.</p>
     </div>
     <div class="col prose">
-      <p>A place on the wound skin moving faster than 1.6 m/s, as seen (its distance moved over the real frame time), throws off a wisp now and then: a fixed curl of nine points a few centimetres long, given half the place's velocity, slowed by the air (<code>e<sup>−2.5 t</sup></code>), sinking at 0.2 m/s², wandering and turning, gone in 1.2–2.4 s. Up to 60 are in the air at once and at most two are born a frame. Each one is also a rustle in the sound, outside a hatch.</p>
+      <p>A wound place moving faster than 1.6 m/s, measured on the wall clock, sheds wisps: about <code>0.6 × (speed − 1.6)</code> a second. A wisp is a curl of nine points, a thread 6–13 cm long folded by a random walk; there are 60 of them, shaped once, one for each slot in the pool, and at most two are born a frame. Each takes half its place's velocity, is slowed by the air (<code>e<sup>−2.5 t</sup></code>), sinks, wanders and turns, and is gone in 1.2–2.4 s. Outside a hatch, a frame that sheds one also plays a light rustle. Nothing is shed while the dance is held by a pause or a speed of 0, nor while a hatch strains; once the shell splits, every wound place has a 3% chance a frame of shedding one, whatever its speed.</p>
     </div>
   </section>
 
-  <!-- 9. Hatching -->
+  <section>
+    <div class="col prose">
+      <div class="eyebrow">The cycle · <b>main.js</b></div>
+      <h2>Winding, holding, breaking</h2>
+      <p>The silk goes on at a constant rate, ten seconds from bare to finished on the wall clock, so it takes the same time at any frame rate (only a stall over half a second is cut short), and stops while the page is paused. The dance is held back by its clock, not by physics: the animation's time step is multiplied by a pace that is 1 until 60% is on and then falls with the square of the way to closed, to 0.03 at 87%. Every change of pace eases at a rate of 4 a second.</p>
+    </div>
+    <div class="formula">pace = 1 − 0.97 · clamp((wrapped − 0.6) / (0.87 − 0.6), 0, 1)²    <span class="c">// winding</span>
+pace = 0.03                                                       <span class="c">// straining, the first 22% of a hatch</span>
+pace = 1 + 0.8 · max(0, 1 − (hatch − 0.22) / 0.3)                 <span class="c">// breaking: out at 1.8×, back to 1 over 2.7 s</span></div>
+    <div class="col prose">
+      <p>Auto change counts only while a cocoon is closed and not hatching. After its <b>Change every</b> (4 s by default, 2 to 30) it randomizes, and a randomize on a closed cocoon starts a hatch. Any orbit, scroll or key starts the count over, a held pointer stops it, and with auto change off, or in a recording, a finished cocoon stays until <code>R</code>. A randomize before the shell closes doesn't hatch: the new motion, look, thickness and floss take effect inside the unfinished cocoon. During a hatch the old dance plays on, faster as it breaks out (eased, it peaks at about 1.55×, under a second after the split); the new motion, look and floss wait for the hatch to end, so nothing visible changes under a breaking shell.</p>
+    </div>
+    <div class="fig">
+      <div class="fig-head"><h3>One cycle</h3>
+        <div class="controls">
+          <button class="ghost" id="cyPlay">Play</button>
+          <label>t <input id="cyT" type="range" min="0" max="1" step="0.001" value="0.3"><output id="cyTo"></output></label>
+          <label>Change every <input id="cyHold" type="range" min="2" max="30" step="1" value="4"><output id="cyHoldo"></output></label>
+          <label><input id="cyListen" type="checkbox"> sound</label>
+        </div>
+      </div>
+      <canvas id="cycleFig" aria-label="A timeline of one cocoon: silk on, coverage at the feet and the head, the pace and the strain, over winding, the hold, the strain and the break, with the sound events marked below."></canvas>
+      <p class="fig-cap">One cocoon and the start of the next, simulated with the code's numbers. Pace is scaled so the top line is 1.8×. The ticks below are the sounds: rustles (taller is louder, pale ones dropped by the three-at-once budget) for a dancer whose wound skin moves at 0.6 m/s at full pace, the colour change at close, the shoves, the rips, the flutter and the fall. Tick "sound" to hear them as the cursor passes.</p>
+    </div>
+  </section>
+
   <section>
     <div class="col prose">
       <div class="eyebrow">Hatching · <b>figure.js, main.js</b></div>
       <h2>Breaking out</h2>
-      <p>A finished cocoon (at least 87% on) hatches by itself a few seconds after it closes, or at once when randomized; the hatch takes nine seconds. Its first 22% is the strain: the figure, all but still, pushes at the shell. The silk swells by up to 5 cm in noise patches, in four pushes, each quicker and harder than the last, <code>s · sin²(4.5π s²)</code> over the strain share <code>s</code>. Nothing tears and no wisps fly. Then the animation breaks into its new motion at 1.8 times its pace, settling back to 1 over 30% of the hatch, while the shell comes apart.</p>
-      <p>The shell is divided into patches, a Voronoi cell of nine per metre in the rest pose. Each patch has its moment, worked out once on the CPU for every vertex of the silk, every hair and every flake, so nothing is searched for in the shaders:</p>
+      <p>A hatch takes nine seconds, also on the wall clock. Its first 22% (1.98 s) is the strain: the figure, all but still, shoves at the shell. The silk swells by up to 5 cm, in noise patches fixed to the rest pose, following <code>s · sin²(4.5π s²)</code>, where <code>s</code> runs from 0 to 1 over the strain: four full shoves, each shorter and harder than the last, and a fifth that peaks just as the shell splits and drops to nothing. Each peak is heard as a heartbeat, muffled by the shell, louder and brighter with each shove. Nothing tears yet; the webs let go and no wisps fly.</p>
     </div>
-    <div class="formula">when = 0.22 + 0.2 · round + 0.13 · |y − 0.72 h| / 0.72 h + 0.1 · min(1, |x| / 0.8) + 0.05 · random
-<span class="c">// round: 0 at the front, 1 at the back · 0.72 h: chest height · |x|: out from the trunk</span></div>
+    <div class="fig">
+      <div class="fig-head"><h3>Five shoves</h3>
+        <div class="controls"><button class="ghost" id="stPlay">Play</button><label><input id="stListen" type="checkbox"> sound</label></div>
+      </div>
+      <canvas id="strainFig" aria-label="The strain over the first two and a half seconds of a hatch: five peaks, each taller and closer than the last, then a drop to zero at the split."></canvas>
+      <p class="fig-cap">The strain (as swelling, up to 5 cm) over the first seconds of a hatch, with the five peaks the page detects at 0.70, 1.15, 1.48, 1.75 and 1.98 s. Each ring is as large as its heartbeat is loud (0.4 + 0.7 × strength); its low-pass opens from 900 Hz by 900 × strength. The fifth, the strongest, lands on the frame of the split and the first rip.</p>
+    </div>
     <div class="col prose">
-      <p>So the split opens at the breastbone, runs up over the head and down, works round to the back and out along the limbs. When a patch's moment comes, the silk there goes from a scatter of holes in 0.3 s (fine noise below a rising threshold), the hairs rooted in it shrink away, the webs fade, and its chips are let go.</p>
+      <p>The shell is divided into patches: the cells of a Voronoi pattern (the region nearest each of a scatter of points, like the felt's domes), nine to the metre in the rest pose. Each patch has its moment, worked out once on the CPU for every vertex of the silk, every hair and every chip, so nothing is searched for in the shaders. With (x, y, z) the seed point of the cell:</p>
+    </div>
+    <div class="formula">when = 0.22 + 0.2 · round + 0.13 · min(1, |y − 0.72 h| / 0.72 h) + 0.1 · min(1, |x| / 0.8) + 0.05 · random(cell)
+<span class="c">round: atan2(|x|, z) / π, 0 at the front and 1 at the back · 0.72 h: chest height · |x|: out from the trunk</span></div>
+    <div class="col prose">
+      <p>So the split opens at the breastbone, runs up over the head and down, round to the back and out along the limbs. On Xbot's skin that makes 199 patches, the first going 2.3 s into the hatch and the last at 5.0 s. In the 0.4 s before its moment a patch sinks onto the skin, to 8% of its thickness, so the rim of each hole slopes down like a band's edge instead of showing a hollow shell. Then it goes in 0.3 s from a scatter of holes (fine noise below a rising threshold), the hairs rooted in it fade, and its chips are let go.</p>
     </div>
     <div class="fig">
       <div class="fig-head"><h3>When each patch goes</h3>
-        <div class="controls"><button class="ghost" id="hPlay">play</button><label>hatch <input id="hT" type="range" min="0" max="1" step="0.005" value="0.45"><output id="hTo"></output></label></div>
+        <div class="controls"><button class="ghost" id="hPlay">Play</button><label>hatch <input id="hT" type="range" min="0" max="0.7" step="any" value="0.36"><output id="hTo"></output></label></div>
       </div>
-      <canvas id="hatchFig" aria-label="The trunk unrolled flat and divided into Voronoi patches shaded by when they break; the patches past the hatch time are gone."></canvas>
-      <p class="fig-cap">The trunk unrolled as before, front in the middle, split into patches nine to the metre, darker the later they go. Past the slider's moment they are gone. Nothing goes in the first 22%; the last patches (the back of the legs and the far side) go at about 70%.</p>
+      <canvas id="hatchFig" aria-label="The trunk unrolled flat and divided into Voronoi patches shaded by when they break; patches about to go are tinted, and gone ones open in holes."></canvas>
+      <div class="readout" id="hRead"></div>
+      <p class="fig-cap">The trunk unrolled as before, front in the middle, split into patches with the formula above and the code's hash, paler the sooner they go. Tinted patches are sinking onto the skin; past their moment they open in holes and are gone.</p>
     </div>
     <div class="col prose">
-      <p>The chips are 900 small quads, placed over the skin by area (or most would come off the hands and feet, where the mesh is finest), each with its patch's moment plus up to 1.2% of jitter. Released, a chip's place on the skin becomes a position on a spiral round where the hips stood when the hatch began: an angle, a distance out and a height. It eases out to its own distance (0.35 to 1.45 m), goes round at <code>1.2–2.8 / (0.6 + distance)</code> radians a second, so slower further out, and sinks at 12 to 42 cm/s after a first lift off the body. It bobs, turns over round two axes of its own, and shrinks to nothing at the end of its 3 to 6 seconds, or sooner near the floor. The shape is a ragged disc cut out of the quad by noise, felt on both faces and yellowed inside. Chips are solid and cast the key light's shadow.</p>
+      <p>The chips are 900 small quads, placed over the skin by area (by vertex, most would come off the hands and feet, where the mesh is finest), each with its patch's moment plus up to 1.2% of jitter: on Xbot they leave between 2.35 and 5.06 s, half of them by 3.8 s, about 700 a second over the busiest half second.</p>
+      <p>Released, a chip's place on the skin becomes a position on a spiral round where the hips stood when the hatch began: an angle, a distance out and a height. It eases out to a distance of its own (0.35 to 1.45 m), goes round at a rate of its own between 1.2 and 2.8, divided by <code>0.6 + distance</code>, in radians a second, so slower further out, and after a first lift off the body sinks at a steady 12 to 42 cm/s. It bobs, turns over, and shrinks to nothing over the end of its 3 to 6 seconds, or sooner below 25 cm, so none reach the floor. The shape is a ragged disc cut from the quad by noise, felt on both faces and yellowed inside. Chips are solid and cast the key light's shadow.</p>
+    </div>
+  </section>
+
+  <section>
+    <div class="col prose">
+      <div class="eyebrow">Bumping into the body · <b>figure.js</b></div>
+      <h2>Sixteen capsules</h2>
+      <p>The chips would drift straight through a swinging arm, and the lamp's circle sometimes passes through a hand. Neither needs the skin itself: the body is sixteen capsules between bones, read off the bones every frame along with how fast each end moved, on the wall clock.</p>
+    </div>
+    <div class="table-wrap"><table>
+      <thead><tr><th>part</th><th>bones</th><th class="num">radius</th></tr></thead>
+      <tbody>
+        <tr><td>trunk, in two</td><td>hips → mid-spine → neck</td><td class="num">13 cm</td></tr>
+        <tr><td>neck, head</td><td>neck → head → top of head</td><td class="num">6, 10 cm</td></tr>
+        <tr><td>upper arm, forearm, hand (×2)</td><td>arm → forearm → hand → middle finger</td><td class="num">5.5, 4.5, 4.5 cm</td></tr>
+        <tr><td>thigh, shin, foot (×2)</td><td>upper leg → leg → foot → toe</td><td class="num">7.5, 5.5, 5 cm</td></tr>
+      </tbody>
+    </table></div>
+    <div class="col prose">
+      <p>A chip a quarter of a second out of the shell (so not the ones still leaving it) that finds itself inside a capsule is put back on its surface, 1.5 cm out. Its velocity relative to the limb there loses what pointed into it and bounces back 40% of that, is damped to 70%, and is added to the limb's own velocity: a kick bats chips away, an arm swept through them carries them. That knock is a velocity of its own: each step it moves the chip off its spiral, and it fades in the air (<code>e<sup>−2.5 t</sup></code>); the spiral simply carries on from where the chip got to, with its distance out raised if it was knocked further, so nothing pulls it back.</p>
     </div>
     <div class="fig">
-      <div class="fig-head"><h3>Chips on their spirals, from above</h3>
-        <div class="controls"><button class="ghost" id="cNew">hatch again</button></div>
+      <div class="fig-head"><h3>Chips round a swinging arm, from above</h3>
+        <div class="controls"><button class="ghost" id="cNew">Hatch again</button><label><input id="cCap" type="checkbox" checked> capsules</label></div>
       </div>
-      <canvas id="chipFig" aria-label="A top view of chips released round a figure, each winding outward on a spiral and shrinking away."></canvas>
-      <p class="fig-cap">Seen from above, with the release order of a real hatch: front first, then round to the back. Each chip winds outward at its own rate, slower the further out, and shrinks away; colour shows height, paler higher.</p>
-    </div>
-    <div class="col prose">
-      <p>A hole in a shell that stands off the skin would show the gap under it, hollow. So in the 0.4 s before its patch breaks, the silk there sinks onto the body, and the shell round every hole slopes down to the skin, as a band's edge does.</p>
-      <p>At the end of the hatch the cocoon starts over: no silk, new fuzz, and the figure in the colour it took on in the cocoon. That colour changes the moment the cocoon closes over the head, out of sight, so the figure never comes out the colour it went in. It is one of eight hues an eighth of a turn apart, always at least two steps (90°) round from the last, with alternate steps a little lighter, so consecutive figures are clearly different. Its new motion and look were drawn by the randomize that started the hatch, and wait for it to end, so nothing visible changes under a breaking shell.</p>
+      <canvas id="chipFig" aria-label="A top view of chips released round a figure, each winding outward on a spiral and shrinking away, with an arm sweeping through them."></canvas>
+      <p class="fig-cap">320 chips from a cylinder standing in for the trunk, released in the order of their patches, with an arm held out at shoulder height sweeping back and forth through them. Chips the capsules knock flash amber. Paler chips are higher. Chips above or below the arm pass over or under it; only those at its height are knocked.</p>
     </div>
   </section>
 
-  <!-- 9b. Collisions -->
   <section>
     <div class="col prose">
-      <div class="eyebrow">Bumping into the body · <b>figure.js, main.js</b></div>
-      <h2>Sixteen capsules</h2>
-      <p>Two things have to stay out of the body: the chips, which otherwise drift straight through a swinging arm, and the lamp, whose circle would sometimes pass through a hand. Neither needs the skin itself. The body is sixteen capsules between bones: the trunk in two (hips to mid-spine, mid-spine to neck, 13 cm), the neck and the head (6 and 10 cm), and on each side the upper arm, forearm and hand (5.5, 4.5, 4.5 cm), thigh, shin and foot (7.5, 5.5, 5 cm). Every sampled point of the skin lies within 8 cm of one, in the walk and in the capoeira. Each frame their ends are read off the bones, and how fast each end moved, in real time.</p>
-      <p>A chip a quarter of a second out of the shell (so not the ones still leaving it) that finds itself inside a capsule is put back on its surface, 1.5 cm out. Its velocity relative to the limb there loses what pointed into it and bounces back 40% of that, is damped to 70%, and is added to the limb's own velocity: a kick bats the chips away, an arm swept through them carries them. That knock is added to the chip's spiral position every step and fades in the air (<code>e<sup>−2.5 t</sup></code>); the spiral simply continues from where the chip has got to, with its distance out raised if it was knocked further, so nothing pulls it back.</p>
-      <p>The lamp keeps its circle but steps round the body. Where the circle passes within 18 cm of a capsule, the point it would be at is pushed out to 18 cm, and the lamp eases toward that offset at a rate of 8 per second, so it glides round a hand instead of jumping. A last push holds it at least 10 cm off whatever the easing has not caught up with.</p>
+      <div class="eyebrow">Colours, looks, camera · <b>looks.js, main.js</b></div>
+      <h2>A new colour every time</h2>
+      <p>At the end of a hatch the cocoon starts over: no silk, new fuzz, and the figure in the colour it took on inside the cocoon. That colour changes the moment the shell closes over the head, out of sight, so the figure never comes out the colour it went in. It is one of eight hues an eighth of a turn apart, always two to six steps (90° or more) round from the last, with alternate steps a little lighter; the joints take a paler hue a little further round.</p>
+    </div>
+    <div class="fig">
+      <div class="fig-head"><h3>Ninety degrees round</h3>
+        <div class="controls"><button class="ghost" id="huClose">Close a cocoon</button></div>
+      </div>
+      <canvas id="hueFig" aria-label="A wheel of eight body colours with the current one ringed and the five allowed next ones bright, and a strip of the figures so far."></canvas>
+      <p class="fig-cap">The current hue is ringed; the five bright ones are where the next can land (the joints' colour is the inner dot). Each close picks one of them.</p>
+    </div>
+    <div class="pair">
+      <div class="media" data-swap>
+        <div class="seg seg-wide" role="group" aria-label="Look">
+          <button type="button" aria-pressed="true" data-cap="Studio: a grey cyc and white silk (#e4e0d8), the key at its brightest; here the lamp warms both.">Studio</button>
+          <button type="button" aria-pressed="false" data-cap="Raw silk: a dark umber studio and honey-coloured silk (#e8d6be).">Raw silk</button>
+          <button type="button" aria-pressed="false" data-cap="Amber: a deep brown studio and apricot silk (#f2c894).">Amber</button>
+          <button type="button" aria-pressed="false" data-cap="Nocturne: a blue-black studio and cool silk (#d8dce6).">Nocturne</button>
+        </div>
+        <div class="stack">
+          <img class="on" src="explainer/complete-front.jpg" width="720" height="720" loading="lazy" alt="A white felted cocoon in a grey studio, lit from the front by the small lamp.">
+          <img src="explainer/look-raw-silk.jpg" width="720" height="720" loading="lazy" alt="A cocoon in the Raw silk look: pale honey silk lit warm from the left by the lamp, against a dark umber studio.">
+          <img src="explainer/look-amber.jpg" width="720" height="720" loading="lazy" alt="A cocoon in the Amber look: apricot silk glowing orange against a deep brown studio.">
+          <img src="explainer/look-nocturne.jpg" width="720" height="720" loading="lazy" alt="A cocoon in the Nocturne look: silk warmed by the lamp low to its left, against a near-black studio.">
+        </div>
+        <p class="fig-cap" data-cap aria-live="polite"></p>
+        <p class="credit">Day 20, a finished cocoon in each of the four looks, with the lamp on: its warm light tints every silk.</p>
+      </div>
+      <div class="prose">
+        <h3>Four looks</h3>
+        <p>Each look (the panel's Style) is a studio (wall, background, exposure, fill and key), a silk colour, and the colours of a figure that has not taken a hue yet. All four studios are baked in the background once the page is up, so a change never waits. A change blends wall, backdrop, exposure, silk, the studio's ambient fill and its key light over two seconds on the wall clock, so it shows even while paused. The reflection map swaps at the halfway point; on felt and a matte cyc the two hardly differ.</p>
+      </div>
+    </div>
+    <div class="col prose">
+      <h3>An idle camera</h3>
+      <p>The dances turn: left alone, the samba drifts round until the figure has its back to the camera. So after three seconds without a drag or a scroll the camera takes over, easing in over three more, back to the opening framing: 4.5 m out, 12° round from the figure's front and 4.5° above level. The front is square to the line from the right hip and shoulder to the left ones, smoothed over three seconds so a spin doesn't drag the camera round with it.</p>
+      <p>The camera turns toward it at no more than 20° a second, swaying side to side by ±11° over 27 s and ±3° over 10 s, and up and down by ±3° over 37 s. Wherever it goes, by hand or by itself, it is kept inside the cyc (a floor out to 4.2 m, then a cove of radius 2.8 m up into the wall), 25 cm clear of it.</p>
+      <h3>Seeds</h3>
+      <p>After the panel's own values, every randomize draws three more numbers from the seeded generator, always in the same order: a dance, the figure's colour (used only when a page loads with a seed) and the seed of the next fuzz. So the seeded sequence never depends on how long the page has been open, and a url with <code>?seed=</code> replays that randomize, opening on the dance, colour and fuzz it drew. What changes every frame (wisps, chips, the colour picked as a cocoon closes, the sounds) uses the unseeded generator so it never shifts that sequence.</p>
     </div>
   </section>
 
-  <!-- 9c. Camera -->
-  <section>
-    <div class="col prose">
-      <div class="eyebrow">The camera · <b>main.js</b></div>
-      <h2>Facing the dancer, inside the studio</h2>
-      <p>The dances turn: left alone, the samba drifts round until the figure has its back to the camera. So after three seconds without a drag, a scroll or a touch, the camera takes over, easing in over three more. It goes back to the opening framing: 4.5 m out, 12° to the side of the figure's front and 4.5° above level, looking at its chest. The front is the direction square to the line from the right hip and shoulder to the left ones, smoothed over three seconds so a spin does not drag the camera round with it. The camera turns toward it at a rate of 0.4 per second but never faster than 20° a second, and sways there: ±11° and ±3° round the figure on slow cycles of 27 and 10 seconds, and ±3° up and down over 37. Any touch hands it back at once; it stops while paused, and stays off for recordings, which can turn it back on.</p>
-      <p>Wherever it is moved, by hand or by itself, the camera is kept inside the cyc. In distance from the axis and height, the cyc is a floor out to 4.2 m and then a cove of radius 2.8 m curving up into the wall. The camera is held at least 25 cm above the floor and 25 cm inside the cove and the wall, under 6 m, and no further than 6 m from what it looks at, which itself is kept within the studio. So it cannot go under the floor or out past the backdrop's edge.</p>
-    </div>
-  </section>
-
-  <!-- 10. Looks, kiosk, seeds -->
-  <section>
-    <div class="col prose">
-      <div class="eyebrow">Looks and kiosk · <b>looks.js, main.js</b></div>
-      <h2>Four studios, and a cocoon every twenty seconds</h2>
-      <p>Each look is a studio (wall, background, exposure, fill and key) and a silk colour: Studio's neutral grey and white silk, Raw silk's dark umber and honey-coloured silk, Amber's deep brown and apricot silk, Nocturne's blue-black and cool silk. The studios are all baked in the background once the page is up, so a change never waits for one. A change of look blends everything it lights with over two seconds, from where it is: wall, backdrop, exposure, silk colour, the studio's spherical-harmonic fill and its key light. Only the reflection map swaps, at the halfway point; on surfaces as rough as felt and the cyc the two hardly differ. The blend runs on the wall clock, so it shows even while paused.</p>
-    </div>
-    <div class="items">
-      <article class="item"><img src="explainer/look-raw-silk.jpg" alt="A cocoon in the Raw silk look: honey-coloured silk lit warm from behind against a dark umber studio." loading="lazy"><div><h3>Raw silk</h3><p>Dark umber studio, silk <code>#e8d6be</code>.</p></div></article>
-      <article class="item"><img src="explainer/look-amber.jpg" alt="A cocoon in the Amber look: apricot silk glowing orange against a deep brown studio." loading="lazy"><div><h3>Amber</h3><p>Deep brown studio, silk <code>#f2c894</code>.</p></div></article>
-      <article class="item"><img src="explainer/look-nocturne.jpg" alt="A cocoon in the Nocturne look: cool white silk against a blue-black studio, the lamp to its right." loading="lazy"><div><h3>Nocturne</h3><p>Blue-black studio, silk <code>#d8dce6</code>.</p></div></article>
-    </div>
-    <div class="col prose">
-      <p>Left alone, the page keeps going. The bands close at 8.7 s, the figure all but still from then on. Auto change counts from that moment, and after its "Change every" seconds (4 by default, 2 to 30) the cocoon hatches by itself, for nine seconds. So a full cycle is about twenty-two seconds, every part of it moving. Any orbit, scroll or key starts the count over, and turning auto change off keeps a finished cocoon for as long as it is wanted.</p>
-      <p>Every randomize draws, right after the panel, the seed of the next fuzz (and, when a page loads with a seed, the figure's colour), whether or not this randomize starts a hatch, so the seeded sequence never depends on how long the page has been open. Loading a url with <code>?seed=</code> replays that randomize before anything is built, and starts with the cocoon it hatched. The effects drawn every frame (wisps, chips, their shapes, the colour picked as a cocoon closes) use the unseeded generator so they never shift it.</p>
-    </div>
-  </section>
-
-  <!-- 11. Sound -->
   <section>
     <div class="col prose">
       <div class="eyebrow">Sound · <b>sound.js</b></div>
       <h2>Cloth, a heartbeat, a rip</h2>
-      <p>The sound is recorded foley, all CC0 from freesound.org, cut, band-limited and levelled into 26 short files (380 kB). Every file is levelled to the same loudness (the rustles to −23 dB RMS, the rip a little louder), so the gains in the code are the mix, and a gentle compressor (−20 dB threshold, 3:1) holds overlapping sounds together.</p>
+      <p>The sound is recorded foley, all CC0 from freesound.org: 26 short files (335 kB) of cotton and denim rustling (khenshom), one heartbeat (Lunardrive), cloth ripping (Rudmer_Rotteveel), paper thrown into the air (RossBell) and papers falling (EmiLeigh). They are levelled to one loudness, so the gains in the code are the mix, and each sound goes through its own low-pass into a gentle compressor (threshold −20 dB, ratio 3:1) that holds overlapping ones together.</p>
     </div>
-    <div class="facts">
-      <div class="fact"><b>Rustle</b><span>22 cuts of cotton and denim movement (khenshom, 481075 and 481081). One plays every 6–12 cm the wound body travels, and while the silk goes on, louder and brighter the faster it moves and the thicker the silk; at half volume under a hatch. At most three at once, 80 ms apart. A held cocoon is silent.</span></div>
-      <div class="fact"><b>Heartbeat</b><span>One beat (Lunardrive, 22440), muffled by the shell, at the height of each of the shoves while the figure strains: each louder, brighter and a touch quicker than the last.</span></div>
-      <div class="fact"><b>Rip</b><span>Cloth tearing (Rudmer_Rotteveel, 591525), slowed to 0.55–0.7× and darkened to sit with the cloth, cut to under a second. A full one as the shell splits, then softer ones every 0.5–0.9 s while chips break off fast (the rate measured against 300 a second).</span></div>
-      <div class="fact"><b>Flutter and fall</b><span>Paper thrown into the air (RossBell, 389441) once the chips fill it, and papers falling (EmiLeigh, 205911) as the hatch ends.</span></div>
+    <div class="fig">
+      <div class="fig-head"><h3>The day's sounds</h3></div>
+      <div class="pads" id="soundPads">
+        <button type="button" class="ghost" data-kind="wisp">A wisp</button>
+        <button type="button" class="ghost" data-kind="move">A fast move</button>
+        <button type="button" class="ghost" data-kind="winding">Silk going on</button>
+        <button type="button" class="ghost" data-kind="shoves">Five shoves</button>
+        <button type="button" class="ghost" data-kind="rip">The split</button>
+        <button type="button" class="ghost" data-kind="flutter">Chips in the air</button>
+        <button type="button" class="ghost" data-kind="fall">The fall</button>
+        <button type="button" class="ghost" data-kind="hatch">A whole hatch</button>
+      </div>
+      <p class="fig-cap" id="padsCap">The day's samples through its own mappings: the light rustle of a shed wisp, a run of rustles as a half-wound body moves at 1.5 m/s, a slow dancer while the silk goes on, the five heartbeats, the rip at the split, the flutter and the fall, and the nine seconds of a hatch with every rip it makes.</p>
     </div>
     <div class="col prose">
-      <p>For the video the same calls are scheduled on an offline audio context, timed by the recording's virtual clock, and the soundtrack is rendered once the frames are done: nothing is heard while it records.</p>
+      <ul>
+        <li><b>Rustle</b>: one of 22 cuts each time the wound body has travelled 6–12 cm (at the speeds of the wound places among the 300, summed and divided by all 300 so it grows as the silk spreads, plus 12 cm/s while the silk goes on). Louder, brighter and quicker the faster it moves and the more silk is on; half volume under a hatch. At most three at once and 80 ms apart; a held cocoon falls silent once the silk is all on.</li>
+        <li><b>Heartbeat</b>: at the height of each shove, gain 0.4 + 0.7 × strength, played a little faster and brighter as the shoves grow.</li>
+        <li><b>Rip</b>: slowed to 0.55–0.7× and darkened so it sounds like heavier cloth giving way, cut to under a second from a random point of the recording. A full one as the shell splits, then softer ones every 0.5–0.9 s while chips break off faster than about 100 a second, quieter as that rate falls.</li>
+        <li><b>Flutter and fall</b>: paper thrown into the air once 300 chips are flying, about 3.6 s into the hatch, and papers falling as it ends.</li>
+      </ul>
+      <p>The audio context is created on load, runs at once if the page has already had a click, and otherwise starts on the first gesture. For a video the same calls are scheduled on an offline context, timed by the recording's clock, and rendered once the frames are done: nothing is heard while it records.</p>
     </div>
   </section>
 
-  <!-- 12. Cost -->
   <section>
     <div class="col prose">
-      <div class="eyebrow">Cost</div>
-      <h2>What a frame draws</h2>
-      <p>The figure is drawn more often than it looks. Every frame the skinned meshes go through the pipeline's shadow map, the two lamp depth maps, the prepass and the main pass; the floss and ribbons only through the main pass.</p>
+      <div class="eyebrow">A frame</div>
+      <h2>What draws the figure</h2>
+      <p>The figure is drawn in more passes than it seems. The skinned meshes (body, joints and their two silks) and the chips are drawn into the key's shadow map and the prepass. While the lamp is on, body, joints and silk are also drawn into the lamp's depth map and body and joints into its body map; at a lamp below 1% both are skipped and the sphere hidden. The floss and the webs and wisps are drawn only in the main pass, blended.</p>
+      <p>On the CPU each frame: 300 skinned places, 100 × 300 distance checks for webs, 16 capsules, and up to 900 chips against them. All skinned meshes skip frustum culling, since their rest bounds don't follow the bones, and the key's shadow is fitted by hand to a 2 m sphere round the figure for the same reason. The only thing quality scales in the day itself is the floss.</p>
     </div>
-    <div class="table-wrap"><table>
-      <thead><tr><th>pass</th><th>what</th><th>size</th></tr></thead>
-      <tbody>
-        <tr><td>key shadow</td><td>body, joints, silk ×2, chips</td><td>pipeline shadow map</td></tr>
-        <tr><td>lamp depth</td><td>body, joints, silk ×2</td><td>512 × 512, R32F</td></tr>
-        <tr><td>lamp body</td><td>body, joints</td><td>512 × 512, R32F</td></tr>
-        <tr><td>prepass</td><td>body, joints, silk ×2, chips, cyc</td><td>screen, normals + velocity + depth</td></tr>
-        <tr><td>main</td><td>all, floss blended (~160k vertices at floss 0.6)</td><td>screen, MSAA</td></tr>
-        <tr><td>CPU</td><td>300 skinned samples, 100 × 300 distance checks, 16 capsules, up to 900 chips against them</td><td>per frame</td></tr>
-      </tbody>
-    </table></div>
   </section>
 
-  <!-- Controls -->
   <section>
     <div class="col prose">
       <div class="eyebrow">Using it</div>
@@ -460,11 +600,11 @@ lit   = albedo / π · (direct + (1, 0.86, 0.7) · left · phase · (1 − direc
     </div>
     <ul class="keys col">
       <li>Drag to orbit, scroll or pinch to zoom; after three seconds left alone the camera takes over again.</li>
-      <li><b>Style</b>: Studio, Raw silk, Amber or Nocturne. <b>Motion</b>: one of the eleven clips.</li>
+      <li><b>Style</b>: Studio, Raw silk, Amber or Nocturne. <b>Motion</b>: walk, run, sneak or one of the eight dances.</li>
       <li><b>Thickness</b> of the silk wall and <b>Floss</b>, how much fuzz stands off it.</li>
       <li><b>Lamp</b> (its brightness), <b>Lamp orbit</b> (how fast it circles) and <b>Speed</b> (the dance's pace).</li>
-      <li><b>Auto change</b> (on by default): counts 10 s (<b>Change every</b>, 5–60 s) once a cocoon is finished, after its own hold; off, a finished cocoon stays.</li>
-      <li><b>R</b> hatches a new one, <b>M</b> or the speaker button toggles sound.</li>
+      <li><b>Auto change</b> (on by default) hatches a closed cocoon after <b>Change every</b> (4 s, 2–30); off, a finished cocoon stays. <b>Cocoon</b> shows how far it has got.</li>
+      <li><b>R</b> hatches a closed cocoon, or before then rerolls the panel. <b>M</b> or the speaker button toggles sound.</li>
       <li><b>Space</b> pauses, <b>F</b> goes fullscreen, <b>Tab</b> hides the panel, <b>P</b> saves a screenshot (<b>Shift+P</b> at 2×).</li>
     </ul>
   </section>
@@ -473,9 +613,10 @@ lit   = albedo / π · (direct + (1, 0.86, 0.7) · left · phase · (1 − direc
     <div class="meta">
       <span><b>three.js</b> r187</span><span>WebGL2</span><span>hand-written skinning</span><span>lamp depth maps</span><span>skinned floss on springs</span><span>CC0 foley</span><span>started in <b>Antigravity</b> with Fable 5.2, finished in <b>Claude Code</b> with Opus 5.5</span>
     </div>
-    Day 20 of <a href="../">Codevember 2026</a> by Jaume Sanchez Elias. See it live at <a href="https://spite.github.io/codevember-2026/20/">spite.github.io/codevember-2026/20</a>; the source is in <a href="https://github.com/spite/codevember-2026/tree/main/20">20/ of the codevember-2026 repository</a>. The studio, shadows, AO and GI are described in <a href="../modules/pipeline/explainer.html">the shared pipeline's explainer</a>. The figure is three.js's Xbot example model, a Mixamo character.
+    Day 20 of <a href="../">Codevember 2026</a> by Jaume Sanchez Elias. See it live at <a href="https://spite.github.io/codevember-2026/20/">spite.github.io/codevember-2026/20</a>; the source is in <a href="https://github.com/spite/codevember-2026/tree/main/20">20/ of the codevember-2026 repository</a>. The studio, shadows, AO and GI are described in <a href="../modules/pipeline/explainer.html">the shared pipeline's explainer</a>. The figure is three.js's Xbot example model, a Mixamo character. Sounds are CC0 recordings from freesound.org, credited in the day's README.
   </footer>
 </main>
+
 <script>
 (() => {
   const css = (n) => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
@@ -485,7 +626,9 @@ lit   = albedo / π · (direct + (1, 0.86, 0.7) · left · phase · (1 − direc
   const fract = (x) => x - Math.floor(x);
   const font = (px, w = 400) => `${w} ${px}px ${css("--mono") || "monospace"}`;
   const TAU = Math.PI * 2;
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const mulberry = (a) => () => { a |= 0; a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  // figure.js's chance(): an integer hash to 0..1
   const hash3 = (x, y, z, k = 0) => { let h = Math.imul(x, 374761393) ^ Math.imul(y, 668265263) ^ Math.imul(z, 1440662683) ^ Math.imul(k + 1, 1274126177); h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
   const noise3 = (x, y, z) => {
     const ix = Math.floor(x), iy = Math.floor(y), iz = Math.floor(z);
@@ -496,6 +639,8 @@ lit   = albedo / π · (direct + (1, 0.86, 0.7) · left · phase · (1 − direc
     return l(l(l(h(0, 0, 0), h(1, 0, 0), fx), l(h(0, 1, 0), h(1, 1, 0), fx), fy), l(l(h(0, 0, 1), h(1, 0, 1), fx), l(h(0, 1, 1), h(1, 1, 1), fx), fy), fz);
   };
   const rgb = (hex) => { const c = document.createElement("canvas").getContext("2d"); c.fillStyle = hex; const s = c.fillStyle; if (s[0] === "#") return [1, 3, 5].map((i) => parseInt(s.slice(i, i + 2), 16)); return s.match(/\d+/g).slice(0, 3).map(Number); };
+  const toLinear = (c) => { c /= 255; return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; };
+  const toSRGB = (v) => { v = clamp(v, 0, 1); return Math.round(255 * (v <= 0.0031308 ? v * 12.92 : 1.055 * v ** (1 / 2.4) - 0.055)); };
 
   function setup(canvas, aspect, draw) {
     const ctx = canvas.getContext("2d");
@@ -512,9 +657,11 @@ lit   = albedo / π · (direct + (1, 0.86, 0.7) · left · phase · (1 − direc
     new ResizeObserver(() => requestAnimationFrame(fit)).observe(canvas);
     matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => fit(true));
     new MutationObserver(() => fit(true)).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
-    return { redraw: () => fit(true), paint: () => draw(ctx, W, H), size: () => [W, H] };
+    return { redraw: () => fit(true), paint: () => { if (W) draw(ctx, W, H); }, size: () => [W, H] };
   }
+  // Runs `step(dt)` every frame while the canvas is on screen; with reduced motion, not at all.
   function animate(canvas, step) {
+    if (reduce) return;
     let on = false, last = 0;
     new IntersectionObserver(([e]) => { on = e.isIntersecting; if (on) { last = performance.now(); requestAnimationFrame(loop); } }).observe(canvas);
     function loop(now) {
@@ -524,54 +671,273 @@ lit   = albedo / π · (direct + (1, 0.86, 0.7) · left · phase · (1 − direc
       requestAnimationFrame(loop);
     }
   }
+  // A Play/Pause button driving `step(dt)` (false stops it). Started by a click, so it also runs under reduced motion.
+  function player(btn, step, onStart) {
+    let on = false, last = 0;
+    const stop = () => { on = false; btn.textContent = "Play"; };
+    const loop = (now) => { if (!on) return; const dt = Math.min(0.05, (now - last) / 1000); last = now; if (step(dt) === false) stop(); else requestAnimationFrame(loop); };
+    btn.addEventListener("click", () => { if (on) return stop(); on = true; btn.textContent = "Pause"; onStart?.(); last = performance.now(); requestAnimationFrame(loop); });
+    return { stop, get on() { return on; } };
+  }
   const bind = (id, out, fmt, fn) => { const el = $(id); const o = $(out); const show = () => { if (o) o.textContent = fmt(+el.value); }; el.addEventListener("input", () => { show(); fn(); }); show(); return el; };
   const stage = (ctx, W, H) => { ctx.fillStyle = css("--stage"); ctx.fillRect(0, 0, W, H); };
   const pct = (v) => `${Math.round(v * 100)}%`;
+  const seg = (id, fn) => {
+    const btns = [...$(id).querySelectorAll("button")];
+    let v = (btns.find((b) => b.getAttribute("aria-pressed") === "true") || btns[0]).dataset.v;
+    btns.forEach((b) => b.addEventListener("click", () => { btns.forEach((o) => o.setAttribute("aria-pressed", String(o === b))); v = b.dataset.v; fn(v); }));
+    return () => v;
+  };
+  const arrow = (ctx, x0, y0, x1, y1, col, w = 1.5) => {
+    const a = Math.atan2(y1 - y0, x1 - x0), len = Math.hypot(x1 - x0, y1 - y0);
+    if (len < 1) return;
+    const hd = Math.min(7, len * 0.5);
+    ctx.strokeStyle = ctx.fillStyle = col; ctx.lineWidth = w;
+    ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x1 - hd * Math.cos(a - 0.45), y1 - hd * Math.sin(a - 0.45)); ctx.lineTo(x1 - hd * Math.cos(a + 0.45), y1 - hd * Math.sin(a + 0.45)); ctx.closePath(); ctx.fill();
+  };
+  const legend = (ctx, items, x, y, right) => {
+    ctx.font = font(11);
+    let lx = x, ly = y;
+    for (const [s, c, dash] of items) {
+      const wd = ctx.measureText(s).width + 30;
+      if (lx + wd > right) (lx = x), (ly += 16);
+      ctx.strokeStyle = c; ctx.lineWidth = 2; ctx.setLineDash(dash || []); ctx.beginPath(); ctx.moveTo(lx, ly - 4); ctx.lineTo(lx + 12, ly - 4); ctx.stroke(); ctx.setLineDash([]);
+      ctx.fillStyle = css("--ink"); ctx.fillText(s, lx + 16, ly);
+      lx += wd;
+    }
+    return ly;
+  };
 
-  // The bands, unrolled: the trunk as a cylinder of radius R, 0..1.8 m high.
-  const R = 0.15, HEIGHT = 1.8;
+  // ---------- The hatch's sounds and events, from main.js's frame loop (shared by the figures and the pads) ----------
+  const STRAIN_S = 1.98, HATCH_S = 9;
+  const strainAt = (t) => { const s = Math.min(1, t / STRAIN_S); return s < 1 ? s * Math.sin(Math.PI * 4.5 * s * s) ** 2 : 0; };
+  // A heartbeat on each fall from a rising peak above 0.08, as main.js detects them at 240 fps.
+  const SHOVES = (() => {
+    const out = []; let was = 0, rising = false;
+    for (let t = 0; t <= 2.2; t += 1 / 240) {
+      const now = strainAt(t);
+      if (now < was && rising && was > 0.08) out.push({ t, s: was });
+      rising = now > was ? true : now < was ? false : rising;
+      was = now;
+    }
+    return out;
+  })();
+  // Chips let go per half second from 2 s into the hatch, measured on Xbot's skin (900 in all).
+  const RELEASE = [1, 61, 154, 351, 296, 33, 4];
+  const releaseRate = (t) => { const k = Math.floor((t - 2) / 0.5); return k >= 0 && k < RELEASE.length ? RELEASE[k] / 0.5 : 0; };
+  const releasedBy = (t) => { let n = 0; for (let k = 0; k < RELEASE.length; k++) n += RELEASE[k] * clamp((t - 2 - 0.5 * k) / 0.5, 0, 1); return n; };
+  // The hatch's sound events over its nine seconds: shoves, the rip at the split, more while chips break off fast, the flutter, the fall.
+  function hatchEvents(rand) {
+    const ev = SHOVES.map((s) => ({ t: s.t, kind: "push", s: s.s }));
+    let tearing = 0, broke = false, ripIn = 0, fluttered = false;
+    const dt = 1 / 120;
+    for (let t = 0; t < HATCH_S; t += dt) {
+      tearing += (Math.min(1, releaseRate(t) / 300) - tearing) * (1 - Math.exp(-dt * 8));
+      const breaking = t > STRAIN_S;
+      if (breaking && !broke) { broke = true; ev.push({ t, kind: "tear", s: 1 }); ripIn = 0.5 + 0.4 * rand(); }
+      ripIn -= dt;
+      if (breaking && tearing > 0.35 && ripIn <= 0) { ev.push({ t, kind: "tear", s: tearing * 0.7 }); ripIn = 0.5 + 0.4 * rand(); }
+      if (breaking && !fluttered && releasedBy(t) > 300) { fluttered = true; ev.push({ t, kind: "flutter" }); }
+    }
+    ev.push({ t: HATCH_S, kind: "fall" });
+    return ev.sort((a, b) => a.t - b.t);
+  }
+
+  // Sound: the day's samples through sound.js's own chain and mappings. Nothing loads or plays until a click.
+  const audio = (() => {
+    const files = [...Array.from({ length: 22 }, (_, i) => `rustle-${i}`), "rip", "flutter", "fall", "heartbeat"];
+    let ctx = null, master = null, loading = null, rustles = [];
+    const buffers = {};
+    const init = () => {
+      if (loading) { if (ctx.state !== "running") ctx.resume().catch(() => {}); return loading; }
+      ctx = new AudioContext();
+      const glue = ctx.createDynamicsCompressor();
+      glue.threshold.value = -20; glue.knee.value = 12; glue.ratio.value = 3; glue.attack.value = 0.01; glue.release.value = 0.25;
+      master = ctx.createGain(); master.gain.value = 0.9;
+      master.connect(glue).connect(ctx.destination);
+      loading = Promise.all(files.map((f) => fetch(`sounds/${f}.mp3`).then((r) => { if (!r.ok) throw r.status; return r.arrayBuffer(); }).then((b) => ctx.decodeAudioData(b)).then((b) => (buffers[f] = b)).catch(() => {}))).then(() => Object.keys(buffers).length > 0);
+      return loading;
+    };
+    // sound.js's play(): one sample through a low-pass, at a gain and rate, cut with a fade after `duration`
+    const play = (name, { gain = 1, rate = 1, lowpass = 20000, offset = 0, duration = 0, at = 0 } = {}) => {
+      const buf = buffers[name];
+      if (!ctx || !buf) return null;
+      const t = ctx.currentTime + at, src = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain();
+      src.buffer = buf; src.playbackRate.value = rate;
+      f.type = "lowpass"; f.frequency.value = lowpass; f.Q.value = 0.5;
+      g.gain.value = gain;
+      src.connect(f).connect(g).connect(master);
+      src.start(t, offset);
+      if (duration) { g.gain.setValueAtTime(gain, t + duration * 0.7); g.gain.linearRampToValueAtTime(0, t + duration); src.stop(t + duration + 0.02); }
+      return src;
+    };
+    const R = Math.random;
+    return {
+      init,
+      // At most three at once and 80 ms apart.
+      rustle(s, at = 0) {
+        if (!ctx) return false;
+        const now = ctx.currentTime + at;
+        rustles = rustles.filter((r) => r.end > ctx.currentTime);
+        if (rustles.filter((r) => r.start <= now && r.end > now).length >= 3 || rustles.some((r) => Math.abs(r.start - now) < 0.08)) return false;
+        s = Math.min(1, s);
+        const rate = 0.85 + 0.2 * s + 0.1 * R();
+        const src = play(`rustle-${Math.floor(R() * 22)}`, { gain: (0.15 + 0.35 * s) * (0.85 + 0.15 * R()), rate, lowpass: 2500 + 3500 * s, at });
+        if (!src) return false;
+        rustles.push({ start: now, end: now + src.buffer.duration / rate });
+        return true;
+      },
+      push: (s, at = 0) => play("heartbeat", { gain: 0.4 + 0.7 * s, rate: 0.92 + 0.08 * s, lowpass: 900 + 900 * s, at }),
+      tear: (s, at = 0) => play("rip", { gain: 0.45 + 0.75 * s, rate: 0.55 + 0.15 * R(), lowpass: 1800 + 1200 * s, offset: R() * 0.6, duration: 0.5 + 0.4 * s, at }),
+      flutter: (at = 0) => play("flutter", { gain: 0.6, rate: 0.9 + 0.15 * R(), lowpass: 6000, at }),
+      fall: (at = 0) => play("fall", { gain: 0.45, rate: 0.85 + 0.15 * R(), lowpass: 5000, at }),
+      event(e, at = 0) { if (e.kind === "push") this.push(e.s, at); else if (e.kind === "tear") this.tear(e.s, at); else if (e.kind === "flutter") this.flutter(at); else if (e.kind === "fall") this.fall(at); else if (e.kind === "rustle") this.rustle(e.s, at); },
+    };
+  })();
+  // A "sound" checkbox: loads the samples the first time it is ticked.
+  const soundBox = (id) => {
+    const box = $(id);
+    box.addEventListener("change", async () => { if (box.checked && !(await audio.init())) { box.checked = false; box.disabled = true; } });
+    return () => box.checked;
+  };
+
+  // ---------- 1. Last frame's bones ----------
   {
+    // Two bones in the plane, rest pose along +x; the skin a strip blended across the elbow.
+    const L1 = 0.3, L2 = 0.27, N = 15;
+    const pose = (t) => [0.55 * Math.sin(t * 1.7), 0.5 + 0.75 * Math.sin(t * 1.7 + 1.1)];
+    const bones = (t) => {
+      const [a1, a2] = pose(t), e = [Math.cos(a1) * L1, Math.sin(a1) * L1];
+      return [{ o: [0, 0], a: a1 }, { o: e, a: a1 + a2 }];
+    };
+    const rest = [];
+    for (let i = 0; i <= N; i++) {
+      const x = (i / N) * (L1 + L2), half = 0.055 - 0.02 * (i / N), w2 = smooth(L1 - 0.06, L1 + 0.06, x);
+      for (const side of [-1, 1]) rest.push({ x, y: side * half, w2 });
+    }
+    // Linear blend skinning: bone matrix (world) times inverse rest matrix, weighted
+    const skin = (B, v) => {
+      const out = [0, 0];
+      const rx = [0, L1];
+      B.forEach((b, k) => {
+        const w = k ? v.w2 : 1 - v.w2;
+        if (!w) return;
+        const lx = v.x - rx[k], ly = v.y, c = Math.cos(b.a), s = Math.sin(b.a);
+        out[0] += w * (b.o[0] + c * lx - s * ly); out[1] += w * (b.o[1] + s * lx + c * ly);
+      });
+      return out;
+    };
+    let t = 0.4, frame = 0, prevBones = bones(t - 1 / 15), history = [];
+    const mode = seg("skinMode", () => { history = []; fig.paint(); });
+    const fig = setup($("skinFig"), (W) => (W < 560 ? 1.05 : 0.46), (ctx, W, H) => {
+      stage(ctx, W, H);
+      const narrow = W < 560, pw = narrow ? W : W / 2, ph = narrow ? H / 2 : H;
+      const B = bones(t), prev = mode() === "last" ? prevBones : B;
+      const now = rest.map((v) => skin(B, v)), was = rest.map((v) => skin(prev, v));
+      const sc = Math.min(pw, ph) * 0.9;
+      const panel = (ox, oy, title) => {
+        const P = (p) => [ox + pw * 0.3 + p[0] * sc, oy + ph * 0.56 - p[1] * sc];
+        ctx.fillStyle = css("--muted"); ctx.font = font(11); ctx.fillText(title, ox + 12, oy + 18);
+        return P;
+      };
+      const shape = (P, pts) => { ctx.beginPath(); for (let i = 0; i <= N; i++) { const q = P(pts[i * 2]); i ? ctx.lineTo(...q) : ctx.moveTo(...q); } for (let i = N; i >= 0; i--) ctx.lineTo(...P(pts[i * 2 + 1])); ctx.closePath(); };
+      // Left: this frame's skin, and each vertex's velocity (where it is minus where the prev-pose run puts it)
+      let P = panel(0, 0, "velocity the prepass writes");
+      ctx.fillStyle = css("--body"); shape(P, now); ctx.fill();
+      ctx.strokeStyle = css("--stage-ink"); ctx.setLineDash([3, 3]); ctx.lineWidth = 1; shape(P, was); ctx.stroke(); ctx.setLineDash([]);
+      let most = 0;
+      now.forEach((p, i) => { const v = [p[0] - was[i][0], p[1] - was[i][1]]; most = Math.max(most, Math.hypot(...v)); const a = P(p), b = P([p[0] + v[0] * 3, p[1] + v[1] * 3]); arrow(ctx, ...a, ...b, css("--accent"), 1.4); });
+      for (const b of B) { const q = P(b.o); ctx.fillStyle = css("--ink"); ctx.beginPath(); ctx.arc(...q, 3.5, 0, TAU); ctx.fill(); }
+      ctx.fillStyle = css(most < 1e-6 ? "--red" : "--muted"); ctx.font = font(11);
+      ctx.fillText(most < 1e-6 ? "no velocity anywhere" : `fastest vertex ${(most * 15 * 100).toFixed(0)} cm/s (arrows ×3)`, 12, ph - 12);
+      // Right: what a history that keeps 90% a frame shows, reprojected by that velocity
+      const ox = narrow ? 0 : pw, oy = narrow ? ph : 0;
+      if (narrow) { ctx.strokeStyle = css("--line"); ctx.beginPath(); ctx.moveTo(0, ph); ctx.lineTo(W, ph); ctx.stroke(); }
+      else { ctx.strokeStyle = css("--line"); ctx.beginPath(); ctx.moveTo(pw, 0); ctx.lineTo(pw, H); ctx.stroke(); }
+      P = panel(ox, oy, "history, reprojected by it");
+      if (mode() === "last") { ctx.fillStyle = css("--body"); shape(P, now); ctx.fill(); }
+      else {
+        const k = history.length;
+        history.forEach((pts, j) => { ctx.globalAlpha = 0.28 * 0.88 ** (k - 1 - j); ctx.fillStyle = css("--body"); shape(P, pts); ctx.fill(); });
+        ctx.globalAlpha = 1;
+      }
+      ctx.fillStyle = css("--muted"); ctx.font = font(11);
+      ctx.fillText(mode() === "last" ? "history lands on the arm" : "history stays where the arm was: a smear", ox + 12, oy + ph - 12);
+    });
+    const step = () => {
+      prevBones = bones(t);
+      t += 1 / 15;
+      frame++;
+      history.push(rest.map((v) => skin(bones(t), v)));
+      if (history.length > 24) history.shift();
+    };
+    let acc = 0, running = !reduce;
+    const btn = $("skinPlay");
+    btn.textContent = running ? "Pause" : "Play";
+    btn.addEventListener("click", () => { running = !running; btn.textContent = running ? "Pause" : "Play"; if (!running) { prevBones = bones(t); history = []; } fig.paint(); if (reduce && running) loopOnce(); });
+    const loopOnce = () => { let last = performance.now(); const f = (now) => { if (!running) return; acc += (now - last) / 1000; last = now; while (acc > 1 / 15) { acc -= 1 / 15; step(); } fig.paint(); requestAnimationFrame(f); }; requestAnimationFrame(f); };
+    if (!reduce) animate($("skinFig"), (dt) => { if (!running) return; acc += dt; while (acc > 1 / 15) { acc -= 1 / 15; step(); } fig.paint(); });
+  }
+
+  // ---------- 2. The bands, unrolled: the trunk as a cylinder of radius R ----------
+  const R = 0.15, HEIGHT = 1.806;
+  const coverAt = (cover, y) => clamp(1.6 * cover - 0.6 * clamp(y / HEIGHT, 0, 1), 0, 1);
+  {
+    let cache = null;
     const fig = setup($("bandFig"), (W) => (W < 520 ? 0.9 : 0.42), (ctx, W, H) => {
       stage(ctx, W, H);
       const cover = +$("bC").value, two = $("bT2").checked;
       const pad = 28, w = W - pad - 8, h = H - 30;
       const img = ctx.createImageData(Math.ceil(w), Math.ceil(h));
-      const silk = rgb(css("--silk")), body = rgb(css("--body")), edge = rgb(css("--accent2"));
+      const silk = rgb(css("--silk")), body = rgb(css("--body")), s2 = rgb(css("--accent2"));
+      const mix2 = s2.map((v, q) => silk[q] * 0.55 + v * 0.45);
+      if (!cache || cache.w !== img.width || cache.h !== img.height) {
+        cache = { w: img.width, h: img.height, n: new Float32Array(img.width * img.height), m: new Float32Array(img.width * img.height) };
+        for (let j = 0; j < img.height; j++) for (let i = 0; i < img.width; i++) {
+          const y = HEIGHT * (1 - j / img.height), a = (i / img.width - 0.5) * TAU + Math.PI / 2, p = [Math.cos(a) * R, y, Math.sin(a) * R];
+          cache.n[j * img.width + i] = noise3(p[0] * 3, p[1] * 3, p[2] * 3);
+          cache.m[j * img.width + i] = 0.8 + 0.4 * noise3(p[0] * 7 + 3, p[1] * 7 + 3, p[2] * 7 + 3);
+        }
+      }
       for (let j = 0; j < img.height; j++) {
         const y = HEIGHT * (1 - j / img.height);
+        const cov = coverAt(cover, y);
         for (let i = 0; i < img.width; i++) {
-          const ang = (i / img.width - 0.5); // turns, front at 0
-          const a = ang * TAU + Math.PI / 2;
-          const p = [Math.cos(a) * R, y, Math.sin(a) * R];
-          const wander = noise3(p[0] * 3, p[1] * 3, p[2] * 3);
-          const t1 = y * 9 + ang + R * 4 + wander * 0.6;
-          const t2 = y * 6 - 2 * ang - R * 3 + wander * 0.9 + 0.37;
-          const cov = clamp(cover * 1.6 - 0.6 * clamp(y / HEIGHT, 0, 1), 0, 1);
-          const width = cov * 1.3 * (0.8 + 0.4 * noise3(p[0] * 7 + 3, p[1] * 7 + 3, p[2] * 7 + 3));
+          const ang = i / img.width - 0.5; // turns from the front
+          const theta = ang + 0.25; // atan(z, x) / 2π: the front (+z) is a quarter turn
+          const n = cache.n[j * img.width + i];
+          const t1 = 9 * y + theta + 4 * R + 0.6 * n;
+          const t2 = 6 * y - 2 * theta - 3 * R + 0.9 * n + 0.37;
+          const width = 1.3 * cov * cache.m[j * img.width + i];
           const in1 = width - Math.abs(fract(t1) - 0.5) * 2;
           const in2 = two ? 0.8 * width - Math.abs(fract(t2) - 0.5) * 2 : -1;
           const inside = Math.max(in1, in2);
           const k = (j * img.width + i) * 4;
-          const c = inside > 0 ? (inside < 0.05 ? edge : silk) : body;
-          const shade = inside > 0 ? 0.8 + 0.2 * smooth(0, 0.2, inside) : 1;
-          img.data[k] = c[0] * shade; img.data[k + 1] = c[1] * shade; img.data[k + 2] = c[2] * shade; img.data[k + 3] = 255;
+          let c = body;
+          if (inside > 0) {
+            const base = in2 > in1 ? mix2 : silk, shade = 0.8 + 0.2 * smooth(0, 0.2, inside);
+            c = [base[0] * shade, base[1] * shade, base[2] * shade];
+          }
+          img.data[k] = c[0]; img.data[k + 1] = c[1]; img.data[k + 2] = c[2]; img.data[k + 3] = 255;
         }
       }
       const off = document.createElement("canvas"); off.width = img.width; off.height = img.height; off.getContext("2d").putImageData(img, 0, 0);
       ctx.drawImage(off, pad, 0, w, h);
       ctx.fillStyle = css("--muted"); ctx.font = font(11);
       ctx.fillText("back", pad + 2, H - 10); ctx.fillText("front", pad + w / 2 - 16, H - 10); ctx.fillText("back", pad + w - 30, H - 10);
-      ctx.save(); ctx.translate(12, h / 2 + 30); ctx.rotate(-Math.PI / 2); ctx.fillText("height 0 → 1.8 m", 0, 0); ctx.restore();
-      // How high the silk reaches: coverAt > 0 below 1.6 · cover / 0.6 of the height.
+      ctx.save(); ctx.translate(12, h / 2 + 40); ctx.rotate(-Math.PI / 2); ctx.fillText("height 0 → 1.81 m", 0, 0); ctx.restore();
+      // Silk reaches where coverAt > 0: y / H < 1.6 · cover / 0.6
       const reach = clamp(((cover * 1.6) / 0.6) * HEIGHT, 0, HEIGHT);
       const ry = h * (1 - reach / HEIGHT);
-      ctx.strokeStyle = css("--accent"); ctx.setLineDash([4, 4]); ctx.beginPath(); ctx.moveTo(pad, ry); ctx.lineTo(pad + w, ry); ctx.stroke(); ctx.setLineDash([]);
+      if (reach < HEIGHT) { ctx.strokeStyle = css("--accent"); ctx.setLineDash([4, 4]); ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(pad, ry); ctx.lineTo(pad + w, ry); ctx.stroke(); ctx.setLineDash([]); }
+      $("bRead").innerHTML = `<span>silk reaches <b>${reach >= HEIGHT ? "the top" : reach.toFixed(2) + " m"}</b></span><span>coverAt at the feet <b>${coverAt(cover, 0).toFixed(2)}</b></span><span>hips <b>${coverAt(cover, 0.95).toFixed(2)}</b></span><span>head <b>${coverAt(cover, HEIGHT).toFixed(2)}</b></span>`;
     });
     bind("bC", "bCo", pct, fig.redraw);
     $("bT2").addEventListener("change", fig.redraw);
   }
 
-  // Felt
+  // ---------- 3. Felt ----------
   {
     const cellsAt = (x, y, seed) => {
       const ix = Math.floor(x), iy = Math.floor(y);
@@ -586,136 +952,199 @@ lit   = albedo / π · (direct + (1, 0.86, 0.7) · left · phase · (1 − direc
     };
     const fig = setup($("feltFig"), (W) => (W < 520 ? 1 : 0.5), (ctx, W, H) => {
       stage(ctx, W, H);
-      const ang = (+$("fA").value * Math.PI) / 180, grainW = +$("fG").value;
-      const L = [Math.cos(ang) * 0.75, Math.sin(ang) * 0.75, 0.66];
+      const ang = (+$("fA").value * Math.PI) / 180, elev = (+$("fE").value * Math.PI) / 180, grainW = +$("fG").value;
+      const L = [Math.cos(ang) * Math.cos(elev), Math.sin(ang) * Math.cos(elev), Math.sin(elev)];
       const silk = rgb(css("--silk"));
       const S = Math.min(W, H) - 20, x0 = (W - S) / 2, y0 = 10;
       const N = Math.min(320, Math.round(S));
       const img = ctx.createImageData(N, N);
+      // The soft terminator: clamp(n·L) · smoothstep(−0.25, 0.15, N·L), with N the flat patch's (0, 0, 1)
+      const term = smooth(-0.25, 0.15, L[2]);
       for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
         const u = (i / N) * 0.09, v = (j / N) * 0.09; // metres
         const bu = u + 0.014 * noise3(u * 13, v * 13, 0), bv = v + 0.014 * noise3(u * 13, v * 13, 7);
         const c = cellsAt(bu * 45, bv * 45, 1), f = cellsAt(bu * 100 + 3.7, bv * 100 + 3.7, 2);
+        // r points up to the dome's peak; the normal tilts away from it
         const tx = c[0] * 0.45 + f[0] * grainW, ty = c[1] * 0.45 + f[1] * grainW;
-        let nx = tx, ny = ty, nz = 1; const len = Math.hypot(nx, ny, nz); nx /= len; ny /= len; nz /= len;
+        let nx = -tx, ny = -ty, nz = 1; const len = Math.hypot(nx, ny, nz); nx /= len; ny /= len; nz /= len;
         const dome = 1 - Math.min(c[2], 1), grain = 1 - Math.min(f[2], 1);
         const alb = (0.74 + 0.26 * dome) * (0.92 + 0.08 * grain);
-        const ndl = Math.max(0, nx * L[0] + ny * L[1] + nz * L[2]);
-        const lit = alb * (0.25 + 0.85 * ndl);
+        const ndl = Math.max(0, nx * L[0] + ny * L[1] + nz * L[2]) * term;
+        const lit = alb * (0.18 + 0.95 * ndl);
         const k = (j * N + i) * 4;
         img.data[k] = Math.min(255, silk[0] * lit); img.data[k + 1] = Math.min(255, silk[1] * lit); img.data[k + 2] = Math.min(255, silk[2] * lit); img.data[k + 3] = 255;
       }
       const off = document.createElement("canvas"); off.width = N; off.height = N; off.getContext("2d").putImageData(img, 0, 0);
       ctx.imageSmoothingEnabled = true; ctx.drawImage(off, x0, y0, S, S);
-      ctx.strokeStyle = css("--accent"); ctx.lineWidth = 2; ctx.beginPath();
-      const cx = x0 + S / 2, cy = y0 + S / 2; ctx.moveTo(cx, cy); ctx.lineTo(cx + Math.cos(ang) * S * 0.18, cy + Math.sin(ang) * S * 0.18); ctx.stroke();
-      ctx.beginPath(); ctx.arc(cx + Math.cos(ang) * S * 0.18, cy + Math.sin(ang) * S * 0.18, 4, 0, TAU); ctx.fillStyle = css("--accent"); ctx.fill();
+      const cx = x0 + S / 2, cy = y0 + S / 2, rr = S * 0.42 * Math.cos(elev);
+      ctx.strokeStyle = css("--accent"); ctx.lineWidth = 2; ctx.setLineDash([3, 4]); ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + Math.cos(ang) * rr, cy + Math.sin(ang) * rr); ctx.stroke(); ctx.setLineDash([]);
+      ctx.beginPath(); ctx.arc(cx + Math.cos(ang) * rr, cy + Math.sin(ang) * rr, 5, 0, TAU); ctx.fillStyle = css("--accent"); ctx.fill();
+      ctx.fillStyle = css("--muted"); ctx.font = font(11); ctx.fillText("9 cm", x0 + 6, y0 + S - 8);
     });
     bind("fA", "fAo", (v) => `${v}°`, fig.redraw);
+    bind("fE", "fEo", (v) => `${v}°`, fig.redraw);
     bind("fG", "fGo", (v) => v.toFixed(2), fig.redraw);
   }
 
-  // Pace
+  // ---------- 4. Light through silk: a slice at chest height ----------
+  const SILK_ALB = rgb("#e4e0d8").map(toLinear), LAMP = rgb("#ffd9a8").map(toLinear);
+  const K_SILK = [2.5, 5, 9], K_BODY = [12, 26, 48], TINT = [1, 0.86, 0.7], WRAP = [0.55, 0.3, 0.15];
   {
-    const T = 12, WRAP = 10;
-    const paceOf = (w) => 1 - 0.97 * clamp((w - 0.6) / (0.87 - 0.6), 0, 1) ** 2;
-    const covAt = (c, y) => clamp(c * 1.6 - 0.6 * y, 0, 1);
-    let playing = false;
-    const fig = setup($("paceFig"), (W) => (W < 520 ? 0.8 : 0.4), (ctx, W, H) => {
+    // Body parts in the slice (x across, z toward the camera), metres: the trunk and the two arms at its sides.
+    const BODY = [{ c: [0, 0], a: 0.15, b: 0.1 }, { c: [-0.215, 0.01], a: 0.045, b: 0.045 }, { c: [0.215, 0.01], a: 0.045, b: 0.045 }];
+    const entry = (shapes, o, d, grow) => {
+      let best = Infinity;
+      for (const s of shapes) {
+        const a = s.a + grow, b = s.b + grow;
+        const ox = (o[0] - s.c[0]) / a, oz = (o[1] - s.c[1]) / b, dx = d[0] / a, dz = d[1] / b;
+        const A = dx * dx + dz * dz, Bq = 2 * (ox * dx + oz * dz), C = ox * ox + oz * oz - 1, disc = Bq * Bq - 4 * A * C;
+        if (disc < 0) continue;
+        const t1 = (-Bq + Math.sqrt(disc)) / (2 * A);
+        if (t1 <= 0) continue;
+        best = Math.min(best, Math.max(0, (-Bq - Math.sqrt(disc)) / (2 * A)));
+      }
+      return best;
+    };
+    const insideAny = (p, grow, skip) => BODY.some((s, i) => i !== skip && ((p[0] - s.c[0]) / (s.a + grow)) ** 2 + ((p[1] - s.c[1]) / (s.b + grow)) ** 2 < 1 - 1e-6);
+    // The silk's outer surface: each part grown by the wall, keeping what no other part covers
+    const outline = (wall) => {
+      const pts = [];
+      BODY.forEach((s, i) => {
+        const n = i ? 60 : 200;
+        for (let k = 0; k < n; k++) {
+          const t = (k / n) * TAU, a = s.a + wall, b = s.b + wall;
+          const p = [s.c[0] + Math.cos(t) * a, s.c[1] + Math.sin(t) * b];
+          if (insideAny(p, wall, i)) continue;
+          const nx = Math.cos(t) / a, nz = Math.sin(t) / b, nl = Math.hypot(nx, nz);
+          pts.push({ p, n: [nx / nl, nz / nl], part: i, t });
+        }
+      });
+      return pts;
+    };
+    // figure.js's lampThickness: 12 taps on a golden-angle disc of 1.4% of the 110° map, in 1D here
+    const shade = (P, N, lampPos, wall, withBody) => {
+      const dx = P[0] - lampPos[0], dz = P[1] - lampPos[1], w = Math.hypot(dx, dz), u = [dx / w, dz / w], perp = [-u[1], u[0]];
+      const disc = 0.014 * 2 * Math.tan((55 * Math.PI) / 180) * w;
+      let sum = 0, body = 0; const taps = [];
+      for (let i = 0; i < 12; i++) {
+        const o = Math.sqrt((i + 0.5) / 12) * disc * Math.cos(i * 2.399963);
+        const q = [P[0] + perp[0] * o, P[1] + perp[1] * o], qd = [q[0] - lampPos[0], q[1] - lampPos[1]], ql = Math.hypot(...qd), d = [qd[0] / ql, qd[1] / ql];
+        const all = entry(BODY, lampPos, d, wall), inner = withBody ? entry(BODY, lampPos, d, 0) : Infinity;
+        const c = all < Infinity ? Math.max(0, w - all) : 0, b = inner < Infinity && inner <= w - 0.004 ? 1 : 0;
+        sum += c; body += b; taps.push({ d, all, inner, c, b });
+      }
+      const crossed = sum / 12, behind = body / 12;
+      const l = [-u[0], -u[1]], facing = N[0] * l[0] + N[1] * l[1];
+      const V = [0, 1], edge = 1 - Math.max(N[1], 0);
+      const phase = 0.35 + 1.2 * Math.max(-(V[0] * l[0] + V[1] * l[1]), 0) ** 4 + 0.5 * edge * edge;
+      const seen = 1 - smooth(0.01, 0.06, crossed);
+      const left = [0, 1, 2].map((c) => Math.exp(-crossed * (K_SILK[c] + (K_BODY[c] - K_SILK[c]) * behind)));
+      const fall = 1 / (1 + 0.6 * w * w);
+      const col = [0, 1, 2].map((c) => {
+        const wrap = clamp((facing + WRAP[c]) / (1 + WRAP[c]), 0, 1), lit = wrap * wrap * seen;
+        // ×90 lamp, ×¼ exposure at lamp 1
+        return (SILK_ALB[c] / Math.PI) * (lit + TINT[c] * left[c] * phase * (1 - lit)) * LAMP[c] * 90 * 0.25 * fall;
+      });
+      return { crossed, behind, left, col, taps, w, seen, phase };
+    };
+    const tone = (v) => toSRGB(v / (1 + v));
+    let probe = null;
+    const fig = setup($("lampFig"), (W) => (W < 520 ? 0.95 : 0.52), (ctx, W, H) => {
       stage(ctx, W, H);
-      const t = +$("pT").value;
-      const l = 40, r = W - 16, top = W < 520 ? 44 : 28, bot = H - 32;
-      const X = (s) => l + ((r - l) * s) / T, Y = (v) => bot - (bot - top) * v;
+      const a = (+$("lA").value * Math.PI) / 180, wall = +$("lW").value / 100, withBody = $("lB").checked;
+      const lampPos = [Math.sin(a) * 1.1, Math.cos(a) * 1.1];
+      const sc = Math.min(W / 0.8, (H - 40) / 0.42), cx = W / 2, cy = (H - 30) / 2;
+      const X = (p) => [cx + p[0] * sc, cy + p[1] * sc];
+      // the lamp, held at the edge when it is outside the view
+      const lp = X(lampPos);
+      const k = Math.min(1, ...[(W / 2 - 14) / Math.abs(lp[0] - cx || 1e-9), ((H - 30) / 2 - 14) / Math.abs(lp[1] - cy || 1e-9)]);
+      const lv = [cx + (lp[0] - cx) * k, cy + (lp[1] - cy) * k];
+      // silk wall and body
+      ctx.fillStyle = css("--silk"); ctx.globalAlpha = 0.35;
+      for (const s of BODY) { ctx.beginPath(); ctx.ellipse(...X(s.c), (s.a + wall) * sc, (s.b + wall) * sc, 0, 0, TAU); ctx.fill(); }
+      ctx.globalAlpha = 1;
+      ctx.fillStyle = css("--body"); ctx.globalAlpha = withBody ? 1 : 0.25;
+      for (const s of BODY) { ctx.beginPath(); ctx.ellipse(...X(s.c), s.a * sc, s.b * sc, 0, 0, TAU); ctx.fill(); }
+      ctx.globalAlpha = 1;
+      // the outer surface, coloured by what reaches it
+      const pts = outline(wall);
+      for (const q of pts) {
+        const r = shade(q.p, q.n, lampPos, wall, withBody);
+        ctx.fillStyle = `rgb(${r.col.map(tone).join(",")})`;
+        const o = X([q.p[0] + q.n[0] * 0.006, q.p[1] + q.n[1] * 0.006]);
+        ctx.beginPath(); ctx.arc(...o, Math.max(3, sc * 0.008), 0, TAU); ctx.fill();
+      }
+      // the probe: its 12 taps from the lamp
+      if (!probe) probe = pts.reduce((b, q) => { const d = Math.hypot(q.p[0] + lampPos[0], q.p[1] + lampPos[1]); return d < b.d ? { d, q } : b; }, { d: Infinity }).q;
+      const pq = pts.reduce((b, q) => { const d = Math.hypot(q.p[0] - probe.p[0], q.p[1] - probe.p[1]); return d < b.d ? { d, q } : b; }, { d: Infinity }).q;
+      const r = shade(pq.p, pq.n, lampPos, wall, withBody);
+      for (const tp of r.taps) {
+        if (tp.all === Infinity) continue;
+        const e = X([lampPos[0] + tp.d[0] * tp.all, lampPos[1] + tp.d[1] * tp.all]), end = X([lampPos[0] + tp.d[0] * r.w, lampPos[1] + tp.d[1] * r.w]);
+        const from = X([lampPos[0] + tp.d[0] * Math.max(0, tp.all - 0.15), lampPos[1] + tp.d[1] * Math.max(0, tp.all - 0.15)]);
+        ctx.strokeStyle = css("--stage-ink"); ctx.lineWidth = 0.8; ctx.setLineDash([2, 3]); ctx.beginPath(); ctx.moveTo(...from); ctx.lineTo(...e); ctx.stroke(); ctx.setLineDash([]);
+        ctx.strokeStyle = css(tp.b ? "--red" : "--accent"); ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(...e); ctx.lineTo(...end); ctx.stroke();
+      }
+      const pp = X(pq.p); ctx.strokeStyle = css("--ink"); ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(...pp, 7, 0, TAU); ctx.stroke();
+      ctx.strokeStyle = css("--accent"); ctx.setLineDash([3, 5]); ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(...lv); ctx.lineTo(cx, cy); ctx.stroke(); ctx.setLineDash([]);
+      ctx.fillStyle = css("--accent"); ctx.beginPath(); ctx.arc(...lv, 7, 0, TAU); ctx.fill();
+      ctx.fillStyle = css("--muted"); ctx.font = font(11);
+      ctx.fillText(k < 1 ? "lamp, 1.1 m out" : "lamp", lv[0] + (lv[0] > W / 2 ? -100 : 12), lv[1] + (lv[1] > cy ? -10 : 18));
+      ctx.fillText("camera ↓", W - 72, H - 36);
+      $("lRead").innerHTML = `probe: crossed <b>${(r.crossed * 100).toFixed(1)} cm</b> · through the body <b>${pct(r.behind)}</b> · left R G B <b>${r.left.map((v, c) => v.toFixed(c === 2 ? 3 : 2)).join(" ")}</b> · ${r.seen > 0.5 ? "lit directly" : "lit from behind"}`;
+    });
+    bind("lA", "lAo", (v) => `${v}°`, fig.redraw);
+    bind("lW", "lWo", (v) => `${v.toFixed(1)} cm`, fig.redraw);
+    $("lB").addEventListener("change", fig.redraw);
+    const pick = (ev) => {
+      const [W, H] = fig.size(), rect = $("lampFig").getBoundingClientRect();
+      const sc = Math.min(W / 0.8, (H - 40) / 0.42), cx = W / 2, cy = (H - 30) / 2;
+      probe = { p: [(ev.clientX - rect.left - cx) / sc, (ev.clientY - rect.top - cy) / sc] };
+      fig.paint();
+    };
+    $("lampFig").addEventListener("pointerdown", pick);
+    $("lampFig").addEventListener("pointermove", (ev) => { if (ev.buttons) pick(ev); });
+  }
+
+  // ---------- 5. What is left after crossing ----------
+  {
+    const fig = setup($("leftFig"), (W) => (W < 520 ? 0.9 : 0.36), (ctx, W, H) => {
+      stage(ctx, W, H);
+      const behind = +$("kB").value, dome = +$("kD").value, at = +$("kX").value / 100;
+      const sw = W < 520 ? 0 : 120;
+      const l = 40, r = W - 16 - sw, top = sw ? 26 : 84, bot = H - 30, MAX = 0.4;
+      const X = (d) => l + ((r - l) * d) / MAX, Y = (v) => bot - (bot - top) * v;
       ctx.strokeStyle = css("--line"); ctx.lineWidth = 1;
       for (let v = 0; v <= 1; v += 0.25) { ctx.beginPath(); ctx.moveTo(l, Y(v)); ctx.lineTo(r, Y(v)); ctx.stroke(); }
       ctx.fillStyle = css("--muted"); ctx.font = font(11);
-      for (let s = 0; s <= T; s += 2) ctx.fillText(`${s}s`, X(s) - 6, H - 12);
-      ctx.fillText("0", l - 14, Y(0) + 4); ctx.fillText("1", l - 14, Y(1) + 4);
-      const plot = (f, col, wdt = 2, dash = []) => { ctx.strokeStyle = col; ctx.lineWidth = wdt; ctx.setLineDash(dash); ctx.beginPath(); for (let i = 0; i <= 240; i++) { const s = (i / 240) * T; const v = f(s); i ? ctx.lineTo(X(s), Y(v)) : ctx.moveTo(X(s), Y(v)); } ctx.stroke(); ctx.setLineDash([]); };
-      const wr = (s) => Math.min(1, s / WRAP);
-      // eased pace, integrated at 4/s
-      const eased = []; let pe = 1; for (let i = 0; i <= 240; i++) { const s = (i / 240) * T; pe += (paceOf(wr(s)) - pe) * (1 - Math.exp(-4 * (T / 240))); eased.push(pe); }
-      plot((s) => covAt(wr(s), 0), css("--green"), 1.5, [3, 3]);
-      plot((s) => covAt(wr(s), 0.55), css("--blue"), 1.5, [3, 3]);
-      plot((s) => covAt(wr(s), 1), css("--red"), 1.5, [3, 3]);
-      plot(wr, css("--ink"), 2);
-      plot((s) => eased[Math.round((s / T) * 240)], css("--accent"), 2.5);
-      ctx.strokeStyle = css("--stage-ink"); ctx.beginPath(); ctx.moveTo(X(t), top); ctx.lineTo(X(t), bot); ctx.stroke();
-      const w = wr(t);
-      const legend = [["silk on " + pct(w), css("--ink")], ["feet " + pct(covAt(w, 0)), css("--green")], ["waist " + pct(covAt(w, 0.55)), css("--blue")], ["head " + pct(covAt(w, 1)), css("--red")], ["pace " + eased[Math.round((t / T) * 240)].toFixed(2), css("--accent")]];
-      let lx = l + 8, ly = top + 9;
-      legend.forEach(([s, c]) => {
-        const wd = ctx.measureText(s).width + 30;
-        if (lx + wd > r) (lx = l + 8), (ly += 16);
-        ctx.fillStyle = c; ctx.fillRect(lx, ly - 5, 10, 3); ctx.fillStyle = css("--ink"); ctx.fillText(s, lx + 14, ly);
-        lx += wd;
-      });
-    });
-    const tIn = bind("pT", "pTo", (v) => `${v.toFixed(1)} s`, fig.redraw);
-    $("pPlay").addEventListener("click", () => { playing = !playing; $("pPlay").textContent = playing ? "pause" : "play"; if (playing && +tIn.value >= T) tIn.value = 0; });
-    animate($("paceFig"), (dt) => { if (!playing) return; tIn.value = Math.min(T, +tIn.value + dt); tIn.dispatchEvent(new Event("input")); if (+tIn.value >= T) { playing = false; $("pPlay").textContent = "play"; } });
-  }
-
-  // Lamp slice: shell of outer radius RO, thickness TH, body ellipse inside.
-  {
-    const RO = 0.2, TH = 0.03, BX = 0.15, BY = 0.1, LR = 1.1;
-    const inBody = (x, y) => (x / BX) ** 2 + (y / BY) ** 2 <= 1;
-    const fig = setup($("lampFig"), (W) => (W < 520 ? 0.9 : 0.5), (ctx, W, H) => {
-      stage(ctx, W, H);
-      const a = (+$("lA").value * Math.PI) / 180, body = $("lB").checked;
-      const lamp = [Math.cos(a) * LR, Math.sin(a) * LR];
-      const sc = Math.min(W / 0.62, H / 0.42), cx = W / 2, cy = H / 2;
-      const silk = rgb(css("--silk"));
-      // Body
-      if (body) { ctx.fillStyle = css("--body"); ctx.beginPath(); ctx.ellipse(cx, cy, BX * sc, BY * sc, 0, 0, TAU); ctx.fill(); }
-      // The ring, point by point
-      const N = 260;
-      for (let i = 0; i < N; i++) {
-        const t = (i / N) * TAU;
-        const rr = RO - TH / 2;
-        const px = Math.cos(t) * rr, py = Math.sin(t) * rr * 0.72;
-        const nx0 = Math.cos(t) / 1, ny0 = Math.sin(t) / 0.72, nl = Math.hypot(nx0, ny0), nx = nx0 / nl, ny = ny0 / nl;
-        const lx = lamp[0] - px, ly = lamp[1] - py, r = Math.hypot(lx, ly), ux = lx / r, uy = ly / r;
-        // march from the lamp to the point: what was crossed before reaching it
-        let crossed = 0, bodyHit = 0; const steps = 200;
-        for (let k = 0; k < steps; k++) {
-          const s = (k + 0.5) / steps * (r - TH * 0.6);
-          const qx = lamp[0] - ux * s, qy = lamp[1] - uy * s;
-          if (Math.hypot(qx, qy / 0.72) <= RO) crossed += (r - TH * 0.6) / steps;
-          if (body && inBody(qx, qy)) bodyHit = 1;
+      for (let d = 0; d <= 40; d += 10) { const last = d === 40; ctx.textAlign = last ? "right" : "left"; ctx.fillText(`${d} cm`, last ? X(0.4) : X(d / 100) - 12, H - 10); }
+      ctx.textAlign = "left";
+      ctx.fillText("1", l - 14, Y(1) + 4); ctx.fillText("0", l - 14, Y(0) + 4);
+      const f = 0.8 + 0.4 * (1 - dome), COLS = [css("--red"), css("--green"), css("--blue")];
+      const left = (d, c, b) => Math.exp(-d * f * (K_SILK[c] + (K_BODY[c] - K_SILK[c]) * b));
+      for (let c = 0; c < 3; c++) {
+        for (const [b, wd, dash, alpha] of [[0, 1.4, [3, 3], 0.8], [1, 1.4, [2, 3], 0.8], [behind, 2.5, [], 1]]) {
+          ctx.globalAlpha = alpha; ctx.strokeStyle = COLS[c]; ctx.lineWidth = wd; ctx.setLineDash(dash); ctx.beginPath();
+          for (let i = 0; i <= 160; i++) { const d = (i / 160) * MAX, q = [X(d), Y(left(d, c, b))]; i ? ctx.lineTo(...q) : ctx.moveTo(...q); }
+          ctx.stroke();
         }
-        const facing = nx * ux + ny * uy;
-        const seen = 1 - smooth(0.01, 0.06, crossed);
-        const wrapBy = [0.55, 0.3, 0.15];
-        const col = [0, 1, 2].map((c) => {
-          const wrap = clamp((facing + wrapBy[c]) / (1 + wrapBy[c]), 0, 1);
-          const direct = wrap * wrap * seen;
-          const k = [2.5, 5, 9][c] + ([12, 26, 48][c] - [2.5, 5, 9][c]) * bodyHit;
-          const left = Math.exp(-crossed * k);
-          const tint = [1, 0.86, 0.7][c];
-          const lampCol = [1, 0.85, 0.66][c];
-          return (silk[c] / 255) * lampCol * (direct + tint * left * 0.9 * (1 - direct)) * 2.2 / (1 + 0.6 * r * r);
-        });
-        ctx.fillStyle = `rgb(${col.map((v) => Math.round(255 * Math.min(1, v / (1 + v)) * 1.6)).join(",")})`;
-        const t2 = ((i + 1) / N) * TAU;
-        ctx.beginPath();
-        ctx.ellipse(cx, cy, RO * sc, RO * 0.72 * sc, 0, t, t2 + 0.01);
-        ctx.ellipse(cx, cy, (RO - TH) * sc, (RO - TH) * 0.72 * sc, 0, t2 + 0.01, t, true);
-        ctx.closePath(); ctx.fill();
       }
-      // lamp, drawn on the edge if it is outside the view
-      const lxp = cx + lamp[0] * sc, lyp = cy + lamp[1] * sc;
-      const ex = clamp(lxp, 12, W - 12), ey = clamp(lyp, 12, H - 12);
-      ctx.strokeStyle = css("--accent"); ctx.setLineDash([3, 4]); ctx.beginPath(); ctx.moveTo(ex, ey); ctx.lineTo(cx, cy); ctx.stroke(); ctx.setLineDash([]);
-      ctx.fillStyle = css("--accent"); ctx.beginPath(); ctx.arc(ex, ey, 7, 0, TAU); ctx.fill();
-      ctx.fillStyle = css("--muted"); ctx.font = font(11);
-      ctx.fillText(ex !== lxp || ey !== lyp ? "lamp (1.1 m out)" : "lamp", ex + (ex > W / 2 ? -110 : 10), ey + (ey > H / 2 ? -10 : 18));
+      ctx.globalAlpha = 1; ctx.setLineDash([]);
+      ctx.strokeStyle = css("--stage-ink"); ctx.beginPath(); ctx.moveTo(X(at), top); ctx.lineTo(X(at), bot); ctx.stroke();
+      legend(ctx, [["silk only", css("--stage-ink"), [3, 3]], ["through the body", css("--stage-ink"), [2, 3]], ["this mix", css("--ink")]], l + 6, sw ? top - 10 : 20, sw ? r : W - 80);
+      // the colour that comes out: tint × left × lamp × silk, at a fixed exposure
+      const out = [0, 1, 2].map((c) => TINT[c] * left(at, c, behind) * LAMP[c] * SILK_ALB[c] * 3);
+      const sx = sw ? W - sw + 4 : W - 70, sy = sw ? top : 8, ss = sw ? sw - 20 : 56;
+      ctx.fillStyle = `rgb(${out.map((v) => toSRGB(v / (1 + v))).join(",")})`; ctx.fillRect(sx, sy, ss, ss);
+      ctx.fillStyle = css("--muted"); if (sw) ctx.fillText("comes out as", sx, sy + ss + 16);
+      $("kRead").innerHTML = `left R G B <b>${[0, 1, 2].map((c) => left(at, c, behind).toFixed(c === 2 ? 3 : 2)).join(" ")}</b>`;
     });
-    bind("lA", "lAo", (v) => `${v}°`, fig.redraw);
-    $("lB").addEventListener("change", fig.redraw);
+    bind("kX", "kXo", (v) => `${v} cm`, fig.redraw);
+    bind("kB", "kBo", pct, fig.redraw);
+    bind("kD", "kDo", (v) => v.toFixed(2), fig.redraw);
   }
 
-  // Spring follower
+  // ---------- 6. Spring follower ----------
   {
     let t = 0, bone = [0, 0], f = [0, 0], v = [0, 0], ready = false;
     const fig = setup($("springFig"), (W) => (W < 520 ? 0.8 : 0.42), (ctx, W, H) => {
@@ -726,18 +1155,19 @@ lit   = albedo / π · (direct + (1, 0.86, 0.7) · left · phase · (1 − direc
       for (let i = 0; i <= 200; i++) { const s = (i / 200) * TAU; const q = P([0.22 * Math.sin(s), 0.1 * Math.sin(2 * s)]); i ? ctx.lineTo(...q) : ctx.moveTo(...q); } ctx.stroke();
       const lag = [f[0] - bone[0], f[1] - bone[1]];
       const b = P(bone);
-      // hairs: rooted round the bone, out radially, tips carried by the lag
-      for (let k = 0; k < 14; k++) {
-        const a = (k / 14) * TAU, free = k % 3 !== 0;
+      for (let k = 0; k < 15; k++) {
+        const a = (k / 15) * TAU, kind = k % 3; // 0 nap, 1 free frizz, 2 loop
         const root = [bone[0] + Math.cos(a) * 0.03, bone[1] + Math.sin(a) * 0.03];
-        ctx.strokeStyle = css(free ? "--accent2" : "--stage-ink"); ctx.lineWidth = 1.4; ctx.beginPath();
+        ctx.beginPath();
         for (let i = 0; i <= 12; i++) {
-          const s = i / 12, reach = 0.06;
-          const share = free ? s ** 1.5 : 0.5 * Math.sin(Math.PI * s);
-          const lift = free ? reach * s ** 0.7 : reach * 0.5 * Math.sin(Math.PI * s);
+          const s = i / 12, reach = kind ? 0.06 : 0.02;
+          const share = kind === 1 ? s ** 1.5 : kind === 2 ? 0.5 * Math.sin(Math.PI * s) : 0.25 * s * s;
+          const lift = kind === 2 ? reach * 0.5 * Math.sin(Math.PI * s) : reach * s ** 0.7;
           const q = P([root[0] + Math.cos(a) * lift + lag[0] * share, root[1] + Math.sin(a) * lift + lag[1] * share]);
           i ? ctx.lineTo(...q) : ctx.moveTo(...q);
         }
+        if (kind === 0) { ctx.strokeStyle = css("--stage-ink"); ctx.lineWidth = 3.4; ctx.stroke(); }
+        ctx.strokeStyle = css(kind === 1 ? "--accent2" : kind === 2 ? "--stage-ink" : "--silk"); ctx.lineWidth = kind ? 1.4 : 2.2;
         ctx.stroke();
       }
       ctx.fillStyle = css("--ink"); ctx.beginPath(); ctx.arc(...b, 6, 0, TAU); ctx.fill();
@@ -746,8 +1176,10 @@ lit   = albedo / π · (direct + (1, 0.86, 0.7) · left · phase · (1 − direc
       ctx.fillStyle = css("--muted"); ctx.font = font(11);
       ctx.fillText(`lag ${(Math.hypot(...lag) * 100).toFixed(1)} cm`, 12, H - 12);
     });
-    const sIn = bind("sS", "sSo", (x) => `${x.toFixed(2)}×`, () => {});
-    animate($("springFig"), (dt) => {
+    const still = () => { if (!reduce) return; t = 0; ready = false; v = [0, 0]; for (let i = 0; i < 120; i++) step(1 / 60); };
+    const sIn = bind("sS", "sSo", (x) => `${x.toFixed(2)}×`, still);
+    $("sC").addEventListener("change", still);
+    const step = (dt) => {
       t += dt * +sIn.value * 2.2;
       bone = [0.22 * Math.sin(t), 0.1 * Math.sin(2 * t)];
       if (!ready) { f = bone.slice(); ready = true; }
@@ -755,10 +1187,11 @@ lit   = albedo / π · (direct + (1, 0.86, 0.7) · left · phase · (1 − direc
       for (let a = 0; a < 2; a++) { v[a] += ((bone[a] - f[a]) * 90 - v[a] * 7) * h; f[a] += v[a] * h; }
       if ($("sC").checked) { const d = Math.hypot(f[0] - bone[0], f[1] - bone[1]) || 1, keep = Math.min(1, 0.07 / d); for (let a = 0; a < 2; a++) f[a] = bone[a] + (f[a] - bone[a]) * keep; }
       fig.paint();
-    });
+    };
+    if (reduce) still(); else animate($("springFig"), step);
   }
 
-  // Web
+  // ---------- 7. Web ----------
   {
     const fig = setup($("webFig"), (W) => (W < 520 ? 0.6 : 0.32), (ctx, W, H) => {
       stage(ctx, W, H);
@@ -787,117 +1220,359 @@ lit   = albedo / π · (direct + (1, 0.86, 0.7) · left · phase · (1 − direc
       ctx.fillStyle = css("--body");
       for (const p of [A, B, A2, B2]) { ctx.beginPath(); ctx.arc(...P(p), 5, 0, TAU); ctx.fill(); }
       ctx.fillStyle = css("--muted"); ctx.font = font(11);
-      ctx.fillText(gone ? "torn: past 40 cm" : `${d < L ? "sags " + (slack * 100).toFixed(1) + " cm" : "necks to " + Math.round((1 - neck) * 100) + "% width"} · opacity ${opacity.toFixed(2)}`, 12, H - 12);
+      ctx.fillText(gone ? "torn: past 40 cm" : `${d < L ? "sags " + (slack * 100).toFixed(1) + " cm" : "middle " + Math.round((1 - neck) * 100) + "% of the ends' width"} · opacity ${opacity.toFixed(2)}`, 12, H - 12);
     });
     bind("wD", "wDo", (v) => `${Math.round(v * 100)} cm`, fig.redraw);
     bind("wL", "wLo", (v) => `${Math.round(v * 100)} cm`, fig.redraw);
   }
 
-  // Hatch patches on the unrolled trunk.
+  // ---------- 8. One cycle ----------
   {
-    const PATCHES = 9, ST = 0.22;
-    const when = (x, y, z) => {
-      const qx = x * PATCHES + 11, qy = y * PATCHES + 11, qz = z * PATCHES + 11;
-      const ix = Math.floor(qx), iy = Math.floor(qy), iz = Math.floor(qz);
-      let least = Infinity, m = [0, 0, 0], c = [0, 0, 0];
-      for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) for (let k = -1; k <= 1; k++) {
-        const sx = ix + a + hash3(ix + a, iy + b, iz + k, 0), sy = iy + b + hash3(ix + a, iy + b, iz + k, 1), sz = iz + k + hash3(ix + a, iy + b, iz + k, 2);
-        const d = (sx - qx) ** 2 + (sy - qy) ** 2 + (sz - qz) ** 2;
-        if (d < least) (least = d), (m = [sx, sy, sz]), (c = [ix + a, iy + b, iz + k]);
+    const CLOSED = 0.87, MOTION = 0.6;
+    const paceWind = (w) => 1 - 0.97 * clamp((w - 0.6) / (CLOSED - 0.6), 0, 1) ** 2;
+    // share of the height that is wound (coverAt > 0.5)
+    const wound = (c) => clamp((1.6 * c - 0.5) / 0.6, 0, 1);
+    let sim = null;
+    const run = (hold) => {
+      const start = CLOSED * 10 + hold, end = start + HATCH_S, T = end + 2;
+      const dt = 1 / 60, rand = mulberry(7), rows = [], ev = [];
+      let w = 0, pe = 1, travel = 0;
+      for (let t = 0; t <= T; t += dt) {
+        const h = t >= start && t < end ? (t - start) / HATCH_S : 0;
+        if (t >= end && w > 0 && rows.length && rows[rows.length - 1].h) w = 0;
+        const before = w;
+        if (!h) w = Math.min(1, w + dt / 10);
+        const st = h ? Math.min(1, h / 0.22) : 0;
+        const pace = h ? (st < 1 ? 0.03 : 1 + 0.8 * Math.max(0, 1 - (h - 0.22) / 0.3)) : paceWind(w);
+        pe += (pace - pe) * (1 - Math.exp(-dt * 4));
+        const winding = !h && w > before, motion = MOTION * pe * wound(w);
+        travel += (motion + (winding ? 0.12 : 0)) * dt;
+        if (travel > 0.06 + 0.06 * rand()) { travel = 0; ev.push({ t, kind: "rustle", s: Math.min(1, motion / 1.2 + (winding ? 0.15 : 0)) * (0.35 + 0.65 * w) * (h ? 0.5 : 1) }); }
+        rows.push({ t, w, h, pe, strain: h ? strainAt(h * HATCH_S) : 0 });
       }
-      const [mx, my, mz] = m.map((v) => (v - 11) / PATCHES);
-      const round = Math.atan2(Math.abs(mx), mz) / Math.PI;
-      return [ST + 0.2 * round + 0.13 * Math.min(1, Math.abs(my - 0.72 * HEIGHT) / (0.72 * HEIGHT)) + 0.1 * Math.min(1, Math.abs(mx) / 0.8) + 0.05 * hash3(c[0], c[1], c[2], 3), c.join(",")];
+      for (const e of hatchEvents(rand)) ev.push({ ...e, t: e.t + start });
+      ev.push({ t: CLOSED * 10, kind: "tint" });
+      ev.sort((a, b) => a.t - b.t);
+      // the rustle budget: at most three at once (about a second each) and 80 ms apart
+      const ends = []; let last = -1;
+      for (const e of ev) { if (e.kind !== "rustle") continue; while (ends.length && ends[0] <= e.t) ends.shift(); if (ends.length >= 3 || e.t - last < 0.08) { e.dropped = true; continue; } last = e.t; ends.push(e.t + 1 / (0.85 + 0.2 * e.s + 0.05)); ends.sort((a, b) => a - b); }
+      return { rows, ev, start, end, T, dt };
     };
+    const listen = soundBox("cyListen");
+    let t = 0, lastT = 0;
+    const fig = setup($("cycleFig"), (W) => (W < 560 ? 0.95 : 0.44), (ctx, W, H) => {
+      stage(ctx, W, H);
+      const { rows, ev, start, end, T, dt } = sim;
+      const l = 34, r = W - 12, top = W < 560 ? 60 : 40, bot = H - 96;
+      const X = (s) => l + ((r - l) * s) / T, Y = (v) => bot - (bot - top) * v;
+      ctx.strokeStyle = css("--line"); ctx.lineWidth = 1;
+      for (let v = 0; v <= 1.0001; v += 0.25) { ctx.beginPath(); ctx.moveTo(l, Y(v)); ctx.lineTo(r, Y(v)); ctx.stroke(); }
+      ctx.fillStyle = css("--muted"); ctx.font = font(11);
+      for (let s = 0; s <= T; s += T > 30 ? 5 : 2) ctx.fillText(`${s}s`, X(s) - 6, H - 26);
+      ctx.fillText("0", l - 14, Y(0) + 4); ctx.fillText("1", l - 14, Y(1) + 4);
+      // phases
+      const bands = [[0, CLOSED * 10, "winding"], [CLOSED * 10, start, "hold"], [start, start + STRAIN_S, "strain"], [start + STRAIN_S, end, "breaking"], [end, T, "again"]];
+      bands.forEach(([a, b, name], i) => { ctx.fillStyle = css(i % 2 ? "--line" : "--panel"); ctx.globalAlpha = 0.6; ctx.fillRect(X(a), bot + 8, X(b) - X(a), 16); ctx.globalAlpha = 1; ctx.fillStyle = css("--muted"); if (X(b) - X(a) > ctx.measureText(name).width + 6) ctx.fillText(name, X(a) + 3, bot + 20); });
+      const plot = (f, col, wd = 2, dash = []) => { ctx.strokeStyle = col; ctx.lineWidth = wd; ctx.setLineDash(dash); ctx.beginPath(); rows.forEach((q, i) => { const p = [X(q.t), Y(f(q))]; i ? ctx.lineTo(...p) : ctx.moveTo(...p); }); ctx.stroke(); ctx.setLineDash([]); };
+      plot((q) => coverAt(q.w, HEIGHT), css("--red"), 1.5, [3, 3]);
+      plot((q) => coverAt(q.w, 0), css("--green"), 1.5, [3, 3]);
+      plot((q) => q.w, css("--ink"), 2);
+      plot((q) => q.pe / 1.8, css("--accent"), 2.5);
+      plot((q) => q.strain, css("--blue"), 1.5);
+      // events
+      const ey = bot + 40;
+      for (const e of ev) {
+        const x = X(e.t);
+        if (e.kind === "rustle") { ctx.strokeStyle = css(e.dropped ? "--line" : "--stage-ink"); ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(x, ey - 2 - 10 * e.s); ctx.lineTo(x, ey + 2); ctx.stroke(); continue; }
+        const col = e.kind === "push" ? css("--red") : e.kind === "tear" ? css("--accent") : e.kind === "tint" ? css("--green") : css("--blue");
+        ctx.fillStyle = col; ctx.beginPath(); ctx.arc(x, ey + 12, e.kind === "push" ? 2 + 3 * e.s : e.kind === "tear" ? 2 + 3 * e.s : 4, 0, TAU); ctx.fill();
+      }
+      ctx.strokeStyle = css("--stage-ink"); ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(X(t), top); ctx.lineTo(X(t), ey + 18); ctx.stroke();
+      const q = rows[Math.min(rows.length - 1, Math.round(t / dt))];
+      legend(ctx, [["silk on " + pct(q.w), css("--ink")], ["feet", css("--green"), [3, 3]], ["head", css("--red"), [3, 3]], [`pace ${q.pe.toFixed(2)}×`, css("--accent")], ["strain", css("--blue")]], l + 4, 16, r);
+      const kinds = [["rustles", "--stage-ink"], ["colour", "--green"], ["shoves", "--red"], ["rips", "--accent"], ["flutter, fall", "--blue"]];
+      let lx = l; ctx.font = font(11);
+      for (const [s, c] of kinds) { ctx.fillStyle = css(c); ctx.fillRect(lx, H - 14, 8, 8); ctx.fillStyle = css("--muted"); ctx.fillText(s, lx + 12, H - 6); lx += ctx.measureText(s).width + 28; }
+    });
+    const hold = bind("cyHold", "cyHoldo", (v) => `${v} s`, () => { sim = run(+hold.value); setT(Math.min(t, sim.T)); lastT = t; });
+    sim = run(+hold.value);
+    const tIn = $("cyT");
+    const setT = (v) => { t = v; tIn.value = (v / sim.T).toFixed(4); $("cyTo").textContent = `${v.toFixed(1)} s`; fig.paint(); };
+    tIn.addEventListener("input", () => { setT(+tIn.value * sim.T); lastT = t; });
+    setT(7);
+    player($("cyPlay"), (dt) => {
+      const nt = t + dt;
+      if (listen()) for (const e of sim.ev) if (e.t > lastT && e.t <= nt && !e.dropped) audio.event(e);
+      lastT = nt;
+      setT(Math.min(sim.T, nt));
+      return nt < sim.T;
+    }, () => { if (listen()) audio.init(); if (t >= sim.T - 0.01) setT(0); lastT = t; });
+  }
+
+  // ---------- 9. Shoves ----------
+  {
+    const T = 2.6;
+    const listen = soundBox("stListen");
+    const tear = hatchEvents(() => 0.5).find((e) => e.kind === "tear");
+    let t = 0, lastT = 0;
+    const fig = setup($("strainFig"), (W) => (W < 520 ? 0.7 : 0.34), (ctx, W, H) => {
+      stage(ctx, W, H);
+      const l = 40, r = W - 40, top = 40, bot = H - 30;
+      const X = (s) => l + ((r - l) * s) / T, Y = (v) => bot - (bot - top) * v;
+      ctx.strokeStyle = css("--line"); ctx.lineWidth = 1;
+      for (let v = 0; v <= 1; v += 0.25) { ctx.beginPath(); ctx.moveTo(l, Y(v)); ctx.lineTo(r, Y(v)); ctx.stroke(); }
+      ctx.fillStyle = css("--muted"); ctx.font = font(11);
+      for (let s = 0; s <= T + 1e-6; s += 0.5) ctx.fillText(`${s.toFixed(1)}s`, X(s) - 10, H - 10);
+      ctx.fillText("0", l - 14, Y(0) + 4); ctx.fillText("5 cm", r + 4, Y(1) + 4); ctx.fillText("1", l - 14, Y(1) + 4);
+      ctx.strokeStyle = css("--blue"); ctx.lineWidth = 2; ctx.beginPath();
+      for (let i = 0; i <= 400; i++) { const s = (i / 400) * T, p = [X(s), Y(strainAt(s))]; i ? ctx.lineTo(...p) : ctx.moveTo(...p); }
+      ctx.stroke();
+      for (const s of SHOVES) {
+        const x = X(s.t), y = Y(s.s), on = t >= s.t;
+        ctx.strokeStyle = css("--red"); ctx.fillStyle = css("--red"); ctx.lineWidth = 1.5;
+        ctx.globalAlpha = on ? 1 : 0.35; ctx.beginPath(); ctx.arc(x, y, 4 + 10 * (0.4 + 0.7 * s.s), 0, TAU); ctx.stroke(); ctx.globalAlpha = 1;
+        ctx.fillStyle = css("--ink"); ctx.fillText(s.s.toFixed(2), x - 12, y - 18);
+      }
+      const rx = X(tear.t);
+      ctx.strokeStyle = css("--accent"); ctx.setLineDash([4, 3]); ctx.beginPath(); ctx.moveTo(rx, top); ctx.lineTo(rx, bot); ctx.stroke(); ctx.setLineDash([]);
+      ctx.fillStyle = css("--accent"); ctx.fillText("split: rip", rx + 6, bot - 8);
+      ctx.strokeStyle = css("--stage-ink"); ctx.beginPath(); ctx.moveTo(X(t), top); ctx.lineTo(X(t), bot); ctx.stroke();
+    });
+    player($("stPlay"), (dt) => {
+      const nt = t + dt;
+      if (listen()) { for (const s of SHOVES) if (s.t > lastT && s.t <= nt) audio.push(s.s); if (tear.t > lastT && tear.t <= nt) audio.tear(1); }
+      lastT = t = Math.min(T, nt); fig.paint();
+      return nt < T;
+    }, () => { if (listen()) audio.init(); if (t >= T - 1e-3) t = 0; lastT = t; });
+  }
+
+  // ---------- 10. Hatch patches on the unrolled trunk ----------
+  const patchWhen = (x, y, z) => {
+    const P = 9, qx = x * P + 11, qy = y * P + 11, qz = z * P + 11;
+    const ix = Math.floor(qx), iy = Math.floor(qy), iz = Math.floor(qz);
+    let least = Infinity, m = [0, 0, 0], c = [0, 0, 0];
+    for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) for (let k = -1; k <= 1; k++) {
+      const sx = ix + a + hash3(ix + a, iy + b, iz + k, 0), sy = iy + b + hash3(ix + a, iy + b, iz + k, 1), sz = iz + k + hash3(ix + a, iy + b, iz + k, 2);
+      const d = (sx - qx) ** 2 + (sy - qy) ** 2 + (sz - qz) ** 2;
+      if (d < least) (least = d), (m = [sx, sy, sz]), (c = [ix + a, iy + b, iz + k]);
+    }
+    const [mx, my, mz] = m.map((v) => (v - 11) / P);
+    const round = Math.atan2(Math.abs(mx), mz) / Math.PI;
+    return [0.22 + 0.2 * round + 0.13 * Math.min(1, Math.abs(my - 0.72 * HEIGHT) / (0.72 * HEIGHT)) + 0.1 * Math.min(1, Math.abs(mx) / 0.8) + 0.05 * hash3(c[0], c[1], c[2], 3), c.join(",")];
+  };
+  {
     let map = null, mw = 0, mh = 0;
     const build = (w, h) => {
       mw = w; mh = h; map = new Float32Array(w * h); const ids = new Array(w * h);
+      map.holes = new Float32Array(w * h);
       for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) {
         const ang = i / w - 0.5, a = ang * TAU, y = HEIGHT * (1 - j / h);
-        const [t, id] = when(Math.sin(a) * R, y, Math.cos(a) * R);
+        const p = [Math.sin(a) * R, y, Math.cos(a) * R];
+        const [t, id] = patchWhen(...p);
         map[j * w + i] = t; ids[j * w + i] = id;
+        map.holes[j * w + i] = noise3(p[0] * 45, p[1] * 45, p[2] * 45);
       }
       map.edges = new Uint8Array(w * h);
       for (let j = 1; j < h; j++) for (let i = 1; i < w; i++) if (ids[j * w + i] !== ids[j * w + i - 1] || ids[j * w + i] !== ids[(j - 1) * w + i]) map.edges[j * w + i] = 1;
     };
-    let playing = false;
     const fig = setup($("hatchFig"), (W) => (W < 520 ? 0.9 : 0.42), (ctx, W, H) => {
       stage(ctx, W, H);
       const t = +$("hT").value;
-      const w = Math.round(Math.min(360, W - 20)), h = Math.round(Math.min(220, (H - 30) * 0.9));
+      const w = Math.round(Math.min(540, W - 20)), h = Math.round(Math.min(300, (H - 30) * 0.9));
       if (!map || mw !== w || mh !== h) build(w, h);
       const silk = rgb(css("--silk")), body = rgb(css("--body")), acc = rgb(css("--accent"));
       const img = ctx.createImageData(w, h);
+      let left = 0;
       for (let k = 0; k < w * h; k++) {
-        const wt = map[k], o = k * 4;
+        const wt = map[k], o = k * 4, delta = (t - wt) * HATCH_S; // seconds past this patch's moment
         let c;
-        if (wt <= t) c = body;
-        else { const s = 0.62 + 0.38 * (1 - (wt - ST) / 0.5); c = silk.map((v) => v * s); }
-        if (map.edges[k] && wt > t) c = c.map((v) => v * 0.82);
-        if (wt > t && wt - t < 0.012) c = acc;
+        const gone = delta > 0 && map.holes[k] < 1.3 * smooth(0, 0.3, delta);
+        if (gone) c = body;
+        else {
+          left++;
+          const s = 0.62 + 0.38 * (1 - (wt - 0.22) / 0.45);
+          c = silk.map((v) => v * s);
+          if (map.edges[k]) c = c.map((v) => v * 0.82);
+          if (delta > -0.4) c = c.map((v, q) => v + (acc[q] - v) * 0.55);
+        }
         img.data[o] = c[0]; img.data[o + 1] = c[1]; img.data[o + 2] = c[2]; img.data[o + 3] = 255;
       }
       const off = document.createElement("canvas"); off.width = w; off.height = h; off.getContext("2d").putImageData(img, 0, 0);
       const dw = W - 20, dh = H - 30;
-      ctx.imageSmoothingEnabled = false; ctx.drawImage(off, 10, 6, dw, dh);
+      ctx.imageSmoothingEnabled = true; ctx.drawImage(off, 10, 6, dw, dh);
       ctx.fillStyle = css("--muted"); ctx.font = font(11);
       ctx.fillText("back", 14, H - 10); ctx.fillText("front", W / 2 - 16, H - 10); ctx.fillText("back", W - 44, H - 10);
-      ctx.fillText(t < ST ? "straining: nothing torn" : `${pct((t - ST) / (1 - ST))} of the breaking`, W / 2 + 40, H - 10);
+      $("hRead").innerHTML = t < 0.22 ? "straining: nothing torn yet" : `silk left on this cylinder <b>${pct(left / (w * h))}</b>`;
     });
     const hIn = bind("hT", "hTo", (v) => `${v.toFixed(2)} · ${(v * 9).toFixed(1)} s`, fig.redraw);
-    $("hPlay").addEventListener("click", () => { playing = !playing; $("hPlay").textContent = playing ? "pause" : "play"; if (playing && +hIn.value >= 0.99) hIn.value = 0; });
-    animate($("hatchFig"), (dt) => { if (!playing) return; hIn.value = Math.min(1, +hIn.value + dt / 9); hIn.dispatchEvent(new Event("input")); if (+hIn.value >= 1) { playing = false; $("hPlay").textContent = "play"; } });
+    player($("hPlay"), (dt) => { hIn.value = Math.min(0.7, +hIn.value + dt / 9); hIn.dispatchEvent(new Event("input")); return +hIn.value < 0.7; }, () => { if (+hIn.value >= 0.69) hIn.value = 0.2; });
   }
 
-  // Chips from above
+  // ---------- 11. Chips from above, with the trunk and a swinging arm as capsules ----------
   {
+    const COUNT = 320;
     let chips = [], clock = 0, seed = 1;
+    // capsules: trunk in two, and one arm held out level, swinging round
+    const armAt = (s) => { const a = 0.9 + 1.6 * Math.sin(s * 1.3); const d = [Math.cos(a), 0, Math.sin(a)]; return [[d[0] * 0.17, 1.35, d[2] * 0.17], [d[0] * 0.45, 1.35, d[2] * 0.45], [d[0] * 0.72, 1.35, d[2] * 0.72]]; };
+    const caps = (s) => { const [a, b, c] = armAt(s); return [[[0, 0.95, 0], [0, 1.2, 0], 0.13], [[0, 1.2, 0], [0, 1.5, 0], 0.13], [a, b, 0.055], [b, c, 0.045]]; };
     const start = () => {
       const r = mulberry(seed++);
-      chips = Array.from({ length: 220 }, () => {
-        const a = r() * TAU, rad = 0.12 + 0.06 * r();
-        const round = Math.abs(Math.atan2(Math.sin(a), Math.cos(a))) / Math.PI; // 0 front (+y down the screen), 1 back
-        const y = 0.1 + r() * 1.6;
-        const at = 0.22 + 0.2 * round + 0.13 * Math.min(1, Math.abs(y - 1.3) / 1.3) + 0.05 * r();
-        return { at: at * 9, a, d: rad + 0.03, h: y, out: 0.35 + 1.1 * r() ** 1.5, turn: 1.2 + 1.6 * r(), sink: 0.12 + 0.3 * r(), span: 3 + 3 * r(), size: 0.018 + 0.03 * r() ** 2, age: -1 };
+      chips = Array.from({ length: COUNT }, () => {
+        const a = r() * TAU, y = 0.1 + r() * 1.6;
+        const p = [Math.cos(a) * R, y, Math.sin(a) * R];
+        return { at: (patchWhen(...p)[0] + 0.012 * r()) * HATCH_S, p, P: null, G: [0.35 + 1.1 * r() ** 1.5, 1.2 + 1.6 * r(), 0.12 + 0.3 * r()], K: [0, 0, 0], span: 3 + 3 * r(), size: 0.018 + 0.03 * r() ** 2, age: -1, hit: 0 };
       });
-      clock = 0;
+      clock = 2;
     };
     start();
-    const fig = setup($("chipFig"), (W) => (W < 520 ? 0.9 : 0.45), (ctx, W, H) => {
+    const fig = setup($("chipFig"), (W) => (W < 520 ? 0.95 : 0.5), (ctx, W, H) => {
       stage(ctx, W, H);
-      const sc = Math.min(W, H) / 3.4, cx = W / 2, cy = H / 2;
+      const sc = Math.min(W, H - 20) / 3.3, cx = W / 2, cy = (H - 20) / 2;
+      const X = (x, z) => [cx + x * sc, cy + z * sc];
       ctx.strokeStyle = css("--line"); ctx.lineWidth = 1;
       for (const rr of [0.5, 1, 1.5]) { ctx.beginPath(); ctx.arc(cx, cy, rr * sc, 0, TAU); ctx.stroke(); }
-      ctx.fillStyle = css("--body"); ctx.beginPath(); ctx.ellipse(cx, cy, 0.17 * sc, 0.11 * sc, 0, 0, TAU); ctx.fill();
-      const silk = rgb(css("--silk")), ink = rgb(css("--stage-ink"));
-      for (const c of chips) {
-        if (c.age < 0 || c.age > c.span) continue;
-        const k = clamp(c.h / 1.8, 0, 1);
+      ctx.fillStyle = css("--body"); ctx.beginPath(); ctx.arc(cx, cy, 0.13 * sc, 0, TAU); ctx.fill();
+      ctx.strokeStyle = css("--body"); ctx.lineCap = "round";
+      const [a, b, c] = armAt(clock);
+      ctx.lineWidth = 0.11 * sc; ctx.beginPath(); ctx.moveTo(...X(a[0], a[2])); ctx.lineTo(...X(b[0], b[2])); ctx.stroke();
+      ctx.lineWidth = 0.09 * sc; ctx.beginPath(); ctx.moveTo(...X(b[0], b[2])); ctx.lineTo(...X(c[0], c[2])); ctx.stroke();
+      ctx.lineCap = "butt";
+      const silk = rgb(css("--silk")), ink = rgb(css("--stage-ink")), acc = css("--accent");
+      let flying = 0;
+      for (const ch of chips) {
+        if (!ch.P || ch.age > ch.span) continue;
+        flying++;
+        const k = clamp(ch.P[2] / 1.8, 0, 1);
         const col = silk.map((v, i) => Math.round(ink[i] + (v - ink[i]) * (0.35 + 0.65 * k)));
-        const scale = Math.min(1, c.age * 10) * Math.min(1, (c.span - c.age) / 1.2) * Math.min(1, c.h / 0.25);
-        const s = c.size * sc * scale * 1.6;
-        ctx.fillStyle = `rgb(${col.join(",")})`;
-        ctx.beginPath(); ctx.ellipse(cx + Math.cos(c.a) * c.d * sc, cy + Math.sin(c.a) * c.d * sc, Math.max(0.5, s), Math.max(0.5, s * (0.4 + 0.6 * Math.abs(Math.sin(c.age * 3 + c.turn)))), c.age * 2 + c.turn, 0, TAU); ctx.fill();
+        const scale = Math.min(1, ch.age * 10) * Math.min(1, (ch.span - ch.age) / 1.2) * Math.min(1, ch.P[2] / 0.25);
+        const s = Math.max(0.6, ch.size * sc * scale * 1.4);
+        const out = ch.P[1] + 0.05 * Math.sin(ch.age * 2.1 + ch.at * 30);
+        ctx.fillStyle = ch.hit > 0 ? acc : `rgb(${col.join(",")})`;
+        ctx.beginPath(); ctx.ellipse(...X(Math.cos(ch.P[0]) * out, Math.sin(ch.P[0]) * out), s, s * (0.35 + 0.65 * Math.abs(Math.sin(ch.age * 3 + ch.at))), ch.age * 2 + ch.at, 0, TAU); ctx.fill();
       }
       ctx.fillStyle = css("--muted"); ctx.font = font(11);
-      ctx.fillText(`t = ${clock.toFixed(1)} s · rings at 0.5, 1 and 1.5 m`, 12, H - 12);
-      ctx.fillText("front", cx - 16, H - 28);
+      ctx.fillText(`hatch ${clock.toFixed(1)} s · ${flying} in the air · rings at 0.5, 1, 1.5 m`, 12, H - 10);
+      ctx.fillText("front", cx - 16, cy + 1.6 * sc);
     });
-    animate($("chipFig"), (dt) => {
-      clock += dt;
-      for (const c of chips) {
-        if (c.age < 0) { if (clock >= c.at) c.age = 0; else continue; }
-        c.age += dt;
-        c.d += (c.out - c.d) * (1 - Math.exp(-0.9 * dt));
-        c.a += (c.turn / (0.6 + c.d)) * dt;
-        c.h = Math.max(0.03, c.h + (0.5 * Math.exp(-3 * c.age) - c.sink) * dt);
+    const pushOut = (p, margin, list) => {
+      for (const [a, b, r, va, vb] of list) {
+        const ab = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], ap = [p[0] - a[0], p[1] - a[1], p[2] - a[2]];
+        const s = clamp((ap[0] * ab[0] + ap[1] * ab[1] + ap[2] * ab[2]) / (ab[0] ** 2 + ab[1] ** 2 + ab[2] ** 2), 0, 1);
+        const q = [a[0] + ab[0] * s, a[1] + ab[1] * s, a[2] + ab[2] * s], d = [p[0] - q[0], p[1] - q[1], p[2] - q[2]], len = Math.hypot(...d);
+        if (len < r + margin) {
+          const n = len > 1e-6 ? d.map((v) => v / len) : [0, 1, 0];
+          for (let i = 0; i < 3; i++) p[i] = q[i] + n[i] * (r + margin);
+          return { n, u: [0, 1, 2].map((i) => va[i] + (vb[i] - va[i]) * s) };
+        }
       }
-      if (clock > 16) start();
+      return null;
+    };
+    const step = (dt) => {
+      const h = Math.min(dt, 1 / 30);
+      const now = caps(clock), then = caps(clock - h);
+      const list = now.map(([a, b, r], i) => [a, b, r, a.map((v, k) => (v - then[i][0][k]) / h), b.map((v, k) => (v - then[i][1][k]) / h)]);
+      clock += dt;
+      const collide = $("cCap").checked;
+      for (const c of chips) {
+        if (!c.P) { if (clock >= c.at) { c.P = [Math.atan2(c.p[2], c.p[0]), Math.hypot(c.p[0], c.p[2]) + 0.03, c.p[1]]; c.age = 0; } else continue; }
+        const age = (c.age += h), P = c.P, G = c.G, K = c.K;
+        P[1] += (G[0] - P[1]) * (1 - Math.exp(-0.9 * h));
+        P[0] += (G[1] / (0.6 + P[1])) * h;
+        P[2] = Math.max(0.03, P[2] + (0.5 * Math.exp(-3 * age) - G[2]) * h);
+        const p = [Math.cos(P[0]) * P[1] + K[0] * h, P[2] + K[1] * h, Math.sin(P[0]) * P[1] + K[2] * h];
+        const hit = collide && age > 0.25 ? pushOut(p, 0.015, list) : null;
+        if (hit) {
+          const e = K.map((v, i) => v - hit.u[i]), into = e[0] * hit.n[0] + e[1] * hit.n[1] + e[2] * hit.n[2];
+          if (into < 0) for (let i = 0; i < 3; i++) e[i] -= 1.4 * into * hit.n[i];
+          for (let i = 0; i < 3; i++) K[i] = 0.7 * e[i] + hit.u[i];
+          c.hit = 0.3;
+        }
+        c.hit -= h;
+        const fade = Math.exp(-2.5 * h);
+        for (let i = 0; i < 3; i++) K[i] *= fade;
+        P[0] = Math.atan2(p[2], p[0]); P[1] = Math.hypot(p[0], p[2]); P[2] = Math.max(0.03, p[1]);
+        if (K[0] ** 2 + K[2] ** 2 > 0.01) G[0] = Math.max(G[0], P[1]);
+      }
+      if (clock > 12) start();
       fig.paint();
-    });
-    $("cNew").addEventListener("click", start);
+    };
+    const settle = () => { for (let i = 0; i < 108; i++) step(1 / 60); };
+    if (reduce) settle(); else animate($("chipFig"), step);
+    $("cNew").addEventListener("click", () => { start(); if (reduce) settle(); fig.paint(); });
   }
+
+  // ---------- 12. Ninety degrees round ----------
+  {
+    const HUES = 8, r = mulberry(3);
+    let step = 1, past = [1];
+    for (let i = 0; i < 7; i++) { step = (step + 2 + Math.floor(r() * (HUES - 3))) % HUES; past.push(step); }
+    const col = (s, joints) => `hsl(${((s / HUES + 0.03 + (joints ? 0.06 : 0)) % 1) * 360} ${joints ? 60 : 65}% ${joints ? 58 : s % 2 ? 36 : 28}%)`;
+    const fig = setup($("hueFig"), (W) => (W < 520 ? 0.75 : 0.34), (ctx, W, H) => {
+      stage(ctx, W, H);
+      const cx = Math.min(W * 0.3, H * 0.55), cy = H * 0.48, rad = Math.min(cx, cy) * 0.68;
+      for (let s = 0; s < HUES; s++) {
+        const a = (s / HUES + 0.03) * TAU - Math.PI / 2, x = cx + Math.cos(a) * rad, y = cy + Math.sin(a) * rad;
+        const d = (s - step + HUES) % HUES, allowed = d >= 2 && d <= 6;
+        ctx.globalAlpha = s === step || allowed ? 1 : 0.3;
+        ctx.fillStyle = col(s); ctx.beginPath(); ctx.arc(x, y, rad * 0.24, 0, TAU); ctx.fill();
+        ctx.fillStyle = col(s, true); ctx.beginPath(); ctx.arc(x, y, rad * 0.09, 0, TAU); ctx.fill();
+        ctx.globalAlpha = 1;
+        if (s === step) { ctx.strokeStyle = css("--ink"); ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(x, y, rad * 0.3, 0, TAU); ctx.stroke(); }
+      }
+      ctx.fillStyle = css("--muted"); ctx.font = font(11); ctx.textAlign = "center"; ctx.fillText("now", cx, cy + 4); ctx.textAlign = "left";
+      // the figures so far
+      const x0 = cx * 2 + 10, sw = Math.max(8, Math.min(34, (W - x0 - 12) / 12));
+      past.slice(-12).forEach((s, i) => { ctx.fillStyle = col(s); ctx.fillRect(x0 + i * sw, cy - sw, sw - 3, sw * 2); ctx.fillStyle = col(s, true); ctx.fillRect(x0 + i * sw, cy + sw + 3, sw - 3, 6); });
+      ctx.fillStyle = css("--muted"); ctx.fillText("figure after figure →", x0, cy - sw - 10);
+    });
+    $("huClose").addEventListener("click", () => { step = (step + 2 + Math.floor(r() * (HUES - 3))) % HUES; past.push(step); fig.paint(); });
+  }
+
+  // ---------- 13. Sound pads ----------
+  {
+    const ACTIONS = {
+      wisp: () => audio.rustle(0.3),
+      move: () => { const s = Math.min(1, 1.5 / 1.2) * (0.35 + 0.65 * 0.5); for (let k = 0, at = 0; k < 14; k++, at += 0.08 + 0.05 * Math.random()) audio.rustle(s * (0.85 + 0.15 * Math.random()), at); },
+      winding: () => { for (let at = 0, w = 0.25; at < 4; at += 0.06 / (0.12 + 0.35) * (1 + Math.random())) { w = 0.25 + 0.1 * at; audio.rustle(Math.min(1, 0.35 / 1.2 + 0.15) * (0.35 + 0.65 * w), at); } },
+      shoves: () => SHOVES.forEach((s) => audio.push(s.s, s.t)),
+      rip: () => audio.tear(1),
+      flutter: () => audio.flutter(),
+      fall: () => audio.fall(),
+      hatch: () => hatchEvents(Math.random).forEach((e) => audio.event(e, e.t)),
+    };
+    for (const b of document.querySelectorAll("#soundPads button")) {
+      b.addEventListener("click", async () => {
+        b.classList.add("busy");
+        const ok = await audio.init();
+        b.classList.remove("busy");
+        if (!ok) { for (const o of document.querySelectorAll("#soundPads button")) o.disabled = true; $("padsCap").textContent = "Couldn't load the sounds."; return; }
+        ACTIONS[b.dataset.kind]();
+      });
+    }
+  }
+
+  /* ---------- Stacked and compared renders: no lightbox, they take their own clicks ---------- */
+  const unzoom = () => {
+    for (const img of document.querySelectorAll(".stack img")) {
+      img.classList.remove("zoomable"); img.removeAttribute("tabindex"); img.removeAttribute("role"); img.removeAttribute("title");
+    }
+  };
+  for (const box of document.querySelectorAll(".stack")) box.addEventListener("click", (e) => e.stopPropagation(), true);
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", unzoom); else unzoom();
+
+  /* ---------- Segmented image sets ---------- */
+  for (const box of document.querySelectorAll("[data-swap]")) {
+    const btns = [...box.querySelectorAll(".seg button")], stacks = [...box.querySelectorAll(".stack")], cap = box.querySelector("[data-cap]:not(button)");
+    const pick = (i) => {
+      btns.forEach((b, j) => b.setAttribute("aria-pressed", String(i === j)));
+      for (const st of stacks) [...st.children].forEach((im, j) => im.classList.toggle("on", i === j));
+      cap.textContent = btns[i].dataset.cap;
+    };
+    btns.forEach((b, i) => b.addEventListener("click", () => pick(i)));
+    box.pick = pick;
+    pick(Math.max(0, btns.findIndex((b) => b.getAttribute("aria-pressed") === "true")));
+  }
+
 })();
 </script>
 </body>
