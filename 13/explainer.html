@@ -5,7 +5,7 @@
 <script src="../modules/theme.js"></script><script src="../modules/page.js"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>How Labyrinth Rolls</title>
-<meta name="description" content="How Codevember 2026 day 13, Labyrinth, carves playable marble mazes onto closed surfaces: closest-point projections, cell tilings and maze generators, a marble radius solved per maze, physics in the turning piece's frame, an auto tilt that steers by the smallest rotation, analytic floor reflections, and builds in a worker behind a slide transition.">
+<meta name="description" content="How Codevember 2026 day 13, Labyrinth, carves playable marble mazes onto closed surfaces: closest-point projections, cell tilings and maze generators, a marble radius solved per maze, physics in the turning piece's frame, an auto tilt that steers by the smallest rotation, screen-space floor reflections (or the floor's own analytic trace), and builds in a worker behind a slide transition.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=JetBrains+Mono:wght@400;600&display=swap">
@@ -59,8 +59,7 @@ p { margin: 0; }
 .prose { display: flex; flex-direction: column; gap: 16px; }
 .eyebrow { font: 600 12px/1 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
 .eyebrow b { color: var(--accent); font-weight: 600; }
-code, .mono { font-family: var(--mono); font-size: 0.84em; }
-code { background: color-mix(in srgb, var(--ink) 7%, transparent); padding: 0.08em 0.35em; border-radius: 3px; }
+.mono { font-family: var(--mono); font-size: 0.84em; }
 a { color: var(--accent); }
 a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 2px; }
 section { display: flex; flex-direction: column; gap: 24px; }
@@ -109,9 +108,6 @@ button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px s
 .fact { background: var(--panel); border-radius: 4px; padding: 14px 16px; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
 .fact b { font: 700 15px/1.2 var(--display); }
 .fact span { font-size: 14px; line-height: 1.45; color: var(--muted); }
-.fact code { font-size: 12.5px; }
-.formula { font: 400 14px/1.6 var(--mono); background: var(--panel); border-radius: 4px; padding: 14px 16px; overflow-x: auto; white-space: nowrap; }
-.formula .c { color: var(--muted); }
 .keys { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 6px 24px; font-size: 15px; line-height: 1.45; margin: 0; padding: 0; list-style: none; }
 .keys li { padding: 6px 0; border-bottom: 1px solid var(--line); }
 .keys b { font: 600 13px/1 var(--mono); }
@@ -122,6 +118,37 @@ footer { font: 400 13px/1.6 var(--mono); color: var(--muted); border-top: 1px so
   .fig { padding: 16px; }
   main { gap: 56px; }
 }
+
+/* Renders: segmented sets and drag-to-compare */
+.media { display: flex; flex-direction: column; gap: 10px; min-width: 0; width: 100%; max-width: 560px; }
+.seg { display: inline-flex; flex-wrap: wrap; gap: 2px; padding: 2px; border-radius: 4px; background: var(--panel); align-self: flex-start; }
+.fig .seg { background: var(--bg); }
+.seg button { background: transparent; color: var(--muted); font-weight: 400; padding: 7px 11px; }
+.seg button[aria-pressed="true"] { background: var(--ink); color: var(--bg); font-weight: 600; }
+.stack { position: relative; border-radius: 2px; overflow: hidden; }
+.stack img { display: block; width: 100%; height: auto; }
+.stack img + img { position: absolute; inset: 0; }
+.stack img:not(.on) { opacity: 0; visibility: hidden; }
+
+figcaption, .credit { font: 400 12px/1.4 var(--mono); color: var(--muted); margin-top: 8px; }
+.pair { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 32px; align-items: center; }
+.pair > .prose, .pair > .fig { min-width: 0; }
+.seg.seg-wide { flex-wrap: wrap; overflow: visible; }
+.stack::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink) 10%, transparent); pointer-events: none; }
+@media (max-width: 760px) {
+  .pair { grid-template-columns: minmax(0, 1fr); }
+  .seg button { min-height: 40px; padding: 10px 12px; }
+}
+@media (max-width: 420px) {
+  .seg:not(.seg-wide) { flex-wrap: nowrap; max-width: 100%; overflow-x: auto; scrollbar-width: none; }
+  .seg button { flex: none; white-space: nowrap; padding: 10px 9px; }
+}
+.fig-cap { text-wrap: pretty; }
+.pair-media { align-items: start; }
+.seg-3 { display: inline-grid; grid-template-columns: repeat(3, auto); }
+.seg-2 { display: inline-grid; grid-template-columns: repeat(2, auto); }
+.pads { display: flex; flex-wrap: wrap; gap: 8px; }
+.pads button.busy { opacity: 0.6; }
 </style>
 </head>
 <body>
@@ -130,7 +157,7 @@ footer { font: 400 13px/1.6 var(--mono); color: var(--muted); border-top: 1px so
     <div class="hero-text">
       <div class="eyebrow"><a href="../">Codevember 2026</a> · <b>Day 13</b> · Labyrinth</div>
       <h1>How Labyrinth <span class="holo">rolls</span></h1>
-      <p class="lede">A marble maze carved all the way round a closed form: a sphere, a torus, a rounded polyhedron, a knot. You turn the piece in your hands and the marble rolls through channels that run underneath and through the hole. Here is how the surfaces, mazes and walls are built, how the marble moves, how the piece steers itself, and how one labyrinth hands over to the next.</p>
+      <p class="lede">A marble maze carved all the way round a closed form. You turn the piece in your hands, and the marble rolls through channels that run underneath it and, on a torus, through the hole.</p>
       <a class="live" href="./">See it live <svg viewBox="0 0 12 12" width="11" height="11" aria-hidden="true"><path d="M3 1.8v8.4c0 .5.5.8.9.5l6.6-4.2a.6.6 0 0 0 0-1L3.9 1.3c-.4-.3-.9 0-.9.5z" fill="currentColor"/></svg></a>
     </div>
     <figure>
@@ -139,24 +166,54 @@ footer { font: 400 13px/1.6 var(--mono); color: var(--muted); border-top: 1px so
     </figure>
   </header>
 
-  <!-- 1. The idea -->
   <section>
     <div class="col prose">
       <div class="eyebrow">The idea</div>
       <h2>A tilt maze with no board</h2>
-      <p>Day 13's prompt was Labyrinth. The piece is the wooden toy where you tilt a board to roll a ball bearing past the holes, with the board closed up into a solid: fourteen forms, from a sphere and a torus to rounded polyhedra, a pebble, a pillow and a trefoil knot. The corridors run all the way round. The marble is held to the floor rather than resting on it, so it follows a passage under the bottom or through the hole of the torus, and gravity, which never moves, decides which way it rolls.</p>
-      <p>You drag to turn the piece; the camera stays put. Left alone for two seconds, the piece starts steering itself, turning so that the floor under the marble slopes gently toward the way out. When the marble drops into the gold cup at the goal, a new labyrinth arrives. Everything renders with the <a href="../modules/pipeline/explainer.html">shared pipeline</a>, the polished floors through its opt-in traced reflections.</p>
+      <p>Day 13's prompt was Labyrinth. The piece is the wooden toy where you tilt a board to roll a ball past the holes, with the board closed up into a solid: fourteen forms, from a sphere and a torus to rounded polyhedra, a pebble, a pillow and a trefoil knot. The corridors run all the way round. The marble is held to the floor rather than resting on it, and gravity, always straight down in the room, decides which way it rolls.</p>
+      <p>You drag to turn the piece; the camera stays put. Left alone, the piece steers itself, tilting the floor under the marble gently toward the way out. When the marble drops into the gold cup at the goal, a new labyrinth arrives.</p>
+    </div>
+    <div class="pair">
+      <div class="media" data-swap>
+        <div class="seg seg-wide" role="group" aria-label="Shape">
+          <button type="button" aria-pressed="true" data-cap="A sphere: the plainest core, a single point grown by a radius.">Sphere</button>
+          <button type="button" aria-pressed="false" data-cap="A rounded cube: a smaller box grown by a radius, its corridors folding over the edges.">Rounded cube</button>
+          <button type="button" aria-pressed="false" data-cap="A rounded dodecahedron: the intersection of twelve face planes, grown by a rounding ball.">Dodecahedron</button>
+          <button type="button" aria-pressed="false" data-cap="A pillow: a superellipsoid, a sphere squared off toward a box; its closest point takes a few Newton steps.">Pillow</button>
+          <button type="button" aria-pressed="false" data-cap="A pebble: an ellipsoid with three different axes.">Pebble</button>
+          <button type="button" aria-pressed="false" data-cap="A torus: a circle grown by a radius. Corridors run through the hole.">Torus</button>
+          <button type="button" aria-pressed="false" data-cap="A saddle ring: a tube round a closed curve that rises and falls three times (seen side-on here).">Saddle ring</button>
+          <button type="button" aria-pressed="false" data-cap="A trefoil: a tube round a knotted curve, the maze running along every loop.">Trefoil</button>
+        </div>
+        <div class="stack">
+          <img class="on" src="explainer/shape-sphere.jpg" width="900" height="900" loading="lazy" alt="A wooden sphere carved with a winding maze, the marble in its start dish.">
+          <img src="explainer/shape-rounded-cube.jpg" width="900" height="900" loading="lazy" alt="A rounded wooden cube with maze corridors running over its edges.">
+          <img src="explainer/shape-dodecahedron.jpg" width="900" height="900" loading="lazy" alt="A rounded wooden dodecahedron covered in a maze.">
+          <img src="explainer/shape-pillow.jpg" width="900" height="900" loading="lazy" alt="A wooden superellipsoid pillow carved with a grid maze.">
+          <img src="explainer/shape-pebble.jpg" width="900" height="900" loading="lazy" alt="A flattened wooden pebble with a maze carved round it.">
+          <img src="explainer/shape-torus.jpg" width="900" height="900" loading="lazy" alt="A wooden torus with maze walls running round its tube and through the hole.">
+          <img src="explainer/shape-saddle-ring.jpg" width="900" height="900" loading="lazy" alt="A wooden ring tube waving up and down, carved with a maze.">
+          <img src="explainer/shape-trefoil.jpg" width="900" height="900" loading="lazy" alt="A wooden trefoil knot tube carved with a maze.">
+        </div>
+        <p class="fig-cap" data-cap aria-live="polite"></p>
+        <p class="credit">Day 13, eight of the fourteen shapes in walnut and brass, polyhedral cells and a backtracker maze, the hint thread on, with the start dish turned toward the camera.</p>
+      </div>
+      <div class="prose">
+        <h3>What to watch</h3>
+        <p><strong>The underside</strong>: the marble runs round the bottom of the piece and through the hole of a torus without ever falling out.</p>
+        <p><strong>The steering</strong>: left alone, the piece turns just enough to keep the marble rolling at a walking pace, slowing it for turns, forks and tight doors.</p>
+        <p><strong>The rim</strong>: when the piece hides the marble, it shows through as a faint warm disc, brightest at its edge, and the camera glides round to find it.</p>
+        <p><strong>The finishes</strong>: polished floors mirror the walls and the marble; enamel, glaze and jade show their pattern below a clear coat.</p>
+      </div>
     </div>
   </section>
 
-  <!-- 2. Surfaces -->
   <section>
     <div class="col prose">
-      <div class="eyebrow">Fourteen surfaces · <b>shapes.js, project, sdf</b></div>
+      <div class="eyebrow">Fourteen surfaces · <b>13/shapes.js</b></div>
       <h2>Every point has a closest point</h2>
-      <p>Each shape is one function: <code>project(x, y, z)</code> returns the closest point on the surface and the normal there. Almost everything else is built on it. Tiling vertices are projected onto the surface, walls are resampled and projected so their segments follow its curve, and the marble is projected back onto it on every physics substep. Each shape also has a signed distance, used to tell when part of the piece stands between the camera and the marble.</p>
-      <p>Most of the shapes are a simple core grown by a radius, which makes the projection exact and cheap: find the closest point on the core, then step out by the radius along the direction to it. The sphere's core is a point, the torus's a circle, the capsule's a segment and the rounded cube's a smaller box. The five rounded polyhedra (icosahedron, dodecahedron, octahedron, tetrahedron and rhombic dodecahedron) are an inner solid, the intersection of its face planes, grown by a rounding ball. A point inside every face plane belongs to the nearest face. Outside, it is projected onto a face it lies beyond, and if that lands outside the solid, onto the nearest edge or corner instead.</p>
-      <p>The rest need a little iteration. The pebble is a triaxial ellipsoid, solved by finding the root of a one-dimensional Lagrange condition. The pillow is a superellipsoid, approached by Newton steps on its implicit function. The saddle ring and the trefoil are tubes round a closed curve: the closest curve parameter is found from a table of samples and refined with Newton's method, and the tube's frame is carried along the curve without twisting, with the leftover twist where the loop closes spread evenly round it. The bicone is a lathe profile with a closed-form 2D solution. Shapes with a hole (the torus, the saddle ring and the trefoil, genus 1) get their own versions of each tiling.</p>
+      <p>Each shape is one function: give it a point and it returns the closest point on the surface and the normal there. Almost everything else is built on it. The tiling's vertices are projected onto the surface, the walls are resampled and projected so they follow its curve, and the marble is projected back onto it on every physics step. Each shape also has a signed distance, used to tell when part of the piece stands between the camera and the marble.</p>
+      <p>Most shapes are a simple core grown by a radius, which makes the projection exact and cheap: find the closest point on the core, then step out by the radius. The sphere's core is a point, the torus's a circle, the capsule's a segment, the bicone's a double cone, the rounded cube's a smaller box, and each rounded polyhedron's a smaller polyhedron, the intersection of its face planes. The rest need a few steps of iteration: the pebble (a triaxial ellipsoid), the pillow (a superellipsoid, a sphere squared off toward a box), and the saddle ring and trefoil, tubes round a closed curve whose closest point along the curve is found from a table of samples and refined with Newton's method.</p>
     </div>
     <div class="fig">
       <div class="fig-head"><h3>Closest points, in cross-section</h3>
@@ -171,18 +228,56 @@ footer { font: 400 13px/1.6 var(--mono); color: var(--muted); border-top: 1px so
     </div>
   </section>
 
-  <!-- 3. Cells and mazes -->
   <section>
     <div class="col prose">
-      <div class="eyebrow">Cells and mazes · <b>maze.js, build*Tiling, generateMazePassages</b></div>
+      <div class="eyebrow">Cells and mazes · <b>13/maze.js</b></div>
       <h2>Six tilings, four ways to carve</h2>
-      <p>A maze needs rooms. The surface is first cut into cells, by one of six tilings, with Density setting how many. <b>Polyhedral</b> follows the form itself: subdivided triangles on the icosahedron, octahedron and tetrahedron, kites on the dodecahedron, diamonds on the rhombic dodecahedron, quads from a cube projected onto the round shapes, and a grid of rings along the tubes. <b>Triangular</b> and <b>hexagonal</b> use a subdivided icosahedron and its dual (Goldberg-style hexagons with a few pentagons) on closed shapes, and staggered lattices round the tubes. <b>Octagonal</b> is the 4.8.8 tiling of octagons and small diamonds. <b>Masonry</b> lays brick courses between two polar caps, or brick rings round a tube. <b>Voronoi</b> spreads seeds over a welded mesh of the surface by farthest-point sampling (distances measured along the mesh), relaxes them with Lloyd steps and collapses edges too short to pass through.</p>
-      <p>Every tiling ends as the same structure: vertices, edges and cells, each cell with its centre, normal and inradius (the largest circle that fits in it). Before carving, edges shorter than 0.78 of the median stay closed for good, since a marble wouldn't fit through, and sliver cells (under 0.4 of the average inradius) are sealed off. Each remaining cell keeps at least its widest edge.</p>
-      <p>Then one of four generators decides which walls open. <b>Backtracker</b> is a depth-first walk that prefers to keep going the way it came (a random score plus 0.38 times its alignment with the last step), so corridors are long and sweeping. <b>Kruskal</b> opens edges in random order whenever they join two separate regions, which gives many short forks and dead ends. <b>Braided</b> runs the backtracker, then opens one more wall at most dead ends, preferring a neighbour that is a dead end too, so the maze gets loops. <b>Rings</b> grows like Prim's algorithm, with a cost that is cheap along level lines of a scalar on the shape (latitude on the closed shapes, the angle round the tube on the ring shapes) and expensive across them, so it carves rings joined by occasional gates. Afterwards, any regions left apart are joined through their widest shared edge, and small dead-end cells get a second gate so the marble can't get wedged in their corners.</p>
-      <p>The start and goal sit at the two ends of the longest route. A breadth-first search from a random cell finds the farthest cell, which becomes the goal; a second search from the goal finds the farthest cell from it, the start. Only roomy cells (at least 0.56 of the average inradius) can be either, and only passages wide enough for the marble count (see below). The search from the goal also gives every cell its next step toward it, which the auto tilt uses. The route through cell centres and door midpoints is smoothed into a spline that keeps clear of the walls, and inlaid as a golden thread (Hint thread).</p>
+      <p>A maze needs rooms. The surface is first cut into cells by one of six tilings, with Density setting how many. Polyhedral follows the form itself: triangles on the icosahedron, kites on the dodecahedron, quads from a cube projected onto the round shapes, rings of cells along the tubes. Triangular and hexagonal use a subdivided icosahedron and its dual (hexagons with a few pentagons). Octagonal is octagons and small diamonds; Masonry lays brick courses between two polar caps. On the torus and the tubes, these four wrap a staggered lattice or brick rings round the tube instead. Voronoi spreads seeds over the surface by farthest-point sampling (each new seed as far as it can be from the others, distances measured along the surface), and relaxes them so the cells even out. Edges too short to make a usable door stay closed for good (every cell keeps at least its widest edge), and sliver cells are sealed off.</p>
+      <p>Then one of four rules decides which walls open. Backtracker is a depth-first walk that prefers to keep going the way it came, so corridors are long and sweeping. Kruskal opens walls in random order whenever they join two separate regions, which gives many short forks and dead ends. Braided runs the backtracker, then opens one more wall at most dead ends, so the maze gets loops. Rings carves cheaply along lines of latitude (on the torus and the tubes, along the tube) and dearly across them, so it makes lanes joined by occasional gates.</p>
+    </div>
+    <div class="pair pair-media">
+      <div class="media" data-swap>
+        <div class="seg seg-wide seg-3" role="group" aria-label="Cells">
+          <button type="button" aria-pressed="true" data-cap="Polyhedral: on a sphere, quads from a cube projected onto it.">Polyhedral</button>
+          <button type="button" aria-pressed="false" data-cap="Triangular: a subdivided icosahedron.">Triangular</button>
+          <button type="button" aria-pressed="false" data-cap="Hexagonal: the dual of the subdivided icosahedron, hexagons with a few pentagons.">Hexagonal</button>
+          <button type="button" aria-pressed="false" data-cap="Octagonal: octagons with small diamonds between them.">Octagonal</button>
+          <button type="button" aria-pressed="false" data-cap="Masonry: brick courses running between two polar caps.">Masonry</button>
+          <button type="button" aria-pressed="false" data-cap="Voronoi: seeds spread along the surface and relaxed, so the cells are irregular but even.">Voronoi</button>
+        </div>
+        <div class="stack">
+          <img class="on" src="explainer/tiling-polyhedral.jpg" width="900" height="900" loading="lazy" alt="A sphere maze laid out on a projected-cube grid.">
+          <img src="explainer/tiling-triangular.jpg" width="900" height="900" loading="lazy" alt="A sphere maze built on triangular cells.">
+          <img src="explainer/tiling-hexagonal.jpg" width="900" height="900" loading="lazy" alt="A sphere maze built on hexagonal cells, with zigzag walls.">
+          <img src="explainer/tiling-octagonal.jpg" width="900" height="900" loading="lazy" alt="A sphere maze built on octagons and diamonds.">
+          <img src="explainer/tiling-masonry.jpg" width="900" height="900" loading="lazy" alt="A sphere maze of long wall courses like bricks.">
+          <img src="explainer/tiling-voronoi.jpg" width="900" height="900" loading="lazy" alt="A sphere maze built on irregular Voronoi cells.">
+        </div>
+        <p class="fig-cap" data-cap aria-live="polite"></p>
+        <p class="credit">Day 13, a sphere with each tiling and a backtracker maze, hint thread off; density raised for triangular, octagonal, masonry and Voronoi so their cells read.</p>
+      </div>
+      <div class="media" data-swap>
+        <div class="seg seg-wide seg-2" role="group" aria-label="Maze">
+          <button type="button" aria-pressed="true" data-cap="Backtracker: a depth-first walk that likes to go straight, so long sweeping corridors.">Backtracker</button>
+          <button type="button" aria-pressed="false" data-cap="Kruskal: walls opened at random wherever they join two regions, so many short forks and dead ends.">Kruskal</button>
+          <button type="button" aria-pressed="false" data-cap="Braided: a backtracker with most dead ends opened again, so the maze has loops.">Braided</button>
+          <button type="button" aria-pressed="false" data-cap="Rings: cheap to carve along latitude and dear across it, so lanes joined by a few gates.">Rings</button>
+        </div>
+        <div class="stack">
+          <img class="on" src="explainer/carver-backtracker.jpg" width="900" height="900" loading="lazy" alt="A sphere maze of long winding corridors.">
+          <img src="explainer/carver-kruskal.jpg" width="900" height="900" loading="lazy" alt="A sphere maze of short branching passages.">
+          <img src="explainer/carver-braided.jpg" width="900" height="900" loading="lazy" alt="A sphere maze with loops and few dead ends.">
+          <img src="explainer/carver-rings.jpg" width="900" height="900" loading="lazy" alt="A sphere maze of parallel latitude lanes.">
+        </div>
+        <p class="fig-cap" data-cap aria-live="polite"></p>
+        <p class="credit">Day 13, the same sphere, polyhedral cells at density 0.6, with each of the four maze rules; each is a different maze.</p>
+      </div>
+    </div>
+    <div class="col prose">
+      <p>The start and goal sit at the two ends of the longest route: a breadth-first search from a random cell finds the farthest cell, the goal, and a second search from the goal finds the cell farthest from it, the start. That second search also gives every cell its next step toward the goal, which the steering uses. The route through the doors is smoothed into a spline that keeps clear of the walls, and inlaid as a golden thread (H).</p>
     </div>
     <div class="fig">
-      <div class="fig-head"><h3>The generators, on a grid that wraps</h3>
+      <div class="fig-head"><h3>The four rules, on a grid that wraps</h3>
         <div class="controls">
           <label>Maze <select id="mAlg"><option value="backtracker">backtracker</option><option value="kruskal">kruskal</option><option value="braided">braided</option><option value="rings">rings</option></select></label>
           <label><input id="mSol" type="checkbox" checked> Route</label>
@@ -191,24 +286,16 @@ footer { font: 400 13px/1.6 var(--mono); color: var(--muted); border-top: 1px so
       </div>
       <canvas id="mazeCanvas" aria-label="A grid maze whose left and right edges and top and bottom edges join, like the surface of a torus. Walls are drawn as thick strokes. A dish marks the start, a cup the goal, and a golden line traces the route between them."></canvas>
       <div class="readout" id="mOut"></div>
-      <p class="fig-cap">The day's four rules on square cells. The grid wraps both ways, as a torus does, so like the real surfaces it has no border; Rings uses the vertical position as its scalar, the way the ring shapes use the angle round the tube. Start and goal come from the double breadth-first search.</p>
+      <p class="fig-cap">The day's four rules on square cells. The grid wraps both ways, as a torus does, so like the real surfaces it has no border; Rings carves cheaply along the rows and dearly across them, as the day does along latitude or along a tube. Start and goal come from the double breadth-first search.</p>
     </div>
   </section>
 
-  <!-- 4. Walls and the marble -->
   <section>
     <div class="col prose">
-      <div class="eyebrow">Walls, and a marble that fits · <b>maze.js, extractWallGraph*, computePassageClearanceAndHubs</b></div>
+      <div class="eyebrow">Walls, and a marble that fits · <b>13/maze.js</b></div>
       <h2>Sized to the narrowest door that matters</h2>
-      <p>The closed edges become walls. Walls has three styles over the same maze. <b>Original</b>, the default, keeps the tiling's own polygon edges, split into pieces under 0.036 long where the surface curves, each piece projected onto the surface. <b>Three-step</b> relaxes the wall lines, rounds their corners with Chaikin subdivision and then simplifies them, keeping sharp turns. <b>Straightened</b> straightens the corridors between walls and chamfers the octagonal tiling's corners. Each wall piece is stored as a capsule: two end points and the surface normals there, twelve floats. A 28³ grid over the piece lists, for each cell, the capsules near it, which is all the physics and the clearance checks ever look at.</p>
-      <p>The walls are extruded along a lathe-like profile: a foot sunk a little below the floor, a cove, a straight flank, a two-step bevel and a crown, with mitred corners and rounded posts at wall ends. The floor is the surface's own mesh, with a shallow dish pressed in at the start and a turned cup at the goal, and every vertex stores its distance to the nearest wall, which the finishes use for coves and worn tracks.</p>
-      <p>No marble size suits every maze. A small Voronoi tiling has narrow doors; a coarse sphere grid has wide halls. So the radius is solved for each maze. First every cell's centre moves to the point of most clearance in it, by a hill climb that only accepts steps that increase the distance to the walls. Each open door then gets a path: centre, halfway, the door's midpoint, halfway, the next centre, all on the surface. Along it the distance to the nearest wall is sampled, with each wall raised by the marble's radius along the surface normal, so it is measured at the height of the marble's centre, where a curved floor makes the gap narrower or wider than at the foot. The smallest distance along the path is the door's half-span.</p>
-      <p>The narrowest door overall would be too strict: one pinched corner would shrink the marble everywhere. Instead the doors are joined from widest to narrowest, as in Kruskal's algorithm, until 90% of the larger cells are connected; the width at which that happens is the bottleneck. If one door would pull it below 0.6 of the width that connects 70%, it is raised to that. The wall's half-width becomes at most 0.24 of the bottleneck, and the marble's radius 0.75 of the gap left beside it. The clearance depends on the radius (the walls are measured at its height), so this runs five times, blending each answer with the last. Last, the wall height follows from the marble and the cell size, the start and goal are placed within the largest region whose doors all fit the marble, and doors narrower than that are left out of the route.</p>
-    </div>
-    <div class="formula">
-      b = width at which doors, widest first, join 90% of the cells &nbsp;&nbsp;&nbsp; <span class="c">// at least 0.6 × the 70% width</span><br>
-      w = min(w<sub>base</sub>, 0.24 b) &nbsp;&nbsp;&nbsp; r = 0.75 (b − w) &nbsp;&nbsp;&nbsp; <span class="c">// repeated 5 times, since b is measured at height r</span><br>
-      route doors: half-span ≥ w + 1.04 r
+      <p>The closed edges become walls, extruded along a turned profile: a foot sunk below the floor, a cove, a flank, a bevel and a crown, with mitred corners and rounded posts at wall ends. The floor is the surface's own mesh, with a dish pressed in at the start and a cup turned at the goal, and every vertex knows its distance to the nearest wall, which the finishes use. For the physics, each wall piece is a capsule (a segment with a radius), and a 3D grid over the piece lists the capsules in each of its boxes.</p>
+      <p>No one marble suits every maze: a fine Voronoi tiling has narrow doors, a coarse grid on a sphere has wide halls. So the radius is solved for each maze. Every door's half-span is measured along a path from one cell's centre through it to the next, at the height of the marble's centre, where a curved floor makes the gap narrower or wider than at the foot. The narrowest door overall would be too strict, since one pinched corner would shrink the marble everywhere. Instead the doors are joined from widest to narrowest, as in Kruskal's algorithm, until 90% of the larger cells are connected, and the width at which that happens sets the walls' thickness and the marble's size, though never below 0.6 of the width that already joins 70%, so one pinched door can't shrink it far. Doors narrower than the marble are left out of the route, and the start and goal are placed within the largest region whose doors it fits.</p>
     </div>
     <div class="fig">
       <div class="fig-head"><h3>Widest first, until 90% are joined</h3>
@@ -219,36 +306,19 @@ footer { font: 400 13px/1.6 var(--mono); color: var(--muted); border-top: 1px so
       </div>
       <canvas id="widthCanvas" aria-label="A wrapping grid maze drawn as its corridors, each passage between two cells drawn as a band as wide as the door. The door that sets the bottleneck is marked, the doors too narrow for the marble are drawn faint, and a marble of the solved radius sits in one cell."></canvas>
       <div class="readout" id="wOut"></div>
-      <p class="fig-cap">Door widths here are made up, most wide and a few pinched; in the day they come from the clearance samples. A pinched door shrinks the marble only when the cells beyond it are more than a tenth of the maze (and then by no more than the 70% rule allows, marked raised); otherwise the marble keeps its size and the door stays out of the route.</p>
+      <p class="fig-cap">Door widths here are made up, most wide and a few pinched; in the day each is measured from cell to cell at the height of the marble's centre. A pinched door shrinks the marble only when the cells beyond it are more than a tenth of the maze, and even then only down to the 70% floor (the readout says raised when it holds); otherwise the marble keeps its size and the door stays out of the route.</p>
     </div>
   </section>
 
-  <!-- 5. Physics -->
   <section>
     <div class="col prose">
-      <div class="eyebrow">The marble · <b>physics.js, stepMarble</b></div>
+      <div class="eyebrow">The marble and the steering · <b>13/physics.js</b> · <b>13/main.js</b></div>
       <h2>Gravity turns, the marble doesn't</h2>
-      <p>The marble's state lives in the piece's own frame: a foot point on the surface, the normal there, and a velocity along it. Turning the piece doesn't move the marble in that frame, the way a ball sitting in a channel turns with the board. What changes is gravity: each frame, world down is rotated into the piece's frame by the inverse of its rotation. The piece's angular velocity and acceleration are measured from how its rotation changed, and two of the forces a turning frame adds are mixed in at a fraction of their real strength: 14% of the Euler force and 10% of the centrifugal one, enough for a flick of the wrist to throw the marble a little. There's no Coriolis term.</p>
-      <p>Each frame is split into 4 to 16 substeps, so the marble never moves more than about a quarter of its radius in one. A substep keeps only the part of the acceleration along the floor and applies 5/7 of it, the rate at which a solid sphere rolls without slipping, then loses a little speed to rolling friction. The foot moves along the velocity and is projected back onto the surface. That is the whole trick that lets the marble run round the underside: it is never off the surface long enough to fall. The velocity is then turned into the new tangent plane and rescaled to its old speed, so it doesn't bleed energy rolling over a bevel.</p>
-      <p>Walls are capsules, with both ends raised by the marble's radius along their normals, so each is a segment at the height of the marble's centre. The marble checks the capsules in its grid cell, skipping those that face the other way (the far side of a thin part, like the inside of a torus tube) or lie far off along the normal. Closer than its radius plus the wall's half-width, it is pushed out, re-projected, and loses its speed into the wall. Faster than 0.12, it bounces with the finish's restitution: 0.24 for wood, 0.31 for stone, 0.38 for metal. Slower, it rubs along the wall, which plays its own sound. The spin follows the step it actually took on the floor: about the axis across it, by its length over the radius.</p>
-      <p>The start dish is a slight dip. Near the goal the floor becomes a funnel that pulls the marble in and slows it, and the marble is caught once it is inside 0.88 of the cup's radius below a speed of 1.75, or inside 0.52 at any speed. Then it settles into the cup and a new labyrinth follows.</p>
-    </div>
-    <div class="formula">
-      g<sub>local</sub> = q<sup>−1</sup> · (0, −6.4 · gravity, 0) &nbsp;&nbsp;&nbsp; a = g<sub>local</sub> − 0.14 α × p − 0.1 ω × (ω × p) &nbsp;&nbsp;&nbsp; <span class="c">// p: foot point</span><br>
-      v += 5/7 · (a − (a · n) n) · h &nbsp;&nbsp;&nbsp; v ·= e<sup>−1.15 h</sup> &nbsp;&nbsp;&nbsp; |v| ≤ 3.2<br>
-      foot = project(foot + v h) &nbsp;&nbsp;&nbsp; v = |v| · normalize(v − (v · n′) n′) &nbsp;&nbsp;&nbsp; <span class="c">// then walls, up to 4 passes</span>
-    </div>
-  </section>
-
-  <!-- 6. Auto tilt -->
-  <section>
-    <div class="col prose">
-      <div class="eyebrow">Auto tilt · <b>physics.js, computeAutoTiltQuat, AUTO_PROFILES · main.js, updateRotation</b></div>
-      <h2>The smallest turn that slopes the floor</h2>
-      <p>Two seconds after the last drag or key, the piece starts steering itself, easing in over another 1.4 s. A solver picks an orientation to aim for, and the piece turns toward it with an angular velocity proportional to how far off it is, about the axis of the difference. With <b>steady</b>, the default, that velocity is capped at 1.2 rad/s and can change by at most 2 rad/s every second, so the piece never jerks, whatever the target does.</p>
-      <p>The target comes from where the marble should go. On the route to the goal it chases a point a few marble radii ahead along the smoothed path (3.5 radii for steady), which, unlike the straight line to the next door, never cuts through the wall of a curved cell. Off the route it heads for the door its cell's next step goes through, and if it strays from the path it heads back to it first. That gives an aim direction along the floor, corrected against sideways drift. Looking two or three doors ahead, the solver scores what's coming: a sharp turn, a fork, a door barely wider than the marble, or the goal. The more of it there is, the slower it wants the marble, and the flatter the floor: steady cruises at 0.2 on a slope of 0.2 rad (about 11°), and pushes the slope between −0.06 and 0.24 rad to hold that speed. If the marble stalls, the aim weaves from side to side; if four seconds pass without it getting closer to the goal, it backs up to the middle of its cell and tries again.</p>
-      <p>Then the rotation. The wanted floor normal is up, tipped by the slope toward the aim's horizontal direction. The current normal is the marble's, plus 0.3 of the normal at the point it is chasing, so the stretch ahead is levelled too; on the ring shapes it also leans toward the outside, so the marble isn't kept in the hole under the far rim. The target is the smallest rotation that takes the one onto the other. It never spends turning on a spin about the vertical, which wouldn't change the slope while the marble ran off; the code has a term for turning the marble toward the camera, but both profiles keep it at zero.</p>
-      <p>Solver offers two alternatives. <b>Optimal</b> uses the same smallest rotation with much livelier settings: a cruise speed of 0.8, slopes up to 0.54 rad (about 31°), tilting back past level to brake, and a piece that turns at up to 8 rad/s; it reaches the goal most reliably, at the cost of a restless piece. <b>Original</b> holds a full orientation instead: the marble's normal tipped toward the camera, and its aim pointing at the camera, so the marble always rolls toward you, braking and weaving as it goes.</p>
+      <p>The marble lives in the piece's own frame: a point on the surface, the normal there, and a velocity along it. Turning the piece doesn't move the marble in that frame, the way a ball in a channel turns with the board. What turns is gravity, rotated into the piece's frame each frame, plus a scaled-down share of the centrifugal and Euler forces of a turning frame, so a flick of the wrist throws the marble.</p>
+      <p>Each frame is split into substeps short enough that the marble moves about a quarter of its radius in each. A substep keeps only the part of gravity along the floor and applies 5/7 of it, the rate at which a solid sphere rolls without slipping, then moves the marble and projects it back onto the surface. Nothing ever pulls it off the floor, since the part of gravity along the normal is dropped; the projection only corrects the drift a straight step makes on a curve. That is why it runs round the underside as easily as over the top. Walls push it out and stop the part of its speed that goes into them; a fast hit bounces with the finish's restitution (wood the softest, metal the liveliest) and a slow one rubs along the wall.</p>
+      <h3>The smallest turn that slopes the floor</h3>
+      <p>Two seconds after your last drag, the piece starts steering itself. It chases a point a few marble radii ahead along the smoothed route, which never cuts through a wall the way a straight line to the next door would. Looking two or three doors ahead, it scores what is coming (a sharp turn, a fork, a door barely wider than the marble, the goal) and wants the marble slower and the floor flatter the more of these lie ahead. If the marble stalls, it is steered back to the middle of its cell to try again.</p>
+      <p>From that comes the floor normal it wants: straight up, tipped toward the aim by about 11° when cruising. The piece turns by the smallest rotation that takes the marble's floor onto that one, so it never wastes a spin about the vertical, and its turning speed and acceleration are capped so it never jerks. The Solver setting picks the pace: Steady, the default, tips the floor gently and turns slowly; Optimal tips it further and turns much faster.</p>
     </div>
     <div class="fig">
       <div class="fig-head"><h3>A slice of the piece, steered</h3>
@@ -264,44 +334,93 @@ footer { font: 400 13px/1.6 var(--mono); color: var(--muted); border-top: 1px so
     </div>
   </section>
 
-  <!-- 7. Keeping it in view -->
   <section>
     <div class="col prose">
-      <div class="eyebrow">Keeping the marble in view · <b>view.js, createViewKeeper · materials.js, createMarbleSeeThroughMaterial</b></div>
+      <div class="eyebrow">Keeping the marble in view · <b>13/view.js</b> · <b>13/main.js</b> · <b>13/materials.js</b></div>
       <h2>A camera that glides, a rim that shows through</h2>
-      <p>A closed piece hides half of itself, and the steady solver only cares about slope, so it can take the marble round the back. Three things keep it in sight. When a piece arrives, it is turned so the start faces the camera. While steady drives, a camera keeper checks whether the camera can see the marble: the marble's normal must face the camera, and 24 points along the line from it to the camera must all be outside the shape's signed distance (walls don't count). Hidden for a quarter of a second, it looks for the nearest clear view among the marble's normal and three rings of ten directions round it, 0.4, 0.8 and 1.2 rad off it, between 8° and 78° of elevation, and the visible one closest to the current view wins. The camera then glides round its orbit to it, easing out, at most 0.7 rad/s, with its speed ramped up at 1.2 rad/s² so the glide never starts with a jolt. It rechecks twice a second and leaves the camera alone for 3 s after you orbit or zoom.</p>
-      <p>And wherever the piece still covers the marble, it shows through. A sphere 5% larger than the marble is drawn after everything else with the depth test reversed, so it appears only where something is in front of it, as a soft warm rim brightest at its edge.</p>
     </div>
-    <div class="facts">
-      <div class="fact"><b>Follow camera</b><span>C switches to a chase camera behind and above the marble, along its direction of travel, with the floor kept level. Springs that settle without overshoot smooth it, it holds through brief bounces, and on the ring shapes it ducks lower when the far side of the ring would come between it and the marble.</span></div>
-      <div class="fact"><b>Turning by hand</b><span>A drag turns the piece about the camera's up and right axes; WASD and the arrows turn it at a fixed rate. Let go and it coasts, its spin dying out at e<sup>−5.2 t</sup>. Shift-drag, right-drag, or any drag while paused orbits the camera instead.</span></div>
-      <div class="fact"><b>Contact shadow</b><span>One analytic sphere occluder, about the piece's size, darkens the backdrop under it, and follows it through a slide.</span></div>
+    <div class="pair">
+      <div class="media" data-swap>
+        <div class="seg seg-wide" role="group" aria-label="View">
+          <button type="button" aria-pressed="true" data-cap="The follow camera, raised high over the marble and turned to its direction of travel.">Follow 1</button>
+          <button type="button" aria-pressed="false" data-cap="A few seconds on, turned with the corridor.">Follow 2</button>
+          <button type="button" aria-pressed="false" data-cap="Over the curve of the sphere, the golden hint thread showing the way.">Follow 3</button>
+          <button type="button" aria-pressed="false" data-cap="The marble straight behind the sphere, showing through it as a faint disc.">Rim</button>
+        </div>
+        <div class="stack">
+          <img class="on" src="explainer/follow-1.jpg" width="900" height="900" loading="lazy" alt="A close, high view over the steel marble in a wooden corridor, the hint thread curling beside it.">
+          <img src="explainer/follow-2.jpg" width="900" height="900" loading="lazy" alt="A close view of the marble rolling along a curved corridor.">
+          <img src="explainer/follow-3.jpg" width="900" height="900" loading="lazy" alt="The marble on the curve of the sphere beside the golden hint thread.">
+          <img src="explainer/rim.jpg" width="900" height="900" loading="lazy" alt="A close view of a sphere with a faint glowing disc where the hidden marble is.">
+        </div>
+        <p class="fig-cap" data-cap aria-live="polite"></p>
+        <p class="credit">Day 13, a sphere steered by the steady solver, paused along the way, with the follow height raised to 1.1 so more of the maze shows; the rim view is turned and zoomed by hand.</p>
+      </div>
+      <div class="prose">
+        <h3>Three ways to keep it in sight</h3>
+        <p>A closed piece hides half of itself, and the steering only cares about slope, so it can take the marble round the back. When a piece arrives, it is turned so the start faces the camera. While the Steady solver steers, and you haven't orbited or zoomed for three seconds, the camera checks whether it can see the marble: the marble's normal must face it, and points along the line between them must all lie outside the shape. Once the marble has been hidden for a quarter of a second, the camera looks for the nearest clear view in three rings of directions round the marble's normal, and glides round its orbit to it, easing in and out so it never starts with a jolt.</p>
+        <p>Wherever the piece still covers the marble, it shows through: a sphere a little larger than the marble is drawn last with the depth test reversed, so it appears only where something is in front of it; being larger, it is never hidden behind the marble itself. Its glow brightens toward its edge, so it reads as a faint warm disc.</p>
+        <p>Or press C for the follow camera, behind and above the marble, along its direction of travel, with the floor kept level. On the ring shapes it ducks lower when the far side of the ring would come between it and the marble.</p>
+      </div>
     </div>
   </section>
 
-  <!-- 8. Finishes and reflections -->
   <section>
     <div class="col prose">
-      <div class="eyebrow">Finishes · <b>materials.js, FINISHES, noise.js</b></div>
+      <div class="eyebrow">Finishes · <b>13/materials.js</b> · <b>13/noise.js</b> · <b>modules/pipeline/</b></div>
       <h2>Twelve materials from one noise volume</h2>
-      <p>Each finish pairs a floor, walls, the gold or brass rim of the cups and a marble: walnut and brass, boxwood, black enamel, travertine, verdigris bronze, porcelain and cobalt, Damascus and gold, jade and gilt, terracotta and basalt, lapis and alabaster, carbon and titanium, and yakisugi and copper. All twelve are branches of three shared shaders (floor, walls, marble) chosen by an id, so changing finish never compiles anything. Colours and roughness blend into the next finish rather than switching. Each finish also has a backdrop colour, an exposure, and an acoustic class (wood, stone or metal) that picks the rolling sounds and the bounce.</p>
+    </div>
+    <div class="pair">
+      <div class="media" data-swap>
+        <div class="seg seg-wide" role="group" aria-label="Finish">
+          <button type="button" aria-pressed="false" data-cap="Walnut floors between pale wood walls, brass fittings and a steel marble.">Walnut</button>
+          <button type="button" aria-pressed="false" data-cap="Boxwood, with rosewood walls and a heat-blued steel marble.">Boxwood</button>
+          <button type="button" aria-pressed="false" data-cap="Black enamel with gold walls and a banded agate marble.">Enamel</button>
+          <button type="button" aria-pressed="false" data-cap="Travertine, banded stone with pale stone walls and an obsidian marble.">Travertine</button>
+          <button type="button" aria-pressed="false" data-cap="Bronze with blotches of verdigris crust across the floors.">Verdigris</button>
+          <button type="button" aria-pressed="false" data-cap="Porcelain with cobalt-edged walls.">Porcelain</button>
+          <button type="button" aria-pressed="false" data-cap="Damascus steel, its folded pattern from the warped noise.">Damascus</button>
+          <button type="button" aria-pressed="false" data-cap="Jade, translucent green under a clear coat, with gilt cups.">Jade</button>
+          <button type="button" aria-pressed="false" data-cap="Terracotta floors between basalt walls.">Terracotta</button>
+          <button type="button" aria-pressed="false" data-cap="Lapis lazuli with alabaster walls.">Lapis</button>
+          <button type="button" aria-pressed="true" data-cap="Carbon fibre with titanium walls and a ruby marble.">Carbon</button>
+          <button type="button" aria-pressed="false" data-cap="Yakisugi, charred wood, with copper walls.">Yakisugi</button>
+        </div>
+        <div class="stack">
+          <img src="explainer/finish-walnut-brass.jpg" width="900" height="900" loading="lazy" alt="An icosahedron maze in walnut with pale wood walls.">
+          <img src="explainer/finish-boxwood.jpg" width="900" height="900" loading="lazy" alt="An icosahedron maze in pale boxwood with dark red walls.">
+          <img src="explainer/finish-black-enamel.jpg" width="900" height="900" loading="lazy" alt="An icosahedron maze in glossy black enamel with gold walls.">
+          <img src="explainer/finish-travertine.jpg" width="900" height="900" loading="lazy" alt="An icosahedron maze in pale banded travertine.">
+          <img src="explainer/finish-verdigris-bronze.jpg" width="900" height="900" loading="lazy" alt="An icosahedron maze in bronze with patches of green verdigris.">
+          <img src="explainer/finish-porcelain-cobalt.jpg" width="900" height="900" loading="lazy" alt="An icosahedron maze in white porcelain with blue-edged walls.">
+          <img src="explainer/finish-damascus-gold.jpg" width="900" height="900" loading="lazy" alt="An icosahedron maze in patterned Damascus steel.">
+          <img src="explainer/finish-jade-gilt.jpg" width="900" height="900" loading="lazy" alt="An icosahedron maze in green jade with pale walls.">
+          <img src="explainer/finish-terracotta-basalt.jpg" width="900" height="900" loading="lazy" alt="An icosahedron maze in terracotta with dark basalt walls.">
+          <img src="explainer/finish-lapis-alabaster.jpg" width="900" height="900" loading="lazy" alt="An icosahedron maze in blue lapis with white walls.">
+          <img class="on" src="explainer/finish-carbon-titanium.jpg" width="900" height="900" loading="lazy" alt="An icosahedron maze in woven carbon fibre with titanium walls.">
+          <img src="explainer/finish-yakisugi-copper.jpg" width="900" height="900" loading="lazy" alt="An icosahedron maze in charred black wood with copper walls.">
+        </div>
+        <p class="fig-cap" data-cap aria-live="polite"></p>
+        <p class="credit">Day 13, the icosahedron in each of the twelve finishes, hint thread on, each on its own backdrop and exposure.</p>
+      </div>
+      <div class="prose">
+        <h3>A floor, walls, cups and a marble</h3>
+        <p>Each finish pairs a floor, walls, the cups' metal and a marble: walnut and brass, boxwood, black enamel, travertine, verdigris bronze, porcelain and cobalt, Damascus and gold, jade and gilt, terracotta and basalt, lapis and alabaster, carbon and titanium, yakisugi and copper. All twelve are branches of three shared shaders chosen by an id, so changing finish never compiles anything, and a finish picked in the panel glides in on the same piece rather than switching. Each also brings its backdrop, its exposure and its sound: wood, stone or metal.</p>
+        <p>Wood rings, stone veins, crazing and patina all read from one tileable 3D noise texture of warped fractal noise and Worley cells, baked in a worker while the page loads.</p>
+      </div>
     </div>
     <div class="facts">
-      <div class="fact"><b>One noise volume</b><span>A tileable 64³ RGBA half-float 3D texture (48³ on low-end phones) holds domain-warped fractal noise, Worley cells and Worley ridges. It is baked in the build worker while the page loads; wood rings, stone veins, crazing and patina all read from it.</span></div>
-      <div class="fact"><b>Under the glaze</b><span>Lacquer, enamel, glaze, jade, alabaster and carbon fibre look up their pattern at a depth below the surface, along the view ray refracted into it, so the pattern shifts with the view as it does under a real clear coat.</span></div>
-      <div class="fact"><b>Bumps without a map</b><span>Relief is a smooth height, turned into a normal from its screen-space derivatives (the surface-gradient method). Normal variance across the pixel is added to the roughness, so fine relief doesn't sparkle.</span></div>
-      <div class="fact"><b>Coves and wear</b><span>The floor's distance to the nearest wall darkens and roughens a cove along every wall, and polishes the middle of the corridors where a marble would run. Both fade as the walls sink.</span></div>
+      <div class="fact"><b>Under the glaze</b><span>Enamel, porcelain glaze, jade, lapis, alabaster and carbon fibre under its epoxy look up their pattern a little below the surface, along the view ray refracted into it, so the pattern shifts with the view as it does under a real clear coat.</span></div>
+      <div class="fact"><b>Bumps without a map</b><span>Relief is a smooth height turned into a normal from its screen-space derivatives. How much the normal varies across the pixel is added to the roughness, so fine relief doesn't sparkle.</span></div>
+      <div class="fact"><b>Coves and wear</b><span>The floor's distance to the nearest wall darkens and roughens a cove along every wall, and polishes the middle of the corridors where a marble would run.</span></div>
     </div>
     <div class="col prose">
-      <div class="eyebrow">Floor reflections · <b>materials.js, traceReflection, refWallHit · PipelineMaterial reflections</b></div>
-      <h2>Rays against boxes</h2>
-      <p>On polished floors the walls and the marble should be mirrored. Screen-space reflections can't do it here: the reflected walls are often off screen or behind each other. So on the high and capture tiers the floor traces its own reflection rays. <code>PipelineMaterial</code> has an opt-in <code>reflections</code> option for this: a material that sets it provides a <code>traceReflection</code> function, and where that returns a hit it replaces the environment's reflection, by the coverage it reports.</p>
-      <p>Each floor pixel first checks whether a reflection would be visible at all: not on floors rougher than 0.55, fading out once a wall's height covers only a few pixels, and not when the Fresnel reflectance, dimmed by roughness, is too low to see. Each floor vertex knows its distance to the nearest wall, so pixels too far from any wall and from the marble stop there. The ray is in the piece's own frame, and since walls are only so tall, a steep ray is done after a short distance.</p>
-      <p>The marble is hit exactly, as a sphere. Each wall piece is a box: its length along it, its height up the surface (which follows the walls as they sink and rise) and its width across. Its four texels hold a bounding sphere, its start and length, and its two axes. The walls are listed in a 40³ grid whose cells also list the walls a short way beyond them, so the samples along a ray can be spaced wider than a cell: most rays need one lookup, never more than six. For each wall the bounding sphere comes first, a single read that rejects most of them. Then a slab test against the box, widened by a blur cone that grows with distance and with roughness, so the reflections of rough floors come out soft: how far the ray passes from the real box, mid-way through the widened one, sets how much it covers. The nearest solid hit wins, so the end of a neighbouring piece buried inside a wall never shows. The hit is lit with the studio's light and its mirror image, without the key's highlight, and fades with distance as e<sup>−t / reach</sup>, with Reflection reach in wall heights.</p>
-      <p>Marching the walls' distance field would mean stepping along the ray, looking up the grid and measuring the distance to every capsule listed there, over and over. Intersecting the boxes directly needs fewer grid lookups, rejects most walls with one read, and gives sharper edges where the floor is glossy.</p>
+      <h3>Mirrored walls, two ways</h3>
+      <p>On polished floors the walls and the marble should be mirrored. On the high tier (desktops by default) the floor uses the pipeline's screen-space reflections: each glossy pixel follows its reflection ray across the half-resolution depth buffer, and where the ray hits something it takes last frame's colour there, blurred by the floor's roughness. Where the ray leaves the screen or finds nothing, the studio's own reflection stays. Phones get no floor reflections.</p>
+      <p>The floor also has its own trace, through the pipeline's opt-in <span class="mono">traceReflection</span> hook, used instead when Screen-space reflections is turned off in the panel. It sees what screen space can't, such as the back of a wall or a wall hidden behind another. The marble is hit exactly, as a sphere. Each wall piece is a box whose height follows the walls as they sink and rise, listed in a grid so most rays need one lookup, and a bounding sphere rejects most boxes with a single read. The box test is widened by a cone that grows with distance and roughness, so rough floors get soft reflections. Its hard-edged boxes leave angular patches on the glossiest floors.</p>
     </div>
     <div class="fig">
-      <div class="fig-head"><h3>One reflection ray, from the side</h3>
+      <div class="fig-head"><h3>The floor's own trace, from the side</h3>
         <div class="controls">
           <label>Pixel <input id="fX" type="range" min="0" max="1" step="0.005" value="0.3"><output id="fXo">0.30</output></label>
           <label>Roughness <input id="fR" type="range" min="0" max="0.6" step="0.01" value="0.18"><output id="fRo">0.18</output></label>
@@ -310,18 +429,16 @@ footer { font: 400 13px/1.6 var(--mono); color: var(--muted); border-top: 1px so
       </div>
       <canvas id="reflCanvas" aria-label="A side view of a floor with several wall boxes and a marble standing on it. A view ray from the upper left meets the floor at a pixel and reflects upward. The reflected ray is drawn with its blur cone widening along it. Walls the bounding-sphere test rejects have grey dashed circles; walls tested as boxes are outlined with their widened box, and the hit is marked."></canvas>
       <div class="readout" id="fOut"></div>
-      <p class="fig-cap">The day's tests in 2D, in units of the wall height: the ray's span, the sphere rejection, the widened slab test, the soft coverage, and the fade (cover² · e<sup>−t / reach</sup> · 0.75 strength). In the day only the walls listed in the grid cells along the ray are tested at all.</p>
+      <p class="fig-cap">The floor's own trace in 2D, in wall heights: the ray's span, the sphere rejection, the box test widened by the blur cone, and the soft hit fading with reach. In the day only the walls listed in the grid cells along the ray are tested at all.</p>
     </div>
   </section>
 
-  <!-- 9. Worker and transitions -->
   <section>
     <div class="col prose">
-      <div class="eyebrow">Building and changing · <b>build.worker.js, main.js, updateTransitions, updateSlide</b></div>
+      <div class="eyebrow">Building and changing · <b>13/build-job.js</b> · <b>13/main.js</b></div>
       <h2>Built aside, slid in</h2>
-      <p>A labyrinth takes from a few tens of milliseconds to well over a second to build, depending on the tiling, so it is built in a worker. The main thread asks for a build by a key (seed, puzzle number, shape, cells, maze, density and walls) and the worker seeds its random numbers from that key with the same generator the page uses, so a seed always gives the same maze. The result comes back as typed arrays, transferred rather than copied. A result whose key is no longer the one wanted is dropped, so a quick series of changes never shows a stale maze.</p>
-      <p>Changes from the panel that keep the shape (Cells, Maze, Density, Walls) and a new puzzle after a solve with Auto change off are quick: the walls sink, the piece waits with its walls down until the worker answers, and the new walls rise. Randomizing, or a new shape, uses the Transition setting. <b>Slide</b>, the default, asks for the build at once and sends the piece off toward the left of the screen with its walls up and the marble still rolling, speeding up over 0.75 s until it clears the frame. The next piece, built meanwhile, comes in from the other side in its own finish, slowing to a stop over 0.75 s, start toward the camera and its marble already rolling along the first stretch of the path. The shadow camera and contact shadow follow each piece across.</p>
-      <p><b>Grow</b> keeps a strict order: the walls sink in a wave, the piece shrinks away, and only then, out of sight, are the new values applied and the build asked for. The new piece grows in with a slight overshoot and raises its walls in a wave that starts at the goal cup, and the marble drops into the start dish. Either way, each piece only ever shows its own finish, while the backdrop and exposure blend toward the incoming finish from the moment it is known. Auto change randomizes every 25 s by default, and about a second after a solve if you aren't turning the piece.</p>
+      <p>A labyrinth takes from a few tens of milliseconds to well over a second to build, depending on the tiling, so it is built in a worker, seeded from the seed and the maze settings, so a seed always gives the same maze and changing Walls redraws it rather than carving a new one. A result for settings no longer wanted is dropped, so a quick run of changes never shows a stale maze. Panel changes that keep the shape just sink the walls, wait for the worker and raise the new ones.</p>
+      <p>A new labyrinth uses the Transition setting. Slide, the default, asks for the build at once and sends the piece off to the side with its walls up and the marble still rolling; the next one, built meanwhile, comes in from the other side in its own finish, start toward the camera. Grow keeps a strict order: the walls sink in a wave, the piece shrinks away, and only then is the build asked for, so it shows as a pause before the new piece grows in and raises its walls from the goal outward. Either way each piece only ever shows its own finish, while the backdrop blends toward the next.</p>
     </div>
     <div class="fig">
       <div class="fig-head"><h3>Slide and grow, against the worker</h3>
@@ -337,37 +454,51 @@ footer { font: 400 13px/1.6 var(--mono); color: var(--muted); border-top: 1px so
     </div>
   </section>
 
-  <!-- 10. Sound -->
   <section>
     <div class="col prose">
-      <div class="eyebrow">Sound · <b>sound.js</b></div>
+      <div class="eyebrow">Sound · <b>13/sound.js</b></div>
       <h2>Wood, stone and metal</h2>
-      <p>A looping ambient soundtrack, made with Google's Lyria 3.5, plays on its own bus: it dips with a lowpass sweep as an old labyrinth leaves and comes back with the new one. Over it, foley cut from CC0 recordings on freesound.org follows the physics. A rolling loop for the finish's acoustic class rises and brightens with the marble's speed and is muffled when the marble faces away from the camera. Wall hits play knocks scaled by impact speed, a rub loop follows sliding along a wall, and every sound is panned by the marble's position on screen. There's a latch as the marble drops in at the start, a cash-register chime at the goal, swooshes on fast spins and mechanical shifts as walls sink and rise. The audio context is created on load and starts on the first gesture if the browser holds it back.</p>
+      <p>Foley cut from CC0 recordings follows the physics. A rolling loop for the finish's material rises in pitch and brightens with the marble's speed, and is muffled when the marble is on the far side of the piece. Wall hits play knocks scaled by the impact, a rub loop follows the marble sliding along a wall, and the marble's own sounds (rolling, rubbing, knocks, the goal) are panned by where it is on screen.</p>
+      <p>A latch sounds as the marble drops into the start dish when the walls rise (and on B), a chime at the goal, a swoosh on fast spins and as a piece leaves or arrives, and mechanical shifts as the walls sink and rise. Under it all runs an ambient soundtrack; with the Grow transition it dips under a closing low-pass as the old labyrinth leaves and comes back as the new one raises its walls.</p>
+    </div>
+    <div class="fig">
+      <div class="fig-head"><h3>The piece's foley</h3>
+        <div class="seg" role="group" aria-label="Material" id="soundKind"><button type="button" aria-pressed="true" data-k="wood">Wood</button><button type="button" aria-pressed="false" data-k="stone">Stone</button><button type="button" aria-pressed="false" data-k="metal">Metal</button></div>
+      </div>
+      <div class="pads" id="soundPads">
+        <button type="button" class="ghost" data-kind="soft">Soft knock</button>
+        <button type="button" class="ghost" data-kind="hard">Hard knock</button>
+        <button type="button" class="ghost" data-kind="roll">Roll by</button>
+        <button type="button" class="ghost" data-kind="rub">Rub a wall</button>
+        <button type="button" class="ghost" data-kind="start">Start latch</button>
+        <button type="button" class="ghost" data-kind="goal">Goal</button>
+        <button type="button" class="ghost" data-kind="swoosh">Fast spin</button>
+        <button type="button" class="ghost" data-kind="sink">Walls sink</button>
+        <button type="button" class="ghost" data-kind="rise">Walls rise</button>
+      </div>
+      <p class="fig-cap">The day's samples through its own mappings: knocks at a slow and a fast impact, and the rolling and rubbing loops driven by a speed that rises and falls, with pitch and brightness following it. The latch, goal chime, swoosh and the staggered wave of shifts as the walls sink or rise play as the day triggers them; rubbing and shifts are a little louder here, since they play alone. Material picks the knocks and the rolling loop.</p>
     </div>
   </section>
 
-  <!-- 11. Controls -->
   <section>
     <div class="col prose">
       <div class="eyebrow">Using it</div>
       <h2>Controls</h2>
     </div>
     <ul class="keys col">
-      <li>Drag, or <b>WASD</b> / arrows, to turn the piece; let go and it coasts. Shift-drag or right-drag orbits the camera; scroll or pinch to zoom.</li>
+      <li><b>Drag</b>, or <b>WASD</b> / arrows, to turn the piece; let go and it coasts. <b>Shift</b>-drag or right-drag orbits the camera (while paused, a plain drag does); scroll or pinch to zoom.</li>
       <li><b>Shape</b>, <b>Cells</b>, <b>Maze</b> and <b>Density</b> set the labyrinth; <b>Walls</b> picks the wall style, <b>Fit size</b> scales every piece to the same outer radius.</li>
-      <li><b>Finish</b>, <b>Floor reflections</b>, <b>Reflections</b> and <b>Reflection reach</b> (high quality only) set the look.</li>
+      <li><b>Finish</b> sets the look. On high quality, <b>Screen-space reflections</b> (on by default) mirrors the walls in the floor; turned off, the floor's own trace does, switched by <b>Floor reflections</b> and tuned by <b>Reflections</b> and <b>Reflection reach</b>.</li>
       <li><b>Auto tilt</b> and <b>Solver</b> (steady, original, optimal) steer the piece when left alone; <b>Gravity</b> scales the pull.</li>
-      <li><b>R</b> makes a new labyrinth, by the <b>Transition</b> setting; it changes by itself every 25 s (<b>Auto change</b>, on by default; <b>Change every</b> 5–90 s), and about a second after a solve.</li>
-      <li><b>Camera</b>: orbit or follow, with <b>Follow height</b>; <b>Music</b> sets the soundtrack's level.</li>
-      <li><b>B</b> returns the marble to the start, <b>C</b> toggles the follow camera, <b>H</b> the hint thread, <b>M</b> the sound.</li>
+      <li><b>R</b> makes a new labyrinth, by the <b>Transition</b> setting. <b>Auto change</b> makes one every 25&nbsp;s, and about a second after a solve.</li>
+      <li><b>B</b> returns the marble to the start, <b>C</b> toggles the follow camera (<b>Follow height</b> sets how high it rides), <b>H</b> the hint thread, <b>M</b> the sound; <b>Music</b> sets the soundtrack's level.</li>
       <li><b>Space</b> pauses, <b>F</b> goes fullscreen, <b>Tab</b> hides the panel, <b>P</b> saves a screenshot (<b>Shift+P</b> at 2×).</li>
     </ul>
   </section>
+
   <footer class="col">
-    <div class="meta">
-      <span><b>three.js</b> r187</span><span>WebGL2</span><span>Web Worker</span><span>CC0 foley</span><span>started in <b>Antigravity</b> with Gemini 4 Carbon, finished in <b>Claude Code</b> with Opus 5.5</span><span>music by <b>Lyria 3.5</b></span>
-    </div>
-    Day 13 of <a href="../">Codevember 2026</a> by Jaume Sanchez Elias. See it live at <a href="https://spite.github.io/codevember-2026/13/">spite.github.io/codevember-2026/13</a>; the source is in <a href="https://github.com/spite/codevember-2026/tree/main/13">13/ of the codevember-2026 repository</a>. The pieces and studio are rendered with the <a href="../modules/pipeline/explainer.html">photographic pipeline</a>. Foley is cut from CC0 recordings on freesound.org, credited in the day's README.
+    <div class="meta"><span><b>three.js</b> r187</span><span>WebGL2</span><span>Web Worker</span><span>CC0 foley</span><span>started in <b>Antigravity</b> with Gemini 4 Carbon, finished in <b>Claude Code</b> with Opus 5.5</span><span>music by <b>Lyria 3.5</b></span></div>
+    Day 13 of <a href="../">Codevember 2026</a> by Jaume Sanchez Elias. Source in <span class="mono">13/</span> of the <a href="https://github.com/spite/codevember-2026/tree/main/13">codevember-2026 repository</a>; how the pieces and studio are lit and rendered is in the <a href="../modules/pipeline/explainer.html">pipeline explainer</a>. Foley is cut from CC0 recordings on freesound.org, credited in the day's README.
   </footer>
 </main>
 
@@ -401,7 +532,7 @@ footer { font: 400 13px/1.6 var(--mono); color: var(--muted); border-top: 1px so
     new ResizeObserver(() => requestAnimationFrame(fit)).observe(canvas);
     matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => fit(true));
     new MutationObserver(() => fit(true)).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
-    return { redraw: () => fit(true), size: () => [W, H] };
+    return { redraw: () => fit(true), paint: () => { if (W) draw(ctx, W, H); }, size: () => [W, H] };
   }
   // Runs step(dt) while the canvas is on screen.
   function animate(canvas, step) {
@@ -487,17 +618,17 @@ footer { font: 400 13px/1.6 var(--mono); color: var(--muted); border-top: 1px so
       else ctx.stroke();
       ctx.setLineDash([]);
       if ($("pField").checked) {
-        const step = 0.2, xr = (W / 2) / sc, yr = (H / 2) / sc;
+        const step = 0.2, xr = (W / 2) / sc, yr = (H / 2) / sc, lines = new Path2D(), dots = new Path2D();
         ctx.lineWidth = 1;
         for (let y = -Math.floor(yr / step) * step; y <= yr; y += step) {
           for (let x = -Math.floor(xr / step) * step; x <= xr; x += step) {
             const [q] = project(s, [x, y]);
-            ctx.strokeStyle = css("--stage-ink"); ctx.globalAlpha = 0.55;
-            ctx.beginPath(); ctx.moveTo(X(x), Y(y)); ctx.lineTo(X(q[0]), Y(q[1])); ctx.stroke();
-            ctx.globalAlpha = 1; ctx.fillStyle = css("--accent2");
-            ctx.beginPath(); ctx.arc(X(q[0]), Y(q[1]), 1.6, 0, Math.PI * 2); ctx.fill();
+            lines.moveTo(X(x), Y(y)); lines.lineTo(X(q[0]), Y(q[1]));
+            dots.moveTo(X(q[0]) + 1.6, Y(q[1])); dots.arc(X(q[0]), Y(q[1]), 1.6, 0, Math.PI * 2);
           }
         }
+        ctx.strokeStyle = css("--stage-ink"); ctx.globalAlpha = 0.55; ctx.stroke(lines);
+        ctx.globalAlpha = 1; ctx.fillStyle = css("--accent2"); ctx.fill(dots);
       }
       const [q, n, region] = project(s, probe);
       ctx.strokeStyle = css("--accent"); ctx.fillStyle = css("--accent"); ctx.lineWidth = 2;
@@ -516,7 +647,7 @@ footer { font: 400 13px/1.6 var(--mono); color: var(--muted); border-top: 1px so
     const move = (e) => {
       const r = canvas.getBoundingClientRect(), [W, H] = view.size(), sc = H / 2.5;
       probe = [(e.clientX - r.left - W / 2) / sc, -(e.clientY - r.top - H / 2) / sc];
-      view.redraw();
+      view.paint();
     };
     canvas.addEventListener("pointermove", move);
     canvas.addEventListener("pointerdown", move);
@@ -740,7 +871,7 @@ footer { font: 400 13px/1.6 var(--mono); color: var(--muted); border-top: 1px so
     };
     const R = 1, rBall = 0.07, G = 6.4, START = Math.PI / 2 + 0.3, GOAL = START + 5.0, POST = START - 0.28;
     let st;
-    const reset = () => { st = { theta: Math.PI / 2 - START, omega: 0, prevOmega: 0, phi: START, v: 0, tilt: 0.2, slope: null, captured: 0, idle: 0 }; };
+    const reset = () => { st = { theta: Math.PI / 2 - START, omega: 0, prevOmega: 0, phi: START, v: 0, tilt: 0.2, slope: null, captured: 0, idle: 0 }; if ($("rMode").value === "hand") $("rAng").value = deg(st.theta); };
     reset();
     const wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a));
     function step(dt) {
@@ -833,9 +964,10 @@ footer { font: 400 13px/1.6 var(--mono); color: var(--muted); border-top: 1px so
       arrow(mx, my, 0, -gl * 0.7, css("--stage-ink"));
       if (Math.abs(along) > 0.02) arrow(mx, my, tx * along * gl * 0.7, ty * along * gl * 0.7, css("--accent"));
       ctx.fillStyle = css("--muted"); ctx.font = font(11);
-      ctx.fillText("up", 14, 22); arrow(10, 50, 0, 0.09, css("--muted"));
-      const slope = Math.acos(clamp(Math.sin(ang), -1, 1));
-      $("rOut").innerHTML = `<span>floor slope under the marble <b>${deg(slope)}°</b></span><span>marble speed <b>${Math.abs(st.v).toFixed(2)}</b></span><span>piece turning <b>${Math.abs(st.omega).toFixed(2)} rad/s</b></span>${st.captured ? "<span><b>in the cup</b></span>" : ""}`;
+      ctx.fillText("up", 26, 30); arrow(18, 52, 0, 26 / sc, css("--muted"));
+      const slope = Math.acos(Math.min(1, Math.abs(Math.sin(ang))));
+      $("rOut").innerHTML = `<span>floor slope under the marble <b>${deg(slope)}°</b>${Math.sin(ang) < 0 ? " (underside)" : ""}</span><span>marble speed <b>${Math.abs(st.v).toFixed(2)}</b></span><span>piece turning <b>${Math.abs(st.omega).toFixed(2)} rad/s</b></span>${st.captured ? "<span><b>in the cup</b></span>" : ""}`;
+      if ($("rMode").value !== "hand") $("rAng").value = deg(st.theta);
       $("rAngO").textContent = $("rAng").value + "°";
     });
     $("rMode").addEventListener("change", () => {
@@ -844,10 +976,14 @@ footer { font: 400 13px/1.6 var(--mono); color: var(--muted); border-top: 1px so
       if (hand) $("rAng").value = Math.round((st.theta * 180) / Math.PI);
       st.slope = null;
     });
-    $("rAng").addEventListener("input", view.redraw);
-    $("rReset").addEventListener("click", () => { reset(); view.redraw(); });
-    if (reduce) view.redraw();
-    else animate(canvas, (dt) => { step(dt); view.redraw(); });
+    let running = false;
+    const run = () => { if (!running) { running = true; animate(canvas, (dt) => { step(dt); view.paint(); }); } };
+    $("rAng").addEventListener("input", () => { run(); view.paint(); });
+    $("rReset").addEventListener("click", () => { reset(); run(); view.paint(); });
+    $("rMode").addEventListener("change", run);
+    view.redraw();
+    // Under reduced motion the disc moves only once the reader asks it to.
+    if (!reduce) run();
   }
 
   /* ---------- Floor reflection: rays against wall boxes ---------- */
@@ -882,7 +1018,7 @@ footer { font: 400 13px/1.6 var(--mono); color: var(--muted); border-top: 1px so
         const oc = [c[0] - o[0], c[1] - o[1]], tc = oc[0] * d[0] + oc[1] * d[1];
         const w = { x, rad, c, state: "sphere" };
         out.walls.push(w);
-        if (tc < -rad || tc - rad > maxT) continue;
+        if (tc < -rad || tc - rad > maxT) { w.state = "range"; continue; }
         const te = Math.max(tc, 0.004), e = eAt(te);
         if (oc[0] * oc[0] + oc[1] * oc[1] - tc * tc > (rad + e) * (rad + e)) continue;
         w.state = "box"; w.e = e;
@@ -903,8 +1039,8 @@ footer { font: 400 13px/1.6 var(--mono); color: var(--muted); border-top: 1px so
     }
     const view = setup(canvas, (W) => Math.min(340, W * 0.42), (ctx, W, Hc) => {
       ctx.clearRect(0, 0, W, Hc);
-      const x0 = -1, x1 = 7.3, sc = W / (x1 - x0), floorY = Hc * 0.86;
-      const X = (x) => (x - x0) * sc, Y = (y) => floorY - y * sc;
+      const x0 = -1, x1 = 7.3, floorY = Hc * 0.86, sc = Math.min(W / (x1 - x0), (floorY - 16) / EYE[1]), ox = (W - (x1 - x0) * sc) / 2;
+      const X = (x) => ox + (x - x0) * sc, Y = (y) => floorY - y * sc;
       let px = mix(0.1, 6.2, +$("fX").value);
       // Floor pixels lie between walls, never under one.
       for (const x of WALLS) if (Math.abs(px - x) < HW + 0.1) px = x + Math.sign(px - x || 1) * (HW + 0.1);
@@ -919,6 +1055,7 @@ footer { font: 400 13px/1.6 var(--mono); color: var(--muted); border-top: 1px so
       ctx.font = font(11); ctx.fillStyle = css("--muted"); ctx.fillText("eye", X(EYE[0]) + 8, Y(EYE[1]) + 4);
       if (!tr.skip) {
         for (const w of tr.walls) {
+          if (w.state === "range") continue;
           ctx.setLineDash([3, 4]); ctx.lineWidth = 1;
           ctx.strokeStyle = w.state === "sphere" ? css("--stage-ink") : css("--accent2");
           ctx.globalAlpha = w.state === "sphere" ? 0.6 : 1;
@@ -949,7 +1086,7 @@ footer { font: 400 13px/1.6 var(--mono); color: var(--muted); border-top: 1px so
       const final = tr.best ? tr.best.cover * tr.best.cover * fade * 0.75 : 0;
       $("fOut").innerHTML = tr.skip
         ? "<span><b>rougher than 0.55: no ray, environment only</b></span>"
-        : `<span>ray span <b>${tr.maxT.toFixed(2)}</b></span><span>rejected by sphere <b>${rejected}</b> of ${tr.walls.length}</span><span>hit <b>${tr.best ? tr.best.kind : "none"}</b></span>` +
+        : `<span>ray span <b>${tr.maxT.toFixed(2)}</b></span><span>outside the span <b>${tr.walls.filter((w) => w.state === "range").length}</b></span><span>rejected by sphere <b>${rejected}</b></span><span>hit <b>${tr.best ? tr.best.kind : "none"}</b></span>` +
           (tr.best ? `<span>t <b>${tr.best.t.toFixed(2)}</b></span><span>edge cover <b>${tr.best.cover.toFixed(2)}</b></span><span>replaces env by <b>${Math.round(final * 100)}%</b></span>` : "");
     });
     const bindOut = (id, fmt) => $(id).addEventListener("input", () => { $(id + "o").textContent = fmt(+$(id).value); view.redraw(); });
@@ -1076,8 +1213,119 @@ footer { font: 400 13px/1.6 var(--mono); color: var(--muted); border-top: 1px so
         if (run.mode === "slide" || run.t >= 0.62) bgMix += (1 - bgMix) * (1 - Math.exp(-dt * 2.2));
         if (stateAt(run, run.t).done) { finish(); return; }
       }
-      view.redraw();
+      view.paint();
     });
+  }
+  /* ---------- Stacked and compared renders: no lightbox, they take their own clicks ---------- */
+  const unzoom = () => {
+    for (const img of document.querySelectorAll(".stack img")) {
+      img.classList.remove("zoomable"); img.removeAttribute("tabindex"); img.removeAttribute("role"); img.removeAttribute("title");
+    }
+  };
+  for (const box of document.querySelectorAll(".stack")) box.addEventListener("click", (e) => e.stopPropagation(), true);
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", unzoom); else unzoom();
+
+  /* ---------- Segmented image sets ---------- */
+  for (const box of document.querySelectorAll("[data-swap]")) {
+    const btns = [...box.querySelectorAll(".seg button")], stacks = [...box.querySelectorAll(".stack")], cap = box.querySelector("[data-cap]:not(button)");
+    const pick = (i) => {
+      btns.forEach((b, j) => b.setAttribute("aria-pressed", String(i === j)));
+      for (const st of stacks) [...st.children].forEach((im, j) => im.classList.toggle("on", i === j));
+      cap.textContent = btns[i].dataset.cap;
+    };
+    btns.forEach((b, i) => b.addEventListener("click", () => pick(i)));
+    box.pick = pick;
+    pick(Math.max(0, btns.findIndex((b) => b.getAttribute("aria-pressed") === "true")));
+  }
+
+  /* ---------- Sound: the piece's foley ---------- */
+  {
+    const SETS = { wood: 6, stone: 6, metal: 6, drop: 4, win: 2, swoosh: 4, shift: 6 };
+    const LOOPS = ["roll-wood", "roll-stone", "roll-metal", "scrape"];
+    let ctx = null, master = null, loading = null, kind = "wood";
+    const buffers = {}, last = {};
+    const load = (name) => fetch(`sounds/${name}.mp3`).then((r) => { if (!r.ok) throw r.status; return r.arrayBuffer(); }).then((b) => ctx.decodeAudioData(b));
+    const init = () => {
+      if (loading) return loading;
+      ctx = new AudioContext();
+      const comp = ctx.createDynamicsCompressor();
+      comp.threshold.value = -16; comp.ratio.value = 3.5;
+      master = ctx.createGain(); master.gain.value = 0.85;
+      master.connect(comp).connect(ctx.destination);
+      const files = [...Object.entries(SETS).flatMap(([n, k]) => Array.from({ length: k }, (_, i) => `${n}-${i}`)), ...LOOPS];
+      loading = Promise.all(files.map((f) => load(f).then((b) => (buffers[f] = b)).catch(() => {}))).then(() => {
+        if (!Object.keys(buffers).length) {
+          for (const b of document.querySelectorAll("#soundPads button")) b.disabled = true;
+          document.querySelector("#soundPads").parentElement.querySelector(".fig-cap").textContent = "Couldn't load the sounds.";
+        }
+      });
+      return loading;
+    };
+    // One variant of a set, never the same twice running, with the day's rate (±9%) and gain variation.
+    const one = (set, { gain = 1, rate = 1, pan = 0, delay = 0 } = {}) => {
+      const n = SETS[set];
+      let i = Math.floor(Math.random() * n);
+      if (n > 1 && i === last[set]) i = (i + 1) % n;
+      last[set] = i;
+      const buf = buffers[`${set}-${i}`];
+      if (!buf) return;
+      const t = ctx.currentTime + delay, src = ctx.createBufferSource(), g = ctx.createGain(), p = ctx.createStereoPanner();
+      src.buffer = buf; src.playbackRate.value = rate * (0.91 + Math.random() * 0.18);
+      g.gain.value = Math.min(1, gain * (0.82 + Math.random() * 0.32)); p.pan.value = pan;
+      src.connect(g).connect(p).connect(master);
+      src.start(t);
+    };
+    // A loop driven by a speed curve over time, through the day's rate, cutoff and gain mapping.
+    const loop = (name, dur, curve, map) => {
+      const buf = buffers[name];
+      if (!buf) return;
+      const t0 = ctx.currentTime, src = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain();
+      src.buffer = buf; src.loop = true; src.loopStart = 0.04; src.loopEnd = Math.max(0.2, buf.duration - 0.04);
+      f.type = "lowpass";
+      g.gain.value = 0;
+      for (let k = 0; k <= 40; k++) {
+        const u = k / 40, s = curve(u), m = map(s), t = t0 + u * dur;
+        src.playbackRate.linearRampToValueAtTime(m.rate, t); f.frequency.linearRampToValueAtTime(m.cutoff, t); g.gain.linearRampToValueAtTime(m.gain, t);
+      }
+      g.gain.linearRampToValueAtTime(0, t0 + dur + 0.08);
+      src.connect(f).connect(g).connect(master);
+      src.start(t0, 0.04 + Math.random() * Math.max(0.1, buf.duration - 0.12));
+      src.stop(t0 + dur + 0.1);
+    };
+    const knock = (v) => { const s = Math.min(1, (v - 0.05) / 1.65); one(kind, { gain: 0.1 + 0.78 * Math.pow(s, 0.8), rate: 0.92 + s * 0.26, pan: Math.random() - 0.5 }); };
+    const wave = (rising) => { for (let i = 0; i < 10; i++) { const u = i / 9; one("shift", { gain: 0.16 * 2, pan: (u - 0.5) * 1.1, rate: rising ? 0.85 + u * 0.35 : 1.2 - u * 0.32, delay: u * (rising ? 0.44 : 0.34) * 0.85 }); } };
+    const ACTIONS = {
+      soft: () => knock(0.25),
+      hard: () => knock(1.5),
+      roll: () => loop(`roll-${kind}`, 2.6, (u) => Math.sin(Math.PI * u) * 0.9, (s) => ({ gain: s > 0.012 ? Math.pow(s, 0.72) * 0.62 : 0, rate: 0.68 + s * 0.72, cutoff: 480 + s * 3400 })),
+      rub: () => loop("scrape", 1.4, (u) => Math.sin(Math.PI * u) * 0.8, (s) => ({ gain: s > 0.04 ? Math.pow(s, 0.85) * 0.28 * 2 : 0, rate: 0.82 + s * 0.55, cutoff: 900 + s * 2400 })),
+      start: () => one("drop", { gain: 0.52 }),
+      goal: () => { one("drop", { gain: 0.55, rate: 1.05 }); one("win", { gain: 0.58, delay: 0.07 }); },
+      swoosh: () => one("swoosh", { gain: 0.42, rate: 1.2 }),
+      sink: () => wave(false),
+      rise: () => wave(true),
+    };
+    let pending = null;
+    for (const b of document.querySelectorAll("#soundPads button")) {
+      b.addEventListener("click", async () => {
+        const wait = init();
+        if (ctx.state !== "running") ctx.resume();
+        pending = b;
+        b.classList.add("busy");
+        await wait;
+        b.classList.remove("busy");
+        if (pending !== b) return;
+        pending = null;
+        ACTIONS[b.dataset.kind]();
+      });
+    }
+    for (const b of document.querySelectorAll("#soundKind button")) {
+      b.addEventListener("click", () => {
+        kind = b.dataset.k;
+        for (const o of document.querySelectorAll("#soundKind button")) o.setAttribute("aria-pressed", String(o === b));
+      });
+    }
+    document.addEventListener("visibilitychange", () => { if (ctx && document.hidden) ctx.suspend(); });
   }
 })();
 </script>
