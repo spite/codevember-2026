@@ -5,7 +5,7 @@
 <script src="../modules/theme.js"></script><script src="../modules/page.js"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>How Nest Opens</title>
-<meta name="description" content="How Codevember 2026 day 24, Nest, turns hollow wooden Matryoshka dolls on a virtual lathe, nests them forever with an exponential zoom that never overflows, unscrews each one in time with a real wooden box, paints fifteen families of designs per pixel, and keeps every face turned to the camera.">
+<meta name="description" content="How Codevember 2026 day 24, Nest, turns hollow wooden matryoshka dolls on a virtual lathe, nests them forever with an exponential zoom that never overflows, unscrews each one in time with a real wooden box, paints fifteen families of designs per pixel, and keeps every face turned to the camera.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=JetBrains+Mono:wght@400;600&display=swap">
@@ -94,11 +94,6 @@ button.ghost { background: transparent; color: var(--ink); box-shadow: inset 0 0
 button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .readout { display: flex; flex-wrap: wrap; gap: 6px 22px; font: 400 13px/1.3 var(--mono); color: var(--muted); font-variant-numeric: tabular-nums; }
 .readout b { color: var(--ink); font-weight: 600; }
-.facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
-.fact { background: var(--panel); border-radius: 4px; padding: 14px 16px; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
-.fact b { font: 700 15px/1.2 var(--display); }
-.fact span { font-size: 14px; line-height: 1.45; color: var(--muted); }
-.fact code { font-size: 12.5px; }
 .formula { font: 400 14px/1.6 var(--mono); background: var(--panel); border-radius: 4px; padding: 14px 16px; overflow-x: auto; white-space: pre; }
 .formula .c { color: var(--muted); }
 .table-wrap { overflow-x: auto; background: var(--panel); border-radius: 4px; }
@@ -118,6 +113,58 @@ footer ul { margin: 8px 0 12px; padding-left: 18px; }
 .keys { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 6px 24px; font-size: 15px; line-height: 1.45; margin: 0; padding: 0; list-style: none; }
 .keys li { padding: 6px 0; border-bottom: 1px solid var(--line); }
 .keys b { font: 600 13px/1 var(--mono); }
+.prose ul { margin: 0; padding-left: 1.2em; display: flex; flex-direction: column; gap: 6px; }
+.fig .controls .seg { align-self: center; }
+.pads { display: flex; flex-wrap: wrap; gap: 8px; }
+.pads button.busy { opacity: 0.6; }
+button.busy { opacity: 0.6; }
+code.wrap { white-space: normal; }
+.fig-head .controls button + button { margin-left: -12px; }
+
+/* Renders */
+.media { display: flex; flex-direction: column; gap: 10px; min-width: 0; width: 100%; max-width: 560px; }
+.media-head { display: flex; gap: 8px; align-items: center; min-width: 0; }
+.media-head .seg { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; min-width: 0; }
+.media-head .seg button { flex: none; white-space: nowrap; padding-left: 8px; padding-right: 8px; }
+.media-head > button { flex: none; }
+.seg { display: inline-flex; flex-wrap: wrap; gap: 2px; padding: 2px; border-radius: 4px; background: var(--panel); align-self: flex-start; }
+.fig .seg { background: var(--bg); }
+.seg button { background: transparent; color: var(--muted); font-weight: 400; padding: 7px 11px; }
+.seg button[aria-pressed="true"] { background: var(--ink); color: var(--bg); font-weight: 600; }
+.stack { position: relative; border-radius: 2px; overflow: hidden; }
+.stack img { display: block; width: 100%; height: auto; }
+.stack img + img { position: absolute; inset: 0; }
+.stack img:not(.on) { opacity: 0; visibility: hidden; }
+
+figcaption, .credit { font: 400 12px/1.4 var(--mono); color: var(--muted); margin-top: 8px; }
+.pair { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 32px; align-items: center; }
+.pair > .prose { min-width: 0; }
+.seg.seg-wide { flex-wrap: wrap; overflow: visible; }
+.stack::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink) 10%, transparent); pointer-events: none; }
+@media (max-width: 760px) {
+  .pair { grid-template-columns: minmax(0, 1fr); }
+  .seg button { min-height: 40px; padding: 10px 12px; }
+  .media-head > button { min-height: 40px; }
+}
+@media (max-width: 540px) {
+  .media-head { flex-wrap: wrap; }
+  .media-head .seg { width: 100%; }
+}
+@media (max-width: 420px) {
+  .seg:not(.seg-wide) { flex-wrap: nowrap; max-width: 100%; overflow-x: auto; scrollbar-width: none; }
+  .seg button { flex: none; white-space: nowrap; padding: 10px 9px; }
+}
+.nw { white-space: nowrap; }
+.fig-cap { text-wrap: pretty; }
+code { white-space: nowrap; }
+.media.wide, .media.w { max-width: none; }
+td { vertical-align: top; }
+@media (max-width: 540px) { .formula { white-space: pre-wrap; font-size: 12.5px; } }
+.pads + .fig-cap { margin-top: -4px; }
+@media (max-width: 540px) { .table-wrap tr { display: grid; grid-template-columns: 1fr auto auto; column-gap: 14px; border-bottom: 1px solid var(--line); padding: 8px 0; } .table-wrap td { border-bottom: 0; padding-top: 2px; padding-bottom: 2px; } .table-wrap td:first-child, .table-wrap td.wrap { grid-column: 1 / -1; } .table-wrap td.wrap { white-space: normal; min-width: 0; } .table-wrap thead { display: none; } .table-wrap td:first-child { font-weight: 600; color: var(--ink); } }
+.stack .tag { position: absolute; top: 10px; font: 600 11px/1 var(--mono); letter-spacing: 0.06em; text-transform: uppercase; color: #fff; background: rgb(0 0 0 / 0.45); padding: 5px 7px; border-radius: 2px; }
+.stack .tag.l { left: 10px; }
+.stack .tag.r { left: calc(50% + 10px); }
 </style>
 </head>
 <body>
@@ -126,216 +173,347 @@ footer ul { margin: 8px 0 12px; padding-left: 18px; }
     <div class="hero-text">
       <div class="eyebrow"><a href="../">Codevember 2026</a> · <b>Day 24</b> · Nest</div>
       <h1>How Nest <span class="glow">opens</span></h1>
-      <p class="lede">A painted wooden doll unscrews, its halves drift away, and the doll inside grows into its place and starts to unscrew too. It never ends. Here is how each doll is turned on a virtual lathe, how the zoom goes on forever without the numbers running away, how an opening is timed to the sound of a real wooden box, how fifteen families of designs are painted pixel by pixel, and how the faces keep finding the camera.</p>
+      <p class="lede">A painted wooden doll unscrews, its halves drift away, and the doll inside grows into its place and starts to unscrew too. It never ends. Here is how each doll is turned on a virtual lathe, how the zoom goes on forever without the numbers running away, how an opening is choreographed and dissolved, how fifteen families of designs are painted pixel by pixel, and why it sounds like a real wooden box.</p>
       <a class="live" href="./">See it live <svg viewBox="0 0 12 12" width="11" height="11" aria-hidden="true"><path d="M3 1.8v8.4c0 .5.5.8.9.5l6.6-4.2a.6.6 0 0 0 0-1L3.9 1.3c-.4-.3-.9 0-.9.5z" fill="currentColor"/></svg></a>
     </div>
     <figure>
-      <img src="../screenshots/24.jpg" width="1080" height="1080" alt="A City Skyline matryoshka rising out of its yellow cup, laughing, with the cap just lifted past its head, tilted from bottom-left to top-right on a warm grey backdrop." fetchpriority="high" decoding="async">
+      <img src="../screenshots/24.jpg" width="1080" height="1080" alt="A City Skyline matryoshka rising out of its mother's yellow cup, laughing, with the mother's cap just lifted past its head, tilted from bottom-left to top-right on a warm grey backdrop." fetchpriority="high" decoding="async">
       <figcaption>A City Skyline doll halfway out, 54% into its mother's opening.</figcaption>
     </figure>
   </header>
 
-  <!-- 1. The idea -->
   <section>
     <div class="col prose">
       <div class="eyebrow">The idea</div>
       <h2>A doll inside a doll, forever</h2>
-      <p>A matryoshka is a promise you can only keep a few times: open the doll and there is a smaller one, open that and there is another, until the last one is solid. The prompt for the day was <em>Nest</em>, so the obvious thing to do was to break the promise the other way and never reach the last one. Every doll here is hollow and every doll has a doll inside it.</p>
-      <p>The dolls are not the traditional red babushkas. They follow the modern ones that designers and makers have been painting for the last fifteen years: colour-dipped raw wood, Bauhaus blocks, paint drips, harlequin triangles, city stripes, black-and-white graphics, a single red balloon (the makers are credited at the end). Each doll is meant to look like a product shot of a real object, turned from linden and lacquered or glazed, so the wood shows wherever a real one would: inside, on the lip, on the base.</p>
-    </div>
-    <div class="facts">
-      <div class="fact"><b>One doll every 4.2 s</b><span>The nest advances at 0.24 dolls a second by itself; a click or <code>N</code> opens the next one sooner.</span></div>
-      <div class="fact"><b>15 families of 5</b><span>Siblings share a design, finish, shape and palette; each has its own colourway and its own face.</span></div>
-      <div class="fact"><b>Never a big number</b><span>The whole nest is rescaled by at most <code>e<sup>0.35</sup> = 1.42</code>, however long it runs.</span></div>
+      <p>A matryoshka opens a few times and then the last doll is solid. Here every doll is hollow and every doll has another inside it, so the opening never runs out: each pair of halves dissolves into the backdrop as its child takes its place.</p>
+      <p>The dolls are not the traditional red babushkas. They follow the modern ones that designers and makers paint today: colour-dipped raw wood, Bauhaus blocks, paint drips, harlequin triangles, city stripes, black-and-white graphics, a single balloon (the makers are credited at the end). Each doll is meant to look like a product shot of a real object, turned from linden and lacquered or glazed, so the wood shows wherever a real one would: inside, on the lip, on the base.</p>
+      <p>It renders through the <a href="../modules/pipeline/explainer.html">shared photographic pipeline</a>: soft shadows, ambient occlusion and bounce light, AgX tonemapping. There are no textures and no models: a doll's shape is a lathe profile, and its paint and wood are functions of a point on it.</p>
     </div>
   </section>
 
-  <!-- 2. Geometry -->
   <section>
     <div class="col prose">
       <div class="eyebrow">Turning · <b>geometry.js</b></div>
       <h2>Turned on a lathe</h2>
       <p>A matryoshka is turned: a block of wood spins and a chisel cuts its silhouette, so every doll is a surface of revolution. In three.js that is a <code>LatheGeometry</code>, which spins a list of (radius, height) points around the vertical axis in 96 steps (64 on the low quality tier). All the work is in the list of points.</p>
-      <p>The silhouette is one smooth formula per shape, the radius <code>r(h)</code> at a height <code>h</code> from 0 at the base to 1 at the crown. Each is a base radius plus a few Gaussian bumps (a belly, a waist, a head) multiplied by a dome factor <code>√(1 − h⁸)</code> that is almost 1 all the way up and closes the top into a round crown with a vertical tangent, so there is never a point or a seam at the top:</p>
+      <p>The silhouette is one smooth formula per shape, the radius <code>r(h)</code> at a height <code>h</code> from 0 at the base to 1 at the crown. Each is a base radius plus a few Gaussian bumps (a belly, a waist, a head) multiplied by a dome factor <code>√(1 − h⁸)</code> that is almost 1 all the way up and closes the top into a round crown that meets the axis level, so there is never a point or a seam at the top:</p>
     </div>
     <div class="formula"><span class="c">// dome: 1 almost everywhere, a round cap at the top</span>
 dome(h)  = √(1 − h⁸)
-<span class="c">// Nordic (sleek pear)</span>
+<span class="c">// Nordic (sleek pear, widest 0.547 at h 0.36, no waist)</span>
 r(h) = dome · (0.425 + 0.122·G(h, 0.36, 0.27) + 0.038·G(h, 0.82, 0.22))
-<span class="c">// Classic (belly, pinched waist, round head)</span>
+<span class="c">// Classic (belly 0.570, waist 0.418 at h 0.63, round head)</span>
 r(h) = dome · (0.425 + 0.145·G(h, 0.31, 0.22) − 0.042·G(h, 0.62, 0.13) + 0.068·G(h, 0.82, 0.18))
-<span class="c">// Pear (low belly, full head)</span>
+<span class="c">// Pear (low belly 0.595 at h 0.28, full head)</span>
 r(h) = dome · (0.380 + 0.215·G(h, 0.28, 0.25) + 0.115·G(h, 0.84, 0.21))
 <span class="c">// G(h, c, w) = exp(−((h − c) / w)²); the doll is 2.2 units tall</span></div>
     <div class="col prose">
-      <p>A real doll opens at the waist, so each doll is two meshes, split at 43% of its height. Both halves are hollow, with walls 0.056 thick (2.5% of the height) and a base 0.075 thick. The bottom cup has a <em>rabbet lip</em>: a ring 0.088 tall that stands up out of the cup, stepped in 0.034 from the outer wall, and the top cap has a matching recess cut into it with 0.0025 of clearance, which is what holds a real doll shut. The lip is placed inside the narrowest radius the cap reaches along the lip's height, so it never pokes through the cap's waist on the pinched shapes. Both rims have a three-step rounded chamfer of 0.0085 so the seam catches a highlight, and the bottom edge has a small chamfer too.</p>
-      <p>Each point carries two numbers into the shader as vertex attributes. <code>aPart</code> is 0 on the painted outside and 1 on everything a turner would leave raw: the rims, the lip, the inside walls, the inner floor and the underside. <code>aCavity</code> runs from 0 at the rim to about 0.96 at the bottom of the hollow, and darkens the inside as a real cavity is darker (the albedo by up to 58%, the occlusion by up to 35%), which ambient occlusion alone underestimates on a thin wall seen from outside. The lathe's seam, where the first and last column of vertices meet, is turned to the back of the doll, so the face side is seamless.</p>
+      <p>A real doll opens at the waist, so each doll is two meshes split at 43% of its height, and each is a closed shell: both point lists start and end on the axis. The bottom cup has a <em>rabbet lip</em> (a stepped joint, as in joinery), a ring 0.088 tall and 0.026 thick standing up out of it, and the top cap has a matching recess cut into it with 0.0025 of clearance, its shoulder 0.006 above the lip's top. That is what holds a real doll shut. The lip's outer face is set 0.034 inside the doll's radius just above the lip's top, which on every profile is narrower than at the split, so the lip stays inside the cap's tapering wall. At the split that puts it 0.045 to 0.065 in from the outside.</p>
+      
+      <p>Each point carries three numbers into the shader. <code>aH</code> is its height <code>h</code>. <code>aPart</code> is 0 on the painted outside and 1 on everything a turner would leave raw: the rims, the lip, the inside walls, the inner floor and the underside; across the flat ring at each rim it is interpolated from 0 to 1, and the paint blends into wood over <code>smoothstep(0.05, 0.45, aPart)</code>. <code>aCavity</code> runs from 0 at the rim to 0.96 at the bottom of the hollow, where it darkens the albedo to 44% and the occlusion to 66%: the half-resolution screen-space AO can't see down a deep, narrow hollow through its opening. The lathe's seam, where the first and last column of vertices meet, is turned to the back of the doll, where the painting's angle wraps too, so the face side has neither.</p>
+    </div>
+    <div class="pair">
+      <div class="prose">
+        <p>The hollow is cut the way a turner would cut it. The walls are 0.056 thick at the crown and near the base, but a cavity can't be wider than its opening, so above the base the cup's hollow is a straight cylinder at the lip's inner radius and the wall thickens toward the belly: 0.078 on Nordic, 0.133 on Classic, 0.153 on Pear. Over the lip, where the recess cuts in, the cap is only about 0.033 thick. Every corner is a small round of several points (0.006 on the lip, a three-step 0.0085 chamfer at both rims), so the averaged normals read as a fillet and the joint at the waist catches a highlight.</p>
+      </div>
+    <div class="media" data-swap>
+      <div class="seg seg-wide" role="group" aria-label="Inside">
+        <button type="button" aria-pressed="false" data-cap="The page&#x27;s own pose at p = 0.30, from 24° above: the cup&#x27;s stepped raw-wood lip all round, the next doll inside.">lip</button>
+        <button type="button" aria-pressed="true" data-cap="An illustration, posed by hand: the empty cup from above and the cap tipped toward the camera. The wall&#x27;s thickness at the rim, the lip and the cap&#x27;s recess are all raw linden.">empty halves</button>
+        <button type="button" aria-pressed="false" data-cap="The same illustration with the next doll standing in the cup, its head above the rim.">with the next doll</button>
+        <button type="button" aria-pressed="false" data-cap="The same illustration on a Bauhaus Ceramic doll: under a glaze the inside is pale bisque, not wood.">glazed</button>
+      </div>
+      <div class="stack">
+        <img src="explainer/cut-lip.jpg" width="720" height="720" loading="lazy" alt="Looking down into an opening doll: a ring of pale raw wood stepped in from the painted wall, a striped doll inside.">
+        <img class="on" src="explainer/cut-empty.jpg" width="720" height="720" loading="lazy" alt="An empty painted cup seen from above with a pale wood interior, and the matching top half tipped to show its hollow wooden inside.">
+        <img src="explainer/cut-inner.jpg" width="720" height="720" loading="lazy" alt="The same cup with a mint and yellow doll standing in it, its head above the rim.">
+        <img src="explainer/cut-bisque.jpg" width="720" height="720" loading="lazy" alt="A white glazed cup with a red disc and a black band, and its top half, both pale unglazed bisque inside.">
+      </div>
+      <p class="fig-cap" data-cap aria-live="polite"></p>
+      <p class="credit">Day 24 at capture quality, a Folk Graphic and a Bauhaus doll; all but the lip view are illustrations posed by hand.</p>
+    </div>
     </div>
     <div class="fig">
       <div class="fig-head"><h3>The cross-section</h3>
         <div class="controls">
-          <label>shape <select id="lsS"><option>Nordic</option><option>Classic</option><option>Pear</option></select></label>
-          <label><input id="lsN" type="checkbox" checked> next doll inside</label>
+          <label>doll <select id="lsS"><option>Nordic</option><option>Classic</option><option>Pear</option></select></label>
+          <label>next doll <select id="lsC"><option>Nordic</option><option>Classic</option><option>Pear</option></select></label>
+          <label><input id="lsN" type="checkbox" checked> show it</label>
         </div>
       </div>
       <canvas id="latheFig" aria-label="A cross-section of the doll: the outer silhouette, the hollow walls of the cap and the cup, the rabbet lip, and the smaller next doll drawn inside."></canvas>
       <div class="readout" id="lsR"></div>
-      <p class="fig-cap">The same point lists as <code>geometry.js</code>, cut in half: painted outside in colour, raw wood in brown, the cap lifted a little so the lip and the recess show. The dashed doll is the next one, at <code>e<sup>−0.35</sup> = 0.705</code> of the size and centred on the same point.</p>
+      <p class="fig-cap">The same point lists as <code>geometry.js</code>, cut in half: painted outside in colour, raw wood in brown, the cap lifted a little so the lip and the recess show. The dashed doll is the next one, at <code>e<sup>−0.35</sup> = 0.705</code> of the size and centred on the same point. The gap is measured from its outline to the nearest raw surface of its mother. The readouts are measured with the cap seated; only the drawing lifts it.</p>
     </div>
     <div class="col prose">
-      <p>The origin of each doll is not its base but a point 48% of the way up, inside the hollow. That is what makes nesting simple: every doll is centred on the same point and the next one is just the same mesh at 0.705 of the scale, which leaves 0.02 to 0.08 of air between it and its mother's wall (tightest when a Pear sits inside a Classic, whose waist pinches in), 0.24 below it and 0.28 above it under the cap's dome. Nothing has to be placed; the dolls nest by construction.</p>
+      <p>The origin of each doll is not its base but a point 48% of the way up, inside the hollow, 0.11 above the split. That is what makes nesting simple: every doll is centred on the same point, and the next one is the same mesh at 0.705 of the scale. It has 0.24 of air below it and 0.28 above it under the cap's dome, and 0.018 to 0.084 around it. The tightest fit is a Pear inside a Classic, where the Pear's low belly meets the narrow cylinder of a cavity sized to fit under the Classic's waist. Nothing has to be placed; the dolls nest by construction, in any of the nine pairings of shapes. Only six geometries exist, the three shapes' cups and caps, built once at load and shared by reference; a doll is 27,648 triangles at 96 steps.</p>
     </div>
   </section>
 
-  <!-- 3. Zoom -->
   <section>
     <div class="col prose">
       <div class="eyebrow">Forever · <b>main.js</b></div>
       <h2>A zoom that never overflows</h2>
       <p>The obvious way to zoom into nested dolls forever is to keep shrinking the camera, or keep growing the dolls, and both run out: after a few hundred dolls the numbers are too small or too large for 32-bit floats and the picture falls apart. The trick, borrowed from <a href="https://github.com/spite/infinite-gift">infinite-gift</a>, is to move the zoom into a single number that wraps around.</p>
-      <p>The state of the whole nest is one number, <code>u</code>. Its integer part says which doll is opening, its fractional part how far along. Each doll <code>g</code> sees the nest from its own point of view as <code>p = u − g</code>: 0 when it is closed in the hero spot, between 0 and 1 while it opens, negative while it is still inside its mother. Its size on screen must be <code>e<sup>0.35·p</sup></code>, so it is 1 in the hero spot, 0.705 inside its mother and 1.42 as it finishes opening. That is split into two factors that both stay small:</p>
+      <p>The state of the whole nest is one number, <code>u</code>. Its integer part says which doll is opening, its fractional part how far along. Each doll <code>g</code> sees the nest from its own point of view as <code>p = u − g</code>: 0 when it is closed in the hero spot (full size, in the middle of the frame: the hero), between 0 and 1 while it opens, negative while it is still inside its mother. Its scale must be <code>e<sup>0.35·p</sup></code>, so it is 1 in the hero spot, 0.705 inside its mother and 1.42 as it finishes opening. Being exponential, it grows by the same factor in the same time, so a steady <code>u</code> reads as a steady zoom. That is split into two factors that both stay small, the scale of the nest's root (the group that holds every doll) and each slot's own:</p>
     </div>
     <div class="formula"><span class="c">// one number for the whole nest</span>
 base = ⌊u⌋        frac = u − base
 nestRoot.scale = e^(0.35 · frac)                    <span class="c">// 1 … 1.42</span>
-<span class="c">// four slots: the doll that just left, the one opening, the next, the one after</span>
+<span class="c">// four slots: the doll that just left, the one opening, the next, a spare</span>
 slot(offset).scale = e^(−0.35 · offset)    offset ∈ {−1, 0, 1, 2}
 world scale = e^(0.35·frac) · e^(−0.35·offset) = e^(0.35 · (u − g)) = e^(0.35 · p)</div>
-    <div class="col prose">
-      <p>When <code>u</code> crosses an integer the fractional part wraps from 1 back to 0, the root drops from 1.42 back to 1, and every slot moves up one offset, which multiplies it by exactly 1.42: nothing on screen changes. Four slots are enough: the doll that just finished opening (still fading out until <code>p</code> = 1.05), the one opening, the one inside it and the one inside that, which is hidden until its mother starts to open (<code>p</code> ≤ −1 is never drawn). Slot <code>g mod 4</code> holds doll <code>g</code>; when a slot is handed a new doll, it is given that doll's design, shape and material and keeps its two meshes. Nothing is ever created or destroyed while it runs.</p>
+    <div class="pair">
+      <div class="prose">
+        <p>When <code>u</code> crosses an integer the fractional part wraps from 1 back to 0, the root drops from 1.42 back to 1, and every slot moves up one offset, which multiplies it by exactly 1.42: nothing on screen changes. Slot <code>g mod 4</code> holds doll <code>g</code>, and a slot is drawn while <code>−1 &lt; p ≤ 1.05</code>. The doll that has just opened is already gone by <code>p</code> ≈ 1.0, so its slot shows nothing in the 5% it stays switched on after a wrap. The slot at offset 2 always has <code>p ≤ −1</code> and is never drawn: it is a spare, given its doll's design, shape and material one generation before it is needed. So at most three dolls are drawn, and usually two: the one opening and the closed one inside it, hidden by depth until its mother parts. Nothing is ever created or destroyed while it runs.</p>
+      </div>
+    <div class="media" data-swap>
+      <div class="seg seg-wide" role="group" aria-label="Nest">
+        <button type="button" aria-pressed="true" data-cap="Four consecutive dolls side by side at their true relative sizes, 1.42, 1, 0.70 and 0.50: the four slots&#x27; worth of the nest.">four generations</button>
+        <button type="button" aria-pressed="false" data-cap="The same four nested as the page nests them, coaxially on the shared origin: the cups inside one another as concentric rims, the smallest doll standing in them, the three caps lifted above.">nested</button>
+      </div>
+      <div class="stack">
+        <img class="on" src="explainer/nest-lineup.jpg" width="720" height="720" loading="lazy" alt="Four Folk Graphic dolls in a row, each 0.7 times the size of the one before.">
+        <img src="explainer/nest-stack.jpg" width="720" height="720" loading="lazy" alt="Four bottom cups nested as concentric wooden rims with a small doll inside, three caps stacked in the air above them.">
+      </div>
+      <p class="fig-cap" data-cap aria-live="polite"></p>
+      <p class="credit">Day 24 at capture quality, illustrations posed by hand: on the page no more than two dolls are ever visible at once.</p>
+    </div>
     </div>
     <div class="fig">
       <div class="fig-head"><h3>Four slots and one number</h3>
         <div class="controls">
-          <label>u <input id="zmU" type="range" min="0" max="3" step="0.005" value="0.4"><output id="zmUo"></output></label>
+          <label>u <input id="zmU" type="range" min="0" max="3" step="any" value="0.4"><output id="zmUo"></output></label>
           <button id="zmP" class="ghost">play</button>
         </div>
       </div>
       <canvas id="zoomFig" aria-label="Four nested doll silhouettes, one per slot, with their world scales, as the nest value u advances; the root scale wraps every integer."></canvas>
       <div class="readout" id="zmR"></div>
-      <p class="fig-cap">Each column is a slot. The silhouettes are drawn at their world size <code>e<sup>0.35·p</sup></code>; the readout shows the root's own scale, which never leaves 1 … 1.42. Play it and watch the slot numbers rotate under constant sizes.</p>
+      <p class="fig-cap">Each column is a slot. The silhouettes are drawn at their world size <code>e<sup>0.35·p</sup></code> and fade as the halves do; the readout shows the root's own scale, which never leaves 1 to 1.42. In the page the four share one centre; here each slot has its own column. Play it: each doll grows smoothly in its column through every wrap while the root drops from 1.42 back to 1, and the column of the doll that has just left takes the new spare, its number up by four.</p>
     </div>
     <div class="col prose">
-      <p><code>u</code> moves at the <em>Speed</em> slider, 0.24 a second by default (a doll every 4.2 s), times the time step, so pausing stops it. A click or <code>N</code> asks for the next integer: the gap is added to a bonus that <code>u</code> eats at <code>1 − e<sup>−4.2·dt</sup></code> a frame, so the doll opens quickly but smoothly. Several clicks stack. With <em>Direction</em> set to <em>Close</em> it all runs backwards: the halves come back, seat and close, and the nest shrinks forever instead.</p>
+      <p><code>u</code> starts at 0.28, part-way into the first opening, and moves at the <em>Speed</em> slider, 0.24 dolls a second by default (a doll every 4.2 s, up to one every 1.25 s), times the time step, so pausing stops it.</p>
+      <p>A click, a tap or <code>N</code> asks for the next integer past any already asked for: the gap is added to a bonus that <code>u</code> eats at <code>1 − e<sup>−4.2·dt</sup></code> a frame, so the doll opens quickly but smoothly, several clicks stack, and clicks made while paused wait for the unpause. A tap counts only from the primary pointer, released within 6 px of where it went down; a second finger cancels it, so a pinch never opens a doll. With <em>Direction</em> set to <em>Close</em> it all runs backwards: the halves come back, seat and close, and the nest shrinks forever instead.</p>
     </div>
   </section>
 
-  <!-- 4. Opening -->
   <section>
     <div class="col prose">
       <div class="eyebrow">Opening · <b>main.js</b></div>
       <h2>Unscrew, then let go</h2>
-      <p>An opening is a function of <code>p</code> alone, so it plays the same at any speed and backwards. It has two overlapping movements. First the halves unscrew: they turn in opposite directions by 50° to 100°, shared unevenly between them as a hand would (each doll draws its own amounts from hashes of the seed and its number), and up to 55° more as they part. They lift just enough to clear the lip, 0.06 for the cap and 0.02 for the cup. The twist follows <code>tw = 1 − e<sup>−1.6·p / 0.26</sup></code>: fast at first, as a stuck lid breaks free, and 80% done by <code>p</code> = 0.26 (about 1.1 s at the default speed, the length of the opening sound), slowing but never stopping.</p>
-      <p>Then they part. The separation <code>s</code> starts from rest at 0.55 × 0.26 = 0.143, before the twist is done, and is eased in with <code>s<sup>2</sup>(2 − s)</code>, whose slope is 0 at the start and 1 at the end. Because the twist never stops and the separation starts from rest before it, nothing in the opening ever comes to a halt and starts again.</p>
+      <p>An opening is a function of <code>p</code> alone, so it plays the same at any speed and backwards. It has two overlapping movements. First the halves unscrew. The twist follows <code>tw = 1 − e<sup>−1.6·p / 0.26</sup></code>: fast at first, as a stuck lid breaks free, 80% done by <code>p</code> = 0.26 (about 1.1 s at the default speed, the length of the opening sound), slowing but never stopping. Each doll draws its own amounts from hashes of the seed and its number: a twist of 52° to 97°, plus 20° to 54° more as the halves part. The cap turns by 0.55 to 1.45 times this and the cup by 2 minus the cap's share, the other way, as two hands share a twist unevenly. As they turn, the cap rises 0.06 and the cup drops 0.02.</p>
+      <p>Then they part. The separation <code>s</code> starts from rest at <code>p</code> = 0.55 × 0.26 = 0.143, before the twist is done, and is eased in with <code>x<sup>2</sup>(2 − x)</code>, whose slope is 0 at the start and 1 at the end. Because the twist never stops and the separation starts from rest before it, nothing in the opening ever comes to a halt and starts again. A closed doll shows a fine painted seam at the waist; it fades as the halves part, <code>clamp(0.25·tw + 5·s)</code>, so an open one shows two clean rims.</p>
     </div>
     <div class="formula"><span class="c">// per doll: r0 … r7 are hashes of (seed, doll, salt)</span>
 tw     = 1 − e^(−1.6 · p / 0.26)
 s      = ease(clamp((p − 0.143) / (1.02 − 0.143)))      ease(x) = x²(2 − x)
-twist  = (0.9 + 0.8·r2)·tw + (0.35 + 0.6·r3)·s          <span class="c">// split 0.55…1.45 : rest between the halves</span>
+<span class="c">// the cap takes 0.55 … 1.45 of the twist, the cup 2 minus that, the other way</span>
+twist  = (0.9 + 0.8·r2)·tw + (0.35 + 0.6·r3)·s
 cap.y  = 0.06·tw + (2.45 + 0.55·r3)·s + (0.35 + 0.4·r5)·s² − 0.65·s³
-cap.r  = (2.9 + 1.5·r2) · s^(2.7 + 0.7·r1)               <span class="c">// sideways, behind the doll</span>
+<span class="c">// sideways, behind the doll</span>
+cap.r  = (2.9 + 1.5·r2) · s^(2.7 + 0.7·r1)
 cap.pitch = (1.05 + 0.85·r6) · s^(2 + 0.4·r5)
 cup.y  = −(0.02·tw + (2.15 + 0.55·r7)·s + (0.3 + 0.35·r6)·s² − 0.35·s³)</div>
-    <div class="col prose">
-      <p>Each half lifts along the doll's axis first (the radial term grows as <code>s</code><sup>2.7 to 3.4</sup>, so it barely moves sideways until it is clear of the doll inside), then drifts sideways and tips over, pitching away from the doll as if peeled off by a hand, with a little bank. Both peel <em>behind</em> the doll: their directions are 20° to 49° either side of straight back (the face is at the front), one half to each side, so a half never swings toward the camera. In the doll's own frame the cap ends up about 2.7 above the doll and 3.7 out to the back, and the nest has grown 1.42 times by then, so both halves have left the frame.</p>
+    <div class="pair">
+      <div class="prose">
+        <p>Each half lifts along the doll's axis first (the radial term grows as <code>s<sup>2.7–3.4</sup></code>, so it barely moves sideways until it is clear of the doll inside), then drifts sideways and tips over, pitching away from the doll as if peeled off by a hand, with a little bank. Both peel <em>behind</em> the doll: their directions are 20° to 49° either side of straight back (the face is at the front), one half to each side, so a half never swings toward the camera. By <code>p</code> = 1 the cap is about 2.6 above the doll and 3.4 out to the back in the doll's own frame, and the nest has grown 1.42 times, so in the world that is about 3.7 up and 4.8 back: both halves have left the frame.</p>
+      </div>
+    <div class="media" data-swap>
+      <div class="seg seg-wide" role="group" aria-label="Opening">
+        <button type="button" aria-pressed="true" data-cap="p = 0: the Folk Graphic doll closed in the hero spot, its painted seam a fine line at the waist.">closed</button>
+        <button type="button" aria-pressed="false" data-cap="p = 0.10: the halves have turned against each other, so the zigzags no longer meet at the seam, and a thin rim of raw wood shows at the split.">p 0.10</button>
+        <button type="button" aria-pressed="false" data-cap="p = 0.35: the cap has lifted off and the next doll shows in the gap, its head still inside the cap and its feet in the cup&#x27;s raw-wood lip.">p 0.35</button>
+        <button type="button" aria-pressed="false" data-cap="p = 0.50: the cap has risen and the cup dropped, both still on the doll&#x27;s axis, and the nest has grown 1.19 times.">p 0.50</button>
+        <button type="button" aria-pressed="false" data-cap="p = 0.65: both halves tip away, showing their raw wood inside, still fully painted: their fade into the backdrop starts just after this.">p 0.65</button>
+        <button type="button" aria-pressed="false" data-cap="p = 0.84, from further back: the halves have peeled out to the sides and the cup is turning into the backdrop&#x27;s pink.">p 0.84</button>
+        <button type="button" aria-pressed="false" data-cap="p = 1: the inner doll alone in the hero spot, exactly the size its mother had at p = 0.">p 1</button>
+      </div>
+      <div class="stack">
+        <img class="on" src="explainer/open-0.jpg" width="720" height="720" loading="lazy" alt="A blue doll with coral zigzags, closed, on a dusky pink backdrop.">
+        <img src="explainer/open-10.jpg" width="720" height="720" loading="lazy" alt="The same doll with its top and bottom halves twisted so the zigzags are offset at the waist.">
+        <img src="explainer/open-35.jpg" width="720" height="720" loading="lazy" alt="The cap lifted off, a mint and yellow striped doll standing in the bottom cup.">
+        <img src="explainer/open-50.jpg" width="720" height="720" loading="lazy" alt="The cap near the top edge and the cup near the bottom, the inner doll larger between them.">
+        <img src="explainer/open-65.jpg" width="720" height="720" loading="lazy" alt="The cap tipped over at the top edge and the cup at the bottom, both showing raw wood inside, the inner doll centred.">
+        <img src="explainer/open-84.jpg" width="720" height="720" loading="lazy" alt="From further back, a small striped doll in the centre, the cap at the top edge and the cup below, washed out toward the pink backdrop.">
+        <img src="explainer/open-100.jpg" width="720" height="720" loading="lazy" alt="The mint and yellow doll alone, at the size the first doll had.">
+      </div>
+      <p class="fig-cap" data-cap aria-live="polite"></p>
+      <p class="credit">Day 24 at capture quality, one Folk Graphic doll with the camera still and Speed at 0, the nest posed at each p; p 0.84 from a camera further back.</p>
+    </div>
     </div>
     <div class="fig">
       <div class="fig-head"><h3>One opening</h3>
         <div class="controls">
-          <label>p <input id="opP" type="range" min="0" max="1.05" step="0.005" value="0.3"><output id="opPo"></output></label>
+          <label>p <input id="opP" type="range" min="0" max="1.05" step="any" value="0.3"><output id="opPo"></output></label>
           <button id="opPl" class="ghost">play</button>
         </div>
       </div>
-      <canvas id="openFig" aria-label="Left: the curves tw, s, cap lift, fade and shadow strength against p with the end of the twist marked. Right: a side view of the halves leaving and the next doll growing."></canvas>
+      <canvas id="openFig" aria-label="Left: the curves tw, s, cap lift, fade, shadow strength and seam against p with the end of the twist marked. Right: a side view of the halves leaving and the next doll growing."></canvas>
       <div class="readout" id="opR"></div>
-      <p class="fig-cap">Left, the curves of one doll (all hashes at 0.5): twist, separation, the cap's lift (scaled to fit), the fade into the backdrop and the strength of its shadow. Right, a side view in the doll's frame as the nest grows: the cap goes up and away, the cup down and away, the next doll grows into the hero spot.</p>
+      <p class="fig-cap">Left, the curves of one doll (all hashes at 0.5): twist, separation, the cap's lift (scaled to fit), the fade into the backdrop, the strength of its shadow and how far the painted seam has faded. Right, each half side-on in the plane of its own peel (in the page they leave to opposite sides behind the doll): the cap goes up and back, the cup down and back, both turn into the backdrop's colour and dither out, and the next doll grows into the hero spot.</p>
     </div>
     <div class="col prose">
-      <p>The halves do not just leave the frame, they dissolve. The material blends its lit colour into the backdrop's own colour as <code>smoothstep(0.48, 0.98, s)</code> (albedo, metal, specular and sheen fade out, the emission fades in to exactly what the backdrop shows at that pixel), and over the last 15% it discards pixels in an interleaved-gradient-noise dither, which the pipeline's anti-aliasing and accumulation turn into a smooth fade. A half that has dissolved has no edge to pop.</p>
-      <p>The pipeline fits its shadow map around everything that casts, so halves flying 4 units away would spread the map thin over the hero, and they stop casting as they leave. To fade their shadows rather than cut them, the halves use the pipeline's <em>stochastic shadows</em>: in the shadow pass their alpha is the chance of blocking the light, <code>1 − smoothstep(0.31, 0.6, p)</code>, redrawn every frame and smoothed by the shadow denoiser, so the shadow fades out, and only at <code>p</code> = 0.62, with nothing left to see, are they dropped from casting and from the fit. The painted hairline at the waist also fades as the halves part, <code>clamp(0.25·tw + 5·s)</code>, so a closed doll shows a fine seam and an open one shows two clean rims.</p>
+      <h3>Dissolving into the backdrop</h3>
+      <p>The halves do not just leave the frame, they dissolve. From <code>p</code> ≈ 0.65 the material blends its lit colour into the backdrop's as <code>smoothstep(0.48, 0.98, s)</code>: albedo, metal, specular and sheen fade out, roughness goes to 1, and the emission fades in to a copy of the backdrop's own formula, fed every frame with the backdrop's live colour, level and wall fill. The copy leaves out the backdrop's plaster noise and measures its gradient from the camera rather than the centre of the backdrop's sphere, so it matches to within a few percent. From <code>p</code> ≈ 0.91 the last 15% is a dither: pixels are discarded where the pixel's interleaved gradient noise (a fixed screen-space pattern that spreads thresholds evenly) falls below <code>(fade − 0.85) / 0.15</code>, and by <code>p</code> ≈ 1.0 nothing is left. The discard runs in the shadow, depth and prepass too, so depth, ambient occlusion and velocity vanish in step. On high-DPR screens the temporal upscaler blends the dither into a smooth fade. At <code>p</code> = 1.04 the halves are switched off.</p>
+      <p>The family's backdrop changes during this opening, not at the wrap: when the next doll belongs to a new family, the target switches once the hero is 35% open (65% when closing), and the colour eases there at <code>1 − e<sup>−2.2·dt</sup></code> a frame, so the old halves melt into the new family's colour.</p>
+      <p>The pipeline fits its shadow map around everything that casts, so halves flying 4 units away would spread the map thin over the hero: they have to stop casting as they leave. To fade their shadows rather than cut them, the halves use the pipeline's <em>stochastic shadows</em>: in the shadow pass their alpha is the chance of blocking the light, <code>1 − smoothstep(0.31, 0.6, p)</code>, redrawn every frame and smoothed by the shadow denoiser, and only at <code>p</code> = 0.62, once their shadow has faded to nothing, are they dropped from casting and from the fit.</p>
     </div>
   </section>
 
-  <!-- 5. Families -->
   <section>
     <div class="col prose">
       <div class="eyebrow">Families · <b>palettes.js</b></div>
       <h2>Fifteen families of five</h2>
-      <p>Real sets are designed together, so the dolls come in families of five. Siblings share a pattern, a finish (matte wood, glossy lacquer, glazed ceramic, raw and dipped, or satin with brass), a silhouette, a palette and the backdrop behind them; each sibling gets its own colourway from the palette and its own face. When a family has been seen, the next one starts inside its smallest doll. A doll's design is a pure function of its number and the seed, <code>getDollSpec(g, seed)</code>, so the same seed always plays the same dolls and any doll can be built at any time.</p>
-      <p>The order of the families is a shuffle of all fifteen, seeded by the seed and the <em>cycle</em> (how many times all fifteen have been seen), so each plays once before any repeats. After the first cycle they vary: every palette is shifted in hue by the golden ratio's fraction (0.382 a cycle plus up to 0.18 at random, with a little saturation and lightness), finishes rotate between matte, lacquer and ceramic, and the silhouette rotates between Nordic, Classic and Pear. Whites, blacks, skin and wood never shift, so the faces always look right.</p>
+      <p>Real sets are designed together, so the dolls come in families of five. Siblings share a pattern, a finish (matte wood, glossy lacquer, glazed ceramic, or raw and dipped), a silhouette, a palette and the backdrop behind them. Each sibling gets its own colourway from the palette, and its own expression: five consecutive faces out of eight from a seeded start, except on the Bauhaus dolls, which share a minimal face, and the Balloon dolls, which have none. When a family has been seen, the next one starts inside its smallest doll. A doll's design is a pure function of its number and its seed, <code>getDollSpec(g, seed)</code>, so the same seed always plays the same dolls and any doll can be built at any time.</p>
+      <p>The order of the families is a shuffle of all fifteen, seeded by the seed and the <em>cycle</em> (how many times all fifteen have been seen), so each plays once before any repeats. From the second cycle they vary. The palette's main colours shift in hue by <code>(0.382·cycle + 0.18·hash) mod 1</code> (0.382 is a golden-ratio step, so the cycles land far apart on the hue wheel), and a little in saturation and lightness; the accent, skin, blush and wood never shift, nor do near-greys, blacks and whites, so the faces always look right, and Monochrome never shifts at all. The colourway order rotates (except on Bauhaus and Monochrome, whose five compositions each keep their own colourway), the backdrop's hue follows at 35% of the shift (Balloon's and Monochrome's backdrops stay as they are), finishes rotate between matte, lacquer and ceramic (except on the Dipped, Monochrome and Balloon families) and the silhouette rotates between Nordic, Classic and Pear.</p>
     </div>
     <div class="table-wrap"><table>
       <thead><tr><th>family</th><th>pattern</th><th>finish</th><th>shape</th><th>faces</th></tr></thead>
       <tbody>
-        <tr><td>Bauhaus Ceramic</td><td class="wrap">discs, quarter circles and blocks split at the waist; five fixed compositions</td><td>glazed ceramic</td><td>Nordic</td><td>minimal</td></tr>
-        <tr><td>Pastel Drip</td><td class="wrap">paint dripped over white, alternating round drips</td><td>glossy lacquer</td><td>Pear</td><td>emoji</td></tr>
-        <tr><td>Terracotta Folk</td><td class="wrap">botanical: tulips, leaves, daisies, raised gold dots</td><td>matte wood</td><td>Classic</td><td>emoji</td></tr>
-        <tr><td>Prism Mosaic</td><td class="wrap">triangular tessellation aligned to the waist</td><td>matte wood</td><td>Nordic</td><td>emoji</td></tr>
-        <tr><td>Dipped Studio</td><td class="wrap">raw wood with a dipped coat and a brass ring</td><td>raw &amp; dipped</td><td>Nordic</td><td>emoji</td></tr>
-        <tr><td>Jewel Patchwork</td><td class="wrap">colour-blocked curves around the face</td><td>glossy lacquer</td><td>Pear</td><td>emoji</td></tr>
-        <tr><td>City Skyline</td><td class="wrap">staggered vertical colour bars</td><td>glossy lacquer</td><td>Nordic</td><td>emoji</td></tr>
-        <tr><td>Folk Graphic</td><td class="wrap">chevrons, herringbone, bands, bevelled paint edges</td><td>glossy lacquer</td><td>Classic</td><td>emoji</td></tr>
-        <tr><td>Monochrome Lacquer</td><td class="wrap">five black-and-white siblings: scallops, dots, clouds, harlequin</td><td>glossy lacquer</td><td>Pear</td><td>emoji</td></tr>
-        <tr><td>Porcelain Shawl</td><td class="wrap">pastel hood parting over a floral apron</td><td>glossy lacquer</td><td>Classic</td><td>emoji</td></tr>
-        <tr><td>Crimson Babushka</td><td class="wrap">headscarf tied in a V-notched bow</td><td>glossy lacquer</td><td>Classic</td><td>emoji</td></tr>
-        <tr><td>Balloon</td><td class="wrap">white porcelain, one red balloon on a wavy string</td><td>glossy lacquer</td><td>Pear</td><td>none</td></tr>
-        <tr><td>Gel Overlap</td><td class="wrap">translucent overprinted colour gels</td><td>glossy lacquer</td><td>Nordic</td><td>emoji</td></tr>
-        <tr><td>Modern Folk</td><td class="wrap">navy cloak, coral hood, floral emblem apron</td><td>glossy lacquer</td><td>Classic</td><td>emoji</td></tr>
-        <tr><td>Scandi Emblem</td><td class="wrap">collar tabs, buttoned chest, colour-block skirt</td><td>glazed ceramic</td><td>Pear</td><td>emoji</td></tr>
+        <tr><td>Bauhaus Ceramic</td><td class="wrap">discs, quarter circles and blocks split at the waist; five fixed compositions</td><td>glazed ceramic</td><td>Nordic</td><td>minimal face</td></tr>
+        <tr><td>Pastel Drip</td><td class="wrap">white drips hanging over a pastel body, alternating with pastel arches rising between them</td><td>glossy lacquer</td><td>Pear</td><td>emoji faces</td></tr>
+        <tr><td>Terracotta Folk</td><td class="wrap">botanical: outlined leaves or three-petal tulips on a brick grid (per sibling), raised gold-leaf dots</td><td>matte wood</td><td>Classic</td><td>emoji faces</td></tr>
+        <tr><td>Prism Mosaic</td><td class="wrap">triangular tessellation, four rows to the waist</td><td>matte wood</td><td>Nordic</td><td>emoji faces</td></tr>
+        <tr><td>Dipped Studio</td><td class="wrap">raw wood with a dipped coat and a brass ring</td><td>raw &amp; dipped</td><td>Nordic</td><td>emoji faces</td></tr>
+        <tr><td>Jewel Patchwork</td><td class="wrap">colour-blocked curves around the face</td><td>glossy lacquer</td><td>Pear</td><td>emoji faces</td></tr>
+        <tr><td>City Skyline</td><td class="wrap">staggered vertical colour bars</td><td>glossy lacquer</td><td>Nordic</td><td>emoji faces</td></tr>
+        <tr><td>Folk Graphic</td><td class="wrap">one motif per sibling: chevrons, colour bands with a thin metallic band, or wheat herringbone, all with bevelled edges</td><td>glossy lacquer</td><td>Classic</td><td>emoji faces</td></tr>
+        <tr><td>Monochrome Lacquer</td><td class="wrap">five black-and-white siblings: scallops, white dots, clouds, harlequin and black dots</td><td>glossy lacquer</td><td>Pear</td><td>emoji faces</td></tr>
+        <tr><td>Porcelain Shawl</td><td class="wrap">pastel hood parting over a floral apron</td><td>glossy lacquer</td><td>Classic</td><td>emoji faces</td></tr>
+        <tr><td>Crimson Babushka</td><td class="wrap">headscarf tied in a V-notched bow</td><td>glossy lacquer</td><td>Classic</td><td>emoji faces</td></tr>
+        <tr><td>Balloon</td><td class="wrap">white porcelain, one balloon on a wavy string, a different colour per sibling</td><td>glossy lacquer</td><td>Pear</td><td>no face</td></tr>
+        <tr><td>Gel Overlap</td><td class="wrap">translucent overprinted colour gels</td><td>glossy lacquer</td><td>Nordic</td><td>emoji faces</td></tr>
+        <tr><td>Modern Folk</td><td class="wrap">navy cloak, a hood in each sibling's colour, floral emblem apron</td><td>glossy lacquer</td><td>Classic</td><td>emoji faces</td></tr>
+        <tr><td>Scandi Emblem</td><td class="wrap">collar tabs, buttoned chest, colour-block skirt</td><td>glazed ceramic</td><td>Pear</td><td>emoji faces</td></tr>
       </tbody>
     </table></div>
-    <div class="col prose">
-      <p>The panel can pin any of it: a pattern, finish, palette, face style, shape or backdrop overrides the family's choice for every doll. <code>R</code> asks for new dolls without breaking the ones on screen: the whole doll in the middle, with the ones inside it, spins one turn about its axis (0.9 s, eased in and out) while the halves already flying off keep their course, and a new seed applies from the first doll that can't be seen, the one inside the hero until the hero starts opening and the one inside that after, so the new designs arrive at the next opening. The page keeps a short list of these seed changes, so the dolls behind keep their paint. Seeds are strings in the url, hashed to a 32-bit integer for the doll hashes.</p>
+    <div class="pair">
+      <div class="prose">
+        <p>The panel's <em>Pattern</em>, <em>Finish</em>, <em>Palette</em>, <em>Faces</em>, <em>Shape</em> and <em>Backdrop</em> override the family's choice for every doll, and <em>Finish</em> adds a fifth, <em>Satin &amp; Brass</em>.</p>
+        <p><code>R</code> asks for new dolls without repainting the ones on screen. The hero, with the dolls inside it, spins one turn about its axis (0.9 s, eased in and out) while the halves already flying off keep their course, and a new seed takes over from the first doll that can't be seen: the one inside the hero until the hero starts opening, the one inside that after. When closing it takes over the dolls outside, from the first one still out of view. Each doll looks up the seed in force at its number in a list of the original seed and the last seven changes, so dolls already seen keep their designs and the new designs arrive at the next opening.</p>
+      </div>
+    <div class="media" data-swap>
+      <div class="seg seg-wide" role="group" aria-label="Family">
+        <button type="button" aria-pressed="true" data-cap="Bauhaus Ceramic: a red disc and a black side band on white glaze, with the minimal medallion face.">Bauhaus</button>
+        <button type="button" aria-pressed="false" data-cap="Pastel Drip: white paint hanging in round drips over a pink body, glossy.">Pastel Drip</button>
+        <button type="button" aria-pressed="false" data-cap="Terracotta Folk: matte cocoa paint with darker outlined leaves and small light dots, and no gloss.">Terracotta</button>
+        <button type="button" aria-pressed="false" data-cap="Prism Mosaic: a matte triangular tessellation, its rows meeting the waist.">Prism</button>
+        <button type="button" aria-pressed="false" data-cap="Dipped Studio: a glossy coat over bare linden.">Dipped</button>
+        <button type="button" aria-pressed="false" data-cap="Jewel Patchwork: colour-blocked curves in lacquer around the face.">Jewel</button>
+        <button type="button" aria-pressed="false" data-cap="City Skyline: staggered vertical bars, like a skyline, in glossy lacquer.">City</button>
+        <button type="button" aria-pressed="false" data-cap="Folk Graphic: coral chevrons on blue lacquer.">Folk Graphic</button>
+        <button type="button" aria-pressed="false" data-cap="Monochrome Lacquer: white clouds on black lacquer, with the studio&#x27;s softbox reflected in it.">Monochrome</button>
+        <button type="button" aria-pressed="false" data-cap="Porcelain Shawl: a pastel hood parting over a floral apron.">Porcelain</button>
+        <button type="button" aria-pressed="false" data-cap="Crimson Babushka: a headscarf tied in a V-notched bow, the classic red doll.">Crimson</button>
+        <button type="button" aria-pressed="false" data-cap="Balloon: faceless white porcelain with one balloon, on the only dark studio.">Balloon</button>
+        <button type="button" aria-pressed="false" data-cap="Gel Overlap: translucent colour gels printed over one another.">Gel</button>
+        <button type="button" aria-pressed="false" data-cap="Modern Folk: a hood over a navy cloak and a floral emblem.">Modern Folk</button>
+        <button type="button" aria-pressed="false" data-cap="Scandi Emblem: glazed, with a hood, sprigs and a colour-block skirt.">Scandi</button>
+      </div>
+      <div class="stack">
+        <img class="on" src="explainer/fam-00.jpg" width="720" height="720" loading="lazy" alt="A white doll with a red disc and a black side band, and a round minimal face.">
+        <img src="explainer/fam-01.jpg" width="720" height="720" loading="lazy" alt="A doll with a white glossy head and white drips running over a pink lower body, grinning.">
+        <img src="explainer/fam-02.jpg" width="720" height="720" loading="lazy" alt="A matte cocoa-brown doll with darker leaf shapes and small light dots, eyes closed.">
+        <img src="explainer/fam-03.jpg" width="720" height="720" loading="lazy" alt="A doll covered in white, lilac, purple and pink triangles.">
+        <img src="explainer/fam-04.jpg" width="720" height="720" loading="lazy" alt="A sky-blue painted top over an unpainted pale wooden bottom.">
+        <img src="explainer/fam-05.jpg" width="720" height="720" loading="lazy" alt="A glossy doll with a navy hood, a sky-blue bib, a yellow band and a lilac skirt with a dark arch.">
+        <img src="explainer/fam-06.jpg" width="720" height="720" loading="lazy" alt="A glossy purple doll with lilac and violet vertical bars rising unevenly up its front.">
+        <img src="explainer/fam-07.jpg" width="720" height="720" loading="lazy" alt="A glossy blue doll with coral zigzag bands.">
+        <img src="explainer/fam-08.jpg" width="720" height="720" loading="lazy" alt="A glossy black doll with white cloud shapes and strong reflections, winking.">
+        <img src="explainer/fam-09.jpg" width="720" height="720" loading="lazy" alt="A doll with a mint hood over a white apron of small pink tulips, with ginger hair.">
+        <img src="explainer/fam-10.jpg" width="720" height="720" loading="lazy" alt="A glossy red doll with a coral headscarf knotted under the chin.">
+        <img src="explainer/fam-11.jpg" width="720" height="720" loading="lazy" alt="A faceless white doll with a yellow balloon on a thin string, on a near-black backdrop.">
+        <img src="explainer/fam-12.jpg" width="720" height="720" loading="lazy" alt="A glossy green doll with overlapping translucent pink, cream and grey rectangles on its front, and blonde hair.">
+        <img src="explainer/fam-13.jpg" width="720" height="720" loading="lazy" alt="A doll with a pink headscarf and a navy body with a large folk flower.">
+        <img src="explainer/fam-14.jpg" width="720" height="720" loading="lazy" alt="A doll with a green headscarf, a white body with black sprigs and a black crescent band.">
+      </div>
+      <p class="fig-cap" data-cap aria-live="polite"></p>
+      <p class="credit">Day 24 at capture quality, the third doll of each family as the first cycle paints it, each on its family's backdrop.</p>
+    </div>
     </div>
   </section>
 
-  <!-- 6. Painting -->
   <section>
     <div class="col prose">
       <div class="eyebrow">Painting · <b>material.js</b></div>
       <h2>Painted per pixel</h2>
-      <p>There are no textures. Every pattern, face, wood grain and gold dot is computed in the fragment shader from the point's height <code>h</code> on the doll and its angle <code>θ = atan(x, z)</code> around it (0 at the face), as signed distance functions: circles, rounded boxes, segments, vesica leaves, smooth minimums for paint drips. A distance becomes paint with an analytic anti-aliased edge, so a pattern stays crisp at any size, which matters when the dolls are 0.7× one moment and 1.4× the next and the camera can come close.</p>
-      <p>Each pattern also writes a tiny height for the paint, a few ten-thousandths of a unit at an edge, which the shader turns into a bumped normal with the surface-gradient method (screen-space derivatives of position and height). Lacquer catches that height as a rim of highlight along every painted edge, which is most of what makes the paint look like paint. The finish then sets roughness and specular: matte wood 0.66 with the grain's ring and pore texture showing through, glossy lacquer 0.13 with a 1.5× specular, glazed ceramic 0.27 with kiln specks, raw-and-dipped mixing 0.36 on the paint with 0.75 on the bare wood, and brass inlays that become metal with a brushed roughness. The raw wood is linden: warped rings, pores stretched along the grain and lathe grooves 230 to the unit.</p>
+      <p>There are no textures. Every pattern, face, wood grain and gold dot is computed in the fragment shader from the point's height <code>h</code> on the doll and its angle <code>θ = atan(x, z)</code> around it (0 at the face), mostly as signed distances: circles, rounded boxes, segments, vesica leaves. The paint drips are exact too: their edge switches between the column's semicircular cap, its neighbour's, and the straight wall between them, and since the caps are tangent to the walls the outline has no corners to blend. Every tiled pattern has a whole number of columns around the doll (an even 24 for the drips, which alternate), so it closes seamlessly at the back.</p>
+      <p>A distance becomes paint through an analytic anti-aliased edge, so a pattern stays crisp at any size, which matters when the dolls are 0.7× one moment and 1.4× the next and the camera can come close. The edge width is a pixel's footprint, measured once at the top of the shader, outside any branch that depends on the pixel (a derivative inside one makes the compiler flatten the branch): <code>gAA = max(|fwidth(position)|, 0.0018)</code> for distances in object units, and <code>max(fwidth(h), 0.0006)</code> scaled into each tiled pattern's cell space (clamped to 0.0018–0.06), never from a <code>fract()</code> coordinate, whose derivative spikes at every cell border. City Skyline's bars and Prism Mosaic's triangles pick their colours with hard selects instead; on high-DPR screens the temporal upscaler's jitter smooths those edges.</p>
+      <p>One small trap: the Gaussian falloffs that shape hoods, capes and drip menisci are written <code>exp(−(t·t))</code>, never with <code>pow(t, 2.0)</code>, because <code>pow</code> of a negative base is undefined in GLSL and θ is negative on the left half of the doll.</p>
+      <p>Each pattern also writes a tiny height for the paint, a few ten-thousandths of a unit at an edge, which the shader turns into a bumped normal with the surface-gradient method (screen-space derivatives of position and height, taken once at the very end). Lacquer catches that height as a rim of highlight along every painted edge, which is most of what makes the paint look like paint. The bump exists only in the colour pass; the prepass normals that feed ambient occlusion are the smooth geometry's.</p>
+      
+    </div>
+    <div class="pair">
+      <div class="prose">
+        <p>The finish then sets roughness and specular. Matte wood has a roughness of 0.66, with the grain showing through the paint in colour and relief and a soft sheen. Glossy lacquer is 0.13 with a 1.5× specular, glazed ceramic 0.27 with kiln specks, raw and dipped 0.36 on the paint; wherever wood is bare, on any finish, roughness goes to 0.76. Brass and gold become metal with a roughness that varies along the lathe's rings, as if polished on it. <em>Finish polish</em> shifts the painted outside's roughness by up to ±0.35; the bare wood keeps its own.</p>
+        <p>The raw wood is linden: rings around a pith a little off the axis, about 0.14 apart and warped, so they show as arcs on the rims and long stripes up the inner walls; pores stretched 4.75 times along the grain; and lathe grooves, <code>sin(230·y)</code>, one every 0.027. Under a glaze the inside is pale bisque (unglazed fired clay) with specks instead.</p>
+      </div>
+    <div class="media" data-swap>
+      <div class="seg seg-wide" role="group" aria-label="Finish polish">
+        <button type="button" aria-pressed="false" data-cap="Finish polish at −0.35: every roughness raised, the lacquer a soft satin.">polish −0.35</button>
+        <button type="button" aria-pressed="true" data-cap="Finish polish at +0.35: the same lacquer as a mirror, with the softbox sharp in it.">polish +0.35</button>
+      </div>
+      <div class="stack">
+        <img src="explainer/gloss-lo.jpg" width="720" height="720" loading="lazy" alt="A black doll with white clouds and a soft, broad sheen.">
+        <img class="on" src="explainer/gloss-hi.jpg" width="720" height="720" loading="lazy" alt="The same doll mirror-glossy, with sharp window-like highlights on the head and belly.">
+      </div>
+      <p class="fig-cap" data-cap aria-live="polite"></p>
+      <p class="credit">Day 24 at capture quality, a Monochrome Lacquer doll, nothing changed but Finish polish.</p>
+    </div>
+    </div>
+    <div class="col prose">
+      <p>The faces are painted over every design but Balloon's, in face coordinates <code>(θ·0.43, (h − 0.79)·2.2)</code>, roughly object units on the head: eight emoji-like expressions (Happy, Wink, Surprised, Serene, Smirk, Grin, Curious, Bliss) and the Bauhaus dolls' minimal face, a framed medallion. Hair is styled per family: scalloped bangs on Pastel Drip, Terracotta Folk, City Skyline and Porcelain Shawl, a side part on Dipped Studio, curtain bangs on Gel Overlap, Modern Folk and Scandi Emblem, a sleek cap elsewhere, and an ink ring around the face on Folk Graphic. Inside the medallion the pattern's relief, metal and bare wood are wiped and the face lays down its own raised paint, a little higher on lacquer and glaze. Away from the face it returns early, which is legal because it takes no derivatives.</p>
     </div>
     <div class="fig">
       <div class="fig-head"><h3>A face, as the shader paints it</h3>
         <div class="controls">
-          <label>face <select id="fcS"><option value="0">Happy</option><option value="1">Wink</option><option value="2">Surprised</option><option value="3">Serene</option><option value="5">Grin</option></select></label>
-          <label>edge width <input id="fcW" type="range" min="0.0005" max="0.03" step="0.0005" value="0.0018"><output id="fcWo"></output></label>
+          <label>face <select id="fcS"><option value="0">Happy</option><option value="1">Wink</option><option value="2">Surprised</option><option value="3">Serene</option><option value="4">Smirk</option><option value="5">Grin</option><option value="6">Curious</option><option value="7">Bliss</option></select></label>
+          <label>edge width <input id="fcW" type="range" min="0.0003" max="0.0303" step="0.0005" value="0.0018"><output id="fcWo"></output></label>
         </div>
       </div>
       <canvas id="faceFig" aria-label="A doll face drawn from signed distances: a skin medallion, hair cap, eyes, mouth and blush, with an adjustable anti-aliasing width."></canvas>
-      <p class="fig-cap">The face medallion of <code>evalFace()</code> in the (θ, h) plane: a disc of radius 0.268, a hair cap, arcs for eyes and mouth, soft blush. Each shape is a distance; the edge width is the AA width. At the default 0.0018 the edges are crisp; drag it up to see the same distances drawn soft.</p>
+      <p class="fig-cap">The face medallion of <code>evalFace()</code> in the (θ, h) plane, with the sleek hair cap: a disc of radius 0.268, arcs, dots and segments for the eyes, brows and mouth, soft blush. Each shape is a distance; the edge width is the AA width. At the default 0.0018 the edges are crisp; drag it up to see the same distances drawn soft.</p>
     </div>
     <div class="col prose">
-      <p>The faces are the day's own, painted over every design: eight emoji-like expressions (happy, wink, surprised, serene, smirk, grin, curious, bliss), handed to the five siblings in turn from a random start, plus a minimal Bauhaus face and none for the balloon. Hair is styled per family: scalloped bangs on the drip, botanical, city and shawl dolls, a side part on the dipped ones, curtain bangs on Gel Overlap, Modern Folk and Scandi Emblem, a sleek cap elsewhere, and an ink ring around the face on Folk Graphic.</p>
-      <p>The edge width is measured once per pixel, before any branch, from the surface itself: <code>gAA = max(|fwidth(position)|, 0.0018)</code>, since the face and pattern coordinates are close to object units. Every edge in every pattern and face uses it, so no screen-space derivative sits inside a branch that depends on the pixel (which would make the shader compiler flatten the branch). The bump's derivatives are taken once at the very end, outside the wood/paint branch, for the same reason.</p>
-    </div>
-  </section>
-
-  <!-- 7. Programs -->
-  <section>
-    <div class="col prose">
-      <div class="eyebrow">Shaders · <b>material.js, main.js</b></div>
-      <h2>One program per pattern</h2>
-      <p>Each pattern is its own small shader program: the material is created with <code>#define DOLL_PATTERN n</code>, and a chain of <code>#if</code> blocks keeps only that pattern's painting. The face is still a runtime choice (a uniform), since siblings change expression every doll. The shadow, depth and prepass variants of the material return before any painting and keep only the dithered discard of a fading half.</p>
-      <p>Each of the four slots keeps one material per pattern it has shown and swaps between them when a new doll is assigned to it; three.js shares the compiled program between slots, so a pattern is compiled once. At load only the patterns on screen are compiled. The rest are compiled in the background after the first frame, one at a time with <code>KHR_parallel_shader_compile</code>, in the order the nest will need them: the families nearest the current doll first, alternating ahead and behind.</p>
+      <h3>One program per pattern</h3>
+      <p>Each pattern is its own small shader program: the material is created with <code>#define DOLL_PATTERN n</code>, and a chain of <code>#if</code> blocks keeps only that pattern's painting. The shadow, depth and prepass variants return before any painting and keep only the dithered discard of a fading half; the shadow variant also writes the half's chance of blocking the light. Each of the four slots keeps one material per pattern it has shown and swaps between them when a new doll arrives; three.js shares the compiled program between slots, so a pattern is compiled once. At load only the patterns on screen are compiled. The rest are compiled in the background after the first frame, one at a time with <code>KHR_parallel_shader_compile</code>, in the order the nest will need them: the families nearest the current doll first, alternating ahead and behind. The face, by contrast, is a uniform, not a define: siblings share a pattern but change expression every doll.</p>
     </div>
   </section>
 
-  <!-- 8. Orientation -->
   <section>
     <div class="col prose">
-      <div class="eyebrow">Looking · <b>main.js, FreeOrbitControls.js</b></div>
+      <div class="eyebrow">Looking · <b>main.js, modules/FreeOrbitControls.js</b></div>
       <h2>Faces that find the camera</h2>
-      <p>The camera never stops: it orbits at 0.68 rad/s, swings over and under, and rolls. The shared orbit controls lock at the poles, so this day uses the shared gimbal-free ones (<code>modules/FreeOrbitControls.js</code>, as days 14 and 16 do): yaw turns about the camera's own up vector and pitch about its own right vector, and the up vector turns with them, so the camera can go over the top and come back upside down. The automatic motion is applied the same way, as small turns of the camera's frame each frame: a yaw of <code>1.05 · orbit · dt</code>, a pitch that swings with <code>cos(0.55·phase)</code>, and a roll of <code>0.72 · roll · dt</code> rotating the up vector about the view direction.</p>
-      <p>A free camera spends a lot of time looking at a doll's back or its base, and a matryoshka is about its face. So the dolls turn to meet it. Each doll is only slightly turned from its mother (up to ±0.35 rad), and the whole nest is turned as one: every frame, the camera's direction is expressed in the hero doll's frame, as an azimuth from the face and an elevation from the equator, and squeezed into a window in front of the face with <code>tanh</code>. The nest then turns, at <code>1 − e<sup>−2.5·dt</sup></code> a frame, toward the rotation that would put the camera at the squeezed direction.</p>
+      <p>The camera never stops: it orbits at 0.68 rad/s, swings over and under, and rolls. three.js's OrbitControls stop at the poles, so this day uses the shared gimbal-free <code>FreeOrbitControls</code>: yaw turns about the camera's own up vector and pitch about its own right vector, and the up vector turns with them, so the camera can go over the top and come back upside down. The automatic motion is applied the same way, as small turns of the camera's frame each frame: a yaw of <code>1.05 · orbit · dt</code> and a pitch that swings with <code>cos(0.55·phase)</code>, both skipped while you drag, and a roll of about <code>0.72 · roll · dt</code>, which swells and eases by 13% and keeps going under your hand.</p>
+      <p>A free camera spends a lot of time looking at a doll's back or its base, and a matryoshka is about its face. So the dolls turn to meet it. Each doll has its own small turn in the nest, up to ±20°, and the whole nest is turned as one: every frame, the camera's direction is expressed in the hero doll's frame, as an azimuth from the face and an elevation from the equator, and squeezed into a window in front of the face with <code>tanh</code>. The nest then turns, at <code>1 − e<sup>−2.5·dt</sup></code> a frame, toward the rotation that would put the camera at the squeezed direction.</p>
     </div>
-    <div class="formula"><span class="c">// camera direction in the hero's frame → where it should be</span>
-az′ = 0.5 · tanh(az / 0.5)                    <span class="c">// ±29° at most</span>
-el′ = 0.225 + 0.225 · tanh((el − 0.225) / 0.225)   <span class="c">// 0 … 26°: never from below</span>
+    <div class="formula"><span class="c">// camera direction in the hero's frame → target</span>
+<span class="c">// ±29° at most</span>
+az′ = 0.5 · tanh(az / 0.5)
+<span class="c">// 0 … 26°, never from below</span>
+el′ = 0.225 + 0.225 · tanh((el − 0.225) / 0.225)
 fix = rotation(from dir(az′, el′) to dir(az, el))
 nest ← slerp(nest, hero · fix · yaw⁻¹, 1 − e^(−2.5·dt))</div>
+    <div class="pair">
+      <div class="prose">
+        <p>With <code>tanh</code> the window has no hard edge: inside the window the correction is tiny and grows smoothly outside it, so the nest is always being turned a little. The hero's own turn is blended from one doll's to the next over the reveal, between <code>p</code> = 0.26 and 0.7, so the hand-off is a small, smooth turn too. With the default orbit the camera settles about 41° off the face, past the window's 29°, where the nest turns toward it as fast as the orbit carries it away; and since the elevation is squeezed to 0 to 26°, the doll is never seen from below, looking up into its base.</p>
+      </div>
+    <div class="media" data-swap>
+      <div class="seg seg-wide" role="group" aria-label="Faces">
+        <button type="button" aria-pressed="false" data-cap="The camera in front: the face as it was painted.">from the front</button>
+        <button type="button" aria-pressed="false" data-cap="An illustration: the camera 70° to the side with the nest&#x27;s turn held off. The face is at the doll&#x27;s edge, nearly in profile.">70°, no turn</button>
+        <button type="button" aria-pressed="true" data-cap="The same camera with the turn on: the nest has turned the face back into the window, nearly frontal and leaning a little, since the turn is the shortest rotation, and the key now lights it from the side.">70°, turned</button>
+      </div>
+      <div class="stack">
+        <img src="explainer/face-front.jpg" width="720" height="720" loading="lazy" alt="A Pastel Drip doll seen from the front, face centred.">
+        <img src="explainer/face-held.jpg" width="720" height="720" loading="lazy" alt="The same doll from the side, its face at the left edge in profile, mostly the white back of the head visible.">
+        <img class="on" src="explainer/face-turned.jpg" width="720" height="720" loading="lazy" alt="The same doll from the same side, its face turned nearly to the front, the body shaded on the right.">
+      </div>
+      <p class="fig-cap" data-cap aria-live="polite"></p>
+      <p class="credit">Day 24 at capture quality, a Pastel Drip doll with the orbit stopped and the camera placed; '70°, no turn' is posed by hand.</p>
+    </div>
+    </div>
     <div class="fig">
       <div class="fig-head"><h3>The face window</h3>
         <div class="controls">
@@ -346,43 +524,48 @@ nest ← slerp(nest, hero · fix · yaw⁻¹, 1 − e^(−2.5·dt))</div>
       <div class="readout" id="fwR"></div>
       <p class="fig-cap">Left, the azimuth map: where the camera is relative to the face (x) and where the nest turns to put it (y). Right, a top view of the doll with the window and the camera where the orbit's push balances the nest's pull: the steady state of the two rates.</p>
     </div>
-    <div class="col prose">
-      <p>With <code>tanh</code> the window has no hard edge: inside the window the correction is tiny and grows smoothly outside it, so the nest is always being turned a little. The hero's turn is blended from one doll's to the next over the reveal, between <code>p</code> = 0.26 and 0.7, so the hand-off is a small, smooth turn too. With the default orbit the camera settles about 40° off the face, inside the window's soft edge, and never below the equator, where it would look up into the base.</p>
-    </div>
   </section>
 
-  <!-- 9. Light -->
   <section>
     <div class="col prose">
-      <div class="eyebrow">Light · <b>backdrop.js, modules/pipeline</b></div>
+      <div class="eyebrow">Light · <b>backdrop.js, modules/pipeline/studio.js</b></div>
       <h2>A studio with no floor</h2>
-      <p>The dolls are rendered with the shared photographic pipeline: PCSS soft shadows, ambient occlusion and one bounce of indirect light, MSAA, a little bloom (0.025), AgX tonemapping at an exposure of 1.06, a vignette of 0.18 and fine grain. The light is a procedural studio: a large soft key from the upper left and front (direction −0.55, 0.92, 0.58, intensity 8.8, size 0.52), fill 0.48, a floor bounce of 0.38 and walls of 0.56, which is what gives lacquer its long window highlights.</p>
-      <p>The dolls float, so the background is a sphere of radius 36 around everything, seen from inside. It is pure emission: no diffuse and no specular, so no shadow, ambient occlusion or reflection can ever mark it. Its colour is the family's backdrop (warm plaster, soft gallery grey, deep charcoal, terracotta and others), eased to the next family's at 2.2/s, graded a little darker below and lighter above, with two octaves of noise at 1.5% and 0.8% like plaster, and lit like a spot behind the doll: 1.6× at the centre of the screen falling to 0.32× at the corners. The halves fade into exactly this colour, computed the same way in their own shader, which is why they can vanish anywhere on screen.</p>
+      <p>The dolls are rendered with the shared photographic pipeline: PCSS soft shadows, ambient occlusion and one bounce of indirect light, a little bloom (0.025), AgX tonemapping at an exposure of 1.06 with saturation 1.06 and contrast 1.03, a vignette of 0.18 and fine grain. On 1× screens it antialiases with MSAA; on denser ones it renders at no more than 1.25 pixels per CSS pixel with a sub-pixel jitter and upscales temporally. The light is a procedural studio. Its key is a large softbox fixed in the world, up and to one side (intensity 8.8, size 0.52), and the softbox is baked into the reflection map too, which is what draws the long window highlights on lacquer; a fill of 0.48 and the pale floor (0.38) and walls (0.56) of a virtual cyc, a seamless studio sweep that exists only in the lighting, add soft bounce. Since the camera orbits and rolls and the nest keeps turning its face to it, the key sweeps across the dolls from changing sides of the frame.</p>
+      <p>The dolls float, so the background is a sphere of radius 36 around everything, seen from inside and drawn last. It is pure emission, with no diffuse and no specular, and casts no shadow, so no shadow, ambient occlusion or reflection can ever mark it. Its colour is the family's: each has its own studio, mostly pale warm tints, creams, mints and pinks, with the Balloon family's charcoal the one dark set (the panel can pin one of four fixed studios instead: Warm plaster, Soft gallery, Deep charcoal or Terracotta). It is graded from 0.84× below to 1.12× above in world space, so it tilts as the camera rolls, carries two octaves of plaster noise at 1.5% and 0.8%, and is lit like a spot fixed to the screen: 1.6× at the centre, 0.725× at the top and bottom edges and 0.32× from 0.8 screen heights from the centre outward. The loading cover takes the first family's colour, so the page fades in from its own backdrop.</p>
     </div>
   </section>
 
-  <!-- 10. Sound -->
   <section>
     <div class="col prose">
       <div class="eyebrow">Sound · <b>sound.js</b></div>
       <h2>A wooden box, opening</h2>
-      <p>Every opening plays the sound of a real one: six cuts from a CC0 recording of a small round hollow wooden box being handled, opened and closed, each 1.1 s, a quiet slide that builds to a release about 0.7 s in. Each plays at <code>p</code> = 0 crossing upward, a random variant never the same twice in a row, with ±7% of pitch and ±15% of gain. Closing (the nest running backwards) plays a lid closing from a second recording. The opening of the animation is timed to them: the twist takes about as long as the slide.</p>
-      <p>The wood goes through a gentle low-pass at 1.8 kHz (Q 0.5), which takes the scrape off and makes it sound like it comes from inside the hollow, then a compressor (−14 dB, 3:1). Under it a song loops at 0.3 gain, <em>Melancholic Russian Folk Trip-Hop</em>, generated with Lyria 3.5. The audio context is created on load and resumes on the first gesture, but nothing at all plays until the loader has finished: the first rendered frame calls <code>sound.start()</code>.</p>
+      <p>Every opening plays a real wooden box opening. Six cuts from onewileybear's CC0 <em>Wooden Box Handling Opening Closing</em>, each 1.1 s long and each a slide that builds to a release 0.4 to 0.7 s in; one plays as each doll's <code>p</code> rises through 0. Running backwards, a lid closing plays as <code>p</code> falls through 0.08, just before the halves seat: one of three 1.3 s cuts from Sheyvan's CC0 <em>Wooden Box: Open / Close 2</em>, each an impact 0.05 to 0.1 s in. A cue picks a variant at random, taking the next one instead if it would repeat the last, and plays at a gain of 0.6 × (0.85 to 1.15) and a rate of 0.93 to 1.07, so pitch and length shift together. All of it uses an unseeded random, so the seeded dolls never change.</p>
+      <p>The wood goes through a gentle low-pass at 1.8 kHz (Q 0.5), which takes the scrape off and makes it sound as if it comes from inside the hollow, then a compressor (−14 dB, 3:1). Under it a song loops at 0.3 gain, <em>Melancholic Russian Folk Trip-Hop</em>, generated with Lyria 3.5; it streams through the same audio context straight to the output, outside the filter and the compressor. The nine samples are downloaded and decoded behind the loading pill, so the first cue is never silent, and nothing plays until the first frame is drawn. Pausing suspends everything; <code>M</code> fades the foley out in a few hundredths of a second and pauses the song, which picks up where it stopped.</p>
+    </div>
+    <div class="fig">
+      <div class="fig-head"><h3>The foley</h3></div>
+      <div class="pads" id="sndPads">
+        <button type="button" data-s="open">open</button>
+        <button type="button" data-s="open" data-dry="1">open, no low-pass</button>
+        <button type="button" data-s="close">close</button>
+        <button type="button" data-s="music">the song</button>
+      </div>
+      <p class="readout"><span id="padR">nothing loads until you press a pad</span></p>
+      <p class="fig-cap">The sketch's own samples and chain: a random variant, never the same twice in a row, at the cue's gain and rate, through the low-pass and the compressor. The second pad skips the low-pass, to hear what it takes off.</p>
     </div>
   </section>
 
-  <!-- Controls -->
   <section>
     <div class="col prose">
       <div class="eyebrow">Using it</div>
       <h2>Controls</h2>
     </div>
     <ul class="keys col">
-      <li>Drag to orbit, freely over and under; scroll or pinch to zoom. Click or tap (or <b>N</b>) to open the next doll sooner.</li>
+      <li>Drag to orbit, freely over and under; scroll or pinch to zoom. Click or tap (or <b>N</b>) to open the next doll sooner, or, with Direction on Close, to close the next one.</li>
       <li><b>Pattern</b>, <b>Finish</b>, <b>Palette</b>, <b>Faces</b>, <b>Shape</b> and <b>Backdrop</b> pin a choice for every doll, or leave it to the family.</li>
-      <li><b>Direction</b>: open, or close and shrink forever. <b>Speed</b>: dolls a second (0.24 by default).</li>
+      <li><b>Direction</b>: Open, or Close to run backwards and shrink forever. <b>Speed</b>: dolls a second, 0 to 0.8 (0.24 by default).</li>
       <li><b>Finish polish</b> shifts every finish's roughness; <b>Orbit</b> and <b>Roll</b> set the camera's own motion.</li>
-      <li>The nest never stops, so there is no auto change: a new doll opens every 4.2 s at the default speed.</li>
+      <li>The nest keeps opening by itself, so there is no auto change: a new doll opens every 4.2 s at the default speed.</li>
       <li><b>R</b> for new dolls, <b>M</b> or the speaker button toggles sound, <b>Space</b> pauses, <b>F</b> goes fullscreen, <b>Tab</b> hides the panel, <b>P</b> saves a screenshot (<b>Shift+P</b> at 2×).</li>
     </ul>
   </section>
@@ -392,7 +575,7 @@ nest ← slerp(nest, hero · fix · yaw⁻¹, 1 − e^(−2.5·dt))</div>
       <span><b>three.js</b> r187</span><span>WebGL2</span><span>photographic pipeline</span><span>analytic SDF painting</span><span>gimbal-free orbit</span><span>started in <b>Antigravity</b> with Gemini 4 Neon, finished in <b>Claude Code</b> with Opus 5.5</span><span>music by <b>Lyria 3.5</b></span>
     </div>
     Day 24 of <a href="../">Codevember 2026</a> by Jaume Sanchez Elias. See it live at <a href="https://spite.github.io/codevember-2026/24/">spite.github.io/codevember-2026/24</a>; the source is in <a href="https://github.com/spite/codevember-2026/tree/main/24">24/ of the codevember-2026 repository</a>. The infinite zoom follows <a href="https://github.com/spite/infinite-gift">infinite-gift</a>.
-    <br><br>The designs are inspired by modern Matryoshkas and photos by:
+    <br><br>The designs are inspired by modern matryoshkas and photos by:
     <ul>
       <li>Becky Kemp, Sketch Inc: <a href="https://petitmonkey.com/products/sketch-inc-nesting-dolls-black-and-white">black-and-white graphic dolls</a>, and probably the <a href="https://petitmonkey.com/products/nesting-dolls-dripped-dolls">dripped dolls</a></li>
       <li>Studio Marii Roze "Vremya Samotsvetov": <a href="https://www.livemaster.ru/item/36924904-kukly-i-igrushki-interernaya-matreshka-vse-tsveta-razvivayusc">"All Colours" matryoshka</a></li>
@@ -401,11 +584,13 @@ nest ← slerp(nest, hero · fix · yaw⁻¹, 1 − e^(−2.5·dt))</div>
       <li>Fortmoon Forty: <a href="https://www.flickr.com/photos/125787439@N05/37853823356/">Fortmoon_dolls_1</a></li>
       <li>Studio SIESTA (Zuzanna Malinowska, Marcin Wroński): <a href="http://www.siestastudio.com/">ceramic BABA matryoshkas</a></li>
       <li>Fluid Market: <a href="https://fluidmarket.fr/en/products/sel-poivre-doll-poupee-russe">Salt and Pepper Dolls</a></li>
-      <li>Bud: Babushka Dinner Dolls · Eline Pellinkhof: harlequin dolls (signed photo)</li>
+      <li>Bud: Babushka Dinner Dolls</li>
+      <li>Eline Pellinkhof: harlequin dolls (signed photo)</li>
     </ul>
     Sounds: CC0 recordings on freesound.org, "Wooden Box Handling Opening Closing" by onewileybear (852176) and "Wooden Box: Open / Close 2 (Compilation)" by Sheyvan (475294). Music: "Melancholic Russian Folk Trip-Hop", generated with Lyria 3.5.
   </footer>
 </main>
+
 <script>
 (() => {
   const css = (n) => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
@@ -437,7 +622,9 @@ nest ← slerp(nest, hero · fix · yaw⁻¹, 1 − e^(−2.5·dt))</div>
   const bind = (id, out, fmt, fn) => { const el = $(id); const o = $(out); const show = () => { if (o) o.textContent = fmt(+el.value); }; el.addEventListener("input", () => { show(); fn(); }); show(); return el; };
   const stage = (ctx, W, H) => { ctx.fillStyle = css("--stage"); ctx.fillRect(0, 0, W, H); };
   const label = (ctx, text, x, y, color = css("--stage-ink"), size = 11, align = "left") => { ctx.fillStyle = color; ctx.font = font(size); ctx.textAlign = align; ctx.fillText(text, x, y); ctx.textAlign = "left"; };
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
   function player(btn, input, speed, loop) {
+    if (reduce) { btn.hidden = true; return; }
     let on = false, last = 0;
     const step = (t) => {
       if (!on) return;
@@ -539,8 +726,9 @@ nest ← slerp(nest, hero · fix · yaw⁻¹, 1 − e^(−2.5·dt))</div>
       ctx.beginPath(); ctx.moveTo(14, ys); ctx.lineTo(W - 14, ys); ctx.stroke(); ctx.setLineDash([]);
       drawHalf(ctx, d.bottom, tf, css("--lacq"), rgba(css("--wood"), 0.95), css("--wood2"), 1.4);
       drawHalf(ctx, d.top, tfTop, css("--lacq"), rgba(css("--wood"), 0.95), css("--wood2"), 1.4);
+      const child = $("lsC").value;
       if ($("lsN").checked) {
-        const k = Math.exp(-0.35), n = dollPoints(shape);
+        const k = Math.exp(-0.35), n = dollPoints(child);
         const tfn = (x, y) => [cx + x * k * s, cy - y * k * s];
         ctx.setLineDash([4, 3]); ctx.strokeStyle = css("--lacq2"); ctx.lineWidth = 1.3;
         for (const half of [n.bottom, n.top]) {
@@ -548,30 +736,32 @@ nest ← slerp(nest, hero · fix · yaw⁻¹, 1 − e^(−2.5·dt))</div>
           for (const p of half) { if (p.part !== 0) continue; const [a, b] = tfn(p.r, p.y - CENTER_Y); if (first) { ctx.moveTo(a, b); first = false; } else ctx.lineTo(a, b); }
           first = true;
           for (const p of half) { if (p.part !== 0) continue; const [a, b] = tfn(-p.r, p.y - CENTER_Y); if (first) { ctx.moveTo(a, b); first = false; } else ctx.lineTo(a, b); }
+          if (half === n.bottom) { const b0 = half.find((q) => q.part === 0); ctx.moveTo(...tfn(-b0.r, b0.y - CENTER_Y)); ctx.lineTo(...tfn(b0.r, b0.y - CENTER_Y)); }
           ctx.stroke();
         }
         ctx.setLineDash([]);
       }
       // origin
       ctx.fillStyle = css("--accent"); ctx.beginPath(); ctx.arc(cx, cy, 3, 0, Math.PI * 2); ctx.fill();
-      label(ctx, "origin (48% up)", cx + 8, cy - 6, css("--accent"));
+      label(ctx, "origin", cx + 8, cy - 6, css("--accent"));
       label(ctx, "split 43%", 16, ys - 6);
-      const [lx, ly] = tf(d.rLipOuter, SPLIT_Y + LIP_HEIGHT - CENTER_Y);
-      label(ctx, "lip", lx + 10, ly + 4, css("--ink"));
-      // clearance between next doll belly and wall
+      const [lx, ly] = tf(d.rSplit, SPLIT_Y + LIP_HEIGHT - CENTER_Y);
+      label(ctx, "lip", lx + 8, ly + 4, css("--ink"));
+      // Clearance: the child's painted outline against the mother's raw inner polyline, both halves closed
+      const k = Math.exp(-0.35), kid = dollPoints(child);
+      const segs = [];
+      for (const half of [d.bottom, d.top]) for (let i = 1; i < half.length; i++) { const a = half[i - 1], b = half[i]; if (a.part === 1 && b.part === 1 && Math.max(a.r, b.r) > 0.01) segs.push([a.r, a.y, b.r, b.y]); }
+      const segDist = (x, y, [ax, ay, bx, by]) => { const dx = bx - ax, dy = by - ay, t = clamp01(((x - ax) * dx + (y - ay) * dy) / Math.max(dx * dx + dy * dy, 1e-9)); return Math.hypot(x - ax - dx * t, y - ay - dy * t); };
       let minGap = 1;
-      const k = Math.exp(-0.35);
-      for (let y = BASE + 0.05; y < DOLL_HEIGHT - 0.2; y += 0.01) {
-        const yl = (y - CENTER_Y) / k + CENTER_Y;
-        if (yl < 0 || yl > DOLL_HEIGHT) continue;
-        const inner = profileRadius(yl / DOLL_HEIGHT, shape) * k;
-        const wall = y < SPLIT_Y + LIP_HEIGHT ? Math.min(d.rInnerRim, profileRadius(Math.min(SPLIT_H, y / DOLL_HEIGHT), shape) - WALL) : profileRadius(y / DOLL_HEIGHT, shape) - WALL;
-        minGap = Math.min(minGap, wall - inner);
-      }
-      $("lsR").innerHTML = `<span>belly radius <b>${Math.max(...d.bottom.filter((p) => p.part === 0).map((p) => p.r)).toFixed(3)}</b></span><span>lip outer <b>${d.rLipOuter.toFixed(3)}</b></span><span>wall <b>0.056</b></span><span>tightest gap to next doll <b>${minGap.toFixed(3)}</b></span>`;
+      for (const half of [kid.bottom, kid.top]) for (const p of half) { if (p.part !== 0) continue; const x = p.r * k, y = (p.y - CENTER_Y) * k + CENTER_Y; for (const sg of segs) minGap = Math.min(minGap, segDist(x, y, sg)); }
+      let cupWall = 0;
+      for (let y = BASE + 0.02; y < SPLIT_Y; y += 0.005) cupWall = Math.max(cupWall, profileRadius(y / DOLL_HEIGHT, shape) - Math.max(0.06, Math.min(d.rInnerRim, profileRadius(y / DOLL_HEIGHT, shape) - WALL)));
+      const overLip = profileRadius((SPLIT_Y + LIP_HEIGHT + 0.006) / DOLL_HEIGHT, shape) - (d.rLipOuter + 0.0025);
+      $("lsR").innerHTML = `<span>cup wall <b>0.056–${cupWall.toFixed(3)}</b></span><span>cap over the lip <b>${overLip.toFixed(3)}</b></span><span>lip in from the split <b>${(d.rSplit - d.rLipOuter).toFixed(3)}</b></span><span>tightest gap to the next doll <b>${minGap.toFixed(3)}</b></span>`;
     });
     $("lsS").addEventListener("change", fig.redraw);
     $("lsN").addEventListener("change", fig.redraw);
+    $("lsC").addEventListener("change", fig.redraw);
   }
 
   // ---- 2. Zoom slots ----
@@ -590,7 +780,8 @@ nest ← slerp(nest, hero · fix · yaw⁻¹, 1 − e^(−2.5·dt))</div>
         rows.push({ offset, g, p, slot, visible, world });
         const cx = colW * (slot + 0.5), cy = H * 0.52;
         const col = css(cols[g % 4 < 0 ? (g % 4) + 4 : g % 4]);
-        ctx.globalAlpha = visible ? (p > 0.48 ? 1 - smoothstep(0.48, 1.02, p) * 0.85 : 1) : 0.15;
+        const sl = clamp01((p - 0.143) / 0.877), fade = smoothstep(0.48, 0.98, sl * sl * (2 - sl));
+        ctx.globalAlpha = visible ? (p >= 1.04 ? 0 : 1 - fade) : offset === 2 ? 0.12 : 0;
         for (const half of [shapePts.bottom, shapePts.top]) {
           ctx.beginPath(); let first = true;
           const pts = half.filter((q) => q.part === 0);
@@ -600,10 +791,12 @@ nest ← slerp(nest, hero · fix · yaw⁻¹, 1 − e^(−2.5·dt))</div>
         }
         ctx.globalAlpha = 1;
         label(ctx, `slot ${slot}`, cx, 16, css("--stage-ink"), 11, "center");
+        const note = offset === 2 ? ["spare,", "never drawn"] : offset === -1 && !visible ? ["gone,", "switched off"] : null;
+        if (note) note.forEach((t, i) => label(ctx, t, cx, 31 + i * 12, css("--stage-ink"), 10, "center"));
         label(ctx, `doll ${g}`, cx, H - 26, css("--ink"), 12, "center");
         label(ctx, `p ${p.toFixed(2)} · ×${world.toFixed(3)}`, cx, H - 10, css("--stage-ink"), 10.5, "center");
       }
-      $("zmR").innerHTML = `<span>u <b>${u.toFixed(3)}</b></span><span>opening <b>doll ${base}</b></span><span>root scale e<sup>0.35·frac</sup> <b>${Math.exp(0.35 * frac).toFixed(3)}</b></span><span>slots <b>${rows.map((r) => `${r.g}→${r.slot}`).join(" ")}</b></span>`;
+      $("zmR").innerHTML = `<span>u <b>${u.toFixed(3)}</b></span><span>opening <b>doll ${base}</b></span><span>root scale e<sup>0.35·frac</sup> <b>${Math.exp(0.35 * frac).toFixed(3)}</b></span><span>slots <b>${rows.map((r) => `${r.g}→${r.slot}`).join(" ")}</b></span><span>generations drawn <b>${rows.filter((r) => r.visible).length}</b></span>`;
     });
     bind("zmU", "zmUo", (v) => v.toFixed(2), fig.redraw);
     player($("zmP"), $("zmU"), 0.24, true);
@@ -624,8 +817,9 @@ nest ← slerp(nest, hero · fix · yaw⁻¹, 1 − e^(−2.5·dt))</div>
       const cupPitch = (0.95 + 0.85 * r) * Math.pow(s, 2 + 0.4 * r);
       const fade = smoothstep(0.48, 0.98, s);
       const shadow = 1 - smoothstep(T + 0.05, 0.6, p);
+      const seam = clamp01(0.25 * tw + 5 * s);
       const twist = (0.9 + 0.8 * r) * tw + (0.35 + 0.6 * r) * s;
-      return { tw, s, capY, capR, capPitch, cupY, cupR, cupPitch, fade, shadow, twist };
+      return { tw, s, capY, capR, capPitch, cupY, cupR, cupPitch, fade, shadow, twist, seam };
     };
     const pts = dollPoints("Classic");
     const fig = setup($("openFig"), (W) => (W < 620 ? 1.25 : 0.5), (ctx, W, H) => {
@@ -633,42 +827,52 @@ nest ← slerp(nest, hero · fix · yaw⁻¹, 1 − e^(−2.5·dt))</div>
       const narrow = W < 620;
       const p = +$("opP").value, c = curves(p);
       // plot
-      const px = 34, py = 16, pw = narrow ? W - 50 : W * 0.5 - 44, ph = narrow ? H * 0.42 - 30 : H - 44;
+      const px = 34, py = 16, pw = narrow ? W - 50 : W * 0.5 - 44, ph = narrow ? H * 0.42 - 46 : H - 58;
       ctx.strokeStyle = css("--stage-line"); ctx.lineWidth = 1;
       ctx.strokeRect(px, py, pw, ph);
       const X = (q) => px + (q / 1.05) * pw, Y = (v) => py + ph - v * ph;
       ctx.setLineDash([3, 3]); ctx.beginPath(); ctx.moveTo(X(T), py); ctx.lineTo(X(T), py + ph); ctx.stroke(); ctx.setLineDash([]);
-      label(ctx, "TWIST_END 0.26", X(T) + 4, py + 12);
+      const plate = (t, x, y, size) => { ctx.font = font(size); ctx.fillStyle = css("--stage"); ctx.fillRect(x - 2, y - size, ctx.measureText(t).width + 4, size + 3); };
+      const late = [() => { plate("twist 80% · 0.26", X(T) + 4, py + 12, 11); label(ctx, "twist 80% · 0.26", X(T) + 4, py + 12); }];
       const series = [
         ["tw", "--accent", (q) => curves(q).tw],
         ["s", "--accent2", (q) => curves(q).s],
         ["cap lift / 2.8", "--gold", (q) => curves(q).capY / 2.8],
         ["fade", "--muted", (q) => curves(q).fade],
         ["shadow", "--wood2", (q) => curves(q).shadow],
+        ["seam gone", "--lacq2", (q) => curves(q).seam],
       ];
-      series.forEach(([name, col, f], i) => {
+      ctx.setLineDash([2, 4]);
+      for (const [q, t] of [[0.143, "s starts"], [0.62, "no shadow"], [0.908, "dither"]]) { ctx.beginPath(); ctx.moveTo(X(q), py); ctx.lineTo(X(q), py + ph); ctx.stroke(); const y = py + 26 + (q > 0.8 ? 14 : 0); late.push(() => { plate(t, X(q) + 4, y, 10); label(ctx, t, X(q) + 4, y, css("--stage-ink"), 10); }); }
+      ctx.setLineDash([]);
+      let lx = px + 8, ly = py + ph + 18;
+      series.forEach(([name, col, f]) => {
         ctx.beginPath();
         for (let k = 0; k <= 200; k++) { const q = (k / 200) * 1.05, v = clamp01(f(q)); if (k) ctx.lineTo(X(q), Y(v)); else ctx.moveTo(X(q), Y(v)); }
-        ctx.strokeStyle = css(col); ctx.lineWidth = 1.8; ctx.stroke();
-        label(ctx, name, px + 8 + i * Math.min(92, pw / 5), py + ph + 18, css(col), 10.5);
+        ctx.strokeStyle = css(col); ctx.lineWidth = 1.8; ctx.setLineDash(name === "seam gone" ? [5, 3] : []); ctx.stroke(); ctx.setLineDash([]);
+        ctx.font = font(10.5); const lw = ctx.measureText(name).width;
+        if (lx + lw > px + pw) { lx = px + 8; ly += 14; }
+        label(ctx, name, lx, ly, css(col), 10.5); lx += lw + 14;
       });
+      late.forEach((f) => f());
       ctx.strokeStyle = css("--ink"); ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(X(p), py); ctx.lineTo(X(p), py + ph); ctx.stroke();
       // side view
       const vx = narrow ? 0 : W * 0.5, vy = narrow ? H * 0.42 : 0, vw = narrow ? W : W * 0.5, vh = narrow ? H * 0.58 : H;
       ctx.save(); ctx.beginPath(); ctx.rect(vx + 4, vy + 4, vw - 8, vh - 8); ctx.clip();
-      const grow = Math.exp(0.35 * p), s = Math.min(vh / 6.4, vw / 6.2), cx = vx + vw * 0.42, cy = vy + vh * 0.55;
+      const grow = Math.exp(0.35 * p), s = Math.min(vh / 7.2, vw / 7.6), cx = vx + vw * 0.36, cy = vy + vh * 0.52;
       const T2 = (ox, oy, ang, k) => (x, y) => { const ca = Math.cos(ang), sa = Math.sin(ang); const rx = x * ca - y * sa, ry = x * sa + y * ca; return [cx + (ox + rx) * k * s, cy - (oy + ry) * k * s]; };
-      const alpha = 1 - c.fade;
+      const bg = rgb(css("--stage")), toBg = (hex) => { const a = rgb(hex); return `rgb(${a.map((v, i) => Math.round(v + (bg[i] - v) * c.fade)).join(",")})`; };
       ctx.globalAlpha = 1;
       const inner = Math.exp(0.35 * (p - 1));
       drawHalf(ctx, pts.bottom, T2(0, 0, 0, inner), css("--lacq2"), rgba(css("--wood"), 0.9), null, 1);
       drawHalf(ctx, pts.top, T2(0, 0, 0, inner), css("--lacq2"), rgba(css("--wood"), 0.9), null, 1);
-      ctx.globalAlpha = Math.max(0.08, alpha);
-      drawHalf(ctx, pts.bottom, T2(c.cupR * 0.85, c.cupY, c.cupPitch * 0.6, grow), css("--lacq"), rgba(css("--wood"), 0.95), css("--wood2"), 1);
-      drawHalf(ctx, pts.top, T2(c.capR * 0.85, c.capY, -c.capPitch * 0.6, grow), css("--lacq"), rgba(css("--wood"), 0.95), css("--wood2"), 1);
+      // Halves turn into the backdrop's colour, then a dither eats the last 15%
+      ctx.globalAlpha = p >= 1.04 ? 0 : c.fade > 0.85 ? 1 - (c.fade - 0.85) / 0.15 : 1;
+      drawHalf(ctx, pts.bottom, T2(c.cupR, c.cupY, -c.cupPitch, grow), toBg(css("--lacq")), toBg(css("--wood")), c.fade > 0.5 ? null : css("--wood2"), 1);
+      drawHalf(ctx, pts.top, T2(c.capR, c.capY, -c.capPitch, grow), toBg(css("--lacq")), toBg(css("--wood")), c.fade > 0.5 ? null : css("--wood2"), 1);
       ctx.restore(); ctx.globalAlpha = 1;
       label(ctx, "away from the camera →", vx + vw - 12, vy + vh - 12, css("--stage-ink"), 10.5, "right");
-      $("opR").innerHTML = `<span>p <b>${p.toFixed(3)}</b></span><span>tw <b>${c.tw.toFixed(2)}</b></span><span>s <b>${c.s.toFixed(2)}</b></span><span>twist <b>${((c.twist * 180) / Math.PI).toFixed(0)}°</b></span><span>cap lift <b>${c.capY.toFixed(2)}</b></span><span>nest ×<b>${grow.toFixed(2)}</b></span><span>fade <b>${c.fade.toFixed(2)}</b></span><span>shadow <b>${c.shadow.toFixed(2)}</b></span>`;
+      $("opR").innerHTML = `<span>p <b>${p.toFixed(3)}</b></span><span>tw <b>${c.tw.toFixed(2)}</b></span><span>s <b>${c.s.toFixed(2)}</b></span><span>twist <b>${((c.twist * 180) / Math.PI).toFixed(0)}°</b></span><span>cap lift <b>${c.capY.toFixed(2)}</b></span><span>nest ×<b>${grow.toFixed(2)}</b></span><span>fade <b>${c.fade.toFixed(2)}</b></span><span>shadow <b>${c.shadow.toFixed(2)}</b></span><span>seam gone <b>${c.seam.toFixed(2)}</b></span>`;
     });
     bind("opP", "opPo", (v) => v.toFixed(2), fig.redraw);
     player($("opPl"), $("opP"), 0.24, false);
@@ -685,6 +889,7 @@ nest ← slerp(nest, hero · fix · yaw⁻¹, 1 − e^(−2.5·dt))</div>
       const aa = (d) => smoothstep(w, -w, d);
       let col = cols.body;
       const dFace = Math.hypot(fx * 0.98, fy * 1.04) - 0.268;
+      if (dFace >= w) return col;
       let f = cols.skin;
       const dHair = -(fy - 0.128 + 0.16 * fx * fx);
       f = mix(f, cols.ink, aa(dHair));
@@ -718,6 +923,28 @@ nest ← slerp(nest, hero · fix · yaw⁻¹, 1 − e^(−2.5·dt))</div>
         f = mix(f, cols.ink, aa(Math.max(Math.abs(Math.hypot(ex, ey - 0.048) - 0.06) - 0.0085, Math.max(Math.abs(ex) - 0.04, ey - 0.01))));
         const sy = fy + 0.028;
         f = mix(f, cols.ink, aa(Math.max(Math.abs(Math.hypot(fx, sy) - 0.044) - 0.008, sy + 0.018)));
+      } else if (style === 4) {
+        const dE = Math.min(Math.hypot(fx + 0.098 - 0.012, fy - 0.012), Math.hypot(fx - 0.098 - 0.012, fy - 0.012)) - 0.025;
+        f = mix(f, cols.ink, aa(dE));
+        f = mix(f, cols.ink, aa(Math.min(sdSeg(fx, fy, -0.132, 0.056, -0.064, 0.052), sdSeg(fx, fy, 0.064, 0.058, 0.134, 0.072)) - 0.0075));
+        const sx = fx - 0.032, sy = fy + 0.038;
+        f = mix(f, cols.ink, aa(Math.max(Math.abs(Math.hypot(sx, sy) - 0.052) - 0.0085, Math.max(sy + 0.018, -sx - 0.028))));
+      } else if (style === 6) {
+        f = mix(f, cols.ink, aa(Math.min(Math.hypot(fx + 0.098, fy - 0.012), Math.hypot(fx - 0.098, fy - 0.012)) - 0.026));
+        f = mix(f, [1, 1, 1], aa(Math.min(Math.hypot(fx + 0.106, fy - 0.02), Math.hypot(fx - 0.09, fy - 0.02)) - 0.008) * 0.9);
+        const bx = fx - 0.1, by = fy - 0.074;
+        const dBR = Math.max(Math.abs(Math.hypot(bx, by + 0.048) - 0.06) - 0.0075, Math.max(Math.abs(bx) - 0.036, -(by + 0.008)));
+        f = mix(f, cols.ink, aa(Math.min(sdSeg(fx, fy, -0.132, 0.054, -0.066, 0.054) - 0.0075, dBR)));
+        f = mix(f, cols.ink, aa(sdSeg(fx, fy, -0.03, -0.068, 0.032, -0.06) - 0.008));
+      } else if (style === 7) {
+        f = mix(f, cols.blush, mBlush * 0.78);
+        const ex = Math.abs(fx) - 0.1, ey = fy - 0.012;
+        f = mix(f, cols.ink, aa(arcEye(ex, ey, -0.048, 0.062, 0.042, true)));
+        const sy = fy + 0.028;
+        f = mix(f, cols.ink, aa(Math.max(Math.abs(Math.hypot(fx, sy) - 0.048) - 0.0085, sy + 0.016)));
+        const hx = Math.abs(fx) - 0.155, hy = fy + 0.048;
+        const dHeart = Math.min(Math.hypot(hx + 0.011, hy - 0.008) - 0.014, Math.hypot(hx - 0.011, hy - 0.008) - 0.014, Math.hypot(hx * 1.25, (hy + 0.008)) - 0.016);
+        f = mix(f, cols.blush.map((v) => v * 0.82), aa(dHeart) * 0.9);
       } else {
         f = mix(f, cols.blush, mBlush * 0.65);
         const ex = Math.abs(fx) - 0.102, ey = fy - 0.016;
@@ -734,7 +961,7 @@ nest ← slerp(nest, hero · fix · yaw⁻¹, 1 − e^(−2.5·dt))</div>
       const n = (c) => rgb(css(c)).map((v) => v / 255);
       const cols = { body: n("--lacq"), skin: [0.95, 0.91, 0.85], blush: [0.85, 0.55, 0.47], ink: [0.11, 0.1, 0.11] };
       const dpr = Math.min(2, devicePixelRatio || 1);
-      const size = Math.round(Math.min(H - 20, W * 0.6)), res = Math.min(360, Math.round(size * dpr));
+      const size = Math.round(Math.min(H - 20, W * 0.6)), res = Math.min(560, Math.round(size * dpr));
       const img = ctx.createImageData(res, res), span = 0.36;
       for (let j = 0; j < res; j++) for (let i = 0; i < res; i++) {
         const fx = ((i + 0.5) / res - 0.5) * 2 * span, fy = (0.5 - (j + 0.5) / res) * 2 * span;
@@ -748,7 +975,9 @@ nest ← slerp(nest, hero · fix · yaw⁻¹, 1 − e^(−2.5·dt))</div>
       label(ctx, `edge ±${w.toFixed(4)}`, W - 12, H - 12, css("--stage-ink"), 11, "right");
     });
     $("fcS").addEventListener("change", fig.redraw);
-    bind("fcW", "fcWo", (v) => v.toFixed(4), fig.redraw);
+    let queued = false;
+    const redrawSoon = () => { if (queued) return; queued = true; requestAnimationFrame(() => { queued = false; fig.redraw(); }); };
+    bind("fcW", "fcWo", (v) => v.toFixed(4), redrawSoon);
   }
 
   // ---- 5. Face window ----
@@ -787,6 +1016,94 @@ nest ← slerp(nest, hero · fix · yaw⁻¹, 1 − e^(−2.5·dt))</div>
     });
     bind("fwO", "fwOo", (v) => v.toFixed(2), fig.redraw);
   }
+
+  // Sound pads, routed as sound.js routes them: cue gain → master 0.8 → low-pass 1.8 kHz (Q 0.5) → compressor −14 dB 3:1
+  {
+    const out = $("padR"), say = (t) => (out.textContent = t);
+    let ctx = null, master = null, dryBus = null, comp = null, bufs = null, loadingSamples = false, music = null, musicOut = null, musicOn = false;
+    const last = {};
+    const pads = document.querySelectorAll("#sndPads button");
+    const init = async () => {
+      if (bufs) return true;
+      if (loadingSamples) return false;
+      loadingSamples = true;
+      const cuePads = [...pads].filter((b) => b.dataset.s !== "music");
+      cuePads.forEach((b) => b.classList.add("busy"));
+      say("loading the nine samples…");
+      try {
+        ctx = ctx || new AudioContext();
+        comp = ctx.createDynamicsCompressor(); comp.threshold.value = -14; comp.ratio.value = 3;
+        master = ctx.createGain(); master.gain.value = 0.8;
+        const muffle = ctx.createBiquadFilter(); muffle.type = "lowpass"; muffle.frequency.value = 1800; muffle.Q.value = 0.5;
+        master.connect(muffle).connect(comp).connect(ctx.destination);
+        dryBus = ctx.createGain(); dryBus.gain.value = 0.8; dryBus.connect(comp);
+        const load = async (n, i) => { const r = await fetch(`sounds/${n}-${i}.mp3`); if (!r.ok) throw r.status; return ctx.decodeAudioData(await r.arrayBuffer()); };
+        const [open, close] = await Promise.all([Promise.all([0, 1, 2, 3, 4, 5].map((i) => load("open", i))), Promise.all([0, 1, 2].map((i) => load("close", i)))]);
+        bufs = { open, close };
+      } catch {
+        say("couldn't load the samples, press to try again");
+      }
+      loadingSamples = false;
+      cuePads.forEach((b) => b.classList.remove("busy"));
+      return !!bufs;
+    };
+    const cue = (name, dry) => {
+      const set = bufs[name];
+      let k = Math.floor(Math.random() * set.length);
+      if (set.length > 1 && k === last[name]) k = (k + 1) % set.length;
+      last[name] = k;
+      const src = ctx.createBufferSource(), g = ctx.createGain();
+      src.buffer = set[k];
+      src.playbackRate.value = 0.93 + Math.random() * 0.14;
+      g.gain.value = 0.6 * (0.85 + Math.random() * 0.3);
+      src.connect(g).connect(dry ? dryBus : master);
+      src.start();
+      say(`${name}-${k}, rate ${src.playbackRate.value.toFixed(2)}, gain ${g.gain.value.toFixed(2)}${dry ? ", without the low-pass" : ""}`);
+    };
+    for (const b of pads) b.addEventListener("click", async () => {
+      if (b.dataset.s === "music") {
+        ctx = ctx || new AudioContext();
+        if (ctx.state === "suspended") await ctx.resume();
+        if (!music) {
+          music = new Audio("music.mp3"); music.loop = true; music.preload = "auto";
+          music.addEventListener("error", () => { music = null; musicOn = false; b.textContent = "the song"; say("couldn't load the song, press to try again"); }, { once: true });
+          musicOut = ctx.createGain(); musicOut.gain.value = 0.3;
+          ctx.createMediaElementSource(music).connect(musicOut).connect(ctx.destination);
+        }
+        musicOn = !musicOn;
+        if (musicOn) { try { await music.play(); } catch { musicOn = false; say("couldn't play the song, press to try again"); return; } } else music.pause();
+        b.textContent = musicOn ? "pause the song" : "the song";
+        say(musicOn ? "the song, at gain 0.3, straight to the output" : "song paused");
+        return;
+      }
+      if (!(await init())) return;
+      if (ctx.state === "suspended") await ctx.resume();
+      cue(b.dataset.s, b.dataset.dry === "1");
+    });
+  }
+
+  /* ---------- Stacked and compared renders: no lightbox, they take their own clicks ---------- */
+  const unzoom = () => {
+    for (const img of document.querySelectorAll(".stack img")) {
+      img.classList.remove("zoomable"); img.removeAttribute("tabindex"); img.removeAttribute("role"); img.removeAttribute("title");
+    }
+  };
+  for (const box of document.querySelectorAll(".stack")) box.addEventListener("click", (e) => e.stopPropagation(), true);
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", unzoom); else unzoom();
+
+  /* ---------- Segmented image sets ---------- */
+  for (const box of document.querySelectorAll("[data-swap]")) {
+    const btns = [...box.querySelectorAll(".seg button")], stacks = [...box.querySelectorAll(".stack")], cap = box.querySelector("[data-cap]:not(button)");
+    const pick = (i) => {
+      btns.forEach((b, j) => b.setAttribute("aria-pressed", String(i === j)));
+      for (const st of stacks) [...st.children].forEach((im, j) => im.classList.toggle("on", i === j));
+      cap.textContent = btns[i].dataset.cap;
+    };
+    btns.forEach((b, i) => b.addEventListener("click", () => pick(i)));
+    box.pick = pick;
+    pick(Math.max(0, btns.findIndex((b) => b.getAttribute("aria-pressed") === "true")));
+  }
+
 })();
 </script>
 </body>
