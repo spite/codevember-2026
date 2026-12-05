@@ -90,11 +90,6 @@ button.ghost { background: transparent; color: var(--ink); box-shadow: inset 0 0
 button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .readout { display: flex; flex-wrap: wrap; gap: 6px 22px; font: 400 13px/1.3 var(--mono); color: var(--muted); font-variant-numeric: tabular-nums; }
 .readout b { color: var(--ink); font-weight: 600; }
-.facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
-.fact { background: var(--panel); border-radius: 4px; padding: 14px 16px; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
-.fact b { font: 700 15px/1.2 var(--display); }
-.fact span { font-size: 14px; line-height: 1.45; color: var(--muted); }
-.fact code { font-size: 12.5px; }
 .formula { font: 400 14px/1.6 var(--mono); background: var(--panel); border-radius: 4px; padding: 14px 16px; overflow-x: auto; white-space: pre; }
 .formula .c { color: var(--muted); }
 .table-wrap { overflow-x: auto; background: var(--panel); border-radius: 4px; }
@@ -121,6 +116,62 @@ footer ul { margin: 8px 0 12px; padding-left: 18px; }
 .keys { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 6px 24px; font-size: 15px; line-height: 1.45; margin: 0; padding: 0; list-style: none; }
 .keys li { padding: 6px 0; border-bottom: 1px solid var(--line); }
 .keys b { font: 600 13px/1 var(--mono); }
+.prose ul { margin: 0; padding-left: 1.2em; display: flex; flex-direction: column; gap: 6px; }
+.fig .controls .seg { align-self: center; }
+.pads { display: flex; flex-wrap: wrap; gap: 8px; }
+.pads button.busy { opacity: 0.6; }
+button.busy { opacity: 0.6; }
+code.wrap { white-space: normal; }
+.fig-head .controls button + button { margin-left: -12px; }
+
+/* Renders */
+.media { display: flex; flex-direction: column; gap: 10px; min-width: 0; width: 100%; max-width: 560px; }
+.media-head { display: flex; gap: 8px; align-items: center; min-width: 0; }
+.media-head .seg { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; min-width: 0; }
+.media-head .seg button { flex: none; white-space: nowrap; padding-left: 8px; padding-right: 8px; }
+.media-head > button { flex: none; }
+.seg { display: inline-flex; flex-wrap: wrap; gap: 2px; padding: 2px; border-radius: 4px; background: var(--panel); align-self: flex-start; }
+.fig .seg { background: var(--bg); }
+.seg button { background: transparent; color: var(--muted); font-weight: 400; padding: 7px 11px; }
+.seg button[aria-pressed="true"] { background: var(--ink); color: var(--bg); font-weight: 600; }
+.stack { position: relative; border-radius: 2px; overflow: hidden; }
+.stack img { display: block; width: 100%; height: auto; }
+.stack img + img { position: absolute; inset: 0; }
+.stack img:not(.on) { opacity: 0; visibility: hidden; }
+
+figcaption, .credit { font: 400 12px/1.4 var(--mono); color: var(--muted); margin-top: 8px; }
+.pair { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 32px; align-items: center; }
+.pair > .prose { min-width: 0; }
+.seg.seg-wide { flex-wrap: wrap; overflow: visible; }
+.stack::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink) 10%, transparent); pointer-events: none; }
+@media (max-width: 760px) {
+  .pair { grid-template-columns: minmax(0, 1fr); }
+  .seg button { min-height: 40px; padding: 10px 12px; }
+  .media-head > button { min-height: 40px; }
+}
+@media (max-width: 540px) {
+  .media-head { flex-wrap: wrap; }
+  .media-head .seg { width: 100%; }
+}
+@media (max-width: 420px) {
+  .seg:not(.seg-wide) { flex-wrap: nowrap; max-width: 100%; overflow-x: auto; scrollbar-width: none; }
+  .seg button { flex: none; white-space: nowrap; padding: 10px 9px; }
+}
+.nw { white-space: nowrap; }
+.fig-cap { text-wrap: pretty; }
+code { white-space: nowrap; }
+.tile:hover img.real { opacity: 0; }
+.tile.on img.real, .gallery.all .tile img.real { opacity: 1; }
+.gallery.all .tile.on img.real { opacity: 0; }
+@media (hover: hover) { .tile:hover img.real { opacity: 1; } .gallery.all .tile.on:hover img.real { opacity: 0; } }
+.media.wide, .media.w { max-width: none; }
+td { vertical-align: top; }
+@media (max-width: 540px) { .formula { white-space: pre-wrap; font-size: 12.5px; } }
+.pads + .fig-cap { margin-top: -4px; }
+@media (max-width: 540px) { .table-wrap tr { display: grid; grid-template-columns: 1fr auto auto; column-gap: 14px; border-bottom: 1px solid var(--line); padding: 8px 0; } .table-wrap td { border-bottom: 0; padding-top: 2px; padding-bottom: 2px; } .table-wrap td:first-child, .table-wrap td.wrap { grid-column: 1 / -1; } .table-wrap td.wrap { white-space: normal; min-width: 0; } .table-wrap thead { display: none; } .table-wrap td:first-child { font-weight: 600; color: var(--ink); } }
+.stack .tag { position: absolute; top: 10px; font: 600 11px/1 var(--mono); letter-spacing: 0.06em; text-transform: uppercase; color: #fff; background: rgb(0 0 0 / 0.45); padding: 5px 7px; border-radius: 2px; }
+.stack .tag.l { left: 10px; }
+.stack .tag.r { left: calc(50% + 10px); }
 </style>
 </head>
 <body>
@@ -129,7 +180,7 @@ footer ul { margin: 8px 0 12px; padding-left: 18px; }
     <div class="hero-text">
       <div class="eyebrow"><a href="../">Codevember 2026</a> · <b>Day 26</b> · Anamorph</div>
       <h1>How Anamorph <span class="glow">fakes</span></h1>
-      <p class="lede">A Penrose triangle that is a real object: matte painted wood, lit by a soft studio key, casting shadows on itself. It is cut along one line of sight and its pieces are pushed apart in depth, so it only closes from one place. Here is how 31 such figures are built, how they split into blocks that march around the loop, how they stay welded in perspective, how they shadow themselves as if they were possible, and how the camera finds the one viewpoint where they are.</p>
+      <p class="lede">A Penrose triangle that is a real object: matte painted wood, lit by a soft studio key, casting shadows on itself. It is cut along one line of sight and its pieces are pushed apart in depth, so it only closes from one place. Here is how 31 such figures are built and cut, how they split into blocks that march around the impossible loop and slide through the cuts, how they stay welded in perspective, how they shadow themselves as if they were possible, and how the show finds the one viewpoint where they close.</p>
       <a class="live" href="./">See it live <svg viewBox="0 0 12 12" width="11" height="11" aria-hidden="true"><path d="M3 1.8v8.4c0 .5.5.8.9.5l6.6-4.2a.6.6 0 0 0 0-1L3.9 1.3c-.4-.3-.9 0-.9.5z" fill="currentColor"/></svg></a>
     </div>
     <figure>
@@ -138,19 +189,42 @@ footer ul { margin: 8px 0 12px; padding-left: 18px; }
     </figure>
   </header>
 
-  <!-- 1. The idea -->
   <section>
     <div class="col prose">
       <div class="eyebrow">The idea</div>
       <h2>An impossible object you could build</h2>
-      <p>Impossible figures are drawings: a Penrose triangle, an Escher cube, Reutersvärd's cubes. Each one is locally fine, a beam meeting a beam at a right angle, and globally contradictory: follow the loop and you come back in front of where you started. There is a classic way to build one anyway. Make the solid open, with one end far in front of the other, and stand where the two ends line up. From that one viewpoint the gap is hidden behind itself and the eye closes the loop. This is an <em>anamorphosis</em>: a picture that only resolves from one place.</p>
-      <p>The day builds every figure that way, as a real solid, and then makes the trick its subject. Each figure flies in on a long orbit and is seen from the side, where it makes no sense; the camera brakes into the sweet spot, the pieces lock together with a wooden click, and the figure breaks into blocks that march around the impossible loop. Then the blocks close up, the figure fades into the backdrop, and the next one swings in.</p>
-      <p>The aim is a product shot, not a diagram: matte off-white paint over wood with brush lines in it, soft chamfered edges, a single soft key and soft shadows. That last part is the hard one, because a real shadow would give the trick away, so the figures cast shadows from the shape you see, not from the shape that is there.</p>
+      <p>Impossible figures are drawings: a Penrose triangle, an Escher cube, Reutersvärd's cubes. Each is locally fine, a beam meeting a beam at a right angle, and globally contradictory: follow the loop and you come back in front of where you started. There is a classic way to build one anyway. Make the solid open, with one end far in front of the other, and stand where the two ends line up. From that one viewpoint, the sweet spot, the gap hides behind itself and the eye closes the loop. This is an <em>anamorphosis</em>: a picture that only resolves from one place.</p>
+      <p>The day builds every figure that way, as a real solid, and then makes the trick its subject. Each figure flies in on a long orbit and is seen from the side, where it makes no sense; the camera brakes into the sweet spot, the pieces lock together with a wooden click, and most figures break into blocks that march around the loop. Then the blocks close up, the figure fades into the backdrop, and the next one swings in.</p>
+      <p>The aim is a product shot, not a diagram: matte paint over wood with brush lines in it, soft chamfered edges, one soft key and soft shadows. The shadows are the hard part, because a real shadow would give the trick away, so the figures cast shadows from the shape you see, not from the shape that is there. The figures render through the shared photographic pipeline with its own shadow maps and screen-space AO and GI turned off; the cut, the march, the paint and the traced shadows are the day's own.</p>
     </div>
-    <div class="facts">
-      <div class="fact"><b>31 figures, 29 that march</b><span>Penrose polygons, Escher's cube and waterfall, Reutersvärd's cubes, rings, knots and interlocks. The Escher cube and the chair always stay whole.</span></div>
-      <div class="fact"><b>One cut, 4.59 deep</b><span>The default triangle has one cut, and the piece after it sits <code>√3 · L = 4.59</code> nearer the camera than the piece before it.</span></div>
-      <div class="fact"><b>Up to 220 shadow boxes</b><span>Traced per pixel against where each piece <em>appears</em> to be, not where it is.</span></div>
+    <div class="pair">
+      <div class="prose">
+        <p>Seen from anywhere else, the solid shows what it is. The cut that was invisible becomes a step, then a gap; a beam that seemed to run behind another turns out to pass far in front of it; the loop opens into a bent bar whose two ends lie units apart in depth. The figure is whole here, not split into blocks, so every jump in depth is a single cut.</p>
+      </div>
+    <div class="media" data-swap>
+      <div class="seg seg-wide" role="group" aria-label="Off the sweet spot">
+        <button type="button" aria-pressed="true" data-cap="The triangle from its sweet spot: three beams meeting at right angles, a closed loop.">triangle</button>
+        <button type="button" aria-pressed="false" data-cap="Turned 25° about the vertical: the depth jump at the cut becomes a sideways shift along the bottom beam, so it runs on past the right corner and the loop no longer closes.">25°</button>
+        <button type="button" aria-pressed="false" data-cap="At 70° it is a bent bar, its two ends nowhere near each other.">70°</button>
+        <button type="button" aria-pressed="false" data-cap="From almost straight above: the bar drops away from the camera, beam by beam, and its ends lie 4.59 apart in depth.">above</button>
+        <button type="button" aria-pressed="false" data-cap="The ring from its sweet spot: a flat band that seems to twist through itself.">ring</button>
+        <button type="button" aria-pressed="false" data-cap="The ring at 25°: two half-tori, the cut ends sliding apart.">ring 25°</button>
+        <button type="button" aria-pressed="false" data-cap="The ring from above: two arcs at different depths, crossing only on screen.">ring, above</button>
+        <button type="button" aria-pressed="false" data-cap="The Escher cube at 25°: its crossing pillars detour in front of and behind the beams they seem to pass through.">Escher cube 25°</button>
+      </div>
+      <div class="stack">
+        <img class="on" src="explainer/triangle-sweet.jpg" width="720" height="720" loading="lazy" alt="A matte off-white Penrose triangle on a warm grey backdrop.">
+        <img src="explainer/triangle-25.jpg" width="720" height="720" loading="lazy" alt="The triangle seen from 25° to the side: its bottom beam juts out past the foot of the right beam.">
+        <img src="explainer/triangle-70.jpg" width="720" height="720" loading="lazy" alt="A zigzag bar: the triangle seen from far to the side.">
+        <img src="explainer/triangle-top.jpg" width="720" height="720" loading="lazy" alt="The triangle from almost straight above: a bar zigzagging down the frame, both ends in view.">
+        <img src="explainer/ring-sweet.jpg" width="720" height="720" loading="lazy" alt="An impossible ring: a thick off-white band that appears to pass behind itself.">
+        <img src="explainer/ring-25.jpg" width="720" height="720" loading="lazy" alt="The ring seen from the side, its two halves separating.">
+        <img src="explainer/ring-top.jpg" width="720" height="720" loading="lazy" alt="Two curved pieces seen from above.">
+        <img src="explainer/escher-25.jpg" width="720" height="720" loading="lazy" alt="An Escher cube seen slightly from the side, its crossing pillars visibly offset.">
+      </div>
+      <p class="fig-cap" data-cap aria-live="polite"></p>
+      <p class="credit">Renders: day 26 at capture quality, the whole figure held still (no sway), the camera placed by hand.</p>
+    </div>
     </div>
   </section>
 
@@ -162,93 +236,82 @@ footer ul { margin: 8px 0 12px; padding-left: 18px; }
     </div>
     <div class="controls"><button id="galAll" class="ghost" type="button">split them all</button></div>
     <div class="gallery" id="gallery">
-      <figure class="tile"><img src="gallery/ring-a.jpg" alt="ring from its sweet spot" loading="lazy" width="360" height="360"><img class="real" src="gallery/ring-split.jpg" alt="ring split into blocks" loading="lazy" width="360" height="360"><figcaption>ring</figcaption></figure>
-      <figure class="tile"><img src="gallery/figure-8-a.jpg" alt="figure-8 from its sweet spot" loading="lazy" width="360" height="360"><img class="real" src="gallery/figure-8-split.jpg" alt="figure-8 split into blocks" loading="lazy" width="360" height="360"><figcaption>figure-8</figcaption></figure>
-      <figure class="tile"><img src="gallery/trefoil-a.jpg" alt="trefoil from its sweet spot" loading="lazy" width="360" height="360"><img class="real" src="gallery/trefoil-split.jpg" alt="trefoil split into blocks" loading="lazy" width="360" height="360"><figcaption>trefoil</figcaption></figure>
-      <figure class="tile"><img src="gallery/triangle-a.jpg" alt="triangle from its sweet spot" loading="lazy" width="360" height="360"><img class="real" src="gallery/triangle-split.jpg" alt="triangle split into blocks" loading="lazy" width="360" height="360"><figcaption>triangle</figcaption></figure>
-      <figure class="tile"><img src="gallery/square-a.jpg" alt="square from its sweet spot" loading="lazy" width="360" height="360"><img class="real" src="gallery/square-split.jpg" alt="square split into blocks" loading="lazy" width="360" height="360"><figcaption>square</figcaption></figure>
-      <figure class="tile"><img src="gallery/diamond-a.jpg" alt="diamond from its sweet spot" loading="lazy" width="360" height="360"><img class="real" src="gallery/diamond-split.jpg" alt="diamond split into blocks" loading="lazy" width="360" height="360"><figcaption>diamond</figcaption></figure>
-      <figure class="tile"><img src="gallery/divided-diamond-a.jpg" alt="divided-diamond from its sweet spot" loading="lazy" width="360" height="360"><img class="real" src="gallery/divided-diamond-split.jpg" alt="divided-diamond split into blocks" loading="lazy" width="360" height="360"><figcaption>divided-diamond</figcaption></figure>
-      <figure class="tile"><img src="gallery/pentagon-a.jpg" alt="pentagon from its sweet spot" loading="lazy" width="360" height="360"><img class="real" src="gallery/pentagon-split.jpg" alt="pentagon split into blocks" loading="lazy" width="360" height="360"><figcaption>pentagon</figcaption></figure>
-      <figure class="tile"><img src="gallery/hexagon-a.jpg" alt="hexagon from its sweet spot" loading="lazy" width="360" height="360"><img class="real" src="gallery/hexagon-split.jpg" alt="hexagon split into blocks" loading="lazy" width="360" height="360"><figcaption>hexagon</figcaption></figure>
-      <figure class="tile"><img src="gallery/star-a.jpg" alt="star from its sweet spot" loading="lazy" width="360" height="360"><img class="real" src="gallery/star-split.jpg" alt="star split into blocks" loading="lazy" width="360" height="360"><figcaption>star</figcaption></figure>
-      <figure class="tile"><img src="gallery/reutersvard-a.jpg" alt="reutersvard from its sweet spot" loading="lazy" width="360" height="360"><img class="real" src="gallery/reutersvard-split.jpg" alt="reutersvard split into blocks" loading="lazy" width="360" height="360"><figcaption>reutersvard</figcaption></figure>
-      <figure class="tile"><img src="gallery/valknut-a.jpg" alt="valknut from its sweet spot" loading="lazy" width="360" height="360"><img class="real" src="gallery/valknut-split.jpg" alt="valknut split into blocks" loading="lazy" width="360" height="360"><figcaption>valknut</figcaption></figure>
-      <figure class="tile"><img src="gallery/hex-cross-a.jpg" alt="hex-cross from its sweet spot" loading="lazy" width="360" height="360"><img class="real" src="gallery/hex-cross-split.jpg" alt="hex-cross split into blocks" loading="lazy" width="360" height="360"><figcaption>hex-cross</figcaption></figure>
-      <figure class="tile"><img src="gallery/hooked-tribar-a.jpg" alt="hooked-tribar from its sweet spot" loading="lazy" width="360" height="360"><img class="real" src="gallery/hooked-tribar-split.jpg" alt="hooked-tribar split into blocks" loading="lazy" width="360" height="360"><figcaption>hooked-tribar</figcaption></figure>
-      <figure class="tile"><img src="gallery/stairs-a.jpg" alt="stairs from its sweet spot" loading="lazy" width="360" height="360"><img class="real" src="gallery/stairs-split.jpg" alt="stairs split into blocks" loading="lazy" width="360" height="360"><figcaption>stairs</figcaption></figure>
-      <figure class="tile"><img src="gallery/waterfall-a.jpg" alt="waterfall from its sweet spot" loading="lazy" width="360" height="360"><img class="real" src="gallery/waterfall-split.jpg" alt="waterfall split into blocks" loading="lazy" width="360" height="360"><figcaption>waterfall</figcaption></figure>
-      <figure class="tile"><img src="gallery/escher-cube-a.jpg" alt="escher-cube from its sweet spot" loading="lazy" width="360" height="360"><figcaption>escher-cube · always whole</figcaption></figure>
-      <figure class="tile"><img src="gallery/archway-a.jpg" alt="archway from its sweet spot" loading="lazy" width="360" height="360"><img class="real" src="gallery/archway-split.jpg" alt="archway split into blocks" loading="lazy" width="360" height="360"><figcaption>archway</figcaption></figure>
-      <figure class="tile"><img src="gallery/ladder-a.jpg" alt="ladder from its sweet spot" loading="lazy" width="360" height="360"><img class="real" src="gallery/ladder-split.jpg" alt="ladder split into blocks" loading="lazy" width="360" height="360"><figcaption>ladder</figcaption></figure>
-      <figure class="tile"><img src="gallery/chair-a.jpg" alt="chair from its sweet spot" loading="lazy" width="360" height="360"><figcaption>chair · always whole</figcaption></figure>
-      <figure class="tile"><img src="gallery/cross-a.jpg" alt="cross from its sweet spot" loading="lazy" width="360" height="360"><img class="real" src="gallery/cross-split.jpg" alt="cross split into blocks" loading="lazy" width="360" height="360"><figcaption>cross</figcaption></figure>
-      <figure class="tile"><img src="gallery/pinwheel-a.jpg" alt="pinwheel from its sweet spot" loading="lazy" width="360" height="360"><img class="real" src="gallery/pinwheel-split.jpg" alt="pinwheel split into blocks" loading="lazy" width="360" height="360"><figcaption>pinwheel</figcaption></figure>
-      <figure class="tile"><img src="gallery/frame-a.jpg" alt="frame from its sweet spot" loading="lazy" width="360" height="360"><img class="real" src="gallery/frame-split.jpg" alt="frame split into blocks" loading="lazy" width="360" height="360"><figcaption>frame</figcaption></figure>
-      <figure class="tile"><img src="gallery/s-hook-a.jpg" alt="s-hook from its sweet spot" loading="lazy" width="360" height="360"><img class="real" src="gallery/s-hook-split.jpg" alt="s-hook split into blocks" loading="lazy" width="360" height="360"><figcaption>s-hook</figcaption></figure>
-      <figure class="tile"><img src="gallery/meander-a.jpg" alt="meander from its sweet spot" loading="lazy" width="360" height="360"><img class="real" src="gallery/meander-split.jpg" alt="meander split into blocks" loading="lazy" width="360" height="360"><figcaption>meander</figcaption></figure>
-      <figure class="tile"><img src="gallery/spiral-tribar-a.jpg" alt="spiral-tribar from its sweet spot" loading="lazy" width="360" height="360"><img class="real" src="gallery/spiral-tribar-split.jpg" alt="spiral-tribar split into blocks" loading="lazy" width="360" height="360"><figcaption>spiral-tribar</figcaption></figure>
-      <figure class="tile"><img src="gallery/triquetra-a.jpg" alt="triquetra from its sweet spot" loading="lazy" width="360" height="360"><img class="real" src="gallery/triquetra-split.jpg" alt="triquetra split into blocks" loading="lazy" width="360" height="360"><figcaption>triquetra</figcaption></figure>
-      <figure class="tile"><img src="gallery/double-tribar-a.jpg" alt="double-tribar from its sweet spot" loading="lazy" width="360" height="360"><img class="real" src="gallery/double-tribar-split.jpg" alt="double-tribar split into blocks" loading="lazy" width="360" height="360"><figcaption>double-tribar</figcaption></figure>
-      <figure class="tile"><img src="gallery/borromean-a.jpg" alt="borromean from its sweet spot" loading="lazy" width="360" height="360"><img class="real" src="gallery/borromean-split.jpg" alt="borromean split into blocks" loading="lazy" width="360" height="360"><figcaption>borromean</figcaption></figure>
-      <figure class="tile"><img src="gallery/borromean-tribar-a.jpg" alt="borromean-tribar from its sweet spot" loading="lazy" width="360" height="360"><img class="real" src="gallery/borromean-tribar-split.jpg" alt="borromean-tribar split into blocks" loading="lazy" width="360" height="360"><figcaption>borromean-tribar</figcaption></figure>
-      <figure class="tile"><img src="gallery/hourglass-a.jpg" alt="hourglass from its sweet spot" loading="lazy" width="360" height="360"><img class="real" src="gallery/hourglass-split.jpg" alt="hourglass split into blocks" loading="lazy" width="360" height="360"><figcaption>hourglass</figcaption></figure>
+      <figure class="tile"><img src="gallery/ring-a.jpg" alt="The impossible ring from its sweet spot" loading="lazy" width="360" height="360"><img class="real" src="gallery/ring-split.jpg" alt="The impossible ring split into blocks" loading="lazy" width="360" height="360"><figcaption>ring</figcaption></figure>
+      <figure class="tile"><img src="gallery/figure-8-a.jpg" alt="The figure-8 from its sweet spot" loading="lazy" width="360" height="360"><img class="real" src="gallery/figure-8-split.jpg" alt="The figure-8 split into blocks" loading="lazy" width="360" height="360"><figcaption>figure-8</figcaption></figure>
+      <figure class="tile"><img src="gallery/trefoil-a.jpg" alt="The trefoil from its sweet spot" loading="lazy" width="360" height="360"><img class="real" src="gallery/trefoil-split.jpg" alt="The trefoil split into blocks" loading="lazy" width="360" height="360"><figcaption>trefoil</figcaption></figure>
+      <figure class="tile"><img src="gallery/triangle-a.jpg" alt="The Penrose triangle from its sweet spot" loading="lazy" width="360" height="360"><img class="real" src="gallery/triangle-split.jpg" alt="The Penrose triangle split into blocks" loading="lazy" width="360" height="360"><figcaption>triangle</figcaption></figure>
+      <figure class="tile"><img src="gallery/square-a.jpg" alt="The Penrose square from its sweet spot" loading="lazy" width="360" height="360"><img class="real" src="gallery/square-split.jpg" alt="The Penrose square split into blocks" loading="lazy" width="360" height="360"><figcaption>square</figcaption></figure>
+      <figure class="tile"><img src="gallery/diamond-a.jpg" alt="The Penrose diamond from its sweet spot" loading="lazy" width="360" height="360"><img class="real" src="gallery/diamond-split.jpg" alt="The Penrose diamond split into blocks" loading="lazy" width="360" height="360"><figcaption>diamond</figcaption></figure>
+      <figure class="tile"><img src="gallery/divided-diamond-a.jpg" alt="The divided diamond from its sweet spot" loading="lazy" width="360" height="360"><img class="real" src="gallery/divided-diamond-split.jpg" alt="The divided diamond split into blocks" loading="lazy" width="360" height="360"><figcaption>divided-diamond</figcaption></figure>
+      <figure class="tile"><img src="gallery/pentagon-a.jpg" alt="The Penrose pentagon from its sweet spot" loading="lazy" width="360" height="360"><img class="real" src="gallery/pentagon-split.jpg" alt="The Penrose pentagon split into blocks" loading="lazy" width="360" height="360"><figcaption>pentagon</figcaption></figure>
+      <figure class="tile"><img src="gallery/hexagon-a.jpg" alt="The Penrose hexagon from its sweet spot" loading="lazy" width="360" height="360"><img class="real" src="gallery/hexagon-split.jpg" alt="The Penrose hexagon split into blocks" loading="lazy" width="360" height="360"><figcaption>hexagon</figcaption></figure>
+      <figure class="tile"><img src="gallery/star-a.jpg" alt="The star from its sweet spot" loading="lazy" width="360" height="360"><img class="real" src="gallery/star-split.jpg" alt="The star split into blocks" loading="lazy" width="360" height="360"><figcaption>star</figcaption></figure>
+      <figure class="tile"><img src="gallery/reutersvard-a.jpg" alt="Reutersvärd&#39;s figure from its sweet spot" loading="lazy" width="360" height="360"><img class="real" src="gallery/reutersvard-split.jpg" alt="Reutersvärd&#39;s figure split into blocks" loading="lazy" width="360" height="360"><figcaption>reutersvard</figcaption></figure>
+      <figure class="tile"><img src="gallery/valknut-a.jpg" alt="The valknut from its sweet spot" loading="lazy" width="360" height="360"><img class="real" src="gallery/valknut-split.jpg" alt="The valknut split into blocks" loading="lazy" width="360" height="360"><figcaption>valknut</figcaption></figure>
+      <figure class="tile"><img src="gallery/hex-cross-a.jpg" alt="The hex cross from its sweet spot" loading="lazy" width="360" height="360"><img class="real" src="gallery/hex-cross-split.jpg" alt="The hex cross split into blocks" loading="lazy" width="360" height="360"><figcaption>hex-cross</figcaption></figure>
+      <figure class="tile"><img src="gallery/hooked-tribar-a.jpg" alt="The hooked tribar from its sweet spot" loading="lazy" width="360" height="360"><img class="real" src="gallery/hooked-tribar-split.jpg" alt="The hooked tribar split into blocks" loading="lazy" width="360" height="360"><figcaption>hooked-tribar</figcaption></figure>
+      <figure class="tile"><img src="gallery/stairs-a.jpg" alt="The stairs from its sweet spot" loading="lazy" width="360" height="360"><img class="real" src="gallery/stairs-split.jpg" alt="The stairs split into blocks" loading="lazy" width="360" height="360"><figcaption>stairs</figcaption></figure>
+      <figure class="tile"><img src="gallery/waterfall-a.jpg" alt="Escher&#39;s waterfall from its sweet spot" loading="lazy" width="360" height="360"><img class="real" src="gallery/waterfall-split.jpg" alt="Escher&#39;s waterfall split into blocks" loading="lazy" width="360" height="360"><figcaption>waterfall</figcaption></figure>
+      <figure class="tile"><img src="gallery/escher-cube-a.jpg" alt="The Escher cube from its sweet spot" loading="lazy" width="360" height="360"><figcaption>escher-cube · always whole</figcaption></figure>
+      <figure class="tile"><img src="gallery/archway-a.jpg" alt="The archway from its sweet spot" loading="lazy" width="360" height="360"><img class="real" src="gallery/archway-split.jpg" alt="The archway split into blocks" loading="lazy" width="360" height="360"><figcaption>archway</figcaption></figure>
+      <figure class="tile"><img src="gallery/ladder-a.jpg" alt="The ladder from its sweet spot" loading="lazy" width="360" height="360"><img class="real" src="gallery/ladder-split.jpg" alt="The ladder split into blocks" loading="lazy" width="360" height="360"><figcaption>ladder</figcaption></figure>
+      <figure class="tile"><img src="gallery/chair-a.jpg" alt="The impossible chair from its sweet spot" loading="lazy" width="360" height="360"><figcaption>chair · always whole</figcaption></figure>
+      <figure class="tile"><img src="gallery/cross-a.jpg" alt="The cross from its sweet spot" loading="lazy" width="360" height="360"><img class="real" src="gallery/cross-split.jpg" alt="The cross split into blocks" loading="lazy" width="360" height="360"><figcaption>cross</figcaption></figure>
+      <figure class="tile"><img src="gallery/pinwheel-a.jpg" alt="The pinwheel from its sweet spot" loading="lazy" width="360" height="360"><img class="real" src="gallery/pinwheel-split.jpg" alt="The pinwheel split into blocks" loading="lazy" width="360" height="360"><figcaption>pinwheel</figcaption></figure>
+      <figure class="tile"><img src="gallery/frame-a.jpg" alt="The frame from its sweet spot" loading="lazy" width="360" height="360"><img class="real" src="gallery/frame-split.jpg" alt="The frame split into blocks" loading="lazy" width="360" height="360"><figcaption>frame</figcaption></figure>
+      <figure class="tile"><img src="gallery/s-hook-a.jpg" alt="The S-hook from its sweet spot" loading="lazy" width="360" height="360"><img class="real" src="gallery/s-hook-split.jpg" alt="The S-hook split into blocks" loading="lazy" width="360" height="360"><figcaption>s-hook</figcaption></figure>
+      <figure class="tile"><img src="gallery/meander-a.jpg" alt="The meander from its sweet spot" loading="lazy" width="360" height="360"><img class="real" src="gallery/meander-split.jpg" alt="The meander split into blocks" loading="lazy" width="360" height="360"><figcaption>meander</figcaption></figure>
+      <figure class="tile"><img src="gallery/spiral-tribar-a.jpg" alt="The spiral tribar from its sweet spot" loading="lazy" width="360" height="360"><img class="real" src="gallery/spiral-tribar-split.jpg" alt="The spiral tribar split into blocks" loading="lazy" width="360" height="360"><figcaption>spiral-tribar</figcaption></figure>
+      <figure class="tile"><img src="gallery/triquetra-a.jpg" alt="The triquetra from its sweet spot" loading="lazy" width="360" height="360"><img class="real" src="gallery/triquetra-split.jpg" alt="The triquetra split into blocks" loading="lazy" width="360" height="360"><figcaption>triquetra</figcaption></figure>
+      <figure class="tile"><img src="gallery/double-tribar-a.jpg" alt="The double tribar from its sweet spot" loading="lazy" width="360" height="360"><img class="real" src="gallery/double-tribar-split.jpg" alt="The double tribar split into blocks" loading="lazy" width="360" height="360"><figcaption>double-tribar</figcaption></figure>
+      <figure class="tile"><img src="gallery/borromean-a.jpg" alt="The borromean frames from its sweet spot" loading="lazy" width="360" height="360"><img class="real" src="gallery/borromean-split.jpg" alt="The borromean frames split into blocks" loading="lazy" width="360" height="360"><figcaption>borromean</figcaption></figure>
+      <figure class="tile"><img src="gallery/borromean-tribar-a.jpg" alt="The borromean tribar from its sweet spot" loading="lazy" width="360" height="360"><img class="real" src="gallery/borromean-tribar-split.jpg" alt="The borromean tribar split into blocks" loading="lazy" width="360" height="360"><figcaption>borromean-tribar</figcaption></figure>
+      <figure class="tile"><img src="gallery/hourglass-a.jpg" alt="The hourglass from its sweet spot" loading="lazy" width="360" height="360"><img class="real" src="gallery/hourglass-split.jpg" alt="The hourglass split into blocks" loading="lazy" width="360" height="360"><figcaption>hourglass</figcaption></figure>
     </div>
   </section>
 
-  <!-- 2. The cut -->
   <section>
     <div class="col prose">
       <div class="eyebrow">The cut · <b>objects.js, anamorph.js</b></div>
       <h2>Cut along the line of sight</h2>
-      <p>The sweet spot looks straight down −z: the camera is on the +z axis, at 12 units in orthographic mode, framing 4.3 units of height. Every figure is built in that frame. A <em>portal</em> is a point on a loop where it is cut by a plane that contains the line of sight: the plane is vertical in z, and across the beam on screen (its normal is the beam's screen direction, with no z). Everything past the cut is then moved along z by a jump <code>jz</code>. Since the move is along the line of sight and the cut plane contains it, the two faces of the cut project onto exactly the same outline on screen: from the sweet spot there is nothing to see, and the beam looks whole.</p>
-      <p>A Penrose triangle is three beams along three axes of a cube, at right angles to each other in 3D. Seen in isometric projection each axis drops away from the camera by the same amount, so walking around the three beams, each of length <code>L</code>, ends <code>√3 · L</code> further back than it started, right behind the start on screen. One portal halfway along the first beam with <code>jz = √3 · L</code> pays that depth back. The solid is then a single bent bar whose two ends meet on screen and are 4.59 units apart in depth at the default size (<code>L = 2.55 × radius 1.04 = 2.65</code>).</p>
+      <p>The view from the sweet spot looks straight down −z: in orthographic mode, the default, the camera sits on the +z axis 12 units out and frames 4.3 units of height (in portrait it frames 3.87 units of width instead, so a figure never overflows a phone). Every figure is built in that frame for exactly one view. A cut (a <em>portal</em> in the code) is a point on a loop where it is cut by a plane that contains the line of sight: the plane is parallel to z, and crosses the beam on screen (its normal is the beam's screen direction, with no z). Everything past the cut is moved along z by a jump <code>jz</code>. Since the move is along the line of sight and the cut plane contains it, both faces of the cut project onto exactly the same outline: from the sweet spot there is nothing to see, and the beam looks whole.</p>
+      <p>Most figures are straight beams along the three axes of a cube in isometric projection: the axes are turned 45° about the vertical and pitched by 35.26°, so each drops away from the camera by the same amount, <code>1/√3</code> per unit, and their screen directions are 120° apart and sum to zero. So a loop closes on screen exactly when it travels the same net distance <code>c</code> along each axis, and it then ends <code>√3·c</code> deeper than it started. The cuts pay that drift back: their jumps sum to it. A Penrose triangle is three beams of length <code>L</code>, one along each axis, so one cut halfway along the first beam with <code>jz = √3·L</code> closes it. At the default size (<code>L = 2.55 × radius 1.04 = 2.65</code>) the solid is a single bent bar whose two ends meet on screen 4.59 units apart in depth.</p>
     </div>
     <div class="fig">
       <div class="fig-head"><h3>The triangle, off its sweet spot</h3>
         <div class="controls">
-          <label>orbit <input id="cuT" type="range" min="-35" max="35" step="0.5" value="14"><output id="cuTo"></output></label>
+          <label>orbit <input id="cuT" type="range" min="-35" max="35" step="0.5" value="-14"><output id="cuTo"></output></label>
+          <label><input id="cuH" type="checkbox"> camera placed by hand</label>
           <button id="cuZ" class="ghost">sweet spot</button>
         </div>
       </div>
       <canvas id="cutFig" aria-label="Left: the default Penrose triangle drawn as square beams, seen orthographically after orbiting about the vertical axis by the chosen angle; at zero the cut ends meet. Right: a top view of the same solid with the jump at the cut and the camera's sightlines."></canvas>
       <div class="readout" id="cuR"></div>
-      <p class="fig-cap">The same basis, lengths and cut as <code>buildTriangle</code>: three square beams of half-width 0.185 on the isometric lattice, cut halfway along the bottom beam. Right, from above: the two ends of the cut are on one sightline at 0°. Orbit and they slide apart on screen by <code>jz · sin θ</code>; the readout also gives what the day does to its shadows at that angle.</p>
+      <p class="fig-cap">The same basis, lengths and cut as <code>buildTriangle</code>: three square beams of half-width 0.185 on the isometric lattice, cut halfway along the bottom beam. In the view from above, at 0° the two ends of the cut are on one sightline. Orbit and they slide apart on screen by <code>jz · sin θ</code>, as they do during the show's orbit. Tick <em>camera placed by hand</em> and bring the orbit under 7°: the figure turns to meet the camera, fully within 2.5° (see the show), so small drags leave the weld intact. The shadow strength in the readout fades out between 3° and 15° (see the shadows below).</p>
     </div>
     <div class="col prose">
-      <p>Cuts sit on straight runs of beam, between corners, and where no other beam crosses in front of them on screen. Some figures need several: the S-hook and the hexagon-cross have two, the triquetra, pinwheel and hooked tribar three, the double tribar three per triangle. Their jumps can be in either direction; the S-hook's cancel each other out (<code>+1.6·arm</code>, then <code>−1.6·arm</code>).</p>
-    </div>
-  </section>
-
-  <!-- 3. Figures -->
-  <section>
-    <div class="col prose">
-      <div class="eyebrow">The figures · <b>objects.js</b></div>
-      <h2>Thirty-one figures on a cube lattice</h2>
-      <p>Most figures are straight beams along the three axes of a cube, drawn in isometric: the axes are turned 45° about the vertical and pitched by the isometric angle, 35.26°, so each one drops away from the camera by the same amount and one step along all three lands straight behind where it started. A loop is a list of bars and cuts; the beam's square section, an octagon with the chamfer of 0.1, is carried round every 90° corner with a mitre so it never twists, and the loop position <code>s</code> runs by length from the first cut, from 0 to 1.</p>
+      <p>Some figures need several cuts, in either direction: the ring has two, the trefoil, triquetra, pinwheel and hooked tribar three, the double tribar three per triangle, the valknut one per triangle. The S-hook's two cancel (<code>±4.27</code> at the defaults), and the stairs' and the cross's single cuts run backwards (<code>−2.98</code>, <code>−2.78</code>).</p>
+      <p>Most lattice cuts sit halfway along a straight run that nothing covers on screen. The valknut's three triangles lie across each other, so each triangle's cut is placed by search: of 99 points along each of its bars, the one farthest on screen from every other bar. The borromean tribar instead hides two of each plate's three cuts under the neighbouring plates. In the divided diamond and the ladder the loop is a real closed loop with no cut at all, and the impossibility lives in an open beam welded onto it: the diamond's spine jumps 4.33 at its middle, and each ladder rung jumps ∓0.53, alternating rung to rung. The Escher cube and the chair cut their crossing pillars twice, so the pillar's middle detours in front of or behind the beam it crosses.</p>
     </div>
     <div class="table-wrap"><table>
-      <thead><tr><th>family</th><th>figures</th><th>built as</th></tr></thead>
+      <thead><tr><th>Family</th><th>Figures</th><th>Built as</th></tr></thead>
       <tbody>
-        <tr><td>Curved ribbons (3)</td><td class="wrap">ring, figure-8, trefoil</td><td class="wrap">Smooth curves with a rectangular section. The ring is two half-tori tilted 45°, the second turned 180° about the line of sight, cut at s = 0 and 0.5. The figure-8 (after Fernando Cortell) has one cut at its top and its side walls flip across the waist; the trefoil is a torus-knot ribbon with three cuts.</td></tr>
-        <tr><td>Penrose polygons (4)</td><td class="wrap">square, diamond, pentagon, hexagon</td><td class="wrap">An N-sided loop of flat rhombus prisms with C<sub>N</sub> symmetry, each bar's inner front face continuing into the next bar's bevel around every corner; one cut.</td></tr>
-        <tr><td>Lattice loops (12)</td><td class="wrap">triangle, frame, s-hook, triquetra, hourglass, stairs, meander, cross, pinwheel, star, hooked-tribar, reutersvard</td><td class="wrap">One closed loop of beams on the cube lattice: 3 bars (triangle) up to 12 (stairs, cross, star, hooked tribar). The self-crossing ones (s-hook, triquetra, hourglass, meander, hooked tribar) pass over themselves. Reutersvärd's figure is nine floating cubes while whole and a tribar of blocks while it marches.</td></tr>
-        <tr><td>Interlocked loops (4)</td><td class="wrap">double-tribar, valknut, borromean, borromean-tribar</td><td class="wrap">Two or three loops that pass over and under each other: two Penrose triangles in a star of David, Odin's three triangles, three golden frames, and three square plates with round-cornered holes.</td></tr>
+        <tr><td>Curved ribbons (3)</td><td class="wrap">ring, figure-8, trefoil</td><td class="wrap">Smooth curves with a rectangular section. The ring is two half-tori tilted 45°, the second turned 180° about the line of sight, each cut jumping 1.53. The figure-8 (after Fernando Cortell) has one cut at its top and side walls that flip across the waist; the trefoil is a torus-knot ribbon with three cuts.</td></tr>
+        <tr><td>Penrose polygons (4)</td><td class="wrap">square, diamond, pentagon, hexagon</td><td class="wrap">An N-sided loop of flat rhombus prisms descending 0.71 per unit along the screen, each bar's inner front face continuing into the next bar's bevel round every corner; one cut of about 6.4.</td></tr>
+        <tr><td>Lattice loops (12)</td><td class="wrap">triangle, frame, s-hook, triquetra, hourglass, stairs, meander, cross, pinwheel, star, hooked-tribar, reutersvard</td><td class="wrap">One closed loop of beams on the cube lattice, 3 bars (triangle) to 12 (stairs, cross, star, hooked tribar). The S-hook, triquetra, hourglass, meander and hooked tribar pass over themselves. Reutersvärd's figure is nine floating cubes while whole and a tribar of blocks while it marches.</td></tr>
+        <tr><td>Interlocked loops (4)</td><td class="wrap">double-tribar, valknut, borromean, borromean-tribar</td><td class="wrap">Two or three loops that pass over and under each other: two Penrose triangles in a Star of David, Odin's three triangles, three long narrow frames (2.55 : 0.8) whose long sides sit at different depths, and three square plates with round-cornered holes.</td></tr>
         <tr><td>Loops with open paths (6)</td><td class="wrap">divided-diamond, spiral-tribar, hex-cross, waterfall, archway, ladder</td><td class="wrap">A loop plus open beams welded onto it: a spine through a rhombus, an inner spiral arm, two rear pillars, Escher's waterfall towers, a viaduct's middle column, a ladder's three rungs that change sides.</td></tr>
-        <tr><td>Pillar figures (2)</td><td class="wrap">escher-cube, chair</td><td class="wrap">Built from square frames and open pillars, some pillars cut twice so their middle sits in front of or behind a crossing beam. They never split: 6 and 7 pieces that only make sense whole.</td></tr>
+        <tr><td>Pillar figures (2)</td><td class="wrap">escher-cube, chair</td><td class="wrap">Square frames and open pillars, the crossing pillars cut twice. They never split: 6 and 7 pieces that only make sense whole.</td></tr>
       </tbody>
     </table></div>
-    <div class="col prose">
-      <p>Two families need more than bars. The <b>valknut</b>'s three triangles lie across each other, so a cut halfway along a beam could land under another triangle; each triangle's cut is placed by search instead, at the point of its outline farthest from every other bar on screen. The <b>borromean tribar</b>'s three plates have rims of constant width around their round-cornered holes, and <code>s</code> runs by arc length along the middle of the band, so equal steps make equal blocks.</p>
-    </div>
   </section>
 
-    <section>
+  <section>
     <div class="col prose">
       <div class="eyebrow">Building · <b>anamorph.js</b></div>
       <h2>Prisms, cut in two</h2>
-      <p>The meshes are rebuilt on the CPU every frame the figure changes, into buffers allocated once. A piece of loop becomes a prism: rings of 4 or 8 corners at every corner, hinge and bevel boundary, joined by walls with exact normals. Each vertex also carries its sweet-spot position and normal and a tag (loop, bar, <code>s</code>, portal depth), which the paint and the shadows run on. Block ends are bevelled at 45°, sized on the whole block so a block cut at a portal keeps one taper through the cut, and the bevel grows with its gap.</p>
-      <p>A block that straddles a cut is built once as an unbroken prism and clipped against the cut's plane twice, one half kept and the other moved by <code>jz</code>, so both halves share one outline on screen. Vertices far along the loop are forced to their own side so a beam turning back past the cut isn't sliced too, but they keep their true distance to the plane, so the cut stays straight. From the sweet spot the cut faces can't be seen and aren't drawn; off it they are capped.</p>
+      <p>A loop is a list of bars and cuts. The beam's square section, an octagon once it is chamfered (0.1 by default), is carried round every 90° corner with a mitre so it never twists, and the loop position <code>s</code> runs by length from the first cut, from 0 to 1. The meshes are rebuilt on the CPU whenever the figure changes, which is every frame while it marches, into buffers allocated once: a piece of loop becomes a prism, rings of 4 or 8 vertices at every corner and bevel boundary, joined by walls with exact normals. Each vertex also carries its sweet-spot position and normal and a tag (loop and bar, <code>s</code>, the depth of the cuts before it, and the loop's total drift), which the paint and the shadows run on. A split Penrose triangle is about 800 mesh triangles; the borromean tribar, the largest, about 7,500 whole.</p>
+      <p>A block that straddles a cut is built once as an unbroken prism, as if the beam carried straight on through the cut, and clipped against the cut's plane twice: one half kept, the other moved by <code>jz</code>, so both halves share one outline on screen. The plane is infinite, so it would also slice any other beam of the loop that crosses its line; vertices far along the loop from the cut therefore take their side from their place on the loop: one on the wrong side is clamped onto the plane, one on the right side keeps its distance, so a triangle that spans the boundary is still cut along a straight line. A block that meets two cuts (on the borromean tribar's plates, where two of the cuts sit close together) is first split halfway between them. From the sweet spot the cut faces are edge-on and aren't drawn; a fraction of a degree off, caps close them.</p>
     </div>
   </section>
 
@@ -256,32 +319,175 @@ footer ul { margin: 8px 0 12px; padding-left: 18px; }
     <div class="col prose">
       <div class="eyebrow">Marching · <b>main.js, anamorph.js</b></div>
       <h2>Blocks on a conveyor</h2>
-      <p>Each loop gets as many blocks as make them Block length × 0.28 long on screen (0.62 at the default), preferring a multiple of its corners when that stays within 12%: the triangle gets 11. The loop is a conveyor of <code>n</code> blocks and <code>n</code> gaps, and a phase moving at 0.07 loops a second shifts them all; a block crossing a cut is clipped in two there and, from the sweet spot, just slides through it. Open paths, a ladder's rungs or the waterfall's towers, stay whole while the loops march.</p>
-      <p>The split is one number rising from 0 to 1 over 4 s once the camera settles, and falling back before the figure leaves. Each gap opens after a delay set by the split style: all at once (together, fast at first, since a narrow slot is the hardest thing to shadow), one after another (wave, and slide, where the block behind falls back), every other one first (alternate), by halving the loop (halving), outward from the cuts (joins) or both ways from one point.</p>
+    </div>
+    <div class="pair">
+      <div class="prose">
+        <p>Each loop is cut into blocks about <em>Block length</em> × 0.28 long on screen (0.62 at the default of 2.2), preferring a multiple of its corner count when that stays within 12%, so every beam carries the same pattern: the square gets 16, the triquetra 18, the ring 9. The triangle gets 11, since 12 would stray more than 12% from the target. The loop is a conveyor of <code>n</code> blocks and <code>n</code> gaps. Block <code>k</code> runs from <code>(k − ½)/n + phase</code> to <code>(k + ½)/n + phase</code>, each end pulled in by half its gap times how open that gap is, so with every gap shut the blocks tile the loop exactly and the first split frame is the whole solid. <em>Gap</em> is the fraction of the loop left as air, split evenly between the <code>n</code> gaps.</p>
+      </div>
+    <div class="media" data-swap>
+      <div class="seg seg-wide" role="group" aria-label="Block parameters">
+        <button type="button" aria-pressed="true" data-cap="The defaults: 11 blocks, gap 0.11, thickness 0.44.">default</button>
+        <button type="button" aria-pressed="false" data-cap="Block length 1.2: 18 blocks, a multiple of three, so every beam gets six.">length 1.2</button>
+        <button type="button" aria-pressed="false" data-cap="Block length 4: 6 blocks, two to a beam.">length 4</button>
+        <button type="button" aria-pressed="false" data-cap="Gap 0.07, the narrowest: thin slots.">gap 0.07</button>
+        <button type="button" aria-pressed="false" data-cap="Thickness 0.22: thin beams.">thickness 0.22</button>
+        <button type="button" aria-pressed="false" data-cap="Thickness 0.58: thick beams, short gaps between deep blocks.">thickness 0.58</button>
+      </div>
+      <div class="stack">
+        <img class="on" src="explainer/p-base.jpg" width="720" height="720" loading="lazy" alt="The Penrose triangle split into eleven chamfered blocks.">
+        <img src="explainer/p-len12.jpg" width="720" height="720" loading="lazy" alt="The triangle split into many short blocks.">
+        <img src="explainer/p-len4.jpg" width="720" height="720" loading="lazy" alt="The triangle split into a few long blocks.">
+        <img src="explainer/p-gap07.jpg" width="720" height="720" loading="lazy" alt="The triangle with very narrow gaps between its blocks.">
+        <img src="explainer/p-thin.jpg" width="720" height="720" loading="lazy" alt="A thin-beamed split triangle.">
+        <img src="explainer/p-thick.jpg" width="720" height="720" loading="lazy" alt="A thick-beamed split triangle.">
+      </div>
+      <p class="fig-cap" data-cap aria-live="polite"></p>
+      <p class="credit">Renders: day 26 at capture quality, from the sweet spot, fully split and held still (no sway, march frozen).</p>
+    </div>
+    </div>
+    <div class="col prose">
+
+      <p>While any gap is open, the phase moves at 0.07 loops a second (<em>Speed</em>, 0 to 0.35; <em>Reverse</em> turns it round), so a lap takes 14 s on every figure; a whole figure holds still. A block crossing a cut is clipped in two there, and from the sweet spot it simply slides through. Open paths, a ladder's rungs or the waterfall's towers, stay whole while the loops march.</p>
+    </div>
+    <div class="pair">
+      <div class="prose">
+        <p>Each block gets a 45° bevel at both ends, placed on the whole block even when it is cut in two, so its taper runs on unbroken through the cut as it marches. The bevel grows with its gap, full once the gap is 20% open, since a flat end in a narrow slot would catch the light that the slot&#39;s shadow can&#39;t reach. With outlines on (<code>E</code>), a block end gets one once its gap passes 8%.</p>
+      </div>
+    <div class="media" data-swap>
+      <div class="seg seg-wide" role="group" aria-label="Blocks off the sweet spot">
+        <button type="button" aria-pressed="false" data-cap="The marching triangle off its sweet spot, chamfer 0.3 so the bevels read: the blocks spread out along the real bent bar, and the pieces at its two ends are the halves of the block crossing the cut.">wide</button>
+        <button type="button" aria-pressed="true" data-cap="Closer: the blocks are bevelled at both ends, except the one at the right edge, which ends in the flat, slanted face of the cut.">close</button>
+        <button type="button" aria-pressed="false" data-cap="Further round (60°), chamfer 0.2: two beams meeting at the top corner, the blocks there mitred round it.">further round</button>
+      </div>
+      <div class="stack">
+        <img src="explainer/cut-wide.jpg" width="720" height="720" loading="lazy" alt="The split triangle seen from the side and above, its blocks scattered along a bent bar.">
+        <img class="on" src="explainer/cut-near.jpg" width="720" height="720" loading="lazy" alt="Close-up of chamfered blocks along two beams; the block at the right edge ends in the slanted face of the cut.">
+        <img src="explainer/cut-near2.jpg" width="720" height="720" loading="lazy" alt="Chamfered blocks along two beams meeting at a corner, seen from the side.">
+      </div>
+      <p class="fig-cap" data-cap aria-live="polite"></p>
+      <p class="credit">Renders: day 26 at capture quality, held still on a fixed frame (no sway, march frozen), the camera placed by hand.</p>
+    </div>
+    </div>
+    <div class="col prose">
+      <p>The split is one number rising from 0 to 1 over 4 s (<em>Split / merge</em>) once the camera has settled, eased with a sine, and falling at the same rate before the figure leaves, so the gaps close in reverse while the blocks march on. Each gap waits for a delay set by the split style, then opens over about <code>3/n</code> of the split (half of it for alternate):</p>
+      <ul>
+        <li><b>together</b>: every gap at once, as <code>1 − (1 − split)³</code>, fast at first, because a narrow slot is the hardest thing to shadow.</li>
+        <li><b>wave</b>: one gap after another round the loop, delay <code>j/n</code>. <b>slide</b> has the same order, but the block behind each gap falls back by the whole gap.</li>
+        <li><b>alternate</b>: the even gaps over the first half, the odd ones over the second.</li>
+        <li><b>halving</b>: gap 0, then the one opposite, then the quarter points, and so on; clean only when <code>n</code> is a power of two.</li>
+        <li><b>both ways</b>: outward from gap 0 in both directions, meeting opposite.</li>
+        <li><b>joins</b>: outward from the cuts. The delay is a gap's distance from the nearest cut, measured where the gap is <em>now</em>, so as the blocks march, it changes: the only style whose order moves with the conveyor.</li>
+      </ul>
     </div>
     <div class="fig">
       <div class="fig-head"><h3>Gaps opening around a loop</h3>
         <div class="controls">
           <label>style <select id="blS"><option>together</option><option selected>wave</option><option>alternate</option><option>halving</option><option>joins</option><option>both ways</option><option>slide</option></select></label>
+          <label>cuts <select id="blC"><option value="one" selected>one</option><option value="two">two</option><option value="three">three</option></select></label>
           <label>split <input id="blP" type="range" min="0" max="1" step="0.005" value="0.6"><output id="blPo"></output></label>
           <label>blocks <input id="blN" type="range" min="3" max="19" step="1" value="11"><output id="blNo"></output></label>
           <label>gap <input id="blG" type="range" min="0.07" max="0.45" step="0.01" value="0.11"><output id="blGo"></output></label>
           <button id="blPl" class="ghost">play</button>
         </div>
       </div>
-      <canvas id="blockFig" aria-label="Left: a closed loop drawn as a circle with its blocks as arcs and the portal cut marked at the top; the gaps open as the split slider rises. Right: one row per gap with its delay and how open it is."></canvas>
+      <canvas id="blockFig" aria-label="Left: a closed loop drawn as a circle with its blocks as arcs and its cuts marked; the gaps open as the split slider rises. Right: one row per gap with its delay and how open it is."></canvas>
       <div class="readout" id="blR"></div>
-      <p class="fig-cap">The loop unrolled onto a circle, starting at its cut (top). Each block is an arc; on the right, each gap's delay (tick) and how far it is open (bar). Play runs the split over 4 s as the day does, then lets the blocks march at 0.07 loops a second. A gap counts as open for the sound once it passes 0.12.</p>
+      <p class="fig-cap">The loop unrolled onto a circle, starting at its first cut (top). Each block is an arc; on the right, each gap's delay (tick) and how far it is open (bar). <em>Cuts</em> matters only to joins: the ring has two, the trefoil and triquetra three. Play runs the split over 4 s as the day does, with the blocks marching from the moment the first gap starts to open; try halving with 16 blocks.</p>
+    </div>
+    <div class="pair">
+      <div class="prose">
+        <p>The same triangle, from its sweet spot, a moment into each split style. A gap counts as open once it passes 12%, and each one that opens knocks a wooden block in the sound.</p>
+      </div>
+    <div class="media" data-swap>
+      <div class="seg seg-wide" role="group" aria-label="Split style">
+        <button type="button" aria-pressed="true" data-cap="Together, a third of the way through the split: every gap already well over half open, since it opens fastest at first.">together</button>
+        <button type="button" aria-pressed="false" data-cap="Wave: the gaps open one after another round the loop.">wave</button>
+        <button type="button" aria-pressed="false" data-cap="Alternate: the even gaps first.">alternate</button>
+        <button type="button" aria-pressed="false" data-cap="Halving: gap 0, then the one opposite, then the quarters.">halving</button>
+        <button type="button" aria-pressed="false" data-cap="Joins: the gaps nearest the cut first.">joins</button>
+        <button type="button" aria-pressed="false" data-cap="Both ways: out from gap 0 in both directions.">both ways</button>
+        <button type="button" aria-pressed="false" data-cap="Slide: as wave, but each gap is made by the block behind it pulling back.">slide</button>
+        <button type="button" aria-pressed="false" data-cap="Fully open: every style ends here.">open</button>
+      </div>
+      <div class="stack">
+        <img class="on" src="explainer/st-together.jpg" width="720" height="720" loading="lazy" alt="The triangle with every gap already most of the way open.">
+        <img src="explainer/st-wave.jpg" width="720" height="720" loading="lazy" alt="The triangle with gaps open along one side only.">
+        <img src="explainer/st-alternate.jpg" width="720" height="720" loading="lazy" alt="The triangle with every other gap open.">
+        <img src="explainer/st-halving.jpg" width="720" height="720" loading="lazy" alt="The triangle with two gaps open, on opposite sides of the loop.">
+        <img src="explainer/st-joins.jpg" width="720" height="720" loading="lazy" alt="The triangle with gaps open on either side of the cut.">
+        <img src="explainer/st-both.jpg" width="720" height="720" loading="lazy" alt="The triangle with gaps open around one point.">
+        <img src="explainer/st-slide.jpg" width="720" height="720" loading="lazy" alt="The triangle with gaps open along one side.">
+        <img src="explainer/st-full.jpg" width="720" height="720" loading="lazy" alt="The triangle split into eleven evenly spaced blocks.">
+      </div>
+      <p class="fig-cap" data-cap aria-live="polite"></p>
+      <p class="credit">Renders: day 26 at capture quality, the triangle from its sweet spot with the split held at 0.35 of its 4 s (fully open for “open”), the march frozen.</p>
+    </div>
     </div>
   </section>
 
   <section>
     <div class="col prose">
-      <div class="eyebrow">Look · <b>main.js</b></div>
+      <div class="eyebrow">Look · <b>main.js, anamorph.js</b></div>
       <h2>Paint, light and perspective</h2>
-      <p>The paint has no textures. It runs in loop coordinates, so it rides with a marching block and continues across a closed seam: a slow drift of tone at ±1.2%, and long brush lines, 55 to the unit across the beam and wobbled so they never line up, which barely touch the colour and mostly show in the roughness, as a satin finish does, with a faint bump on the normal.</p>
-      <p>The figures render through the shared photographic pipeline, matte off-white (#e4ddd0) under a soft key from the upper left in a warm grey studio, with its shadow maps and screen-space AO and GI turned off: both see the real depth, which is wrong at every cut. The traced shadows below replace them.</p>
-      <p>The figures are built for orthographic projection, the default. In perspective (O), every vertex is moved by a projective transform, <code>(x, y, z) → D / (D + κz) · (x, y, κz)</code>, that keeps lines straight and lands each point on the pixel the orthographic view would, so the figure still welds from the sweet spot.</p>
+      <p>The paint has no textures. It runs in loop coordinates, so it rides with a marching block and carries on across a closed seam: the loop position is wrapped onto a circle as long as the loop, <code>(cos, sin)(2π(s − phase)) · P/2π</code> for a loop of length <code>P</code>, and the noise is sampled on that circle, so it is periodic round the loop and moves with the conveyor even while the figure is whole, and nothing jumps when the gaps open. </p>
+      <p>The beam's direction comes from the screen derivatives of <code>s</code>, and the coordinate across it is measured in the sweet-spot plane, so both sides of a cut get the same value and the brush lines weld across it from the sweet spot.</p>
+      <p>Over that sit a slow drift of tone of ±1.2% and long brush lines, at 0.35 per unit along the beam and 55 across it, wobbled so they never line up; they barely touch the colour and mostly show in the roughness, as a satin finish does, with a faint bump on the normal.</p>
+
+    </div>
+    <div class="pair">
+      <div class="prose">
+        <p>The default <em>painted</em> look is matte off-white (<code>#e4ddd0</code>, roughness 0.62) under a soft key from the upper left, at intensity 6.5, in a warm grey studio: a full-screen gradient backdrop, darker at the edges. <em>Dark</em> is near-black wood (<code>#17181f</code>) on a near-black blue backdrop, <em>studio</em> white on a bright HDR sweep with a strong key, and <em>wireframe</em> draws only the ink outlines, so it shows nothing until they are on. Each look's studio lighting is baked at load, so switching looks is instant. The outlines (<code>E</code>) are line segments clipped at the cuts like the mesh and pushed 0.0042 off the surface along their walls' normals, so they never z-fight with it. In wireframe, the solid is still drawn, in exactly the backdrop's colour at each pixel, so it hides the lines behind it: hidden-line removal for free.</p>
+      </div>
+    <div class="media" data-swap>
+      <div class="seg seg-wide" role="group" aria-label="Look">
+        <button type="button" aria-pressed="true" data-cap="Painted, the default.">painted</button>
+        <button type="button" aria-pressed="false" data-cap="Painted with the ink outlines on.">painted + E</button>
+        <button type="button" aria-pressed="false" data-cap="Dark: near-black wood with its own studio.">dark</button>
+        <button type="button" aria-pressed="false" data-cap="Dark with outlines, which turn near-white.">dark + E</button>
+        <button type="button" aria-pressed="false" data-cap="Studio: white on a bright cool sweep.">studio</button>
+        <button type="button" aria-pressed="false" data-cap="Studio with outlines.">studio + E</button>
+        <button type="button" aria-pressed="false" data-cap="Wireframe with outlines: the solid is painted the backdrop colour, so the lines behind it are hidden.">wireframe</button>
+        <button type="button" aria-pressed="false" data-cap="The Escher cube in wireframe: every crossing drawn as it seems.">wire cube</button>
+      </div>
+      <div class="stack">
+        <img class="on" src="explainer/lk-painted.jpg" width="720" height="720" loading="lazy" alt="The split triangle in matte off-white on warm grey.">
+        <img src="explainer/lk-painted-e.jpg" width="720" height="720" loading="lazy" alt="The split triangle in off-white with thin dark outlines.">
+        <img src="explainer/lk-dark.jpg" width="720" height="720" loading="lazy" alt="The split triangle in near-black on a dark blue backdrop.">
+        <img src="explainer/lk-dark-e.jpg" width="720" height="720" loading="lazy" alt="The dark split triangle with pale outlines.">
+        <img src="explainer/lk-studio.jpg" width="720" height="720" loading="lazy" alt="The white split triangle on a pale blue-grey backdrop.">
+        <img src="explainer/lk-studio-e.jpg" width="720" height="720" loading="lazy" alt="The white split triangle with dark outlines.">
+        <img src="explainer/lk-wire.jpg" width="720" height="720" loading="lazy" alt="A hidden-line drawing of the split triangle in pale lines on near-black.">
+        <img src="explainer/lk-wire-cube.jpg" width="720" height="720" loading="lazy" alt="A hidden-line drawing of the Escher cube.">
+      </div>
+      <p class="fig-cap" data-cap aria-live="polite"></p>
+      <p class="credit">Renders: day 26 at capture quality, from the sweet spot, fully split and held still (no sway, march frozen).</p>
+    </div>
+    </div>
+    <div class="pair">
+      <div class="prose">
+        <p>The figures are built for orthographic projection. In perspective (<code>O</code>), every vertex is moved by a projective transform, <code>(x, y, z) → D/(D + κz) · (x, y, κz)</code>, with the camera at distance <code>D</code> (4.41 at the default 52° field of view). Seen from <code>(0, 0, D)</code>, each point lands on the pixel the orthographic view would give it, and since the map is projective, lines stay straight and planes flat: the figure still welds from the sweet spot. Points behind the figure&#39;s centre (<code>z &lt; 0</code>) are magnified, by 1.3 at <code>z = −2</code>.</p>
+        <p><code>κ</code> (0.52 at the defaults, <code>min(1, 0.62·D / (5.1·radius))</code>) flattens the depth so the denominator never comes near zero. From the sweet spot the normals aren&#39;t warped (off it they blend toward the warped ones), and the paint and shadows run on the sweet-spot positions, so there the shading is exactly the orthographic figure&#39;s. Near the sweet spot <code>D</code> follows the camera&#39;s own distance, so zooming in perspective keeps the weld.</p>
+      </div>
+    <div class="media" data-swap>
+      <div class="seg seg-wide" role="group" aria-label="Projection">
+        <button type="button" aria-pressed="false" data-cap="Orthographic, from the sweet spot.">ortho</button>
+        <button type="button" aria-pressed="true" data-cap="Perspective from the sweet spot: the same outline to the pixel, warped in depth so it welds.">perspective</button>
+        <button type="button" aria-pressed="false" data-cap="Orthographic, 30° to the side.">ortho 30°</button>
+        <button type="button" aria-pressed="false" data-cap="Perspective, 30° to the side: with the depth flattened by κ, the cut opens far less than in orthographic, only a small step at the lower left, and the beams taper.">persp 30°</button>
+        <button type="button" aria-pressed="false" data-cap="Perspective at 70°.">persp 70°</button>
+        <button type="button" aria-pressed="false" data-cap="The Escher cube in perspective at 30°.">cube 30°</button>
+      </div>
+      <div class="stack">
+        <img src="explainer/pr-ortho.jpg" width="720" height="720" loading="lazy" alt="The Penrose triangle in orthographic projection.">
+        <img class="on" src="explainer/pr-persp.jpg" width="720" height="720" loading="lazy" alt="The same triangle in perspective, looking identical.">
+        <img src="explainer/pr-ortho30.jpg" width="720" height="720" loading="lazy" alt="The triangle from 30° in orthographic projection, broken at the cut.">
+        <img src="explainer/pr-persp30.jpg" width="720" height="720" loading="lazy" alt="The triangle from 30° in perspective, nearly closed, with a small step at its lower left.">
+        <img src="explainer/pr-persp70.jpg" width="720" height="720" loading="lazy" alt="A tapered bent bar, the triangle seen from far to the side in perspective.">
+        <img src="explainer/pr-cube30.jpg" width="720" height="720" loading="lazy" alt="A distorted Escher cube in perspective from the side.">
+      </div>
+      <p class="fig-cap" data-cap aria-live="polite"></p>
+      <p class="credit">Renders: day 26 at capture quality, the whole figure held still (no sway), the camera placed by hand.</p>
+    </div>
     </div>
   </section>
 
@@ -289,8 +495,9 @@ footer ul { margin: 8px 0 12px; padding-left: 18px; }
     <div class="col prose">
       <div class="eyebrow">Illusion space · <b>anamorph.js, main.js</b></div>
       <h2>Shadows from the shape you see</h2>
-      <p>An impossible figure, if it existed, would shadow itself consistently. The real solid can't, because its beams aren't where they appear to be. So the shadows are traced per pixel in illusion space, where every piece sits where it seems to be from the sweet spot. Each frame the figure is described as up to 220 boxes, one per straight run or block, and each pixel traces the key light and a short ambient ray against them, with a penumbra that widens with distance.</p>
-      <p>Within one loop the cut depths are taken back out, so the loop becomes an endless spiral that never closes, and a box is placed on the receiver's own turn of it: the beam half a loop ahead and half a loop behind sits where the eye believes it is. Boxes from other loops, or crossing over, are lifted to just above the receiver. Curved figures and the borromean tribar's plates are traced against their exact shapes.</p>
+      <p>An impossible figure, if it existed, would shadow itself consistently. The real solid can't, because its beams aren't where they appear to be, and a shadow map or screen-space AO, which see the real depth, would darken every cut. So the shadows are traced per pixel in <em>illusion space</em>, where every piece sits where it seems to be from the sweet spot. Each time the figure is rebuilt it is written to a 220 × 13 float texture as up to 220 boxes, one per straight run, block or short chord of a curve: centre, axis, the two exact wall normals of its chamfered octagonal section, its end planes, its place on the loop. Each pixel then traces two rays against them: the key light, and one fixed ambient direction bent between the normal and the camera, <code>normalize(0.48·n + 0.88·ẑ)</code>, with ẑ pointing at the sweet-spot camera, standing in for ambient occlusion.</p>
+      <p>Nothing is ray-marched. For each box the ray is clipped to the box's slab, the closest approach between the ray and the box's distance field is found by a golden-section search of six steps and a parabola through the last three, and the penumbra comes from that closest approach and widens with distance: <code>soft = 0.013 + 0.072·t</code> for the key, <code>0.022 + 0.14·t</code> for the ambient ray, which also gets a tight contact term. Visibility is set by the darkest single blocker, not the product of all of them. Two gates keep it clean: a box must rise more than 0.014 above the receiver's tangent plane to cast at all (no acne from a coplanar neighbour), and a block shorter than its own penumbra fades out rather than popping as it is clipped to a sliver at a cut.</p>
+      <p>The trick is where the boxes go. Every vertex knows the total depth of the cuts before it along the loop, so within one loop those jumps are taken back out: the loop becomes an endless spiral that never closes, dropping 4.59 per lap on the triangle, and each blocker is placed on the receiver's own turn of it, half a loop ahead and half a loop behind. That is where the eye believes it is.</p>
     </div>
     <div class="fig">
       <div class="fig-head"><h3>The triangle, unwound</h3>
@@ -300,10 +507,49 @@ footer ul { margin: 8px 0 12px; padding-left: 18px; }
       </div>
       <canvas id="unwindFig" aria-label="Depth against loop position for the default Penrose triangle: the real solid is a sawtooth that jumps up at every cut; the illusion-space line through the receiver is straight, and it is used for half a loop either side, fading out near the ends."></canvas>
       <div class="readout" id="uwR"></div>
-      <p class="fig-cap">Depth along the loop for the default triangle (z toward the camera). The real solid drops 4.59 per lap and jumps forward at the cut, a sawtooth. The receiver sees blockers on the straight line through itself, half a loop either way, fading over 0.38 to 0.48: near its end of the loop, blocks just past the cut are placed a full lap lower than they really are.</p>
+      <p class="fig-cap">Depth along the loop for the default triangle (z toward the camera). The real solid drops 4.59 per lap and jumps forward at the cut, a sawtooth. The receiver sees blockers on the straight line through itself, half a loop either way, fading over 0.38 to 0.48 of a loop, where the choice of turn becomes ambiguous: with the receiver near the end of the loop (s = 0.85, the default), a block just past the cut is placed a full lap (4.59) lower than it really is, where the eye expects it.</p>
     </div>
     <div class="col prose">
-      <p>Those shadows only match the picture near the sweet spot, so they fade out as the camera leaves it, between 3° and 15°. Further out the figure is lit without them, which reads as an unshadowed object rather than a wrong one.</p>
+      <p>Pieces of other loops, and the far side of a loop that crosses itself, can't be unwound: their real depth gap can be several units. A blocker in front is pulled down to sit just above the receiver, <code>z′ = z<sub>r</sub> + g·(1 − e<sup>−Δz/g</sup>)</code>, where <code>z<sub>r</sub></code> is the receiver's depth, <code>Δz</code> how far the blocker really is in front of it, and <code>g</code> is 1.65 times the beams' half-width (at least 0.14): however far in front it really is, it casts as if it rested one beam's depth above. Blockers behind keep their depth. On the figures that cross themselves, and wherever the loops of an interlocked figure cross each other, a table of every pair of bars (up to 14), found by intersecting them on screen and comparing their depths at the crossing, says which pass over, which under, and which share the same unwound turn.</p>
+    </div>
+    <div class="fig">
+      <div class="fig-head"><h3>A crossing, pulled down</h3>
+        <div class="controls">
+          <label>thickness <input id="xsT" type="range" min="0.22" max="0.58" step="0.01" value="0.44"><output id="xsTo"></output></label>
+          <label>real gap <input id="xsD" type="range" min="0" max="5" step="0.01" value="2.4"><output id="xsDo"></output></label>
+        </div>
+      </div>
+      <canvas id="crossFig" aria-label="How high above the receiver a crossing blocker is placed, against its real depth gap: the real depth is a diagonal line, the placed depth an exponential curve that levels off at g."></canvas>
+      <div class="readout" id="xsR"></div>
+      <p class="fig-cap">The blocker's height above the receiver as placed for the shadow (bold) against its real height (dashed). <code>g = max(0.14, 1.65 × half-width)</code>, the triangle's beams being 0.42 × <em>Thickness</em> across from the centre (0.185 at the default), so a thicker beam sits a little higher. Only pieces really in front cast: the weight rises from 0 at a 0.04 gap to full at 0.28 (<code>smoothstep(0.04, 0.28, Δz)</code>).</p>
+    </div>
+    <div class="pair">
+      <div class="prose">
+        <p>The traced shadows only match the picture near the sweet spot, so they fade as the camera leaves it, between 3° and 15°: further out the figure is lit without them, which reads as an unshadowed object rather than a wrong one. Their strength is <em>Shadows</em> (0.7), times that fade, times another that takes them away as an exiting figure grows; they are off in wireframe. The figure-8 and the trefoil, while whole, are traced against their exact analytic curves instead of boxes, and the borromean tribar&#39;s plates against a distance field of a plate with a round-cornered hole.</p>
+        <p>In the painted look the traced key visibility replaces the pipeline&#39;s shadow lookup and the ambient rays multiply its occlusion. The dark and studio looks don&#39;t mask the key at all: they darken through occlusion, tint the albedo toward the look&#39;s shadow colour and dull the specular, which reads better on near-black and near-white wood.</p>
+      </div>
+    <div class="media" data-swap>
+      <div class="seg seg-wide" role="group" aria-label="Shadows">
+        <button type="button" aria-pressed="true" data-cap="Shadows 0.7, the default: dark slots between the blocks and soft contact under each corner.">default</button>
+        <button type="button" aria-pressed="false" data-cap="Shadows 0: the slots lit right through.">off</button>
+        <button type="button" aria-pressed="false" data-cap="Shadows 1.">full</button>
+        <button type="button" aria-pressed="false" data-cap="The studio look, which darkens and tints instead of masking the key.">studio</button>
+        <button type="button" aria-pressed="false" data-cap="The whole Escher cube: shadows cast across its crossings as if the pillars really passed there.">Escher cube</button>
+        <button type="button" aria-pressed="false" data-cap="The cube without them.">cube, off</button>
+        <button type="button" aria-pressed="false" data-cap="20° off the sweet spot the traced shadows are gone; the figure is lit without them.">20° off</button>
+      </div>
+      <div class="stack">
+        <img class="on" src="explainer/sh-07.jpg" width="720" height="720" loading="lazy" alt="The split triangle with soft shadows in the gaps.">
+        <img src="explainer/sh-0.jpg" width="720" height="720" loading="lazy" alt="The split triangle with no shadows; the gaps look flat.">
+        <img src="explainer/sh-1.jpg" width="720" height="720" loading="lazy" alt="The split triangle with deep shadows in its gaps.">
+        <img src="explainer/sh-studio.jpg" width="720" height="720" loading="lazy" alt="The white split triangle with blue-grey shadows in the gaps.">
+        <img src="explainer/sh-cube.jpg" width="720" height="720" loading="lazy" alt="The Escher cube with soft shadows where its pillars cross.">
+        <img src="explainer/sh-cube0.jpg" width="720" height="720" loading="lazy" alt="The Escher cube without shadows.">
+        <img src="explainer/sh-20.jpg" width="720" height="720" loading="lazy" alt="The split triangle seen from the side with no shadows.">
+      </div>
+      <p class="fig-cap" data-cap aria-live="polite"></p>
+      <p class="credit">Renders: day 26 at capture quality, from the sweet spot (one frame 20° off), held still (no sway, march frozen).</p>
+    </div>
     </div>
   </section>
 
@@ -311,8 +557,8 @@ footer ul { margin: 8px 0 12px; padding-left: 18px; }
     <div class="col prose">
       <div class="eyebrow">The show · <b>main.js</b></div>
       <h2>Orbit, click, split, leave</h2>
-      <p>Every figure plays the same phases. It grows in over 0.6 s while the camera swings 2.2 turns around it in 7 s, seeing the impossible figure from every side as the nonsense it really is. It lands on the sweet spot with a click, splits and marches, and when the next figure is asked for, it closes up, grows slightly and fades into exactly the backdrop behind it.</p>
-      <p>The camera doesn't follow an easing curve, which would stop dead. A guide path brakes into the sweet spot, and an under-damped spring (ω = 7, ζ = 0.7) chases it, rounding off the start and gliding in; once it has settled it is pinned exactly. While a figure is on screen the camera sways about the line of sight, ±14° over 14 s, passing upright as it lands: a roll about the sightline keeps the figure welded.</p>
+      <p>Every figure plays the same phases. It grows in over 0.6 s while the camera swings 1.1 turns (396°) around it in 7 s; the direction of the swing and the wobble in its pitch are random each time. It lands on the sweet spot with a click, once the camera is within 0.12° of it. It splits and marches. When a new figure is asked for, it closes up, then grows to 1.5 times its size over 1.2 s while it fades into exactly the backdrop colour behind each pixel, the camera holding still, and the next figure starts its orbit.</p>
+      <p>The camera doesn't follow an easing curve, which would stop dead. A guide path brakes into the sweet spot (the yaw with an ease-out to the fourth power, the pitch's wobble dying out, a dolly in from 1.35 times the distance, or in orthographic a zoom in by the same factor), and an under-damped spring (angular frequency <code>ω = 7</code>, damping ratio <code>ζ = 0.7</code>, stepped at 240 Hz) chases it. The spring starts with the guide's own position and speed, so it leaves without a jolt and only rounds off the landing; once it is within 2·10⁻⁴ (radians, and that fraction of its distance) and nearly still, it is pinned exactly. The camera also sways about the line of sight, ±14° with a 14 s period (<em>Camera sway</em>), its clock reset as each orbit starts so the roll passes upright exactly as the camera lands: a roll about the sightline keeps the figure welded and the light fixed on it.</p>
     </div>
     <div class="fig">
       <div class="fig-head"><h3>Landing on the sweet spot</h3>
@@ -320,15 +566,41 @@ footer ul { margin: 8px 0 12px; padding-left: 18px; }
           <label>orbit (s) <input id="spT" type="range" min="1" max="15" step="0.5" value="7"><output id="spTo"></output></label>
           <label>ω <input id="spW" type="range" min="2" max="14" step="0.5" value="7"><output id="spWo"></output></label>
           <label>ζ <input id="spZ" type="range" min="0.3" max="1.2" step="0.05" value="0.7"><output id="spZo"></output></label>
-          <button id="spN" class="ghost">new swing</button>
         </div>
       </div>
       <canvas id="springFig" aria-label="Top: the camera's yaw over time for the guide path and the spring that chases it, from 396 degrees down to zero. Bottom: the last seconds magnified to a few degrees, with the click and the settle marked."></canvas>
       <div class="readout" id="spR"></div>
-      <p class="fig-cap">The yaw of one orbit, simulated with the day's code at 60 fps (4 spring substeps a frame). Top, the whole swing; bottom, the landing magnified, with the moment the camera comes within 0.12° (the click) and the moment it is pinned. ω and ζ are fixed in the day; the sliders show what they do. Shorten the orbit to see the spring overshoot.</p>
+      <p class="fig-cap">The yaw of one orbit, from the day's guide and spring at 60 fps with 240 Hz substeps, for yaw and pitch only (the day also settles its zoom). Top, the whole swing; bottom, the landing magnified, with the moment the camera comes within 0.12° (the click) and the moment it is pinned. ω and ζ are fixed in the day; the sliders show what they do. Shorten the orbit to see the spring overshoot.</p>
     </div>
-    <div class="col prose">
-      <p>Dragging breaks the illusion: a few degrees off, the cut ends step apart; further, the figure falls into its real, open shape. Letting go eases back to the sweet spot, keeping your zoom. Near the sweet spot a hand-placed camera is never quite on the axis, so the figure turns to meet it, fully within 2.5° and not at all past 7°.</p>
+    <div class="pair">
+      <div class="prose">
+        <p>Dragging breaks the illusion: a few degrees off, the cut ends step apart; further, the figure falls into its real, open shape. Letting go eases back to the sweet spot (<em>Auto-snap</em>; <code>L</code> does it any time, even paused), keeping your zoom. A hand-placed camera is never quite on the axis, so near the sweet spot the figure turns to meet it, fully within 2.5° and not at all past 7°, with the key light turned back so it stays put on the shape. The show&#39;s own orbit never does that, since a figure turning as the camera glides in would read as a second motion.</p>
+        <p><code>R</code> or the dice picks a new figure from the seed, so a link reproduces it, with a gap of 0.08 to 0.22, a radius of 0.92 to 1.14, a thickness of 0.34 to 0.48 and one of the seven split styles. A pick that repeats the figure on show takes the next one in order, and that is what goes in the url. The old figure keeps its exact shape through its merge and exit while the panel already shows the next. Left alone, it asks for a new figure 14 s after the last (<em>Auto change</em>); the closing and fading don&#39;t count.</p>
+      </div>
+    <div class="media" data-swap>
+      <div class="seg seg-wide" role="group" aria-label="Show">
+        <button type="button" aria-pressed="true" data-cap="Early in the orbit: the triangle seen from the side as the bent bar it is.">orbit</button>
+        <button type="button" aria-pressed="false" data-cap="Coming round: the cut still a step.">coming round</button>
+        <button type="button" aria-pressed="false" data-cap="Nearly on the sweet spot: almost closed.">almost</button>
+        <button type="button" aria-pressed="false" data-cap="Landed and swaying: the first gaps of a wave split.">split</button>
+        <button type="button" aria-pressed="false" data-cap="Fully split and marching, rolled by the sway.">marching</button>
+        <button type="button" aria-pressed="false" data-cap="A new figure was asked for: the gaps close in reverse while the blocks march on.">merge</button>
+        <button type="button" aria-pressed="false" data-cap="Exit: whole again, growing toward 1.5× and fading into the backdrop behind it.">exit</button>
+        <button type="button" aria-pressed="false" data-cap="The next figure, the Escher cube, already swinging in.">next</button>
+      </div>
+      <div class="stack">
+        <img class="on" src="explainer/show-02.jpg" width="720" height="720" loading="lazy" alt="A bent off-white bar on grey: the triangle mid-orbit.">
+        <img src="explainer/show-03.jpg" width="720" height="720" loading="lazy" alt="The triangle seen from an angle, one beam broken.">
+        <img src="explainer/show-04.jpg" width="720" height="720" loading="lazy" alt="The triangle almost welded.">
+        <img src="explainer/show-07.jpg" width="720" height="720" loading="lazy" alt="The triangle tilted, a few gaps open on one side.">
+        <img src="explainer/show-10.jpg" width="720" height="720" loading="lazy" alt="The tilted triangle split into eleven blocks.">
+        <img src="explainer/show-145.jpg" width="720" height="720" loading="lazy" alt="The triangle with only some gaps still open.">
+        <img src="explainer/show-167.jpg" width="720" height="720" loading="lazy" alt="A larger Penrose triangle, half dissolved into the grey backdrop.">
+        <img src="explainer/show-173.jpg" width="720" height="720" loading="lazy" alt="An Escher cube seen from the side mid-orbit.">
+      </div>
+      <p class="fig-cap" data-cap aria-live="polite"></p>
+      <p class="credit">Renders: day 26 playing its own show at capture quality, stepped at 1/60 s; frames in show order.</p>
+    </div>
     </div>
   </section>
 
@@ -336,7 +608,22 @@ footer ul { margin: 8px 0 12px; padding-left: 18px; }
     <div class="col prose">
       <div class="eyebrow">Sound · <b>sound.js</b></div>
       <h2>Air, a click and wooden blocks</h2>
-      <p>Each orbit sets off with a deep whoosh, under a synthesized swoosh that follows how fast the camera swings: looping pink noise through a low body, a band that sweeps up and flutters, and high air, panned with the camera. The landing is a single wooden click, played when the pieces come within a pixel of each other. Every gap that opens or closes knocks one of three hits cut from a recording of toy wooden blocks, lower when closing, so together makes a burst and wave a run around the loop. All of it goes through a short generated room reverb.</p>
+      <p>Each orbit sets off with one of two deep whooshes (gain 0.5), under a rush of air synthesized from how fast the camera turns: a looping buffer of pink noise through three layers, a low body (a low-pass at <code>110 + 220·a</code> Hz), a band that sweeps up from 260 Hz and flutters at 2 to 12 Hz, and high air above 4.5 kHz, with <code>a = √min(1, speed / 4 rad/s)</code> and the whole thing panned with the camera. The orbit leaves at about 4 rad/s, so it starts loud and dies away as the camera brakes. </p>
+      <p>The landing is a single wooden click. Each gap that passes 12% open or closed knocks one of three hits cut from a recording of toy wooden blocks, never the same one twice in a row: at gain 0.9 and full pitch when opening, gain 0.65 at 0.85 of the pitch when closing, and when several cross in one frame (at most eight), each at <code>1/√n</code> of the gain, 12 ms apart plus up to 20 ms of jitter, and panned at random within ±0.6, so together is a burst and wave a run around the loop.</p>
+      <p>Every hit varies its pitch by ±10% and its gain by 0.7 to 1.1, from the unseeded generator. All of it goes through a gain of 0.8 and a compressor (−12 dB, 3:1), with a 0.16 send to a 2.2 s room whose impulse is generated decaying noise. The six samples load before the first frame, and nothing plays before it; the audio context resumes on the first gesture, and <code>M</code> or the speaker button mutes it.</p>
+    </div>
+    <div class="fig">
+      <div class="fig-head"><h3>Knock on wood</h3></div>
+      <div class="pads" id="sndPads">
+        <button type="button" data-s="whoosh">whoosh</button>
+        <button type="button" data-s="land">land</button>
+        <button type="button" data-s="open">gap opens</button>
+        <button type="button" data-s="close">gap closes</button>
+        <button type="button" data-s="burst">together</button>
+        <button type="button" data-s="wave">wave</button>
+      </div>
+      <p class="readout"><span id="padR">nothing loads until you press a pad</span></p>
+      <p class="fig-cap">The day's own samples through the same chain and generated room. <em>Together</em> is eight knocks in one frame, as the triangle's eleven gaps cross 12% at once (the rest are dropped); <em>wave</em> plays the triangle's eleven knocks at the moments a 4 s wave split opens them.</p>
     </div>
   </section>
 
@@ -346,23 +633,23 @@ footer ul { margin: 8px 0 12px; padding-left: 18px; }
       <h2>Controls</h2>
     </div>
     <ul class="keys col">
-      <li>Drag to orbit and break the illusion, scroll or pinch to zoom. Letting go eases back to the sweet spot; <b>L</b> does it any time.</li>
+      <li>Drag to orbit and break the illusion, scroll or pinch to zoom. Letting go eases back to the sweet spot (<b>Auto-snap</b>); <b>L</b> does it any time.</li>
       <li><b>R</b> (or the dice) for a new figure; <b>[</b> and <b>]</b> step through the 31 in order.</li>
-      <li><b>S</b> toggles the blocks, <b>E</b> the ink outlines, <b>O</b> orthographic / perspective.</li>
-      <li><b>Geometry</b>: figure, randomize pool, split style, block length (1.2–4), gap (0.07–0.45), radius, thickness, chamfer (0–0.45).</li>
-      <li><b>Motion &amp; View</b>: projection, FOV (28–70°), march speed, camera sway (0–30°), reverse, auto-snap.</li>
-      <li><b>Look</b>: painted, dark, studio or wireframe, the shadow strength and the outlines. <b>Transition</b>: grow in, orbit, split / merge and exit times.</li>
-      <li><b>M</b> or the speaker button toggles sound, <b>Space</b> pauses, <b>F</b> goes fullscreen, <b>Tab</b> hides the panel.</li>
-      <li>Left alone, it changes figure every 14 s (<b>Auto change</b>).</li>
+      <li><b>S</b> toggles <b>Segmented</b> (the blocks), <b>E</b> the ink outlines (<b>Edges</b>), <b>O</b> orthographic / perspective.</li>
+      <li><b>Geometry</b>: <b>Object</b>, <b>Randomize from</b> (all, segmented, solid), <b>Segmented</b>, <b>Split</b> (the style), <b>Block length</b> (1.2–4), <b>Gap</b> (0.07–0.45), <b>Radius</b>, <b>Thickness</b>, <b>Chamfer</b> (0–0.45).</li>
+      <li><b>Motion &amp; View</b>: <b>Projection</b>, <b>FOV</b> (28–70°), <b>Speed</b>, <b>Camera sway</b> (0–30°), <b>Reverse</b>, <b>Auto-snap</b>.</li>
+      <li><b>Look</b> (painted, dark, studio, wireframe), <b>Shadows</b>, <b>Edges</b>. <b>Transition</b>: <b>Grow in</b>, <b>Orbit</b>, <b>Split / merge</b> and <b>Exit</b> times; then the <b>Rendering</b> section.</li>
+      <li><b>M</b> or the speaker button toggles sound, <b>Space</b> pauses, <b>F</b> goes fullscreen, <b>Tab</b> hides the panel, <b>P</b> saves a screenshot (<b>Shift+P</b> at 2×).</li>
+      <li>Left alone, it changes figure 14 s after the last one (<b>Auto change</b>, 5–60 s).</li>
     </ul>
   </section>
 
   <footer class="col">
     <div class="meta">
-      <span><b>three.js</b> r187</span><span>WebGL2</span><span>photographic pipeline</span><span>illusion-space traced shadows</span><span>sightline cuts</span><span>started in <b>Antigravity</b> with Gemini 4 Carbon, finished in <b>Claude Code</b> with Opus 5.5</span>
+      <span><b>three.js</b> r187</span><span>WebGL2</span><span>photographic pipeline</span><span>illusion-space traced shadows</span><span>sightline cuts</span><span>Web Audio</span><span>started in <b>Antigravity</b> with Gemini 4 Carbon, finished in <b>Claude Code</b> with Opus 5.5</span>
     </div>
     Day 26 of <a href="../">Codevember 2026</a> by Jaume Sanchez Elias. See it live at <a href="https://spite.github.io/codevember-2026/26/">spite.github.io/codevember-2026/26</a>; the source is in <a href="https://github.com/spite/codevember-2026/tree/main/26">26/ of the codevember-2026 repository</a>.
-    <br><br>Sounds: CC0 recordings on freesound.org:
+    <br><br>Sounds, CC0 recordings from freesound.org:
     <ul>
       <li>"Wooden Click" by BenjaminNelan (321083), the landing</li>
       <li>single hits cut from "Toy-Wooden-Blocks_Child.wav" by rzSHI (395675), the split knocks</li>
@@ -370,6 +657,7 @@ footer ul { margin: 8px 0 12px; padding-left: 18px; }
     </ul>
   </footer>
 </main>
+
 <script>
 (() => {
   const css = (n) => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
@@ -378,7 +666,9 @@ footer ul { margin: 8px 0 12px; padding-left: 18px; }
   const clamp01 = (x) => clamp(x, 0, 1);
   const smoothstep = (a, b, x) => { const t = clamp01((x - a) / (b - a)); return t * t * (3 - 2 * t); };
   const font = (px, w = 400) => `${w} ${px}px ${css("--mono") || "monospace"}`;
-  const rgb = (hex) => { const c = document.createElement("canvas").getContext("2d"); c.fillStyle = hex; const s = c.fillStyle; if (s[0] === "#") return [1, 3, 5].map((i) => parseInt(s.slice(i, i + 2), 16)); return s.match(/\d+/g).slice(0, 3).map(Number); };
+  const rgbMemo = new Map();
+  const rgb = (hex) => { let v = rgbMemo.get(hex); if (!v) { const c = document.createElement("canvas").getContext("2d"); c.fillStyle = hex; const s = c.fillStyle; v = s[0] === "#" ? [1, 3, 5].map((i) => parseInt(s.slice(i, i + 2), 16)) : s.match(/\d+/g).slice(0, 3).map(Number); rgbMemo.set(hex, v); } return v; };
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const rgba = (hex, a) => `rgba(${rgb(hex).join(",")},${a})`;
   const DEG = Math.PI / 180;
 
@@ -395,6 +685,7 @@ footer ul { margin: 8px 0 12px; padding-left: 18px; }
       draw(ctx, W, H);
     };
     new ResizeObserver(() => requestAnimationFrame(fit)).observe(canvas);
+    document.fonts?.ready.then(() => fit(true));
     matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => fit(true));
     new MutationObserver(() => fit(true)).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
     return { redraw: () => fit(true) };
@@ -507,7 +798,7 @@ footer ul { margin: 8px 0 12px; padding-left: 18px; }
     gl.linkProgram(prog);
     const pos = [], lit = [];
     for (const q of TRI_QUADS) {
-      const l = 0.38 + 0.62 * Math.max(0, dot(q.n, KEY));
+      const l = 0.5 + 0.5 * Math.max(0, dot(q.n, KEY));
       for (const i of [0, 1, 2, 0, 2, 3]) { pos.push(...q.p[i]); lit.push(l); }
     }
     const buf = (data, loc, n) => { const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(data), gl.STATIC_DRAW); const a = gl.getAttribLocation(prog, loc); gl.enableVertexAttribArray(a); gl.vertexAttribPointer(a, n, gl.FLOAT, false, 0, 0); };
@@ -530,10 +821,12 @@ footer ul { margin: 8px 0 12px; padding-left: 18px; }
 
   // ---- 1. The cut ----
   {
-    const T = $("cuT");
+    const T = $("cuT"), Hd = $("cuH");
+    // A dragged camera near the sweet spot makes the figure turn to meet it: what is left of the angle.
+    const residual = (deg) => { if (!Hd.checked) return deg; const lock = 1 - smoothstep(2.5, 7, Math.abs(deg)); return deg * (1 - lock); };
     const fig = setup($("cutFig"), (W) => (W < 600 ? 1.45 : 0.56), (ctx, W, H) => {
       stage(ctx, W, H);
-      const th = +T.value * DEG, c = Math.cos(th), s = Math.sin(th);
+      const th = residual(+T.value) * DEG, c = Math.cos(th), s = Math.sin(th);
       const narrow = W < 600;
       const mainW = narrow ? W : W * 0.6, mainH = narrow ? H * 0.62 : H;
       // main view: orbit about y, ortho
@@ -542,7 +835,7 @@ footer ul { margin: 8px 0 12px; padding-left: 18px; }
       const wood = rgb(css("--wood"));
       if (triGL) ctx.drawImage(triGL(mainW, mainH, th, scale, wood), 0, 0, mainW, mainH);
       label(ctx, "seen from the camera", 14, 20);
-      label(ctx, `orbit ${(+T.value).toFixed(1)}°`, 14, 36, css("--accent"));
+      label(ctx, `orbit ${(+T.value).toFixed(1)}°` + (Hd.checked ? `, ${residual(+T.value).toFixed(2)}° after the turn` : ""), 14, 36, css("--accent"));
       // top view
       const tx0 = narrow ? 0 : mainW, ty0 = narrow ? mainH : 0, tw = narrow ? W : W - mainW, th2 = narrow ? H - mainH : H;
       ctx.strokeStyle = css("--stage-line"); ctx.lineWidth = 1;
@@ -552,6 +845,7 @@ footer ul { margin: 8px 0 12px; padding-left: 18px; }
       const tcx = tx0 + tw / 2, tcy = ty0 + th2 / 2 + 6;
       const P = (v) => [tcx + v[0] * ts, tcy - v[2] * ts];
       // sightlines
+      ctx.save(); ctx.beginPath(); ctx.rect(tx0, ty0, tw, th2); ctx.clip();
       const dir = [s, c];
       ctx.setLineDash([3, 4]); ctx.strokeStyle = css("--accent2"); ctx.lineWidth = 1;
       for (const v of [C, Cf]) {
@@ -564,18 +858,21 @@ footer ul { margin: 8px 0 12px; padding-left: 18px; }
       seg(S, C, css("--wood2"), w); seg(Cf, A, css("--wood2"), w); seg(A, B, css("--wood2"), w); seg(B, S, css("--wood2"), w);
       seg(S, C, css("--ink"), 1.2); seg(Cf, A, css("--ink"), 1.2); seg(A, B, css("--ink"), 1.2); seg(B, S, css("--ink"), 1.2);
       ctx.setLineDash([2, 3]); seg(C, Cf, css("--accent"), 1.4); ctx.setLineDash([]);
+      ctx.restore();
       const [jx, jy] = P([0.5 * (C[0] + Cf[0]), 0, 0.5 * (C[2] + Cf[2])]);
-      label(ctx, "jz = 4.59", jx + 14, jy + 16, css("--accent"));
+      ctx.font = font(11); const jw = ctx.measureText("jz = 4.59").width; ctx.fillStyle = css("--stage"); ctx.fillRect(jx + 19, jy + 4, jw + 6, 16);
+      label(ctx, "jz = 4.59", jx + 22, jy + 16, css("--accent"));
       label(ctx, "from above (x, z)", tx0 + 14, ty0 + 20);
       label(ctx, "camera ↑", tx0 + 14, ty0 + 36, css("--accent2"));
     });
     const upd = () => {
-      const th = +T.value, gap = JZ * Math.abs(Math.sin(th * DEG));
+      const th = +T.value, rth = residual(th), gap = JZ * Math.abs(Math.sin(rth * DEG));
       const fade = 1 - smoothstep(3, 15, Math.abs(th));
-      $("cuR").innerHTML = `<span>step at the cut on screen <b>${gap.toFixed(3)}</b> (${(gap / (2 * TRI_H)).toFixed(2)} beam widths)</span><span>shadows <b>${Math.round(fade * 100)}%</b></span><span>cut caps <b>${Math.abs(th) > 0.19 ? "drawn" : "none"}</b></span>`;
+      $("cuR").innerHTML = `<span>step at the cut <b>${gap.toFixed(3)}</b> units, <b>${Math.round(gap * 1080 / 4.3)}</b> px on a 1080 px tall screen</span>${Hd.checked ? `<span>figure turned toward you <b>${(th - rth).toFixed(2)}°</b></span>` : ""}<span>shadow strength <b>${(fade * 0.7).toFixed(2)}</b> (0.70 on the axis)</span><span>cut caps <b>${Math.abs(rth) > 0.185 ? "drawn" : "none"}</b></span>`;
       fig.redraw();
     };
     bind("cuT", "cuTo", (v) => `${v.toFixed(1)}°`, upd);
+    Hd.addEventListener("change", upd);
     $("cuZ").addEventListener("click", () => { T.value = 0; T.dispatchEvent(new Event("input")); });
     upd();
   }
@@ -585,11 +882,10 @@ footer ul { margin: 8px 0 12px; padding-left: 18px; }
     const wrapHalf = (x) => { let r = (x + 0.5) % 1; if (r < 0) r += 1; return r - 0.5; };
     const easeInOutSine = (t) => -(Math.cos(Math.PI * t) - 1) / 2;
     const state = { phase: 0 };
-    function layout(style, splitRaw, n, gapIn, phase) {
+    function layout(style, splitRaw, n, gapIn, phase, cuts) {
       const split = easeInOutSine(splitRaw);
       const gap = Math.min(0.85, Math.max(0.02, gapIn));
       const levels = Math.max(1, Math.ceil(Math.log2(n)));
-      const cuts = [0];
       const delay = (jj) => {
         switch (style) {
           case "wave": case "slide": return jj / n;
@@ -620,11 +916,13 @@ footer ul { margin: 8px 0 12px; padding-left: 18px; }
       for (let j = 0; j < n; j++) gaps.push({ delay: style === "together" ? 0 : delay(j), open: open(j) });
       return { blocks, gaps, split };
     }
+    const CUTS = { one: [0], two: [0, 0.5], three: [0, 1 / 3, 2 / 3] };
     const P = $("blP"), N = $("blN"), G = $("blG"), Sst = $("blS");
     const fig = setup($("blockFig"), (W) => (W < 600 ? 1.5 : 0.5), (ctx, W, H) => {
       stage(ctx, W, H);
       const n = +N.value;
-      const L = layout(Sst.value, +P.value, n, +G.value, state.phase);
+      const cuts = CUTS[$("blC").value];
+      const L = layout(Sst.value, +P.value, n, +G.value, state.phase, cuts);
       const narrow = W < 600;
       const ringW = narrow ? W : W * 0.5, ringH = narrow ? H * 0.55 : H;
       const cx = ringW / 2, cy = ringH / 2, R = Math.min(ringW, ringH) * 0.34, bw = Math.max(10, R * 0.16);
@@ -640,8 +938,9 @@ footer ul { margin: 8px 0 12px; padding-left: 18px; }
       });
       // cut
       ctx.strokeStyle = css("--accent"); ctx.lineWidth = 2; ctx.setLineDash([3, 3]);
-      ctx.beginPath(); ctx.moveTo(cx, cy - R - bw); ctx.lineTo(cx, cy - R + bw); ctx.stroke(); ctx.setLineDash([]);
-      label(ctx, "cut (s = 0)", cx, cy - R - bw - 6, css("--accent"), 11, "center");
+      for (const c of cuts) { const a = ang(c), ca = Math.cos(a), sa = Math.sin(a); ctx.beginPath(); ctx.moveTo(cx + ca * (R - bw), cy + sa * (R - bw)); ctx.lineTo(cx + ca * (R + bw), cy + sa * (R + bw)); ctx.stroke(); }
+      ctx.setLineDash([]);
+      label(ctx, cuts.length > 1 ? "cuts" : "cut (s = 0)", cx, cy - R - bw - 6, css("--accent"), 11, "center");
       label(ctx, `split ${L.split.toFixed(2)} (eased)`, cx, cy + 4, css("--stage-ink"), 11, "center");
       // rows
       const rx = narrow ? 14 : ringW + 10, ry = narrow ? ringH + 6 : 18, rw = (narrow ? W : W - ringW) - 28, rh = (narrow ? H - ringH : H) - 30;
@@ -664,9 +963,10 @@ footer ul { margin: 8px 0 12px; padding-left: 18px; }
     bind("blP", "blPo", (v) => v.toFixed(2), redraw);
     bind("blN", "blNo", (v) => `${v}`, redraw);
     bind("blG", "blGo", (v) => v.toFixed(2), redraw);
-    Sst.addEventListener("change", redraw);
+    Sst.addEventListener("change", redraw); $("blC").addEventListener("change", redraw);
     let on = false, last = 0;
     const btn = $("blPl");
+    if (reduce) btn.hidden = true;
     const step = (t) => {
       if (!on) return;
       const dt = last ? Math.min(0.05, (t - last) / 1000) : 0; last = t;
@@ -676,14 +976,15 @@ footer ul { margin: 8px 0 12px; padding-left: 18px; }
       redraw();
       requestAnimationFrame(step);
     };
-    btn.addEventListener("click", () => { on = !on; btn.textContent = on ? "pause" : "play"; last = 0; if (on) { if (+P.value >= 1) { P.value = 0; } requestAnimationFrame(step); } });
+    let paused = false;
+    btn.addEventListener("click", () => { on = !on; btn.textContent = on ? "pause" : "play"; last = 0; if (on) { if (+P.value >= 1 || !paused) P.value = 0; paused = false; requestAnimationFrame(step); } else paused = true; });
   }
 
   // ---- 3. Spring landing ----
   {
     const outQuart = (t) => 1 - (1 - t) ** 4;
     const outCubic = (t) => 1 - (1 - t) ** 3;
-    let side = 1, wave = 1.1;
+    const side = 1, wave = 1.1;
     function simulate(dur, omega, zeta) {
       const SWEEP = Math.PI * 2.2;
       const from = { yaw: -side * SWEEP, pitch: 0.5 * Math.sin(wave) };
@@ -706,7 +1007,7 @@ footer ul { margin: 8px 0 12px; padding-left: 18px; }
           }
         }
         const angle = Math.acos(clamp(Math.cos(x[0]) * Math.cos(x[1]), -1, 1));
-        if (click === null && t > 0.6 && angle < 0.12 * DEG) click = t;
+        if (click === null && t > 0.6 * (1 - Math.cbrt(0.5)) && angle < 0.12 * DEG) click = t;
         if (Math.sign(x[0]) === side) maxOver = Math.max(maxOver, Math.abs(x[0]));
         out.push({ t, yaw: x[0], guide: phase === "orbit" ? target[0] : 0 });
       }
@@ -736,14 +1037,16 @@ footer ul { margin: 8px 0 12px; padding-left: 18px; }
         };
         curve("guide", css("--accent2"), 1.4, [4, 3]);
         curve("yaw", css("--accent"), 2);
-        const mark = (t, txt, col, row) => { if (t === null || t < tA || t > tB) return; ctx.strokeStyle = col; ctx.setLineDash([2, 3]); ctx.beginPath(); ctx.moveTo(X(t), y0); ctx.lineTo(X(t), y0 + h); ctx.stroke(); ctx.setLineDash([]); label(ctx, txt, X(t) + 4, y0 + 12 + row * 14, col); };
+        const mark = (t, txt, col, row, left = false) => { if (t === null || t < tA || t > tB) return; ctx.strokeStyle = col; ctx.setLineDash([2, 3]); ctx.beginPath(); ctx.moveTo(X(t), y0); ctx.lineTo(X(t), y0 + h); ctx.stroke(); ctx.setLineDash([]); const lf = left || X(t) > W - 110; label(ctx, txt, X(t) + (lf ? -4 : 4), y0 + 12 + row * 14, col, 11, lf ? "right" : "left"); };
         mark(sim.dur, "guide arrives", css("--stage-ink"), 0);
-        mark(sim.click, "click", css("--accent"), 1);
+        mark(sim.click, "click", css("--accent"), 1, true);
         mark(sim.settled, "pinned", css("--ink"), 2);
         label(ctx, `${tA.toFixed(1)} s`, X(tA), y0 + h + 14, css("--stage-ink"), 10);
         label(ctx, `${tB.toFixed(1)} s`, X(tB), y0 + h + 14, css("--stage-ink"), 10, "right");
       };
-      plot(26, topH - 30, 0, tEnd, -40, 400, "yaw from the sweet spot (degrees): spring — guide - -");
+      plot(26, topH - 30, 0, tEnd, -40, 400, "yaw from the sweet spot (degrees)");
+      ctx.font = font(11); const lx = pad + ctx.measureText("yaw from the sweet spot (degrees)  ").width;
+      label(ctx, "spring —", lx, 20, css("--accent")); label(ctx, "guide - -", lx + ctx.measureText("spring —  ").width, 20, css("--accent2"));
       const tA = Math.max(0, sim.dur * 0.55);
       plot(topH + 34, H - topH - 58, tA, tEnd, -3, 6, "the landing, magnified");
       $("spR").innerHTML = `<span>overshoot <b>${(sim.maxOver / DEG).toFixed(3)}°</b></span><span>click at <b>${sim.click === null ? "—" : sim.click.toFixed(2) + " s"}</b></span><span>pinned at <b>${sim.settled === null ? "—" : sim.settled.toFixed(2) + " s"}</b></span>`;
@@ -752,7 +1055,6 @@ footer ul { margin: 8px 0 12px; padding-left: 18px; }
     bind("spT", "spTo", (v) => `${v}`, redraw);
     bind("spW", "spWo", (v) => `${v}`, redraw);
     bind("spZ", "spZo", (v) => v.toFixed(2), redraw);
-    $("spN").addEventListener("click", () => { side = Math.random() < 0.5 ? -1 : 1; wave = Math.random() * Math.PI * 2; redraw(); });
   }
 
   // ---- 4. Unwinding ----
@@ -763,7 +1065,7 @@ footer ul { margin: 8px 0 12px; padding-left: 18px; }
       stage(ctx, W, H);
       const sA = +S.value;
       const s0 = -0.6, s1 = 1.6, pad = 44;
-      const zTop = K / 2, zMin = -K * 1.25, zMax = K * 0.75;
+      const zTop = K / 2, zMin = -K * 1.08, zMax = K * 1.08;
       const X = (s) => pad + ((s - s0) / (s1 - s0)) * (W - pad - 16);
       const Y = (z) => 18 + (1 - (z - zMin) / (zMax - zMin)) * (H - 46);
       const real = (s) => zTop - K * (s - Math.floor(s));
@@ -791,7 +1093,7 @@ footer ul { margin: 8px 0 12px; padding-left: 18px; }
       ctx.fillStyle = css("--accent2"); ctx.beginPath(); ctx.arc(X(sA), Y(zA), 5, 0, Math.PI * 2); ctx.fill();
       label(ctx, "receiver", X(sA) + 8, Y(zA) - 8, css("--accent2"));
       label(ctx, "real solid", X(-0.55), Y(real(-0.55)) - 8, css("--ink"));
-      label(ctx, "illusion space for this receiver", X(sA - 0.45), Y(zA + K * 0.45) - 14, css("--accent"));
+      label(ctx, W < 600 ? "illusion space" : "illusion space for this receiver", X(sA - 0.45), Math.max(28, Y(zA + K * 0.45) - 14), css("--accent"));
       label(ctx, "loop position s →", W - 16, H - 8, css("--stage-ink"), 10, "right");
       label(ctx, "depth (toward camera ↑)", 8, 12, css("--stage-ink"), 10);
       // a blocker example: the point just past the cut, ahead of the receiver
@@ -799,21 +1101,125 @@ footer ul { margin: 8px 0 12px; padding-left: 18px; }
       const ds = ((sB - sA + 0.5) % 1 + 1) % 1 - 0.5;
       const lap = Math.round(sB - sA - ds);
       const zB = real(sB) + lap * K;
+      const bx0 = X(sB), by0 = Y(real(sB)), bx1 = X(sA + ds), by1 = Y(zB);
+      ctx.strokeStyle = css("--ink"); ctx.setLineDash([3, 3]); ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(bx0, by0); ctx.lineTo(bx1, by1); ctx.stroke(); ctx.setLineDash([]);
+      ctx.fillStyle = css("--ink"); ctx.beginPath(); ctx.arc(bx0, by0, 3.5, 0, 7); ctx.fill();
+      ctx.fillStyle = css("--accent"); ctx.beginPath(); ctx.arc(bx1, by1, 4, 0, 7); ctx.fill();
+      if (lap) label(ctx, `${lap > 0 ? "+" : "−"}${Math.abs(lap)} lap`, bx1 + 7, by1 + 14, css("--ink"), 10);
       $("uwR").innerHTML = `<span>block at s = 0.05: <b>${ds >= 0 ? "+" : ""}${ds.toFixed(2)}</b> along the loop, lap <b>${lap}</b></span><span>placed at depth <b>${zB.toFixed(2)}</b> (really ${real(sB).toFixed(2)})</span><span>weight <b>${(1 - smoothstep(0.38, 0.48, Math.abs(ds))).toFixed(2)}</b></span>`;
     });
     bind("uwS", "uwSo", (v) => v.toFixed(3), () => fig.redraw());
   }
-})();
 
+  // ---- 5. Crossings in illusion space ----
+  {
+    const fig = setup($("crossFig"), (W) => (W < 600 ? 0.8 : 0.42), (ctx, W, H) => {
+      stage(ctx, W, H);
+      const half = +$("xsT").value * 0.42, g = Math.max(0.14, 1.65 * half), dz = +$("xsD").value;
+      const pad = 46, X = (v) => pad + (v / 5) * (W - pad - 20), Y = (v) => H - 34 - (v / 5) * (H - 60);
+      ctx.strokeStyle = css("--stage-line"); ctx.lineWidth = 1;
+      for (let v = 0; v <= 5; v++) { ctx.beginPath(); ctx.moveTo(X(v), Y(0)); ctx.lineTo(X(v), Y(5)); ctx.stroke(); ctx.beginPath(); ctx.moveTo(X(0), Y(v)); ctx.lineTo(X(5), Y(v)); ctx.stroke(); label(ctx, String(v), X(v), H - 18, css("--stage-ink"), 10, "center"); label(ctx, String(v), pad - 8, Y(v) + 4, css("--stage-ink"), 10, "right"); }
+      const curve = (f, col, w, dash) => { ctx.strokeStyle = col; ctx.lineWidth = w; ctx.setLineDash(dash || []); ctx.beginPath(); for (let i = 0; i <= 200; i++) { const x = (i / 200) * 5, y = f(x); if (i) ctx.lineTo(X(x), Y(y)); else ctx.moveTo(X(x), Y(y)); } ctx.stroke(); ctx.setLineDash([]); };
+      curve((x) => x, rgba(css("--ink"), 0.45), 1.2, [4, 4]);
+      curve((x) => g * (1 - Math.exp(-x / g)), css("--accent"), 2.2);
+      const placed = g * (1 - Math.exp(-dz / g));
+      ctx.fillStyle = css("--accent"); ctx.beginPath(); ctx.arc(X(dz), Y(placed), 4.5, 0, 7); ctx.fill();
+      ctx.fillStyle = css("--ink"); ctx.beginPath(); ctx.arc(X(dz), Y(dz), 3.5, 0, 7); ctx.fill();
+      label(ctx, "real depth", X(3.4), Y(3.4) - 8, css("--ink"), 10, "right");
+      label(ctx, "placed for the shadow", X(4.9), Y(g) - 8, css("--accent"), 10, "right");
+      label(ctx, "↑ blocker height above the receiver", pad, 14, css("--stage-ink"), 10);
+      label(ctx, "real gap in depth →", W - 20, H - 4, css("--stage-ink"), 10, "right");
+      $("xsR").innerHTML = `<span>g <b>${g.toFixed(3)}</b></span><span>real gap <b>${dz.toFixed(2)}</b></span><span>placed at <b>${placed.toFixed(3)}</b> above</span><span>casts <b>${Math.round(smoothstep(0.04, 0.28, dz) * 100)}%</b></span>`;
+    });
+    bind("xsT", "xsTo", (v) => v.toFixed(2), () => fig.redraw());
+    bind("xsD", "xsDo", (v) => v.toFixed(2), () => fig.redraw());
+  }
+
+  // ---- 6. Sound pads, routed as sound.js routes them: hit → gain → pan → master 0.8 → compressor (−12 dB, 3:1), with a 2.2 s generated room at 0.16 ----
+  {
+    const out = $("padR"), say = (t) => (out.textContent = t);
+    const pads = document.querySelectorAll("#sndPads button");
+    let ctx = null, master = null, bufs = null, loading = false, lastSplit = -1;
+    const init = async () => {
+      if (bufs) return true;
+      if (loading) return false;
+      loading = true; pads.forEach((b) => b.classList.add("busy")); say("loading the six samples…");
+      try {
+        ctx = ctx || new AudioContext();
+        const comp = ctx.createDynamicsCompressor(); comp.threshold.value = -12; comp.ratio.value = 3; comp.connect(ctx.destination);
+        master = ctx.createGain(); master.gain.value = 0.8; master.connect(comp);
+        const N = Math.round(2.2 * ctx.sampleRate), ir = ctx.createBuffer(2, N, ctx.sampleRate);
+        for (let c = 0; c < 2; c++) { const d = ir.getChannelData(c); for (let i = 0; i < N; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / N) ** 3.2; }
+        const conv = ctx.createConvolver(); conv.buffer = ir; const wet = ctx.createGain(); wet.gain.value = 0.16;
+        master.connect(conv).connect(wet).connect(comp);
+        const load = async (n) => { const r = await fetch(`sounds/${n}.mp3`); if (!r.ok) throw r.status; return ctx.decodeAudioData(await r.arrayBuffer()); };
+        const names = ["land", "split-0", "split-1", "split-2", "whoosh-0", "whoosh-1"];
+        const got = await Promise.all(names.map(load));
+        bufs = Object.fromEntries(names.map((n, i) => [n, got[i]]));
+      } catch { say("couldn't load the samples, press to try again"); }
+      loading = false; pads.forEach((b) => b.classList.remove("busy"));
+      return !!bufs;
+    };
+    const play = (name, { gain = 1, rate = 1, pan = 0, when = 0 } = {}) => {
+      rate *= 0.9 + 0.2 * Math.random(); gain *= 0.7 + 0.4 * Math.random();
+      const src = ctx.createBufferSource(), g = ctx.createGain(), p = ctx.createStereoPanner();
+      src.buffer = bufs[name]; src.playbackRate.value = rate; g.gain.value = gain; p.pan.value = clamp(pan, -1, 1);
+      src.connect(g).connect(p).connect(master); src.start(ctx.currentTime + when);
+      return `${name} · gain ${gain.toFixed(2)} · rate ${rate.toFixed(2)}`;
+    };
+    const knock = (gain, rate, pan, when) => { let k = Math.floor(Math.random() * 3); if (k === lastSplit) k = (k + 1) % 3; lastSplit = k; return play(`split-${k}`, { gain, rate, pan, when }); };
+    for (const b of pads) b.addEventListener("click", async () => {
+      if (!(await init())) return;
+      if (ctx.state === "suspended") await ctx.resume();
+      const kind = b.dataset.s;
+      if (kind === "land") say(play("land"));
+      else if (kind === "whoosh") say(play(`whoosh-${Math.random() < 0.5 ? 0 : 1}`, { gain: 0.5 }));
+      else if (kind === "open") say(knock(0.9, 1, Math.random() * 1.2 - 0.6, 0));
+      else if (kind === "close") say(knock(0.65, 0.85, Math.random() * 1.2 - 0.6, 0));
+      else if (kind === "burst") { const n = 8; for (let i = 0; i < n; i++) knock(0.9 / Math.sqrt(n), 1, Math.random() * 1.2 - 0.6, i * 0.012 + 0.02 * Math.random()); say(`8 knocks at gain ${(0.9 / Math.sqrt(8)).toFixed(2)}, about 12 ms apart`); }
+      else if (kind === "wave") {
+        // When each of the triangle's 11 gaps passes 12% open in a 4 s wave split: smoothstep(t0) = 0.12 at t0 ≈ 0.218.
+        const n = 11, sp = Math.min(1, 3 / n), times = [];
+        for (let j = 0; j < n; j++) { const e = clamp01((j / n + 0.218 * sp) / (1 + sp)); times.push((4 * Math.acos(1 - 2 * e)) / Math.PI); }
+        times.forEach((t) => knock(0.9, 1, Math.random() * 1.2 - 0.6, t - times[0]));
+        say(`11 knocks over ${(times[n - 1] - times[0]).toFixed(1)} s, one gap after another, as a wave split opens the triangle`);
+      }
+    });
+  }
   // ---- Gallery ----
   {
     const g = document.getElementById("gallery");
-    g.addEventListener("click", (e) => { const t = e.target.closest(".tile"); if (t) t.classList.toggle("on"); });
+    g.addEventListener("click", (e) => { e.stopPropagation(); const t = e.target.closest(".tile"); if (t) t.classList.toggle("on"); }, true);
     document.getElementById("galAll").addEventListener("click", (e) => {
+      g.querySelectorAll(".tile.on").forEach((t) => t.classList.remove("on"));
       g.classList.toggle("all");
       e.target.textContent = g.classList.contains("all") ? "show them whole" : "split them all";
     });
   }
+
+  /* ---------- Stacked and compared renders: no lightbox, they take their own clicks ---------- */
+  const unzoom = () => {
+    for (const img of document.querySelectorAll(".stack img, .gallery img")) {
+      img.classList.remove("zoomable"); img.removeAttribute("tabindex"); img.removeAttribute("role"); img.removeAttribute("title");
+    }
+  };
+  for (const box of document.querySelectorAll(".stack")) box.addEventListener("click", (e) => e.stopPropagation(), true);
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", unzoom); else unzoom();
+
+  /* ---------- Segmented image sets ---------- */
+  for (const box of document.querySelectorAll("[data-swap]")) {
+    const btns = [...box.querySelectorAll(".seg button")], stacks = [...box.querySelectorAll(".stack")], cap = box.querySelector("[data-cap]:not(button)");
+    const pick = (i) => {
+      btns.forEach((b, j) => b.setAttribute("aria-pressed", String(i === j)));
+      for (const st of stacks) [...st.children].forEach((im, j) => im.classList.toggle("on", i === j));
+      cap.textContent = btns[i].dataset.cap;
+    };
+    btns.forEach((b, i) => b.addEventListener("click", () => pick(i)));
+    box.pick = pick;
+    pick(Math.max(0, btns.findIndex((b) => b.getAttribute("aria-pressed") === "true")));
+  }
+
+})();
 </script>
 </body>
 </html>
