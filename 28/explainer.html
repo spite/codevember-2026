@@ -96,11 +96,6 @@ button.ghost { background: transparent; color: var(--ink); box-shadow: inset 0 0
 button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .readout { display: flex; flex-wrap: wrap; gap: 6px 22px; font: 400 13px/1.3 var(--mono); color: var(--muted); font-variant-numeric: tabular-nums; }
 .readout b { color: var(--ink); font-weight: 600; }
-.facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
-.fact { background: var(--panel); border-radius: 4px; padding: 14px 16px; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
-.fact b { font: 700 15px/1.2 var(--display); }
-.fact span { font-size: 14px; line-height: 1.45; color: var(--muted); }
-.fact code { font-size: 12.5px; }
 .formula { font: 400 14px/1.6 var(--mono); background: var(--panel); border-radius: 4px; padding: 14px 16px; overflow-x: auto; white-space: pre; }
 .formula .c { color: var(--muted); }
 .table-wrap { overflow-x: auto; background: var(--panel); border-radius: 4px; }
@@ -121,6 +116,60 @@ footer ul { margin: 8px 0 12px; padding-left: 18px; }
 .keys { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 6px 24px; font-size: 15px; line-height: 1.45; margin: 0; padding: 0; list-style: none; }
 .keys li { padding: 6px 0; border-bottom: 1px solid var(--line); }
 .keys b { font: 600 13px/1 var(--mono); }
+.nw { white-space: nowrap; }
+@media (max-width: 540px) { .t-finish tr { grid-template-columns: 1fr auto auto auto !important; } }
+.prose ul { margin: 0; padding-left: 1.2em; display: flex; flex-direction: column; gap: 6px; }
+.fig .controls .seg { align-self: center; }
+.pads { display: flex; flex-wrap: wrap; gap: 8px; }
+.pads button.busy { opacity: 0.6; }
+button.busy { opacity: 0.6; }
+code.wrap { white-space: normal; }
+.fig-head .controls button + button { margin-left: -12px; }
+
+/* Renders */
+.media { display: flex; flex-direction: column; gap: 10px; min-width: 0; width: 100%; max-width: 560px; }
+.media-head { display: flex; gap: 8px; align-items: center; min-width: 0; }
+.media-head .seg { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; min-width: 0; }
+.media-head .seg button { flex: none; white-space: nowrap; padding-left: 8px; padding-right: 8px; }
+.media-head > button { flex: none; }
+.seg { display: inline-flex; flex-wrap: wrap; gap: 2px; padding: 2px; border-radius: 4px; background: var(--panel); align-self: flex-start; }
+.fig .seg { background: var(--bg); }
+.seg button { background: transparent; color: var(--muted); font-weight: 400; padding: 7px 11px; }
+.seg button[aria-pressed="true"] { background: var(--ink); color: var(--bg); font-weight: 600; }
+.stack { position: relative; border-radius: 2px; overflow: hidden; }
+.stack img { display: block; width: 100%; height: auto; }
+.stack img + img { position: absolute; inset: 0; }
+.stack img:not(.on) { opacity: 0; visibility: hidden; }
+
+figcaption, .credit { font: 400 12px/1.4 var(--mono); color: var(--muted); margin-top: 8px; }
+.pair { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 32px; align-items: center; }
+.pair > .prose { min-width: 0; }
+.seg.seg-wide { flex-wrap: wrap; overflow: visible; }
+.stack::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink) 10%, transparent); pointer-events: none; }
+@media (max-width: 760px) {
+  .pair { grid-template-columns: minmax(0, 1fr); }
+  .seg button { min-height: 40px; padding: 10px 12px; }
+  .media-head > button { min-height: 40px; }
+}
+@media (max-width: 540px) {
+  .media-head { flex-wrap: wrap; }
+  .media-head .seg { width: 100%; }
+}
+@media (max-width: 420px) {
+  .seg:not(.seg-wide) { flex-wrap: nowrap; max-width: 100%; overflow-x: auto; scrollbar-width: none; }
+  .seg button { flex: none; white-space: nowrap; padding: 10px 9px; }
+}
+.nw { white-space: nowrap; }
+.fig-cap { text-wrap: pretty; }
+code { white-space: nowrap; }
+.media.wide, .media.w { max-width: none; }
+td { vertical-align: top; }
+@media (max-width: 540px) { .formula { white-space: pre-wrap; font-size: 12.5px; } }
+.pads + .fig-cap { margin-top: -4px; }
+@media (max-width: 540px) { .table-wrap tr { display: grid; grid-template-columns: 1fr auto auto; column-gap: 14px; border-bottom: 1px solid var(--line); padding: 8px 0; } .table-wrap td { border-bottom: 0; padding-top: 2px; padding-bottom: 2px; } .table-wrap td:first-child, .table-wrap td.wrap { grid-column: 1 / -1; } .table-wrap td.wrap { white-space: normal; min-width: 0; } .table-wrap thead { display: none; } .table-wrap td:first-child { font-weight: 600; color: var(--ink); } }
+.stack .tag { position: absolute; top: 10px; font: 600 11px/1 var(--mono); letter-spacing: 0.06em; text-transform: uppercase; color: #fff; background: rgb(0 0 0 / 0.45); padding: 5px 7px; border-radius: 2px; }
+.stack .tag.l { left: 10px; }
+.stack .tag.r { left: calc(50% + 10px); }
 </style>
 </head>
 <body>
@@ -137,29 +186,20 @@ footer ul { margin: 8px 0 12px; padding-left: 18px; }
       <figcaption>Wildflower honey in a comb grown inside a dodecahedron, at rest on the plinth.</figcaption>
     </figure>
   </header>
-
-  <!-- 1. The idea -->
   <section>
     <div class="col prose">
       <div class="eyebrow">The idea</div>
       <h2>Comb in a shape</h2>
       <p>Wild comb hangs in curved, parallel sheets, each one a wall of cells on both sides of a thin wax septum, with bee-sized gaps between the sheets and passages through them. Given a container, bees fill it that way, and where a sheet meets the container's wall they attach it flat against it. That is the look here: a recognisable form (a dodecahedron, a torus, Suzanne, a skull) filled with curved sheets of comb, cut flat at the faces so the shape still reads, on a plinth.</p>
-      <p>The work splits in two. A worker builds the piece's geometry once per change: a reaction-diffusion inside the shape, a sheet extracted from it, a light mesh, and a few thousand cell sites relaxed over its surface. The page then draws it with a single material whose fragment shader does what a mesh of cells would: it marches into the cells, finds the wall, the floor, the honey or the cap, and lights the wax by how much comb the light has to cross.</p>
-    </div>
-    <div class="facts">
-      <div class="fact"><b>10 × 3 × 4</b><span>Ten shapes, three reaction-diffusion patterns and four honeys, at any fill from bone dry to capped.</span></div>
-      <div class="fact"><b>36³ to 80³</b><span>A 36³ or 40³ reaction-diffusion grows the pattern; surface nets on an 80³ grid mesh the sheet.</span></div>
-      <div class="fact"><b>22 steps a pixel</b><span>The cell march on high quality, two bisections, five more through the honey (14, 1 and 3 below high).</span></div>
+      <p>The work splits in two. A worker builds the piece's geometry once per change: a reaction-diffusion inside the shape, a sheet extracted from it, a light mesh, and a few thousand cell sites relaxed over its surface. The page then draws it with a single material whose fragment shader does what a mesh of cells would: it marches into the cells, finds the wall, the floor, the honey or the cap, and lights the wax by how much comb the light has to cross. Phones and desktops grow exactly the same comb; quality only changes how finely the shader draws it.</p>
     </div>
   </section>
-
-  <!-- 2. Shapes -->
   <section>
     <div class="col prose">
       <div class="eyebrow">The forms · <b>shapes.js</b></div>
       <h2>Ten distance fields</h2>
       <p>Every shape is a signed distance function, written twice: once in JavaScript for the worker that grows the comb, once in GLSL for the glass case and the room's contact shading. All live in a box of ±1.12 (<code>EXTENT</code>), which is also the extent of every grid that follows. The piece is drawn at 1.12× that size, so a shape is about two units across on a plinth two units wide.</p>
-      <p>The three polyhedra are intersections of slabs, <code>|p · n| − r</code> for each face normal <code>n</code>, and the intersection is a <b>log-sum-exp</b> smooth maximum rather than a plain one: <code>top + k · log Σ e<sup>(dᵢ − top)/k</sup></code>, with <code>k</code> half the edge rounding (0.015 for the default edge of 0.03). Subtracting the largest term first keeps the exponentials in range. It rounds every edge and vertex by the same small radius, so the comb's flat cut against a face ends in a soft bevel instead of a knife edge.</p>
+      <p>The three polyhedra are intersections of slabs, <code>|p · n| − r</code> for each face normal <code>n</code>, and the intersection is a <b>log-sum-exp</b> smooth maximum rather than a plain one: <code>top + k · log Σ e<sup>(dᵢ − top)/k</sup></code>, with <code>k</code> half the edge rounding (0.015 for the default edge of 0.03). Subtracting the largest term first keeps the exponentials in range. It never falls below the true maximum, so it rounds every edge and vertex, more where more faces meet (by <code>k · ln m</code> for <code>m</code> faces), while the faces themselves stay exact: the comb's flat cut against a face ends in a soft bevel instead of a knife edge.</p>
     </div>
     <div class="table-wrap"><table>
       <thead><tr><th>shape</th><th>distance function</th><th class="num">size</th></tr></thead>
@@ -167,41 +207,72 @@ footer ul { margin: 8px 0 12px; padding-left: 18px; }
         <tr><td>dodecahedron</td><td class="wrap">6 slab normals of the form (0, ±1, φ) and permutations, smooth max</td><td class="num">inradius 0.76</td></tr>
         <tr><td>icosahedron</td><td class="wrap">10 slab normals, the (±1, ±1, ±1) diagonals and (0, 1/φ, φ) permutations</td><td class="num">inradius 0.78</td></tr>
         <tr><td>octahedron</td><td class="wrap">4 slab normals, the cube's diagonals</td><td class="num">inradius 0.64</td></tr>
-        <tr><td>cube</td><td class="wrap">rounded box, corner radius max(edge, 0.015)</td><td class="num">half-size 0.66</td></tr>
+        <tr><td>cube</td><td class="wrap">rounded box, corner radius 0.03</td><td class="num">half-size 0.66</td></tr>
         <tr><td>sphere</td><td class="wrap"><code>|p| − r</code></td><td class="num">r 0.88</td></tr>
         <tr><td>torus</td><td class="wrap">ring in the xy plane, facing the camera</td><td class="num">0.58 / 0.34</td></tr>
-        <tr><td>cylinder</td><td class="wrap">rounded cylinder, rim radius max(edge, 0.03)</td><td class="num">r 0.58, half 0.78</td></tr>
-        <tr><td>amphora</td><td class="wrap">a body (r 0.56, half 0.62, rim 0.14) and a neck (r 0.24, half 0.30, rim 0.04) joined by a smooth minimum of 0.26</td><td class="num">1.84 tall</td></tr>
+        <tr><td>cylinder</td><td class="wrap">rounded cylinder, rim radius 0.03</td><td class="num">r 0.58, half 0.78</td></tr>
+        <tr><td>amphora</td><td class="wrap">a body (r 0.56, half 0.62, rim 0.14) and a neck (r 0.24, half 0.30, rim 0.04) joined by a smooth minimum of 0.26</td><td class="num">1.70 tall</td></tr>
         <tr><td>Suzanne</td><td class="wrap">the shared 96³ half-float distance field, tilted −0.37 rad about x so she faces forward</td><td class="num">grid</td></tr>
         <tr><td>skull</td><td class="wrap">day 25's two fields (cranium and jaw), made solid and smoothed, below</td><td class="num">grid</td></tr>
       </tbody>
     </table></div>
     <div class="col prose">
-      <p>The two grid shapes are baked onto a 96³ grid over the same box (a cell of 0.0233), loaded the first time they are asked for, and read with trilinear filtering; past the grid's edge the field is its edge value plus the distance to the edge, so it stays continuous. A failed download is not cached, so the next build tries again.</p>
-      <p>The <b>skull</b> starts from day 25's distance fields: one for the cranium and upper teeth and one for the jaw, 8-bit quantized on 3 mm grids, in metres. The worker decodes both, finds the bounds of the bone itself (the voxels with negative distance, not the padded grids), centres it and scales it so its largest half-extent is 0.86, and takes the minimum of the two fields. A skull is a shell, though, full of cavities that would fill with comb, so it is made <b>solid</b>: a flood fill from the grid's border spreads through every voxel a ball of 2 cm (in the skull's own size) could reach without touching bone, and everything it can't reach becomes inside. A second, smaller flood, with a ball of 8 mm, reaches a further 4 cm in from there, so the eye sockets and the nose stay open while the cranium, deep behind them, stays filled. A few layers then grow back over the band the ball was too large to enter, so the solid meets the real surface. Finally three passes of a separable 3-tap box blur round off the scan's pits and the grid's steps, which would otherwise read as noise in the comb's cut and through the glass.</p>
-      <p>Where a shape rests is found once, by scanning it on a 0.035 grid for its lowest inside point. The plinth's top is at <code>y = 0</code>, and the piece is placed so that point touches it.</p>
+      <p>The two grid shapes are baked onto a 96³ grid over the same box (a cell of 0.0233), loaded the first time they are asked for, and read with trilinear filtering; in the shaders, past the grid's last cell the field is its edge value plus the distance to it, so it stays continuous; the worker only ever samples inside the box. A failed download is not cached, so the next build tries again. Their normals in the shaders are taken two cells apart, since within one cell the trilinear field is nearly flat and would show facets.</p>
+    </div>
+    <div class="pair">
+      <div class="prose">
+        <p>The <b>skull</b> starts from day 25's distance fields: one for the cranium and upper teeth and one for the jaw, 8-bit quantized on 3 mm grids, in metres. The worker decodes both, finds the bounds of the bone itself (the voxels with negative distance, not the padded grids), centres it and scales it so its largest half-extent is 0.86, and takes the minimum of the two fields. A skull is a shell, though, full of cavities that would fill with comb, so it is made <b>solid</b>: a flood fill from the grid's border spreads through every voxel a ball of 2 cm (in the skull's own size) could reach without touching bone, and everything it can't reach becomes inside. A second, smaller flood, with a ball of 8 mm, reaches a further 4 cm in from there, so the eye sockets and the nose stay open while the cranium, deep behind them, stays filled. A few layers then grow back over the band the ball was too large to enter, so the solid meets the real surface. Finally three passes of a separable 3-tap box blur round off the scan's pits and the grid's steps, which would otherwise read as noise in the comb's cut and through the glass.</p>
+        <p>Where a shape rests is found once, by scanning it on a 0.035 grid for its lowest inside point. The plinth's top is at <code>y = 0</code>, and the piece is placed so that point touches it.</p>
+      </div>
+    <div class="media" data-swap>
+      <div class="seg seg-wide" role="group" aria-label="Shape">
+        <button type="button" aria-pressed="true" data-cap="Dodecahedron, the default: sheets cut flat where they meet its faces, the cuts broken into islands by the recess.">dodecahedron</button>
+        <button type="button" aria-pressed="false" data-cap="Sphere: the fullest outline, the curved cuts reading as a round mass.">sphere</button>
+        <button type="button" aria-pressed="false" data-cap="Cube.">cube</button>
+        <button type="button" aria-pressed="false" data-cap="Torus: the ring faces the camera.">torus</button>
+        <button type="button" aria-pressed="false" data-cap="Cylinder.">cylinder</button>
+        <button type="button" aria-pressed="false" data-cap="Amphora.">amphora</button>
+        <button type="button" aria-pressed="false" data-cap="Octahedron.">octahedron</button>
+        <button type="button" aria-pressed="false" data-cap="Icosahedron.">icosahedron</button>
+        <button type="button" aria-pressed="false" data-cap="Suzanne: a few sheets survive the thin head and ears.">Suzanne</button>
+        <button type="button" aria-pressed="false" data-cap="Skull: the solidified skull keeps its sockets open.">skull</button>
+      </div>
+      <div class="stack">
+        <img class="on" src="explainer/01_shape_dodecahedron.jpg" width="720" height="720" loading="lazy" alt="Curved sheets of honey-filled comb in the rough outline of a dodecahedron on a white plinth.">
+        <img src="explainer/01_shape_sphere.jpg" width="720" height="720" loading="lazy" alt="A round mass of comb sheets.">
+        <img src="explainer/01_shape_cube.jpg" width="720" height="720" loading="lazy" alt="Comb sheets inside the outline of a cube.">
+        <img src="explainer/01_shape_torus.jpg" width="720" height="720" loading="lazy" alt="A ring of comb sheets.">
+        <img src="explainer/01_shape_cylinder.jpg" width="720" height="720" loading="lazy" alt="Comb sheets in a cylindrical outline.">
+        <img src="explainer/01_shape_bottle.jpg" width="720" height="720" loading="lazy" alt="Comb sheets in the outline of an amphora.">
+        <img src="explainer/01_shape_octahedron.jpg" width="720" height="720" loading="lazy" alt="Comb sheets in an octahedral outline.">
+        <img src="explainer/01_shape_icosahedron.jpg" width="720" height="720" loading="lazy" alt="Comb sheets in an icosahedral outline.">
+        <img src="explainer/01_shape_suzanne.jpg" width="720" height="720" loading="lazy" alt="A few comb sheets in the outline of a monkey head.">
+        <img src="explainer/01_shape_skull.jpg" width="720" height="720" loading="lazy" alt="Comb sheets in the outline of a skull.">
+      </div>
+      <p class="fig-cap" data-cap aria-live="polite"></p>
+      <p class="credit">Renders: day 28 at capture quality, comb seed 28, held still once the lens average converged, from the home camera. Without the case, most outlines read only from the flat cuts.</p>
+    </div>
     </div>
   </section>
-
-  <!-- 3. Reaction-diffusion -->
   <section>
     <div class="col prose">
       <div class="eyebrow">The pattern · <b>rd.js</b></div>
       <h2>Gray-Scott, inside the shape</h2>
-      <p>The comb's layout comes from a <b>Gray-Scott reaction-diffusion</b>: two chemicals, <code>u</code> and <code>v</code>, on a grid, where <code>v</code> eats <code>u</code> to make more of itself, <code>u</code> is fed back in at rate <code>F</code> and <code>v</code> is removed at rate <code>F + k</code>. Depending on those two rates the pattern settles into spots, worms or labyrinths. In three dimensions, with the right rates, it settles into <b>sheets</b>: interleaved layers of high and low <code>v</code>, like the gaps and walls of wild comb.</p>
+      <p>The comb's layout comes from a <b>Gray-Scott reaction-diffusion</b>: two chemicals, <code>u</code> and <code>v</code>, on a grid, where <code>v</code> eats <code>u</code> to make more of itself, <code>u</code> is fed back in at rate <code>F</code> and <code>v</code> is removed at rate <code>F + k</code>. Depending on those two rates the pattern settles into spots, worms or labyrinths; the diffusion rates set its scale. Wild sheets and Labyrinth diffuse <code>u</code> at 0.84 and <code>v</code> at 0.42 a step. Coral comb scales both by <code>D = 0.35</code> (0.29 and 0.15): a Gray-Scott pattern&#39;s scale goes with the square root of diffusion, so its features come out about 0.6 as wide, and at the slower rate it takes 800 steps to grow. In three dimensions, with the right rates, it settles into <b>sheets</b>: interleaved layers of high and low <code>v</code>, like the gaps and walls of wild comb.</p>
     </div>
     <div class="formula"><span class="c">// one explicit step per voxel, ∇² = mean of the 6 face neighbours − centre</span>
-u' = clamp(u + 0.84 ∇²u − u v² + F (1 − u))
-v' = clamp(v + 0.42 ∇²v + u v² − (F + k) v)</div>
+<span class="c">// D = 1, or 0.35 for Coral comb</span>
+u' = clamp(u + 0.84 D ∇²u − u v² + F (1 − u))
+v' = clamp(v + 0.42 D ∇²v + u v² − (F + k) v)</div>
     <div class="col prose">
-      <p>The grid spans the shape's ±1.12 box at 36³ (a voxel of 0.062) or 40³ (0.056). Only voxels inside the shape, plus a voxel and a half of margin past its faces, take part; a neighbour outside counts as the centre itself, a <b>zero-flux</b> boundary, so the pattern meets the faces instead of being drained by them. The margin lets the pattern run into the faces, to be cut flat there later. Active voxels are listed once, so each step only visits the inside.</p>
-      <p>Everything starts at <code>u = 1, v = 0</code>. The reaction is <b>seeded</b> where a gyroid, <code>sin x cos y + sin y cos z + sin z cos x</code>, at a frequency of 6 or 7 per unit with random phases, mixed 0.65 : 0.35 with a second product of sines at 1.5 to 1.7 times the frequency, rises past a threshold: there <code>u</code> is set to 0.5 ± 0.04 and <code>v</code> to 0.25 ± 0.03. The gyroid is itself a surface of interleaved channels, so seeding from it gives the reaction a sheet-like start, and 200 or 220 steps grow that into its own pattern.</p>
+      <p>The grid spans the shape's ±1.12 box at 36³ (a voxel of 0.062) or 40³ (0.056). Only voxels inside the shape, plus a voxel and a half of margin past its faces, take part (about 30% of the grid for the dodecahedron), and never the grid's outer layer; a neighbour outside counts as the centre itself, a <b>zero-flux</b> boundary, so the pattern meets the faces instead of being drained by them. The margin lets the pattern run into the faces, to be cut flat there later. Active voxels are listed once, so each step only visits the inside.</p>
+      <p>Everything starts at <code>u = 1, v = 0</code>. The reaction is <b>seeded</b> where a gyroid, <code>sin x cos y + sin y cos z + sin z cos x</code>, at 6 or 7 radians per unit (a period of about 1.05 or 0.90, two periods across a shape) with random phases, mixed 0.65 : 0.35 with a second product of sines at 1.5 to 1.7 times the frequency, rises past a threshold: there <code>u</code> is set to 0.5 ± 0.04 and <code>v</code> to 0.25 ± 0.03. The gyroid is itself a surface of interleaved channels, so seeding from it gives the reaction a sheet-like start, and 200 (Wild sheets), 800 (Coral comb) or 220 (Labyrinth) steps grow that into its own pattern.</p>
     </div>
     <div class="table-wrap"><table>
       <thead><tr><th>pattern</th><th class="num">F</th><th class="num">k</th><th class="num">steps</th><th class="num">grid</th><th class="num">iso</th><th class="num">seed freq · threshold</th></tr></thead>
       <tbody>
         <tr><td>Wild sheets</td><td class="num">0.0545</td><td class="num">0.0620</td><td class="num">200</td><td class="num">36³</td><td class="num">0.22</td><td class="num">6.0 · 0.26</td></tr>
-        <tr><td>Coral comb</td><td class="num">0.0505</td><td class="num">0.0616</td><td class="num">200</td><td class="num">36³</td><td class="num">0.22</td><td class="num">6.0 · 0.26</td></tr>
+        <tr><td>Coral comb</td><td class="num">0.0420</td><td class="num">0.0630</td><td class="num">800</td><td class="num">36³</td><td class="num">0.18</td><td class="num">6.0 · 0.26</td></tr>
         <tr><td>Labyrinth</td><td class="num">0.0390</td><td class="num">0.0592</td><td class="num">220</td><td class="num">40³</td><td class="num">0.15</td><td class="num">7.0 · 0.30</td></tr>
       </tbody>
     </table></div>
@@ -220,29 +291,75 @@ v' = clamp(v + 0.42 ∇²v + u v² − (F + k) v)</div>
       </div>
       <canvas id="rdFig" aria-label="Two square panels of a slice through the shape. Left: the concentration of v as the reaction runs, from the seeded start to its final step. Right: the same slice split at the iso level into the two channels, with the thin comb sheet between them."></canvas>
       <div class="readout" id="rdR2"></div>
-      <p class="fig-cap">The reaction in two dimensions, on the slice z = 0 of the shape, with the day's rates, diffusion and seeding (the 2D Laplacian averages 4 neighbours instead of 6). Left: <code>v</code>, dark to pale, with the shape's outline. Right: <code>smooth</code> split at the iso level, one channel amber and the other blue-grey, and the sheet between them, thickened to the default 0.1, in wax. "3× finer" runs the same reaction at three times the resolution, with nine times the steps at a ninth of the time step, to show what the coarse grid resolves.</p>
+      <p class="fig-cap">The reaction in two dimensions, on the slice z = 0 of the shape, with the day's rates, diffusion and seeding (the 2D Laplacian averages 4 neighbours instead of 6, so the slice diffuses 1.5× faster per neighbour). Left: <code>v</code>, dark to pale, with the shape's outline. Right: <code>smooth</code> split at the iso level, one channel amber and the other blue-grey, and the sheet between them, thickened to the default 0.1, in wax. "3× finer" runs the same reaction at three times the resolution, with nine times the steps at a ninth of the time step, to show what the coarse grid resolves.</p>
     </div>
     <div class="col prose">
       <p>The worker packs the result into an RGBA8 volume at the reaction's own resolution, which the shaders sample with trilinear filtering. Its <b>B</b> channel is where honey pools: the wide average × 1.38 plus <code>smooth</code> × 0.64, weighted down by up to 30% toward the top of the grid, so cells deep in thick, low comb fill first. <b>A</b> holds how close a voxel is to the shape's faces (1 at the face, 0 by 0.24 inside). <b>R</b> and <b>G</b> are rewritten once the sheet exists, below.</p>
     </div>
+    <div class="pair">
+      <div class="prose">
+        <p>The three patterns on a sphere with the same seed. Wild sheets grows broad curved sheets; Labyrinth, at lower rates on a finer grid, folds them denser. Coral comb is a different kind of pattern: it diffuses at a third of the rate for four times the steps, so the reaction forms its own features, finer than the gyroid seed&#39;s period, and the comb comes out as tubes and closed cells.</p>
+      </div>
+    <div class="media" data-swap>
+      <div class="seg seg-wide" role="group" aria-label="Pattern">
+        <button type="button" aria-pressed="true" data-cap="Wild sheets, the default.">Wild sheets</button>
+        <button type="button" aria-pressed="false" data-cap="Coral comb: diffusing at 0.35 of the rate, the reaction makes its own finer features, a dense comb of tubes and small openings.">Coral comb</button>
+        <button type="button" aria-pressed="false" data-cap="Labyrinth: lower rates on a finer grid fold the sheets denser.">Labyrinth</button>
+      </div>
+      <div class="stack">
+        <img class="on" src="explainer/02_pattern_sphere_wild_sheets.jpg" width="720" height="720" loading="lazy" alt="Dry comb in a sphere, broad curved sheets.">
+        <img src="explainer/02_pattern_sphere_coral_comb.jpg" width="720" height="720" loading="lazy" alt="Dry comb in a sphere, a dense pattern of tubes and small round openings.">
+        <img src="explainer/02_pattern_sphere_labyrinth.jpg" width="720" height="720" loading="lazy" alt="Dry comb in a sphere with denser, more folded sheets.">
+      </div>
+      <p class="fig-cap" data-cap aria-live="polite"></p>
+      <p class="credit">Renders: day 28 at capture quality, a sphere at Honey fill 0, held still, home camera.</p>
+    </div>
+    </div>
   </section>
-
-  <!-- 4. The sheet -->
   <section>
     <div class="col prose">
       <div class="eyebrow">The sheet · <b>build.worker.js</b></div>
       <h2>Between the channels</h2>
       <p>The boundary between the channels is <code>smooth = iso</code>, and <code>|iso − smooth|</code> grows away from it on both sides. That is not a distance yet: its slope depends on how sharply the reaction changes. The worker measures the slope where it matters, averaging <code>|∇smooth|</code> over every voxel within 0.03 of the iso level, and divides by it: <code>S = 1 / mean slope</code>, so <code>|iso − smooth| · S</code> is roughly the distance to the boundary in world units. The comb sheet is then a slab of the chosen thickness around it:</p>
     </div>
-    <div class="formula">sheet   = |iso − smooth(p)| · S − thickness / 2                        <span class="c">// thickness 0.07–0.2, default 0.1</span>
-holes   = (gyroid(4.2 p + φ) − (1.45 − openings)) / (4.2 × 1.2)
-sheet   = smax(sheet, holes, 0.04)                                     <span class="c">// round openings through it</span>
-recess  = 0.16 · smoothstep(gyroid(2.6 p + φ′), −0.1, 0.5) · smoothstep(y − bottom, 0.06, 0.28)
-comb    = smax(shape, smax(sheet, shape + recess, 0.07), 0.012)        <span class="c">// stopped short in places, cut flat at the faces</span></div>
-    <div class="col prose">
-      <p><b>Holes.</b> Real comb has passages through it, where the bees leave a gap to move between sheets. A second gyroid, slower (4.2 per unit) and on its own random phases, cuts round openings wherever it rises past <code>1.45 − openings</code>: none at 0, since a gyroid barely reaches 1.5, and many at 1. Dividing by 4.2 × 1.2 turns the gyroid into a rough distance, so the smooth maximum of 0.04 rounds the holes' rims.</p>
-      <p><b>The faces.</b> The sheet is intersected with the shape, so it is cut flat wherever it reaches a face, as comb built against glass is. Cut everywhere, though, the shape would read as a solid block of wax. So a third gyroid at 2.6 per unit pushes the face inward by up to 0.16 in about half the places, with a smooth step: there the sheets stop short of the face and curl into it, and the flat cuts become islands. The recess fades out over the lowest 0.28 of the shape, so the bottom face always carries comb and the piece stands on it. The inner intersection's 0.07 blend rounds the sheets where they stop; the outer one, 0.012, keeps the cut at the true face crisp.</p>
-      <p><b>One piece.</b> Cut by holes and faces, a few fragments come loose and would float. The worker samples the comb on a 56³ grid, labels its 6-connected solid pieces with a flood fill, and keeps only the largest. Every other piece is marked, the mark grown by a voxel so it covers the gap between them, and the marks, trilinearly sampled, add 0.3 to the distance: the fragments vanish without a seam on what stays.</p>
+    <div class="formula">sheet   = |iso − smooth(p)| · S − thickness / 2      <span class="c">// thickness 0.07–0.2, default 0.1</span>
+holes   = r − |p − nearest open hole centre|       <span class="c">// r = 0.08 + 0.12 · openings</span>
+sheet   = smax(sheet, holes, 0.04)                  <span class="c">// round openings through it</span>
+recess  = a · smoothstep(gyroid(2.6 p + φ′), −0.1, 0.5) · smoothstep(y − bottom, 0.06, 0.28)
+comb    = smax(shape, smax(sheet, shape + recess, 0.07), 0.012)
+<span class="c">// a = 0.16 on round shapes, 0.08 on the rest; comb: stopped short in places, cut flat at faces</span></div>
+    <div class="pair">
+      <div class="prose">
+        <p><b>Holes.</b> Real comb has passages through it, where the bees leave a gap to move between sheets. Their centres are picked once per comb from the reaction&#39;s voxels that lie mid-sheet (<code>|iso − smooth| · S</code> under a quarter of the thickness) and at least 0.13 inside the shape, recess included, so every hole has sheet all the way round it instead of notching a face. The voxels are shuffled on their own stream of the comb&#39;s seed and kept at least 0.36 apart, which leaves about 25 centres in the dodecahedron (5 in Suzanne, 12 in the skull), each with a random rank. Openings opens that share of them, lowest rank first, and widens them, from a radius of 0.08 to 0.20: a ball of radius <code>0.08 + 0.12 · openings</code> around each open centre cuts the sheet, rounded by a smooth maximum of 0.04. At 0 there are none; the same holes stay open as the slider rises, and more join them. A bucket grid lists the holes that can reach each 0.2-unit cube, and far from the sheet the holes are skipped, since there they can&#39;t change it.</p>
+        <p><b>The faces.</b> The sheet is intersected with the shape, so it is cut flat wherever it reaches a face, as comb built against glass is. Cut everywhere, though, the shape would read as a solid block of wax. So a second gyroid, at 2.6 radians per unit,, a period wider than any shape, pushes the face inward in about half the places, with a smooth step, by up to 0.16 on the round shapes (sphere, torus, cylinder, amphora) and 0.08 on the rest (the cube, the other polyhedra, Suzanne and the skull), whose outlines need more of their flat cuts to read: there the sheets stop short of the face and curl into it, and the flat cuts become islands. The recess fades out over the lowest 0.28 of the shape, so the bottom face always carries comb and the piece stands on it. The inner intersection's 0.07 blend rounds the sheets where they stop; the outer one, 0.012, keeps the cut at the true face crisp.</p>
+        <p><b>One piece.</b> Cut by holes and faces, a few fragments come loose and would float. The worker samples the comb on a 56³ grid, labels its 6-connected solid pieces with a flood fill, and keeps only the largest (the default dodecahedron comes out as a single piece of 7,806 voxels; at Openings 1, one of 4,974 against five single voxels). Every other piece is marked, the mark grown by a voxel so it covers the gap between them, and the marks, trilinearly sampled, add 0.3 to the distance: the fragments vanish without a seam on what stays.</p>
+      </div>
+    <div class="media" data-swap>
+      <div class="seg seg-wide" role="group" aria-label="Building the sheet">
+        <button type="button" aria-pressed="true" data-cap="One of the reaction&#x27;s two channels inside the shape, its outer surface cut by the faces.">one channel</button>
+        <button type="button" aria-pressed="false" data-cap="The sheet between the channels, thickened to 0.1, before holes and face cuts.">sheet</button>
+        <button type="button" aria-pressed="false" data-cap="With the holes, the recessed face cuts and the loose pieces removed: the mesh the page draws.">cut</button>
+        <button type="button" aria-pressed="false" data-cap="The same mesh with its cells marched in the shader, at Honey fill 0.">cells</button>
+        <button type="button" aria-pressed="false" data-cap="Openings 0: no holes; the sheets are unbroken.">openings 0</button>
+        <button type="button" aria-pressed="false" data-cap="Openings 0.35: half the default&#x27;s holes, and smaller; the cells view above is the default 0.7.">openings 0.35</button>
+        <button type="button" aria-pressed="false" data-cap="Openings 1: every hole open, at radius 0.2.">openings 1</button>
+        <button type="button" aria-pressed="false" data-cap="Comb thickness 0.07: thin sheets.">thickness 0.07</button>
+        <button type="button" aria-pressed="false" data-cap="Comb thickness 0.2: the sheets merge into a mass.">thickness 0.2</button>
+      </div>
+      <div class="stack">
+        <img class="on" src="explainer/02_grow_a_rd_channel.jpg" width="720" height="720" loading="lazy" alt="A plain white solid with round tunnels, in the outline of a dodecahedron.">
+        <img src="explainer/02_grow_b_sheet.jpg" width="720" height="720" loading="lazy" alt="Plain white curved sheets folding through each other.">
+        <img src="explainer/02_grow_c_cut_no_cells.jpg" width="720" height="720" loading="lazy" alt="Plain white sheets with round openings and flat cut faces.">
+        <img src="explainer/02_grow_d_cells_dry.jpg" width="720" height="720" loading="lazy" alt="The same sheets covered in dry hexagonal cells.">
+        <img src="explainer/02_openings_000.jpg" width="720" height="720" loading="lazy" alt="Dry comb with no round openings.">
+        <img src="explainer/02_openings_035.jpg" width="720" height="720" loading="lazy" alt="Dry comb with a few small round openings.">
+        <img src="explainer/02_openings_100.jpg" width="720" height="720" loading="lazy" alt="Dry comb with many large round passages.">
+        <img src="explainer/02_thickness_007.jpg" width="720" height="720" loading="lazy" alt="Dry comb with thin sheets.">
+        <img src="explainer/02_thickness_020.jpg" width="720" height="720" loading="lazy" alt="Dry comb with thick, merging sheets.">
+      </div>
+      <p class="fig-cap" data-cap aria-live="polite"></p>
+      <p class="credit">Renders: day 28 at capture quality, the stages drawn from a scratch copy of the worker in plain wax (the first two are not steps the page shows), then the page itself; held still, home camera.</p>
+    </div>
     </div>
     <div class="fig">
       <div class="fig-head"><h3>From pattern to comb</h3>
@@ -257,35 +374,30 @@ comb    = smax(shape, smax(sheet, shape + recess, 0.07), 0.012)        <span cla
       </div>
       <canvas id="sheetFig" aria-label="Two square panels of a slice through the shape. Left: the scaled distance to the boundary between the channels, as contour bands. Right: the comb at the chosen step of its construction, in wax, with removed fragments faint and the shape's outline."></canvas>
       <div class="readout" id="shR"></div>
-      <p class="fig-cap">The worker's construction on the slice z = 0, from the 2D reaction above (Wild sheets). Left: <code>|iso − smooth| · S</code> in contour bands 0.05 apart, with S measured as the worker does. Right: each step of the sheet's distance function. The slice labels its own pieces, so a sheet that joins the rest out of the plane can show as removed here.</p>
+      <p class="fig-cap">The worker's construction on the slice z = 0, from the 2D reaction above (Wild sheets). Left: <code>|iso − smooth| · S</code> in contour bands 0.05 apart, with S measured the worker&#39;s way but on the slice&#39;s in-plane slope, so it reads 10–15% higher than the worker&#39;s 3D value (about 0.63–0.65 for Wild sheets). Right: each step of the sheet's distance function. The slice labels its own pieces, so a sheet that joins the rest out of the plane can show as removed here.</p>
     </div>
     <div class="col prose">
-      <p>The volume's <b>R</b> channel is then rewritten from this final distance as <code>0.5 − 4d</code>: 0.5 at the comb's surface, rising inside it. <b>G</b> becomes the comb's <b>optical thickness</b>: a coverage of 1 inside the comb, falling to 0 a voxel outside, blurred by a separable radius-3 box and scaled by 1.6. Those two are what the shaders read to know how much wax light has to cross.</p>
+      <p>The volume's <b>R</b> channel is then rewritten from this final distance as <code>0.5 − 4d</code>: 0.5 at the comb's surface, rising inside it. <b>G</b> becomes the comb's <b>optical thickness</b>: a coverage of 1 inside the comb, falling to 0 a voxel outside, blurred by a separable radius-3 box and scaled by 1.6. Those two are what the shaders read to know how much wax light has to cross. The reaction&#39;s seeding, the recess gyroid, the hole shuffle and the cell sites each draw from their own stream of the comb&#39;s seed, which is why G changes the pattern, the holes and which cells fill all at once.</p>
     </div>
   </section>
-
-  <!-- 5. Meshing -->
   <section>
     <div class="col prose">
       <div class="eyebrow">The mesh · <b>surfaceNets.js</b></div>
       <h2>Surface nets at 80³</h2>
-      <p>The comb's distance function is meshed by <b>surface nets</b>: it is evaluated at the nodes of an 80³ grid over the box (a spacing of 0.028); every grid cell whose eight corners don't all share a sign gets one vertex at the average of the points where its crossed edges meet zero, and every grid edge with a sign change emits a quad joining the four cells around it, wound by the sign so it faces out. One <b>Newton step</b> then moves each vertex onto the surface, <code>p −= ∇d · d / |∇d|²</code>, held to half a grid step so it never leaves its cell, and the normal is the gradient there, by central differences 0.012 apart. Indices are 16-bit when the vertex count allows.</p>
-      <p>Surface nets make fewer, better-shaped triangles than marching cubes, and that matters here because the mesh is only a carrier: it marks where the comb's surface is, and the cells are drawn inside it by the shader. The same routine meshes the <b>case</b>, the shape grown by 0.016, on a coarser 44³ grid; that mesh depends only on the shape, so the worker caches it per shape, along with the resting height.</p>
+      <p>The comb's distance function is meshed by <b>surface nets</b>: it is evaluated at the nodes of an 80³ grid over the box (a spacing of 0.028); every grid cell whose eight corners don't all share a sign gets one vertex at the average of the points where its crossed edges meet zero, and every grid edge with a sign change emits a quad joining the four cells around it, wound by the sign so it faces out. One <b>Newton step</b> then moves each vertex onto the surface, <code>p −= ∇d · d / |∇d|²</code>, each move held to half a grid step (0.014), and the normal is the gradient there, by central differences ±0.012. A comb comes out at about 7,000 vertices (Suzanne, Wild sheets) to 40,000 (a Coral sphere), up to about 80,000 triangles, so the indices fit in 16 bits. Only the mesh&#39;s largest connected piece is kept, which removes specks too thin for the 56³ loose-piece pass.</p>
+      <p>Surface nets make fewer, better-shaped triangles than marching cubes, and that matters here because the mesh is only a carrier: it marks where the comb's surface is, and the cells are drawn inside it by the shader. The same routine meshes the <b>case</b>, the shape grown by 0.016, on a coarser 44³ grid. That mesh is never drawn: it casts the case&#39;s shadow and is what a drag on the piece hits. It depends only on the shape, so the worker caches it per shape, along with the resting height.</p>
     </div>
   </section>
-
-  <!-- 6. Sites -->
   <section>
     <div class="col prose">
       <div class="eyebrow">The cells · <b>voronoiSites.js</b></div>
       <h2>Packing sites on the sheet</h2>
       <p>A cell is the region around a <b>site</b>: a point on the comb's surface. Spread sites evenly over the surface and the cells around them, the Voronoi diagram of the sites, come out as near-regular hexagons, which is what bees build too: their cells start round and the wax flows to hexagons as neighbours press together. Cell spacing is <code>0.94 / cell size</code>: 0.059 at the default size of 16, from 0.094 at 10 to 0.043 at 22.</p>
-      <p>The mesh's vertices already lie on the surface, so they are the candidates. They are shuffled with the comb's seed and taken in turn, each accepted only if no site yet is within <b>0.8 × spacing</b> (a Poisson-disc sampling, looked up in a spatial grid), which over-packs the surface a little. Then 40 iterations of <b>relaxation</b> push the sites apart: every pair closer than 1.85 × spacing repels with a steep short-range force,</p>
+      <p>The mesh's vertices already lie on the surface, so they are the candidates. They are shuffled with the comb's seed and taken in turn, each accepted only if no site in the 27 neighbouring grid cells is within <b>0.8 × spacing</b>: a loose Poisson-disc sampling that over-packs the surface a little. At the default size that makes about 3,100 sites on the dodecahedron, about 1,300 at size 10 and 5,600 at size 22. Then 40 iterations of <b>relaxation</b> push the sites apart: every pair closer than 1.85 × spacing repels with a steep short-range force,</p>
     </div>
-    <div class="formula">f(d) = (1 − d / 1.85s)² / max(d / s, 0.35)⁵            <span class="c">// s = spacing, along the line between the pair</span></div>
+    <div class="formula">f(d) = (1 − d / 1.85s)² / max(d / s, 0.35)⁵   <span class="c">// s = spacing, along the line between the pair</span></div>
     <div class="col prose">
-      <p>Each site's force is projected onto the surface's tangent plane (normals from the gradient, refreshed every 6 iterations) and added to a velocity with momentum, so a site can slide past a defect rather than settle into it. The gain falls from 0.28 to 0.11 spacing over the run and the largest move from 0.22 to 0.05 spacing; the drag is 0.68 for 26 iterations and 0.42 for the last 14, large damped moves early and settling late. After each move a site steps back onto the surface by the distance there along its normal.</p>
-      <p>For the shader, the sites are stored one per cell of an <b>M³ grid</b> whose cells are 0.62 × spacing wide (M is 61 at the default size, from 38 to 85, held within 24 to 96): narrow enough that sites rarely share a cell (the second to land is dropped), wide enough that the 3 × 3 × 3 cells around any point always hold its three nearest sites. Each texel's RGB is the site's offset within its cell, and A a random value from 1 to 254, the cell's hash; 0 means empty.</p>
+      <p>Each site's force is projected onto the surface's tangent plane (normals from the gradient, refreshed every 6 iterations) and added to a velocity with momentum, so a site can slide past a defect rather than settle into it. The gain falls from 0.28 to 0.11 spacing over the run and the largest move from 0.22 to 0.05 spacing; the drag is 0.68 for 26 iterations and 0.42 for the last 14, large damped moves early and settling late. After each move a site steps back onto the surface by the distance there along its normal. The flat cuts at the faces and the rims of the openings are part of the surface too, so they get cells as well.</p>
     </div>
     <div class="fig">
       <div class="fig-head"><h3>Relaxing into hexagons</h3>
@@ -299,37 +411,53 @@ comb    = smax(shape, smax(sheet, shape + recess, 0.07), 0.012)        <span cla
       <div class="readout" id="vrR"></div>
       <p class="fig-cap">The day's seeding and relaxation on a flat patch 16 × 10 spacings, with candidates on a jittered lattice 0.48 spacing apart as the 80³ mesh's vertices are at the default cell size. Cells are coloured by neighbour count (6 in wax, 5 in amber, 7 in blue; cells touching the border are left out of the count). At the right, on wide screens: the repulsion against distance, from 0.35 to 1.85 spacings.</p>
     </div>
+    <div class="pair">
+      <div class="prose">
+        <p>For the shader, the sites are stored one per cell of an <b>M³ grid</b> whose cells are 0.62 × spacing wide (M is 61 at the default size, from 38 to 85, held within 24 to 96): narrow enough that sites rarely share a cell (the second to land is dropped), wide enough that the 3 × 3 × 3 cells around any point hold every site within 0.62 spacing of it, which covers every wall and corner nearby (a hexagon reaches only 0.58 spacing from its site). Each texel's RGB is the site's offset within its cell, and A a random value from 1 to 254, the cell's hash; 0 means empty.</p>
+      </div>
+    <div class="media" data-swap>
+      <div class="seg seg-wide" role="group" aria-label="Cell size">
+        <button type="button" aria-pressed="false" data-cap="Cell size 10: spacing 0.094, about 1,300 sites.">10</button>
+        <button type="button" aria-pressed="true" data-cap="Cell size 16, the default: spacing 0.059, about 3,100 sites.">16</button>
+        <button type="button" aria-pressed="false" data-cap="Cell size 22: spacing 0.043, about 5,600 sites.">22</button>
+      </div>
+      <div class="stack">
+        <img src="explainer/02_cellsize_10.jpg" width="720" height="720" loading="lazy" alt="Close view of large dry hexagonal cells.">
+        <img class="on" src="explainer/02_cellsize_16.jpg" width="720" height="720" loading="lazy" alt="The same patch with medium cells.">
+        <img src="explainer/02_cellsize_22.jpg" width="720" height="720" loading="lazy" alt="The same patch with small cells.">
+      </div>
+      <p class="fig-cap" data-cap aria-live="polite"></p>
+      <p class="credit">Renders: day 28 at capture quality, held still, the camera placed by hand. The same patch of comb at Honey fill 0.</p>
+    </div>
+    </div>
   </section>
-
-  <!-- 7. Worker -->
   <section>
     <div class="col prose">
       <div class="eyebrow">Building · <b>build.worker.js, main.js</b></div>
       <h2>Off the main thread</h2>
-      <p>The whole build, reaction, sheet, pieces, mesh and sites, runs in a module worker, so the page keeps animating while a piece is grown. A request carries the shape, pattern, thickness, openings, cell size and the comb's seed; its key is those six values, and the reply comes back with the volume, mesh, case mesh and site grid as <b>transferred</b> buffers, without a copy (the case mesh is cached in the worker, so it goes back as a copy of the cache). For a grid shape the 96³ field goes back too, and the page turns it into a half-float 3D texture for the glass case, once per shape.</p>
-      <p>Only the latest request matters. Slider drags are <b>debounced</b>: a build is requested once the settings have stood still for 0.15 s. In the worker, each request yields once to its message queue and is skipped if a newer one has arrived meanwhile; on the page, a reply is dropped if its id or key no longer matches what is wanted. A failed build logs its error; on the very first build it falls back to the dodecahedron, which needs no download, so the page still opens, and later it brings back the piece that had left rather than leave the plinth empty.</p>
+      <p>The whole build, reaction, sheet, pieces, mesh and sites, runs in a module worker, so the page keeps animating while a piece is grown. A request carries the shape, pattern, thickness, openings, cell size and the comb's seed; its key is those six values, and the reply comes back with the volume, mesh, case mesh and site grid as <b>transferred</b> buffers, without a copy (the case mesh is cached in the worker, so it goes back as a copy of the cache), plus both meshes&#39; bounding spheres, so the camera can frame the next piece before it is swapped in. For a grid shape the 96³ field goes back too, already converted to half floats in the worker, and the page uploads it as a 3D texture, once per shape, shared by the glass case and the room&#39;s contact shading.</p>
+      <p>Only the latest request matters. Slider drags are <b>debounced</b>: a build is requested once the settings have stood still for 0.15 s. In the worker, each request yields once to its message queue and is skipped if a newer one has arrived meanwhile; on the page, a reply is dropped if its id or key no longer matches what is wanted. The page never builds a comb itself: a failed build logs its error, and on the very first build it falls back to the dodecahedron, which needs no download, so the page still opens; later it brings back the piece that had left rather than leave the plinth empty. Honey fill, Honey, Wall thickness, Light through wax, Backlight and the case settings are not in the key: they change uniforms on the piece at rest and never need a build.</p>
       <p>The comb's seed is a panel parameter, so the url keeps it. R draws it from the page's seeded random along with the other randomized settings, so a link reproduces the same comb; G draws it from the unseeded one, a new comb with everything else the same.</p>
     </div>
   </section>
-
-  <!-- 8. The march -->
   <section>
     <div class="col prose">
       <div class="eyebrow">Drawing the cells · <b>honeycombMesh.js</b></div>
       <h2>A parallax march into Voronoi cells</h2>
       <p>The comb mesh carries one <code>PipelineMaterial</code>, and its <code>surface()</code> hook draws the cells. Each fragment knows its point <code>p₀</code> on the surface and the surface normal <code>n</code>, both in the piece's object space, and the view ray. The cells are treated as prisms extruded straight down the local normal: a point at depth <code>h</code> below the surface belongs to the cell of the point <code>h</code> above it, back on the surface's tangent plane. So the march walks the view ray into the surface, and at each step projects back up along <code>n</code> and asks the Voronoi there two questions: how far is the nearest wall, and how deep does this cell go.</p>
       <p>The <b>Voronoi lookup</b> reads the 27 site-grid cells around the point with <code>texelFetch</code> and keeps the three nearest sites. The wall's distance is the distance to the bisecting plane between the nearest and second-nearest site, <code>dot(½(r₁ + r₂), r₂ − r₁) / |r₂ − r₁|</code>, blended with the third's by a smooth minimum of 0.075 spacing so the corners where three cells meet are filleted; the wall's normal comes from the same pair. A <b>corner</b> term, 1 where the two distances agree to within 0.2 spacing, thickens the walls there by 0.024 and darkens them. Distances are in spacings, so everything below scales with the cell size.</p>
-      <p>A cell is 1.32 spacings deep, and a wall's half-thickness is the panel's Wall thickness (0.074 spacing). Near the top, a value noise at 1.35 per spacing lowers the rim of each wall by up to 0.14 spacing, and the wall thins to 72% there, chamfering in over 0.12 spacing: wall tops look worked by hand, not cut. The step is the largest that can't skip a surface:</p>
+      <p>A cell is 1.32 spacings deep, and a wall's half-thickness is the panel's Wall thickness (0.074 spacing). Near the top, a value noise at 1.35 per spacing lowers the rim of each wall by 0.01 to 0.13 spacing, mostly 0.03 to 0.11, and the wall thins to 72% there, chamfering in over 0.12 spacing: wall tops look worked by hand, not cut. The step is the largest that can't skip a surface:</p>
     </div>
-    <div class="formula"><span class="c">// all in spacings; cosV = max(n · −view, 0.14)</span>
+    <div class="formula"><span class="c">// all in spacings; cosV = max(n · −view, 0.14), sinV = √(1 − cosV²)</span>
 dWall  = wallDist − wallThickness                 <span class="c">// > 0 inside the cell</span>
 dRim   = rimDrop − depth                          <span class="c">// > 0 above the wall's top</span>
 dFloor = cellDepth(cell) − depth                  <span class="c">// the floor, the honey or the cap</span>
 hit    if max(dWall, dRim) ≤ 0.002 or dFloor ≤ 0.002
-step   = clamp(0.8 · min(dFloor / cosV, dWall > 0 ? dWall / max(sinV, 0.2) : dRim / cosV), 0.004, 0.26)</div>
+step   = clamp(0.8 · min(dFloor / cosV, dWall > 0 ? dWall / max(sinV, 0.2) : dRim / cosV),
+               0.004, 0.26)</div>
     <div class="col prose">
-      <p>The march runs up to 22 steps on high quality, stopping past <code>min(1.32 / cosV, 3.2)</code> spacings, and a hit is refined by 2 bisections between the last point outside and the first inside. The lookup at the inside end of each bisection is kept, so the hit is never looked up again. A ray that runs out of steps is taken to have reached the floor.</p>
-      <p>Most of the cost is the Voronoi. The march's first step, at the surface itself, does one plain 27-cell lookup, which is all a hit on a wall top needs. If it goes deeper, it <b>gathers</b> once: the sites in the 5 × 5 × 5 site cells around <code>p₀</code>, up to 24 of them, go into a list in registers, and every later lookup within one site cell of the centre searches that list instead of fetching from the texture, which holds while the march has moved less than about one site cell (0.62 spacing) sideways from where it entered. Lookups farther out, or after the list has overflowed, fall back to the full one.</p>
+      <p>The march runs up to 22 steps, stopping past <code>min(1.32 / cosV, 3.2)</code> spacings, and refines a hit with 2 bisections between the last point outside and the first inside (14 steps and 1 bisection on medium and low). The lookup at the inside end of each bisection is kept, so the hit is never looked up again. A ray that runs out of steps is taken to have reached the floor.</p>
+      <p>Most of the cost is the Voronoi. The pipeline&#39;s depth prepass draws the comb&#39;s depth first, so each pixel is shaded, and its cells marched, only once, not for every sheet behind it. The march's first step, at the surface itself, does one plain 27-cell lookup; wall tops sit at least a hundredth of a spacing below the mesh, so the march always goes deeper and at its second step <b>gathers</b> once: the sites in the 5 × 5 × 5 site cells around <code>p₀</code>, up to 24 of them, go into a list in registers, and every later lookup within one site cell of the centre searches that list instead of fetching from the texture, which holds while the march has moved less than about one site cell (0.62 spacing) sideways from where it entered. Lookups farther out, or after the list has overflowed, fall back to the full one, so the list changes nothing but the cost. A gather holds about 12 sites on average at the default size.</p>
     </div>
     <div class="fig">
       <div class="fig-head"><h3>The march, in section</h3>
@@ -347,15 +475,14 @@ step   = clamp(0.8 · min(dFloor / cosV, dWall > 0 ? dWall / max(sinV, 0.2) : dR
       <p class="fig-cap">A section through the middle of a row of cells, in spacings, with the day's march, bisection, cell filling and honey refraction. Walls are drawn where the shader finds them (wall distance under the thickness, below the rim drop); the corner term is left out, since a section through a row meets no corners. Dots: march steps (amber), bisection (blue). The patch slider is the cell's local honey patch value, explained under the fill.</p>
     </div>
   </section>
-
-  <!-- 9. What it hits -->
   <section>
     <div class="col prose">
       <div class="eyebrow">Hits and normals · <b>honeycombMesh.js</b></div>
       <h2>Rim, wall, floor, honey, cap</h2>
       <p>How deep a cell goes depends on what is in it. Each cell's hash and the local honey <b>patch</b> value decide; the fill (0 to 1) moves the thresholds:</p>
     </div>
-    <div class="formula">t      = fill × 1.25 − 0.12 + (patch − 0.5) × 0.7      <span class="c">// the cell holds honey if hash &lt; t</span>
+    <div class="formula">t      = (fill × 1.25 − 0.12 + (patch − 0.5) × 0.7) · smoothstep(0, 0.1, fill)
+<span class="c">// the cell holds honey if hash &lt; t</span>
 capT   = (fill − 0.74) × 2.6 + (patch − 0.5) × 0.5      <span class="c">// and is capped if hash &lt; capT</span>
 cap    : depth = (0.36 − 0.3 · wallDist) spacing           <span class="c">// near the top, domed</span>
 honey  : level = clamp((t − hash) × 2.4 + 0.3, 0.3, 0.94)
@@ -364,24 +491,47 @@ empty  : depth = 1.32                                          <span class="c">/
     <div class="col prose">
       <p>Cells that fill first fill highest: the further a cell's hash is under the threshold, the higher its level, from 30% to 94% of the cell. The <code>wallDist</code> terms shape the surfaces: honey sits 0.28 spacing lower at the centre per spacing of distance from the wall, a concave meniscus, and a cap rises toward the centre, a dome.</p>
       <p>The hit is then classified: <b>honey</b> or <b>cap</b> when it is at that cell's level and clear of the wall (more than 85% of its thickness away); the <b>floor</b> (the septum) within 4% of the full depth; the <b>rim</b> when it is at the top of a wall; otherwise the <b>wall</b>. Each gets its normal. The wall's runs flat across the cell (the Voronoi wall normal with the surface normal taken out), blended back to the surface normal over the top 14% and bottom 16% of the depth, so walls fillet into the rim and the floor. The rim takes 38% of the wall's tilt toward its edges. Honey turns from the wall's normal to the surface's as it leaves the wall, tilted by up to 0.42 within 0.32 spacing of it, the meniscus. A cap falls by 0.4 toward its walls.</p>
-      <p>Wax normals then get a <b>micro-bump</b>: three octaves of a 32³ tileable noise texture, at 4, 10.5 and 26 noise cells per spacing, weighted 1, 0.5 and 0.25 and subtracted from the normal at 0.55. The texture is built on the page from a hash, smoothed once (0.4 of the centre, 0.1 of each face neighbour, periodically) and stores its own gradient in GBA, so a bump costs one fetch per octave. Honey stays perfectly smooth.</p>
-      <p>Occlusion down the shaft is analytic, on top of the pipeline's screen-space AO: <code>e<sup>−depth × mix(2.85, 1.5, dry)</sup></code>, times 0.65 deep in the corners, never under 0.06. Deep in an empty cell the wax darkens toward the honey's deep colour (or, when dry, to a mid wax), so full and dry comb have different shadows.</p>
+      <p>Occlusion down the shaft is analytic, on top of the pipeline's screen-space AO: <code>e<sup>−(depth / cell depth) × mix(2.85, 1.5, dry)</sup></code>, times 0.65 deep in the corners, never under 0.06. It has to be: the cells exist only in the colour pass, so the depth prepass, the shadow map, the AO and GI and the debug views all see the smooth sheet the mesh is. Deep in an empty cell the wax darkens toward the honey's deep colour (or, when dry, to a mid wax), so full and dry comb have different shadows.</p>
+    </div>
+    <div class="pair">
+      <div class="prose">
+        <p>Wax normals then get a <b>micro-bump</b>: three octaves of a 32³ tileable noise texture, at 4, 10.5 and 26 noise cells per spacing, weighted 1, 0.5 and 0.25 and subtracted from the normal at 0.55. The texture is built on the page from a hash, smoothed once (0.4 of the centre, 0.1 of each face neighbour, periodically) and stores its own gradient in GBA, so a bump costs one fetch per octave. Honey stays perfectly smooth.</p>
+      </div>
+    <div class="media" data-swap>
+      <div class="seg seg-wide" role="group" aria-label="Close up">
+        <button type="button" aria-pressed="true" data-cap="Dry cells: hand-worked rims, filleted walls, the floors darkening down the shaft, all on a smooth mesh.">dry</button>
+        <button type="button" aria-pressed="false" data-cap="At a grazing angle the walls hide the floors: depth that the mesh doesn&#x27;t have.">dry, grazing</button>
+        <button type="button" aria-pressed="false" data-cap="Honey cells at fill 0.7: dark, glossy surfaces at different levels, curving up the walls.">honey</button>
+        <button type="button" aria-pressed="false" data-cap="At a grazing angle the honey sits down inside the cells.">honey, grazing</button>
+        <button type="button" aria-pressed="false" data-cap="At fill 1, wax caps seal most cells.">capped</button>
+      </div>
+      <div class="stack">
+        <img class="on" src="explainer/04_macro_dry.jpg" width="720" height="720" loading="lazy" alt="Close view of dry pale wax cells with rounded rims.">
+        <img src="explainer/04_macro_dry_grazing.jpg" width="720" height="720" loading="lazy" alt="Dry cells at a grazing angle, walls overlapping.">
+        <img src="explainer/04_macro_honey.jpg" width="720" height="720" loading="lazy" alt="Cells filled with dark amber honey at different levels.">
+        <img src="explainer/04_macro_honey_grazing.jpg" width="720" height="720" loading="lazy" alt="Honey cells at a grazing angle.">
+        <img src="explainer/04_macro_capped.jpg" width="720" height="720" loading="lazy" alt="Pale wax caps beside a few open honey cells.">
+      </div>
+      <p class="fig-cap" data-cap aria-live="polite"></p>
+      <p class="credit">Renders: day 28 at capture quality, held still, the camera placed by hand. The key behind the piece, as the page keeps it.</p>
+    </div>
     </div>
   </section>
-
-  <!-- 10. Light through wax -->
   <section>
     <div class="col prose">
       <div class="eyebrow">Light through wax · <b>honeycombMesh.js</b></div>
       <h2>How much comb the light crosses</h2>
-      <p>Beeswax is translucent: backlit comb glows, thin rims brightest and thick comb deep orange. The shader estimates how much comb lies between the hit and the key light, and between the hit and the eye, by sampling the volume along each direction at quadratically spaced points (dense near the start). The density at each sample is <code>smoothstep(0.20, 0.74, mix(G, R, 0.42))</code>, the optical thickness and the sheet's distance mixed, and the optical depth is its sum × the segment × 2.55. Toward the key it takes 4 samples over 0.92 units (2 below high); along the view, 2 samples over 0.65.</p>
+      <p>Beeswax is translucent: backlit comb glows, thin rims brightest and thick comb deep orange. The shader estimates how much comb lies between the hit and the key light, and between the hit and the eye, by sampling the volume along each direction at quadratically spaced points (dense near the start). The density at each sample is <code>smoothstep(0.20, 0.74, mix(G, R, 0.42))</code>, the optical thickness and the sheet's distance mixed, and the optical depth is its sum × the segment × 2.55. Toward the key it takes 4 samples over 0.92 units (2 on medium and low); along the view, 2 samples over 0.65.</p>
     </div>
     <div class="formula">T_key  = e^(−τ_key · σ · 1.38)          σ_wax   = (0.24, 1.05, 5.10)
-T_view = e^(−τ_view · σ · 0.90)         σ_honey = (0.15, 0.82, 5.30)
-glow   = (T_key · phase(view, key) · 1.1 · key + T_view · ambient · 0.22) · light-through-wax</div>
+T_back = e^(−τ_back · σ · 1.38)         σ_honey = (0.15, 0.82, 5.30)
+T_view = e^(−τ_view · σ · 0.90)
+glow   = ((T_key · phase(view, key) · key + T_back · phase(view, back) · back) · 1.1
+          + T_view · ambient · 0.22) · light-through-wax</div>
     <div class="col prose">
-      <p>Blue is absorbed twenty times faster than red, so light gets warmer the more wax it crosses: through a thin rim it comes out pale gold, through a whole sheet deep amber. The forward scattering is a <b>dual-lobe Henyey-Greenstein</b> phase, 62% a forward lobe with <code>g = 0.62</code> and 38% a back lobe with <code>g = −0.22</code>, so the comb glows most when the key is behind it but keeps some glow from the front. The light that drives it is the real key's colour and the room's ambient (the environment's spherical harmonics, turned with it), so it dims and warms with the room.</p>
-      <p>The glow is tinted from honey toward the glow colour by 30% (72% on the rims), scaled up on the rims (0.32 to 0.97) and down in occluded cells, and becomes the wax's emissive term. It falls by 60% on dry comb, which is paler and more opaque. Light through wax is a panel setting, default 1, and the fill scales it by 0.6 to 1.2, so full comb glows more.</p>
+      <p>Blue is absorbed twenty times faster than red, so light gets warmer the more wax it crosses: through a thin rim it comes out pale gold, through a whole sheet deep amber. The forward scattering is a <b>dual-lobe Henyey-Greenstein</b> phase, 62% a forward lobe with <code>g = 0.62</code> and 38% a back lobe with <code>g = −0.22</code>, so the comb glows most when the key is behind it, which is where the room keeps it (see the gallery, below). Toward the key the comb is lit by the room's key tint (white when dry, warm when full); from around it, by the room's real ambient, the environment's spherical harmonics turned with the key. So the glow warms with the room, and its ambient part dims with it. </p>
+      <p><b>Back light.</b> A second light stays near the line from the camera through the piece: that direction, turned 0.3 rad (17°) to one side and raised about 14°, following the camera at once and without swaying. It crosses the comb with the same samples as the key and has its own phase, at the key&#39;s tint × Backlight (0.5 by default, 0 to 2). It lights nothing but the light through the wax and the honey, so it casts no shadow and adds no highlight.</p>
+      <p>All of this reads the baked volume, not the shadow map: a self-shadow through the whole comb, including parts the mesh hides, and it follows a piece turned by hand.</p>
     </div>
     <div class="fig">
       <div class="fig-head"><h3>Wax, honey and the phase</h3>
@@ -392,23 +542,44 @@ glow   = (T_key · phase(view, key) · 1.1 · key + T_view · ambient · 0.22) �
       </div>
       <canvas id="phaseFig" aria-label="Left: colour strips of the light left after crossing wax and honey, by optical depth, and of each of the four honeys by path length through it. Right: a polar plot of the dual-lobe phase function with its two lobes, and the chosen angle."></canvas>
       <div class="readout" id="phR"></div>
-      <p class="fig-cap">Left, top: what's left of white key light after crossing wax and honey comb, <code>e<sup>−τ σ 1.38</sup></code>, over optical depths 0 to 3, tone-mapped for display. Below it: each honey's colour through its liquid by path length, 0 to 1.65 spacings, as described under honey. Right: the phase (thick), its forward and back lobes (thin) and the angle between the view and the key; the key is behind the comb at 0°.</p>
+      <p class="fig-cap">Left, top: what's left of white key light after crossing wax and honey comb, <code>e<sup>−τ σ 1.38</sup></code>, over optical depths 0 to 3, tone-mapped for display. Below it: each honey's colour through its liquid by path length, 0 to 1.65 spacings, as described under honey. Right: the phase (thick), its forward and back lobes (thin) and the angle between the view and the key; at 0° the key is straight behind the comb, at 180° behind the viewer.</p>
+    </div>
+    <div class="pair">
+      <div class="prose">
+        <p>The glow is tinted from honey toward the glow colour by 30% (72% on the rims), scaled up on the rims (0.32 to 0.97) and down in occluded cells, and becomes the wax's emissive term. It falls by 60% on dry comb, which is paler and more opaque. Light through wax is a panel setting, default 1, and the fill scales it by 0.6 to 1.2, so full comb glows more.</p>
+      </div>
+    <div class="media" data-swap>
+      <div class="seg seg-wide" role="group" aria-label="Light through wax">
+        <button type="button" aria-pressed="false" data-cap="Light through wax 0.2: the comb nearly opaque.">wax 0.2</button>
+        <button type="button" aria-pressed="true" data-cap="Light through wax 2: the cells glow orange from behind.">wax 2</button>
+        <button type="button" aria-pressed="false" data-cap="Backlight 0, light through wax 1: only the key lights the wax through.">backlight 0</button>
+        <button type="button" aria-pressed="false" data-cap="Backlight 0.5, the default.">backlight 0.5</button>
+        <button type="button" aria-pressed="false" data-cap="Backlight 2: the cells glow brighter, with no new highlight or shadow.">backlight 2</button>
+      </div>
+      <div class="stack">
+        <img src="explainer/04_sss_020.jpg" width="720" height="720" loading="lazy" alt="Backlit honey comb, the cells dark.">
+        <img class="on" src="explainer/04_sss_200.jpg" width="720" height="720" loading="lazy" alt="Backlit honey comb glowing orange.">
+        <img src="explainer/05_backlight_0.jpg" width="720" height="720" loading="lazy" alt="Honey cells lit through from behind, a little dimmer.">
+        <img src="explainer/05_backlight_05.jpg" width="720" height="720" loading="lazy" alt="The same cells glowing orange.">
+        <img src="explainer/05_backlight_2.jpg" width="720" height="720" loading="lazy" alt="The same cells glowing brighter.">
+      </div>
+      <p class="fig-cap" data-cap aria-live="polite"></p>
+      <p class="credit">Renders: day 28 at capture quality, held still, the camera placed by hand. Honey fill 0.8.</p>
+    </div>
     </div>
   </section>
-
-  <!-- 11. Honey -->
   <section>
     <div class="col prose">
       <div class="eyebrow">Honey · <b>honeycombMesh.js, main.js</b></div>
       <h2>Clear, dark and glossy</h2>
       <p>Honey is not orange paint. It is a clear, nearly black, glass-smooth liquid whose colour comes from looking through it at the wax below. So the honey's surface has an albedo of only 14% of the honey's deep colour, a roughness of 0.04 and 1.1× the usual dielectric reflectance, and all its colour is in its emissive term: a second march, down the view ray refracted into it with an index of 1.49.</p>
-      <p>The refracted ray walks up to 5 steps (3 below high), each the safe distance to the submerged wall or the floor, between 0.03 and 0.42 spacing, up to 1.65 spacings in all. Where it ends it shades the wax it found: a neutral cream, darker deeper down (<code>e<sup>−2.45 depth</sup></code>) and in corners, lit by the ambient and the key through the comb with a wrapped diffuse. On the floor it adds the key's light through the honey pooled there, brightest in the cell's centre; on a wall, the light through the thin wall. That light then crosses the honey back to the eye, absorbed by the honey's own colour:</p>
+      <p>The refracted ray walks up to 5 steps (3 below high), each the safe distance to the submerged wall or the floor, between 0.03 and 0.42 spacing, up to 1.65 spacings in all. Where it ends it shades the wax it found: a neutral cream, darker deeper down (<code>e<sup>−2.45 depth</sup></code>) and in corners, lit by the ambient and the key through the comb with a wrapped diffuse. On the floor it adds the light of the key and the back light through the honey pooled there, brightest in the cell's centre; on a wall, their light through the thin wall. That light then crosses the honey back to the eye, absorbed by the honey's own colour:</p>
     </div>
     <div class="formula">σ_liquid = −log(max(honey colour, 0.02))      <span class="c">// the honey colour is what a unit path leaves</span>
 T_liquid = e^(−σ_liquid · (0.5 + path / spacing))
 honey    = wax below · T_liquid · (0.12 + 0.24 · light-through-wax) + in-scatter × 0.3</div>
     <div class="col prose">
-      <p>So a shallow path is near the honey's colour and a long one deepens toward red-brown, with blue floored at 0.02, since AgX turns a pure orange salmon. The in-scatter is the honey's colour × what the liquid absorbed × the light through the comb, a soft fill. Honey blends in over the meniscus, from 85% to 125% of the wall's thickness away from it, so the wax at its edge stays wax.</p>
+      <p>So a shallow path is near the honey's colour and a long one deepens toward red-brown, with blue floored at 0.02, since AgX turns a pure orange salmon. The in-scatter, added at 30%, is the honey's colour × what the liquid absorbed × (0.1 + half the light through the comb), a soft fill that never quite goes dark. Honey blends in over the meniscus, from 85% to 125% of the wall's thickness away from it, so the wax at its edge stays wax.</p>
     </div>
     <div class="table-wrap"><table>
       <thead><tr><th>honey</th><th>colour</th><th>deep</th><th>glow</th></tr></thead>
@@ -419,18 +590,33 @@ honey    = wax below · T_liquid · (0.12 + 0.24 · light-through-wax) + in-scat
         <tr><td>Buckwheat</td><td><span class="swatch" style="background:#9a3a06"></span>#9a3a06</td><td><span class="swatch" style="background:#1a0501"></span>#1a0501</td><td><span class="swatch" style="background:#d8641c"></span>#d8641c</td></tr>
       </tbody>
     </table></div>
-    <div class="col prose">
-      <p><b>Caps</b> are wax again: 30% of the way from the wax colour to the honey's, grainier, roughness 0.6, with a stronger glow of 0.55 × the light through the comb, as a capped cell lit from behind shows the honey sealed under it.</p>
+    <div class="pair">
+      <div class="prose">
+        <p><b>Caps</b> are wax again: 30% of the way from the wax colour to the honey's, grainier, roughness 0.6, with a stronger glow of 0.55 × the light through the comb, as a capped cell lit from behind shows the honey sealed under it.</p>
+      </div>
+    <div class="media" data-swap>
+      <div class="seg seg-wide" role="group" aria-label="Honey">
+        <button type="button" aria-pressed="false" data-cap="Acacia: pale gold.">Acacia</button>
+        <button type="button" aria-pressed="true" data-cap="Wildflower, the default: amber.">Wildflower</button>
+        <button type="button" aria-pressed="false" data-cap="Manuka: deep orange.">Manuka</button>
+        <button type="button" aria-pressed="false" data-cap="Buckwheat: dark red-brown.">Buckwheat</button>
+      </div>
+      <div class="stack">
+        <img src="explainer/03_honey_acacia.jpg" width="720" height="720" loading="lazy" alt="Comb holding pale golden honey.">
+        <img class="on" src="explainer/03_honey_wildflower.jpg" width="720" height="720" loading="lazy" alt="Comb holding amber honey.">
+        <img src="explainer/03_honey_manuka.jpg" width="720" height="720" loading="lazy" alt="Comb holding deep orange honey.">
+        <img src="explainer/03_honey_buckwheat.jpg" width="720" height="720" loading="lazy" alt="Comb holding dark brown honey.">
+      </div>
+      <p class="fig-cap" data-cap aria-live="polite"></p>
+      <p class="credit">Renders: day 28 at capture quality, comb seed 28, held still once the lens average converged, from the home camera. Honey fill 0.8.</p>
+    </div>
     </div>
   </section>
-
-  <!-- 12. Fill -->
   <section>
     <div class="col prose">
       <div class="eyebrow">The fill · <b>honeycombMesh.js, main.js</b></div>
       <h2>From dust to capped honey</h2>
-      <p>One number, Honey fill, runs a piece from a dry, abandoned comb to a full, capped one. Which cells fill is not random per cell, since real comb fills in patches, around the brood and down from the top of the frame. The <b>patch</b> value is a slow noise (3.1 per unit, the noise texture's smoothed value) stretched by 2.6 around its mean, plus half the volume's honey-pooling channel, so honey gathers in clusters, and more where comb is thick and low.</p>
-      <p>The fill also changes the wax itself. <b>Dryness</b> is 1 below a fill of 0.04 and 0 above 0.35: dry wax is rougher (0.84 against 0.48), less glossy, glows 60% less, and takes <b>dust</b>, a pale (0.9, 0.86, 0.78) at roughness 0.95 where a noise at 6 per spacing rises past 0.55, more on the rims and down in the cells. The wax colour moves from a pale <span class="swatch" style="background:#e2cfa6"></span>#e2cfa6 (rims #f2e6cb) to a golden <span class="swatch" style="background:#e3bc6c"></span>#e3bc6c (#f6e2aa) between fills of 0.1 and 0.8, and from 0.8 up the rims are <b>glazed</b> with honey, their roughness down to 0.14. Wax keeps a soft sheen, 22% of the rim colour.</p>
+      <p>One number, Honey fill, runs a piece from a dry, abandoned comb to a full, capped one. The <code>smoothstep(0, 0.1, fill)</code> factor in the honey threshold <code>t</code> keeps a dry comb dry: without it, cells with a low hash in dense patches would hold honey even at 0. Randomizing draws the fill uniformly and maps it to <code>0.25 + 0.75 √u</code>, so pieces lean full: half land above 0.78, none below 0.25. Which cells fill is not random per cell, since real comb fills in patches. The <b>patch</b> value is a slow noise (3.1 per unit, the noise texture's smoothed value) stretched by 2.6 around its mean, plus half the volume's honey-pooling channel, so honey gathers in clusters, and more where comb is thick and low.</p>
     </div>
     <div class="fig">
       <div class="fig-head"><h3>Filling the comb</h3>
@@ -444,40 +630,76 @@ honey    = wax below · T_liquid · (0.12 + 0.24 · light-through-wax) + in-scat
       <div class="readout" id="flR"></div>
       <p class="fig-cap">Top: 15 × 8 cells with their own hashes and a patch noise like the shader's, filled by the formulas above (lighter honey is a higher level), on the room's light at that fill. Bottom: the share of cells with honey and capped over the whole fill range, measured over 4,000 sampled cells, with the curves that drive the wax and the room.</p>
     </div>
+    <div class="pair">
+      <div class="prose">
+        <p>The fill also changes the wax itself. <b>Dryness</b> is 1 below a fill of 0.04 and 0 above 0.35: dry wax is rougher (0.84 against 0.48), less glossy, glows 60% less, and takes <b>dust</b>, a pale (0.9, 0.86, 0.78) at roughness 0.95 where a noise at 6 per spacing rises past 0.55, more on the rims and down in the cells. The wax colour moves from a pale <span class="swatch" style="background:#e2cfa6"></span>#e2cfa6 (rims #f2e6cb) to a golden <span class="swatch" style="background:#e3bc6c"></span>#e3bc6c (#f6e2aa) between fills of 0.1 and 0.8, and from 0.8 up the rims are <b>glazed</b> with honey, their roughness going 80% of the way to 0.14. Wax keeps a soft sheen, 22% of the rim colour.</p>
+      </div>
+    <div class="media" data-swap>
+      <div class="seg seg-wide" role="group" aria-label="Honey fill">
+        <button type="button" aria-pressed="false" data-cap="Fill 0: dry, dusty comb in an evenly lit white gallery.">0</button>
+        <button type="button" aria-pressed="false" data-cap="Fill 0.25: a few honey cells, the wax still pale.">0.25</button>
+        <button type="button" aria-pressed="true" data-cap="Fill 0.5: patches of honey, the room dimming.">0.5</button>
+        <button type="button" aria-pressed="false" data-cap="Fill 0.75: most cells full, golden wax, a warm pool of light.">0.75</button>
+        <button type="button" aria-pressed="false" data-cap="Fill 1: capped and glazed, in a dark room.">1</button>
+      </div>
+      <div class="stack">
+        <img src="explainer/03_fill_000.jpg" width="720" height="720" loading="lazy" alt="Pale dry comb on a white plinth in a bright room.">
+        <img src="explainer/03_fill_025.jpg" width="720" height="720" loading="lazy" alt="Mostly dry comb with a few honey cells.">
+        <img class="on" src="explainer/03_fill_050.jpg" width="720" height="720" loading="lazy" alt="Comb with patches of honey in a dimmer room.">
+        <img src="explainer/03_fill_075.jpg" width="720" height="720" loading="lazy" alt="Mostly full comb in a warm pool of light.">
+        <img src="explainer/03_fill_100.jpg" width="720" height="720" loading="lazy" alt="Full, capped comb glowing in a dark room.">
+      </div>
+      <p class="fig-cap" data-cap aria-live="polite"></p>
+      <p class="credit">Renders: day 28 at capture quality, comb seed 28, held still once the lens average converged, from the home camera. The same piece; only Honey fill changes.</p>
+    </div>
+    </div>
   </section>
-
-  <!-- 13. The room -->
   <section>
     <div class="col prose">
       <div class="eyebrow">The gallery · <b>main.js</b></div>
       <h2>The light follows the honey</h2>
-      <p>A dry comb belongs in a white gallery, evenly lit, a found object. A full one wants a dark room and a warm light through it. The room keeps its paint; only its light changes, by a blend <code>w = smoothstep(0.2, 0.95, room fill)</code>:</p>
+      <p>A dry comb belongs in a white gallery, evenly lit, a found object. A full one wants a dark room and a warm light through it. The room keeps its paint; only its light changes, by a blend <code>w = smoothstep(0.2, 0.95, room fill)</code>, where room fill is Honey fill eased at its own pace (below):</p>
     </div>
     <div class="table-wrap"><table>
       <thead><tr><th></th><th>dry (w = 0)</th><th>full (w = 1)</th></tr></thead>
       <tbody>
         <tr><td>environment intensity</td><td>1.0 ×</td><td>0.28 ×</td></tr>
-        <tr><td>room away from the pool</td><td>0.8 of its albedo</td><td>0.1</td></tr>
+        <tr><td>surround (away from the pool)</td><td>0.8 of its albedo</td><td>0.1</td></tr>
         <tr><td>key colour</td><td><span class="swatch" style="background:#ffffff"></span>white</td><td><span class="swatch" style="background:#ffc27a"></span>(1, 0.76, 0.48) × 1.3</td></tr>
         <tr><td>exposure</td><td>1.15</td><td>1.0</td></tr>
       </tbody>
     </table></div>
     <div class="col prose">
-      <p>The <b>pool</b> is in the floor's shader: its albedo is scaled from the surround level up to 1 by <code>e<sup>−0.07 r²</sup></code>, where <code>r</code> is the distance from the plinth's axis plus 0.35 of the height up the wall. When the surround is 0.8 the pool barely shows; at 0.1 the plinth stands in a warm circle with the walls falling away into dark.</p>
-      <p>The set is the shared photographic pipeline. The <b>plinth</b> is a rounded box 2 wide and 1.1 tall (bevel 0.018), off-white <code>#ece9e4</code> at roughness 0.85. The floor, <code>#cfc9bf</code> at 0.95, is a <b>cyclorama</b>, a lathe of 64 segments: flat out to 9 units from the centre, a cove of radius 4 in 16 steps, then a wall 14 high, so there is no horizon. It only receives shadows; as a caster it would stretch the shadow map over the whole set. Where the plinth meets the floor an exact contact term darkens both, <code>1 − 0.75 e<sup>−out/0.12</sup> e<sup>−h/0.14</sup></code>, beyond the reach of the screen-space AO, which is kept short (radius 0.45, thickness 0.35, minimum 0.15) so it doesn't ring the comb's base with a dark halo.</p>
-      <p>The studio key comes from <code>(−0.8, 0.6, −0.1)</code>, about 37° up and to the side, at intensity 9 with a softbox of 0.45, plus a fill of 0.4, floor and wall bounce of 0.45 and 0.4, and 0.35 from the ceiling, light that brightens the floor's shadows. The key <b>orbits</b> the piece at 0.14 rad/s (Light orbit), and the environment map, with its reflected softbox and its spherical-harmonic ambient, is turned by the same rotation, so reflections and shading agree. It turns against the camera, which circles the other way at 0.16 rad/s, so against the view the key goes round at 0.30 rad/s and passes behind the piece, lighting the comb from within, about every 20 s; with Camera orbit at 0, every 45 s. The pipeline adds contrast 1.08, bloom 0.16 (radius 0.6), vignette 0.34 and grain 0.02, and on high quality a shallow <b>depth of field</b> focused on the piece's centre (aperture 0.006, up to 64 lens samples once still, holding the live frame while they build); phones skip it.</p>
-      <p>The fill changes the comb on its own ease, <code>1 − e<sup>−10 dt</sup></code>, but the room follows the <b>room fill</b>, a separate value with its own pace: it fades over the whole landing of a new piece and follows the slider at <code>2.5 dt</code> a frame on a piece that stays, so the light never snaps.</p>
+      <p>The <b>pool</b> is in the floor's shader: its albedo is scaled from the surround level up to 1 by <code>e<sup>−0.07 r²</sup></code>, where <code>r</code> is the distance from the plinth's axis plus 0.35 × any height above the plinth's top (only the wall rises that high), so the pool falls off faster up the wall than across the floor. When the surround is 0.8 the pool barely shows; at 0.1 the plinth stands in a warm circle with the walls falling away into dark.</p>
+      <p>The set is drawn by the shared photographic pipeline. The <b>plinth</b> is a rounded box 2 wide and 1.1 tall (bevel 0.018), off-white <code>#ece9e4</code> at roughness 0.85. The floor, <code>#cfc9bf</code> at 0.95, is a <b>cyclorama</b>, a lathe of 64 segments: flat out to 9 units from the centre, a cove of radius 4 in 16 steps, then a wall 14 high, so there is no horizon. It only receives shadows; as a caster it would stretch the shadow map over the whole set. Where the plinth meets the floor an exact contact term darkens both, <code>1 − 0.75 e<sup>−out/0.12</sup> e<sup>−h/0.14</sup></code>, beyond the reach of the screen-space AO, which is kept short (radius 0.45, thickness 0.35, minimum 0.15) so it doesn't ring the comb's base with a dark halo.</p>
+      <p>The comb follows the fill at <code>min(1, 10 dt)</code> a frame on the wall clock, so it moves while paused and snaps while the piece is out of sight, but the room follows the <b>room fill</b>, a separate value with its own pace: it fades over the whole landing of a new piece and follows the slider at <code>2.5 dt</code> a frame on a piece that stays, so the light never snaps.</p>
+    </div>
+    <div class="pair">
+      <div class="prose">
+        <p>The studio key starts at <code>(−0.8, 0.6, −0.1)</code>, about 37° up and to the side, at intensity 9 with a softbox of 0.45, plus a fill of 0.4, floor and wall bounce of 0.45 and 0.4, and 0.35 from the ceiling, light that brightens the floor's shadows. The key stays <b>behind the piece</b>: each frame its turn about the vertical is set so it faces the camera from the far side, plus a <b>sway</b> of 0.75 rad × sin(phase), the phase advancing at Light sway (0.14 rad/s, a full sway every 45 s). It follows the camera on <code>1 − e<sup>−1.5 dt</sup></code>, so orbiting by hand swings it round smoothly. The environment map, with its reflected softbox and its spherical-harmonic ambient, is turned by the same rotation, so reflections and shading agree. So the comb is always lit from behind, its rims bright against the view, and the piece&#39;s shadow falls toward the camera.</p>
+        <p>The pipeline adds contrast 1.08, bloom 0.16 (radius 0.6), vignette 0.34 and grain 0.02, and on high quality a shallow <b>depth of field</b> focused on the piece's centre (aperture 0.006); phones skip it. On screens up to 1.25 device pixels per CSS pixel, a still averages up to 64 lens samples, holding the live frame while they build; on denser screens the pipeline renders at 1.25 and upscales temporally, and the blur is its live gather, settled by the upscaler&#39;s history.</p>
+      </div>
+    <div class="media" data-swap>
+      <div class="seg seg-wide" role="group" aria-label="Sway">
+        <button type="button" aria-pressed="true" data-cap="The key at one end of its sway, 0.75 rad off the line through the piece.">one end</button>
+        <button type="button" aria-pressed="false" data-cap="At the other end: the glow and the rim highlights shift across the piece, which stays lit through.">other end</button>
+      </div>
+      <div class="stack">
+        <img class="on" src="explainer/05_sway_left.jpg" width="720" height="720" loading="lazy" alt="Honey comb lit from behind and to one side, glowing.">
+        <img src="explainer/05_sway_right.jpg" width="720" height="720" loading="lazy" alt="The same comb lit from behind and to the other side.">
+      </div>
+      <p class="fig-cap" data-cap aria-live="polite"></p>
+      <p class="credit">Renders: day 28 at capture quality, Honey fill 0.8, the sway set by hand, home camera.</p>
+    </div>
     </div>
   </section>
-
-  <!-- 14. Glass -->
   <section>
     <div class="col prose">
       <div class="eyebrow">The glass case · <b>glassCase.js</b></div>
       <h2>A case traced, not meshed</h2>
-      <p>C puts the piece in a glass case: the shape itself, grown by 0.016, as a thick glass shell around the comb. It is a full-screen pass that runs as the pipeline's <b>composite</b>, over the lit HDR frame and before bloom, reading the frame's colour and depth. Each pixel builds its camera ray, moves it into the piece's object space (the same matrix the comb uses), clips it to the grid's box, and sphere-traces the shape's distance function (the same GLSL as the room's, analytic or the grid texture): up to 64 steps of at least 0.01 to within 0.0012, refined by 5 bisections. A hit behind the frame's depth, or none, keeps the frame as it is.</p>
+      <p>C puts the piece in a glass case: the shape itself, grown by 0.016, as a thick glass shell around the comb. It is a full-screen pass that runs as the pipeline's <b>composite</b>, over the lit HDR frame after motion blur and before depth of field and bloom, reading the frame's colour and depth. It writes no depth of its own, so the depth of field blurs the glass by whatever lies behind it, and with the case off it returns the frame untouched. Each pixel builds its camera ray, moves it into the piece's object space (the same matrix the comb uses), clips it to the grid's box, and sphere-traces the shape's distance function (the same GLSL as the room's, analytic or the grid texture): up to 64 steps of at least 0.01 to within 0.0012, refined by 5 bisections. A hit behind the frame's depth, or none, keeps the frame as it is.</p>
       <p>At the hit, the normal comes from central differences (0.002 apart for analytic shapes, two grid cells for grid shapes, since within one cell the trilinear field is nearly flat and would show facets). Reflection is Schlick's Fresnel from the index, with an exponent of 4.5. The ray refracts with a separate index per channel for <b>dispersion</b>: red <code>IOR − 0.032 · d</code>, blue <code>IOR + 0.038 · d</code>, with <code>d</code> the Dispersion setting (0.65). The green ray is traced on to the shell's far side, at most 28 steps in from the inside, for its path length and exit normal.</p>
-      <p>What the ray sees depends on what is behind the front face. Where the frame's depth is <b>inside</b> the case, the comb is there: it is resampled at an offset of each channel's bend (refracted minus straight direction) × 0.32 × the depth behind the face (clamped to 0.02–0.35), so the comb seen through curved faces is slightly magnified and fringed, and a resample is trusted only where its depth matches, so the comb in front isn't smeared into a gap. Where the depth is <b>beyond</b> the back face, the ray crosses empty glass: it refracts out through the far side, or reflects there by <b>total internal reflection</b> (decided once, from green, since per-channel decisions would send each channel somewhere else), and samples the frame 1.4 units on, or the environment where that is off screen or in front of the back face. Red and blue fan around green by up to half their own exit angle, fading near the critical angle where the exits swing wide. The back face's own Fresnel mirrors the environment by up to 55%, total internal reflection by 72%.</p>
+      <p>What the ray sees depends on what is behind the front face. Where the frame's depth is <b>inside</b> the case, the comb is there: it is resampled at an offset of each channel's bend (refracted minus straight direction) × 0.32 × the depth behind the face (clamped to 0.02–0.35), so the comb seen through curved faces is slightly magnified and fringed, and a resample is trusted only where its depth matches, so the comb in front isn't smeared into a gap. Where the depth is <b>beyond</b> the back face, the ray crosses empty glass: it refracts out through the far side, or reflects there by <b>total internal reflection</b> (decided once, from green, since per-channel decisions would send each channel somewhere else), and samples the frame 1.4 units on, or the environment where that is off screen or in front of the back face. Red and blue go at most halfway from green's exit direction toward their own, fading to green near the critical angle where the exits swing wide. The back face's own Fresnel mirrors the environment by up to 55%, total internal reflection by 72%.</p>
     </div>
     <div class="fig">
       <div class="fig-head"><h3>A ray through the case</h3>
@@ -493,86 +715,130 @@ honey    = wax below · T_liquid · (0.12 + 0.24 · light-through-wax) + in-scat
       </div>
       <canvas id="glassFig" aria-label="A section through the glass case. A camera ray from the left enters the shell, splits into red, green and blue refracted rays, crosses the empty glass and leaves the far side, or reflects there by total internal reflection. A thin line shows the front reflection, its width by the Fresnel weight."></canvas>
       <div class="readout" id="glR2"></div>
-      <p class="fig-cap">The slice z = 0 of the case (shape + 0.016) with the empty-glass path: entry refraction per channel, the far side found along green, and the exit with total internal reflection decided from green and red and blue fanned around it as the shader does. The fringe is small at real settings; "exaggerate" scales the dispersion six times to show its shape.</p>
+      <p class="fig-cap">The slice z = 0 of the case (shape + 0.016) with the empty-glass path: entry refraction per channel, the far side found along green, and the exit with total internal reflection decided from green and red and blue fanned around it as the shader does, without its final bisections. Polyhedra normals are taken in the slice&#39;s plane, so for them it is a 2D approximation. The fringe is small at real settings; "exaggerate" scales the dispersion six times to show its shape.</p>
     </div>
     <div class="col prose">
-      <p>The glass absorbs by <code>e<sup>−absorb · (0.35 + 0.65 · path)</sup></code>, with <code>absorb</code> from a clear (0.02, 0.025, 0.035) to a smoky (0.18, 0.28, 0.55) by Glass tint. The front reflection is the environment at a roughness of 0.025 + 0.42 × frost, and on edges, where the normal changes fastest across the screen (its <code>fwidth</code>), it takes a dispersion fringe of its own, red and blue reflected about normals tilted by ±0.025, and a 30% boost. <b>Frost</b> mixes in a milky colour, the environment at roughness 0.78 plus the rim wax colour, more where the comb presses against the glass: the volume's R channel just inside the face (0.045 in) says where wax touches. Fresnel caps the reflection at 92% of the pixel.</p>
-      <p>A traced case casts no shadow by itself. So the case's 44³ mesh from the worker sits in the scene as an <b>invisible</b> mesh that exists only in the shadow pass, with the pipeline's stochastic shadows: there it blocks 25% of the key (times the case's fade), redrawn every frame and denoised, so its shadow on the plinth is partial and exactly as soft as the comb's. In every other pass its alpha is 0. The floor and plinth add a contact darkening where the case stands, <code>1 − 0.5 e<sup>−max(d, 0)/0.05</sup></code> of the case's distance, into their ambient occlusion. C fades the case in or out over 0.45 s on a piece at rest; the IOR, dispersion, frost and tint ease like the other settings.</p>
+      <p>The glass absorbs by <code>e<sup>−absorb · (0.35 + 0.65 · path)</sup></code>, with <code>absorb</code> from a clear (0.02, 0.025, 0.035) to a smoky (0.18, 0.28, 0.55) by Glass tint. The front reflection is the environment at a roughness of 0.025 + 0.42 × frost, and on edges, where the normal changes fastest across the screen (its <code>fwidth</code>), it takes a dispersion fringe of its own, red and blue reflected about normals tilted by ±0.025, mixed in by up to 65% of the Dispersion, and the edge raises the reflection's weight by up to 0.30. <b>Frost</b> mixes in a milky colour, the environment at roughness 0.78 plus the rim wax colour, by <code>frost × (0.14 + 0.62 × touch)</code>, up to 68%: <code>touch</code> is where the comb presses against the glass, read from the volume's R channel just inside the face (0.045 in). Frost also blurs what is seen through the glass and dulls the reflection, which is capped at 92% of the pixel.</p>
+    </div>
+    <div class="pair">
+      <div class="prose">
+        <p>A traced case casts no shadow by itself. So the case's 44³ mesh from the worker sits in the scene as an <b>invisible</b> mesh that exists only in the shadow pass, with the pipeline's stochastic shadows: there it blocks 25% of the key (times the case's fade), redrawn every frame and denoised, so its shadow on the plinth is partial and exactly as soft as the comb's. In every other pass its alpha is 0. The floor and plinth add a contact darkening where the case stands, <code>1 − 0.5 e<sup>−max(d, 0)/0.05</sup></code> of the case's distance, into their ambient occlusion. C fades the case in or out over 0.45 s on a piece at rest; the IOR, dispersion, frost and tint ease like the other settings.</p>
+      </div>
+    <div class="media" data-swap>
+      <div class="seg seg-wide" role="group" aria-label="Glass case">
+        <button type="button" aria-pressed="false" data-cap="Without the case.">off</button>
+        <button type="button" aria-pressed="true" data-cap="With the case: the shape itself, grown by 0.016, as a glass shell; frost 0.18, dispersion 0.65.">on</button>
+        <button type="button" aria-pressed="false" data-cap="Glass frost 0: clear glass.">frost 0</button>
+        <button type="button" aria-pressed="false" data-cap="Dispersion 0: no colour at the edges.">dispersion 0</button>
+        <button type="button" aria-pressed="false" data-cap="Dispersion 2: coloured fringes along the edges.">dispersion 2</button>
+        <button type="button" aria-pressed="false" data-cap="Close on the case: comb pressed against the glass and refracted through its edge.">edge</button>
+      </div>
+      <div class="stack">
+        <img src="explainer/06_case_off.jpg" width="720" height="720" loading="lazy" alt="Honey comb on the plinth.">
+        <img class="on" src="explainer/06_case_on.jpg" width="720" height="720" loading="lazy" alt="The comb inside a faceted glass case.">
+        <img src="explainer/06_case_frost_0.jpg" width="720" height="720" loading="lazy" alt="The comb in a clear glass case.">
+        <img src="explainer/06_case_dispersion_0.jpg" width="720" height="720" loading="lazy" alt="The comb in the case, edges without colour fringes.">
+        <img src="explainer/06_case_dispersion_2.jpg" width="720" height="720" loading="lazy" alt="The comb in the case with coloured edge fringes.">
+        <img src="explainer/06_case_edge.jpg" width="720" height="720" loading="lazy" alt="A close view of the glass case edge over the comb.">
+      </div>
+      <p class="fig-cap" data-cap aria-live="polite"></p>
+      <p class="credit">Renders: day 28 at capture quality, comb seed 28, held still once the lens average converged, from the home camera. The edge frame is placed by hand.</p>
+    </div>
     </div>
   </section>
-
-  <!-- 15. Lift and arrive -->
   <section>
     <div class="col prose">
       <div class="eyebrow">Changing pieces · <b>main.js</b></div>
       <h2>Lift away, swap unseen, come down</h2>
-      <p>A change never shows on the piece on screen. When a build is requested, the piece at rest (case and all) <b>lifts away</b>, accelerating upward over 1.2 s on <code>1 − (1 − r)²</code>, and keeps the look it had: its fill and honey are frozen in <code>look</code> and only follow the panel again once a new piece is at rest. How far it must rise is measured, not guessed: from 2 units up, in steps of 0.25, until a sphere 5% larger than its bounds (the case's, when the case is on) no longer meets the camera's frustum. Once it is gone, the plinth is empty; the page <b>waits</b> there for the worker if it is still building.</p>
-      <p>Then, out of sight, the swap: the new mesh, volume and sites go in, its look is set, its turn is reset, the camera starts reframing, and the new piece <b>arrives</b>, coming down over 1.9 s on <code>1 − (1 − r)³</code> to a soft landing. The room's light fades from the old piece's fill to the new one's over the same 1.9 s, on a smoothstep. A request during a landing turns it around in place: the rise is remapped to <code>1 − (1 − r)<sup>1.5</sup></code>, which gives the same height under the leaving ease as it had under the landing one, so the piece reverses without a jump. While anything moves the pipeline's still accumulation restarts without fading, since the lift is motion the pipeline can't see.</p>
-      <p><b>Auto change</b> waits 18 s by default (5 to 60), counting only while the piece is at rest and no build is pending, and starts over when a piece lands.</p>
+      <p>A change never shows on the piece on screen. When a build is requested (once the settings have held still for 0.15 s), the piece at rest (case and all) <b>lifts away</b>, accelerating upward over 1.2 s on <code>1 − (1 − r)²</code>, and keeps the look it had: changes to Honey fill and Honey wait in <code>look</code>, and only a piece at rest follows the panel. How far it must rise is measured, not guessed: from 2 units up, in steps of 0.25, until a sphere 5% larger than its bounds (the case's, when the case is on) no longer meets the camera's frustum. Once it is gone, the plinth is empty; the page <b>waits</b> there for the worker if it is still building, and for the camera to reach the new piece&#39;s framing (a second at most, see below).</p>
+      <p>Then, out of sight, the swap: the new mesh, volume and sites go in, its look is set, its turn is reset, and the new piece <b>arrives</b>, coming down over 1.9 s on <code>1 − (1 − r)³</code> to a soft landing. The room's light fades from the old piece's fill to the new one's over the same 1.9 s, on a smoothstep. The new piece arrives already with or without its case; C only fades the case on a piece at rest. A request during a landing turns it around in place: the rise is remapped to <code>1 − (1 − r)<sup>1.5</sup></code>, which gives the same height under the leaving ease as it had under the landing one, so the piece reverses without a jump. While anything moves the pipeline's still accumulation restarts without fading, since the lift is motion the pipeline can't see.</p>
     </div>
     <div class="fig">
       <div class="fig-head"><h3>A minute of changes</h3>
         <div class="controls">
           <label>time <input id="ltT" type="range" min="0" max="60" step="0.05" value="23"><output id="ltTo"></output></label>
           <button id="ltP" class="ghost">play</button>
-          <label>change every <input id="ltA" type="range" min="5" max="30" step="1" value="18"><output id="ltAo"></output></label>
+          <label>change every <input id="ltA" type="range" min="5" max="60" step="1" value="18"><output id="ltAo"></output></label>
           <label>build <input id="ltB" type="range" min="0.2" max="4" step="0.1" value="0.8"><output id="ltBo"></output></label>
           <label>press R at <input id="ltR" type="range" min="0" max="60" step="0.5" value="43"><output id="ltRo"></output></label>
         </div>
       </div>
       <canvas id="liftFig" aria-label="A sixty-second timeline simulated at 60 frames a second: the state (arrive, idle, away, wait), the piece's height above its rest, the room's light blend, and the auto change's count, with a cursor at the chosen time."></canvas>
       <div class="readout" id="ltR2"></div>
-      <p class="fig-cap">The day's state machine and eases at 60 fps, from the first piece landing, with a sequence of fills (0.85, 0.12, 0.6, 0.95, 0.3) for the room. Height is drawn to a nominal 6 units; the real height is what clears the frustum. A press of R during a landing shows the turnaround; set it to 0 for none.</p>
+      <p class="fig-cap">The day's state machine and eases at 60 fps, from the first piece landing, with a sequence of fills (0.85, 0.12, 0.6, 0.95, 0.3, 0.7, 0.2) for the room. Height is drawn to a nominal 6 units; the real height is what clears the frustum. A press of R during a landing shows the turnaround; set it to 0 for none. The landing&#39;s wait for the camera to reach its new framing (a second at most) is left out: the swap follows as soon as the build is ready.</p>
+    </div>
+    <div class="pair">
+      <div class="prose">
+        <p><b>Auto change</b> waits 18 s by default (5 to 60), counting only while the piece is at rest and no build is pending, and starts over when a piece lands.</p>
+      </div>
+    <div class="media" data-swap>
+      <div class="seg seg-wide" role="group" aria-label="A change">
+        <button type="button" aria-pressed="true" data-cap="At rest, before the change.">rest</button>
+        <button type="button" aria-pressed="false" data-cap="Lifting away, in its old look.">lifting</button>
+        <button type="button" aria-pressed="false" data-cap="Leaving the frame.">leaving</button>
+        <button type="button" aria-pressed="false" data-cap="Out of view: the plinth stands empty, the camera already reframed for the larger piece.">empty</button>
+        <button type="button" aria-pressed="false" data-cap="The new piece, a sphere, comes down into a frame already set for it.">coming down</button>
+        <button type="button" aria-pressed="false" data-cap="Nearly down, the room darkening to the new fill.">landing</button>
+        <button type="button" aria-pressed="false" data-cap="Landed, Manuka at fill 0.9, in a warm, dark room.">landed</button>
+      </div>
+      <div class="stack">
+        <img class="on" src="explainer/07_show_0_rest.jpg" width="720" height="720" loading="lazy" alt="The comb at rest on the plinth.">
+        <img src="explainer/07_show_1_lifting.jpg" width="720" height="720" loading="lazy" alt="The comb starting to rise.">
+        <img src="explainer/07_show_2_leaving.jpg" width="720" height="720" loading="lazy" alt="The comb at the top edge of the frame.">
+        <img src="explainer/07_show_3_empty.jpg" width="720" height="720" loading="lazy" alt="An empty plinth.">
+        <img src="explainer/07_show_4_coming_down.jpg" width="720" height="720" loading="lazy" alt="A larger comb descending into the frame.">
+        <img src="explainer/07_show_5_landing.jpg" width="720" height="720" loading="lazy" alt="The new comb almost on the plinth in a darker room.">
+        <img src="explainer/07_show_6_landed.jpg" width="720" height="720" loading="lazy" alt="The new comb at rest in a warm, dark room.">
+      </div>
+      <p class="fig-cap" data-cap aria-live="polite"></p>
+      <p class="credit">Renders: day 28 at capture quality, the page's own change (nextLook) on a fixed time step, single live frames.</p>
+    </div>
     </div>
   </section>
-
-  <!-- 16. Camera and hands -->
   <section>
     <div class="col prose">
       <div class="eyebrow">Camera and hands · <b>main.js</b></div>
       <h2>Framing, orbit and a trackball</h2>
-      <p>Each new piece is <b>framed</b>: its bounding sphere, widened by its offset from the axis (the piece turns about the axis, so that is the sphere it sweeps), scaled to world size and padded by 0.03, must fit the narrower of the two fields of view, <code>dist = 0.98 r / sin(fov / 2)</code>. Only the distance and the target height change; the visitor's orbit angle is kept. The camera eases there at <code>1 − e<sup>−2.2 dt</sup></code> on the wall clock, and grabbing the view hands it to the visitor until the next piece. With the case on and wider than the comb (Suzanne's ears), the case's bounds are the ones that must fit. The camera circles the piece at 0.16 rad/s (Camera orbit); the piece itself stays still. It is held inside the set, within 8.2 of the axis and 0.4 above the floor, between 1.6 and 8 from the target and never below the horizontal.</p>
-      <p><b>Dragging on the piece</b> turns it instead. A pointer down is tested in the capture phase, before OrbitControls sees it, by a raycast against the case mesh, the shape's outline (so the gaps between sheets count too), and only on a piece at rest. Pointer moves become a rotation vector, <code>(dy, dx, 0)</code> in the camera's frame at 0.008 rad per pixel, gathered and applied a fraction <code>18 dt</code> a frame, so the turn is smooth whatever the pointer's event rate; the turn is a quaternion premultiplied each frame, a trackball with no gimbal lock. On release the last rate carries on as momentum, decaying by <code>e<sup>−1.6 dt</sup></code>. While held, the piece lifts clear of the plinth on a smoothstep to its bounding radius + 0.08, so it can turn without hitting it, pivoting about its bounding sphere's centre, and stays turned until the next piece. Turning by hand marks the frame as moving, so the still and lens averages don't start between pointer events.</p>
+      <p>Each new piece is <b>framed</b>: its bounding sphere, widened by its offset from the axis (the piece turns about the axis, so that is the sphere it sweeps), scaled to world size and padded by 0.03, must fit the narrower of the two fields of view, <code>dist = 0.98 r / sin(fov / 2)</code>. Only the distance and the target height change; the visitor's orbit angle is kept. Each build carries its mesh&#39;s and case&#39;s bounding spheres (box centre, then farthest point, as three measures them), so the next framing is known as soon as it arrives, before the swap. A larger piece starts the camera pulling back while the old one is still rising out of view; a smaller one waits for the empty plinth to move in. The camera eases at <code>1 − e<sup>−2.2 dt</sup></code> on the wall clock, at <code>1 − e<sup>−4 dt</sup></code> while nothing is on the plinth, and the landing waits, a second at most, until it is within 3% of the new distance, so a larger piece never comes down too close. Pressing on the view hands the camera to the visitor until the next piece. With the case on and wider than the comb (Suzanne's ears), the case's bounds are the ones that must fit.</p>
+      <p>The camera circles the piece at 0.16 rad/s (Camera orbit); the piece itself stays still. The camera is held inside the set, within 8.2 of the axis and 0.4 above the floor, between 1.6 and 8 from the target and never below the horizontal.</p>
+    </div>
+    <div class="pair">
+      <div class="prose">
+        <p><b>Dragging on the piece</b> turns it instead. A pointer down is tested in the capture phase, before OrbitControls sees it, by a raycast against the case mesh, the shape's outline (so the gaps between sheets count too), and only on a piece at rest. Pointer moves become a rotation vector, <code>(dy, dx, 0)</code> in the camera's frame at 0.008 rad per pixel, gathered and applied a fraction <code>18 dt</code> a frame, so the turn is smooth whatever the pointer's event rate; the turn is a quaternion premultiplied each frame, a trackball with no gimbal lock. On release the last rate carries on as momentum, decaying by <code>e<sup>−1.6 dt</sup></code>. Once grabbed, the piece lifts clear of the plinth on a smoothstep, its bounding sphere's centre raised to at least its radius + 0.08, so it can turn without hitting it, pivoting about that centre; it stays lifted and turned until the next piece lands. The raycast hits the invisible case mesh even with the case off. Turning by hand marks the frame as moving, so the still and lens averages don't start between pointer events.</p>
+      </div>
+    <div class="media" data-swap>
+      <div class="seg seg-wide" role="group" aria-label="Camera">
+        <button type="button" aria-pressed="true" data-cap="A piece turned by hand: lifted off the plinth, it stays up until the next piece (posed in code for this frame).">turned</button>
+        <button type="button" aria-pressed="false" data-cap="From low down.">low</button>
+        <button type="button" aria-pressed="false" data-cap="From above.">high</button>
+        <button type="button" aria-pressed="false" data-cap="Wide: the plinth in the cyclorama, no horizon.">wide</button>
+      </div>
+      <div class="stack">
+        <img class="on" src="explainer/07_turned_lifted.jpg" width="720" height="720" loading="lazy" alt="A comb lifted above the plinth and turned.">
+        <img src="explainer/08_cam_low.jpg" width="720" height="720" loading="lazy" alt="The comb seen from low down.">
+        <img src="explainer/08_cam_high.jpg" width="720" height="720" loading="lazy" alt="The comb seen from above.">
+        <img src="explainer/08_cam_wide.jpg" width="720" height="720" loading="lazy" alt="A small comb on its plinth in a large seamless room.">
+      </div>
+      <p class="fig-cap" data-cap aria-live="polite"></p>
+      <p class="credit">Renders: day 28 at capture quality, held still, the camera placed by hand.</p>
+    </div>
     </div>
   </section>
 
-  <!-- 17. Quality and recording -->
-  <section>
-    <div class="col prose">
-      <div class="eyebrow">Quality and recording · <b>honeycombMesh.js, main.js</b></div>
-      <h2>Tiers and hooks</h2>
-      <p>The pipeline's tier (medium on phones, high on desktops) is passed to the comb's material, which compiles one of two sets of constants:</p>
-    </div>
-    <div class="table-wrap"><table>
-      <thead><tr><th>setting</th><th class="num">high, capture</th><th class="num">medium, low</th></tr></thead>
-      <tbody>
-        <tr><td>cell march steps</td><td class="num">22</td><td class="num">14</td></tr>
-        <tr><td>bisections</td><td class="num">2</td><td class="num">1</td></tr>
-        <tr><td>steps through honey</td><td class="num">5</td><td class="num">3</td></tr>
-        <tr><td>samples toward the key</td><td class="num">4</td><td class="num">2</td></tr>
-        <tr><td>depth of field</td><td class="num">aperture 0.006</td><td class="num">off</td></tr>
-      </tbody>
-    </table></div>
-    <div class="col prose">
-      <p>For recordings, <code>window.app</code> adds three hooks. <code>preload(looks)</code> builds every look of a take ahead, one at a time so none supersedes another, under negative ids that bypass the latest-only rule; each prebuilt piece is used once, when its key is requested, since a capture's clock can outrun the worker. <code>nextLook(look)</code> sets a look's parameters on a new comb, and with <code>face</code> turns the next piece's front toward where the orbiting camera will be six seconds into its rest, plus 0.35 rad to one side. <code>restart()</code> takes the piece off the plinth at once to land again, for a take that opens on an arrival.</p>
-    </div>
-  </section>
-
-  <!-- Controls -->
   <section>
     <div class="col prose">
       <div class="eyebrow">Using it</div>
       <h2>Controls</h2>
     </div>
     <ul class="keys col">
-      <li>Drag on the piece to turn it, with momentum; it lifts off the plinth to turn. Drag elsewhere to orbit, scroll or pinch to zoom.</li>
-      <li><b>R</b> (or the dice): a new comb with a new shape, pattern, thickness, openings, cell size, honey, fill and case. <b>G</b>: a new comb with the same settings.</li>
-      <li><b>C</b>: the glass case. <b>Glass IOR</b>, <b>Dispersion</b>, <b>Glass frost</b>, <b>Glass tint</b> tune it.</li>
+      <li>Drag on the piece to turn it, with momentum; it lifts off the plinth and stays lifted until the next piece. Drag elsewhere to orbit, scroll or pinch to zoom.</li>
+      <li><b>R</b> (or the dice): a new comb with a new shape, pattern, thickness, openings, cell size, honey, fill and case. <b>G</b> or <b>New comb</b>: a new comb with the same settings.</li>
+      <li><b>C</b> or <b>Glass case</b>: the glass case. <b>Glass IOR</b>, <b>Dispersion</b>, <b>Glass frost</b>, <b>Glass tint</b> tune it.</li>
       <li><b>Shape</b>, <b>Pattern</b>, <b>Comb thickness</b>, <b>Openings</b>, <b>Cell size</b>, <b>Comb seed</b>: what is grown; a change builds a new piece.</li>
-      <li><b>Wall thickness</b>, <b>Honey fill</b>, <b>Honey</b>, <b>Light through wax</b>: how it looks, on the piece at rest.</li>
-      <li><b>Camera orbit</b>, <b>Light orbit</b>; the Rendering section has quality and debug views.</li>
+      <li><b>Wall thickness</b>, <b>Honey fill</b>, <b>Honey</b>, <b>Light through wax</b>, <b>Backlight</b>: how it looks, on the piece at rest.</li>
+      <li><b>Camera orbit</b> (0.16 rad/s) and <b>Light sway</b> (0.14 rad/s) move the camera and the key; the Rendering section has quality and debug views.</li>
       <li><b>Space</b> pauses, <b>F</b> goes fullscreen, <b>Tab</b> hides the panel, <b>P</b> saves a screenshot.</li>
-      <li>A new piece every 18 s at rest (<b>Auto change</b>).</li>
+      <li>A new piece every 18 s at rest (<b>Auto change</b>; <b>Change every</b>, 5–60 s).</li>
     </ul>
   </section>
 
@@ -588,6 +854,7 @@ honey    = wax below · T_liquid · (0.12 + 0.24 · light-through-wax) + in-scat
     </ul>
   </footer>
 </main>
+
 <script>
 (() => {
   const css = (n) => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
@@ -672,7 +939,7 @@ honey    = wax below · T_liquid · (0.12 + 0.24 · light-through-wax) + in-scat
   const EXT = 1.12;
   const PRESETS = {
     ribbons: { label: "Wild sheets", F: 0.0545, k: 0.062, steps: 200, iso: 0.22, seedFreq: 6.0, seedThresh: 0.26, G: 36 },
-    coral: { label: "Coral comb", F: 0.0505, k: 0.0616, steps: 200, iso: 0.22, seedFreq: 6.0, seedThresh: 0.26, G: 36 },
+    coral: { label: "Coral comb", F: 0.042, k: 0.063, D: 0.35, steps: 800, iso: 0.18, seedFreq: 6.0, seedThresh: 0.26, G: 36 },
     labyrinth: { label: "Labyrinth", F: 0.039, k: 0.0592, steps: 220, iso: 0.15, seedFreq: 7.0, seedThresh: 0.3, G: 40 },
   };
   const gyroid = (x, y, z) => Math.sin(x) * Math.cos(y) + Math.sin(y) * Math.cos(z) + Math.sin(z) * Math.cos(x);
@@ -691,7 +958,7 @@ honey    = wax below · T_liquid · (0.12 + 0.24 · light-through-wax) + in-scat
   // A 2D Gray-Scott on the slice z = 0, as rd.js. `fine` multiplies the resolution and divides the time step by fine².
   function makeRD(shapeName, preset, seed, fine = 1) {
     const P = PRESETS[preset], G = P.G * fine, N = G * G, vox = (2 * EXT) / G;
-    const DU = 0.84, DV = 0.42, rs = 1 / (fine * fine);
+    const DU = 0.84 * (P.D ?? 1), DV = 0.42 * (P.D ?? 1), rs = 1 / (fine * fine);
     let u = new Float32Array(N).fill(1), v = new Float32Array(N), un = new Float32Array(N), vn = new Float32Array(N);
     const mask = new Uint8Array(N), sdf = new Float32Array(N), active = [];
     const rng = mulberry32(seed * 9781 + 1337);
@@ -788,17 +1055,18 @@ honey    = wax below · T_liquid · (0.12 + 0.24 · light-through-wax) + in-scat
       });
       label(ctx, `v · step ${rd.done / (+Sg.value) ** 2 | 0} of ${rd.P.steps}`, ax + 8, ay + 16);
       label(ctx, "channels and sheet", bx + 8, by + 16);
-      $("rdR2").innerHTML = `<span>grid <b>${rd.G}²</b></span><span>voxel <b>${(rd.vox).toFixed(3)}</b></span><span>F <b>${rd.P.F}</b> · k <b>${rd.P.k}</b></span><span>iso <b>${iso}</b></span><span>S <b>${S.toFixed(3)}</b></span>`;
+      $("rdR2").innerHTML = `<span>grid <b>${rd.G}²</b></span><span>voxel <b>${(rd.vox).toFixed(3)}</b></span><span>F <b>${rd.P.F}</b> · k <b>${rd.P.k}</b></span>${rd.P.D ? `<span>diffusion <b>×${rd.P.D}</b></span>` : ""}<span>iso <b>${iso}</b></span><span>S <b>${S.toFixed(3)}</b></span>`;
     });
-    const tick = () => {
-      if (!running) return;
+    let gen = 0;
+    const tick = (g) => {
+      if (!running || g !== gen) return;
       rd.step(Math.max(1, Math.round(rd.total / 120))); smoothCache = null; fig.redraw();
-      if (rd.done < rd.total) requestAnimationFrame(tick); else running = false;
+      if (rd.done < rd.total) requestAnimationFrame(() => tick(g)); else running = false;
     };
-    const run = () => { reset(); running = true; requestAnimationFrame(tick); };
+    const run = () => { reset(); running = true; const g = ++gen; requestAnimationFrame(() => tick(g)); };
     $("rdR").addEventListener("click", run);
     $("rdN").addEventListener("click", () => { seed = (Math.random() * 1e6) | 0; run(); });
-    for (const el of [Ss, Sp, Sg]) el.addEventListener("change", () => { running = false; reset(); rd.step(rd.total); fig.redraw(); });
+    for (const el of [Ss, Sp, Sg]) el.addEventListener("change", () => { if (+Sg.value > 1) return run(); running = false; gen++; reset(); rd.step(rd.total); fig.redraw(); });
   }
 
   // ---- 2. From pattern to comb ----
@@ -809,21 +1077,44 @@ honey    = wax below · T_liquid · (0.12 + 0.24 · light-through-wax) + in-scat
       const rd = makeRD(Ss.value, "ribbons", seed);
       rd.step(rd.total);
       const { field, S } = rd.smooth();
-      built = { rd, field, S, removedFor: null };
+      const rng = mulberry32(seed * 7717 + 31);
+      rng(); rng(); rng();
+      built = { rd, field, S, removedFor: null, tp: [rng() * 6.283, rng() * 6.283, rng() * 6.283] };
     };
     const comb = (x, y, layer, thick, openings) => {
       const { rd, field, S } = built, iso = rd.P.iso, shape = SHAPES[Ss.value];
       const ds = shape(x, y, 0);
       let sheet = Math.abs(iso - rd.sample(field, x, y)) * S - thick * 0.5;
       if (layer === 0) return Math.max(sheet, ds);
-      const hf = 4.2, hp = built.hp, holeT = 1.45 - openings;
-      sheet = smax(sheet, (gyroid(x * hf + hp[0], y * hf + hp[1], hp[2]) - holeT) / (hf * 1.2), 0.04);
+      const open = holesFor(thick, openings), r = 0.08 + 0.12 * openings;
+      let d2 = 1;
+      for (const h of open) d2 = Math.min(d2, (h[0] - x) ** 2 + (h[1] - y) ** 2);
+      sheet = smax(sheet, r - Math.sqrt(d2), 0.04);
       if (layer === 1) return Math.max(sheet, ds);
-      const tf = 2.6, tp = built.tp, bottom = bottomOf(Ss.value);
-      const b = clamp01((y - bottom - 0.06) / 0.22);
+      return smax(ds, smax(sheet, ds + recessAt(x, y), 0.07), 0.012);
+    };
+    const RECESS = { sphere: 0.16, torus: 0.16, cylinder: 0.16, bottle: 0.16 };
+    const recessAt = (x, y) => {
+      const tf = 2.6, tp = built.tp, b = clamp01((y - bottomOf(Ss.value) - 0.06) / 0.22);
       const t = clamp01((gyroid(x * tf + tp[0], y * tf + tp[1], tp[2]) + 0.1) / 0.6);
-      const recess = 0.16 * t * t * (3 - 2 * t) * b * b * (3 - 2 * b);
-      return smax(ds, smax(sheet, ds + recess, 0.07), 0.012);
+      return (RECESS[Ss.value] ?? 0.08) * t * t * (3 - 2 * t) * b * b * (3 - 2 * b);
+    };
+    // Hole centres as the worker places them, but on the slice: mid-sheet, clear of the faces, 0.36 apart, ranked.
+    const holesFor = (thick, openings) => {
+      const key = `${Ss.value}|${seed}|${thick}`;
+      if (built.holesKey !== key) {
+        const { rd, field, S } = built, iso = rd.P.iso, shape = SHAPES[Ss.value], hr = mulberry32(seed * 7717 + 99), cand = [];
+        for (let y = -EXT; y <= EXT; y += 0.03) for (let x = -EXT; x <= EXT; x += 0.03)
+          if (Math.abs(iso - rd.sample(field, x, y)) * S <= thick * 0.25 && shape(x, y, 0) + recessAt(x, y) <= -0.13) cand.push([x, y]);
+        for (let i = cand.length - 1; i > 0; i--) { const j = Math.floor(hr() * (i + 1)); [cand[i], cand[j]] = [cand[j], cand[i]]; }
+        const holes = [];
+        for (const c of cand) if (holes.every((h) => (h[0] - c[0]) ** 2 + (h[1] - c[1]) ** 2 >= 0.36 * 0.36)) holes.push([c[0], c[1], hr()]);
+        built.holes = holes.sort((a, b) => a[2] - b[2]);
+        built.holesKey = key;
+      }
+      const n = Math.round(built.holes.length * openings);
+      if (built.openKey !== key + "|" + n) { built.open = built.holes.slice(0, n); built.openKey = key + "|" + n; }
+      return built.open;
     };
     // The largest 4-connected piece of the slice on a 56² grid, as the worker's loosePieces in 3D.
     const removedField = (thick, openings) => {
@@ -866,9 +1157,6 @@ honey    = wax below · T_liquid · (0.12 + 0.24 · light-through-wax) + in-scat
     const fig = setup(cv, twoAspect, (ctx, W, H) => {
       stage(ctx, W, H);
       if (!built) build();
-      const rng = mulberry32(seed * 7717 + 31);
-      built.hp = [rng() * 6.283, rng() * 6.283, rng() * 6.283];
-      built.tp = [rng() * 6.283, rng() * 6.283, rng() * 6.283];
       const [[ax, ay, as], [bx, by, bs]] = panels(W, H);
       const ink = rgb(css("--stage-ink")), bg = rgb(css("--stage")), line = rgb(css("--stage-line"));
       const res = Math.min(300, Math.round(as)), px = (2 * EXT) / res * 1.1;
@@ -898,7 +1186,7 @@ honey    = wax below · T_liquid · (0.12 + 0.24 · light-through-wax) + in-scat
       });
       label(ctx, "|iso − smooth| · S", ax + 8, ay + 16);
       label(ctx, ["the sheet", "+ holes", "+ recess, flat cut", "+ only the largest piece"][layer], bx + 8, by + 16);
-      $("shR").innerHTML = `<span>S <b>${S.toFixed(3)}</b></span><span>hole threshold <b>${(1.45 - openings).toFixed(2)}</b></span><span>bottom <b>${bottomOf(Ss.value).toFixed(3)}</b></span>${R ? `<span>pieces in the slice <b>${R.pieces}</b></span>` : ""}`;
+      $("shR").innerHTML = `<span>S (in the slice) <b>${S.toFixed(3)}</b></span><span>holes open <b>${holesFor(thick, openings).length} of ${built.holes.length}</b></span><span>radius <b>${(0.08 + 0.12 * openings).toFixed(3)}</b></span><span>bottom <b>${bottomOf(Ss.value).toFixed(3)}</b></span>${R ? `<span>pieces in the slice <b>${R.pieces}</b></span>` : ""}`;
     });
     bind("shT", "shTo", (v) => v.toFixed(3), () => fig.redraw());
     bind("shO", "shOo", (v) => v.toFixed(2), () => fig.redraw());
@@ -948,7 +1236,7 @@ honey    = wax below · T_liquid · (0.12 + 0.24 · light-through-wax) + in-scat
       }
       return out;
     }
-    const wax = rgb("#e8cf9a"), five = rgb("#d08a2a"), seven = rgb(css("--cool") || "#86a8cc"), other = [120, 110, 100];
+    const wax = rgb("#e8cf9a"), five = rgb("#d08a2a"), other = [120, 110, 100];
     const fig = setup(cv, (W) => (W < 560 ? 0.78 : 0.56), (ctx, W, H) => {
       stage(ctx, W, H);
       if (!snaps) snaps = relax();
@@ -971,6 +1259,7 @@ honey    = wax below · T_liquid · (0.12 + 0.24 · light-through-wax) + in-scat
       }
       const off = document.createElement("canvas"); off.width = rw; off.height = rh;
       const oc = off.getContext("2d"), img = oc.createImageData(rw, rh), bg = rgb(css("--stage"));
+      const seven = rgb(css("--cool") || "#86a8cc");
       const col = nb.map((s, k) => (s.size === 6 ? wax : s.size === 5 ? five : s.size === 7 ? seven : other));
       for (let p = 0; p < rw * rh; p++) {
         const k = id[p], c = wall[p] ? bg : col[k], f = edge[k] && !wall[p] ? 0.45 : 1;
@@ -1015,7 +1304,7 @@ honey    = wax below · T_liquid · (0.12 + 0.24 · light-through-wax) + in-scat
 
   // ---- Cell filling, as hcCellDepth (spacings) ----
   function cellDepth(hash, wallDist, base, fill, depth = 1.32) {
-    const t = fill * 1.25 - 0.12 + (base - 0.5) * 0.7;
+    const t = (fill * 1.25 - 0.12 + (base - 0.5) * 0.7) * smoothstep(0, 0.1, fill);
     if (hash >= t) return { d: depth, kind: 0 };
     const capT = (fill - 0.74) * 2.6 + (base - 0.5) * 0.5;
     if (hash < capT) return { d: 0.36 - Math.max(wallDist, 0) * 0.3, kind: 2 };
@@ -1032,7 +1321,7 @@ honey    = wax below · T_liquid · (0.12 + 0.24 · light-through-wax) + in-scat
     const sites = [];
     for (let i = -4; i <= 4; i++) sites.push({ x: i + (rand() - 0.5) * 0.18, h: (1 + ((rand() * 254) | 0)) / 255 });
     [0.1, 0.95, 0.8, 0.55, 0.7].forEach((h, i) => (sites[i + 2].h = h));
-    const vnoise = (x) => { const i = Math.floor(x), f = x - i, s = f * f * (3 - 2 * f); return 0.36 + 0.28 * mix(hash1(i), hash1(i + 1), s); };
+    const vnoise = (x) => { const i = Math.floor(x), f = x - i, s = f * f * (3 - 2 * f); return 0.21 + 0.57 * mix(hash1(i), hash1(i + 1), s); };
     const cellAt = (x) => {
       let i1 = 0, d1 = 1e9;
       for (let i = 0; i < sites.length; i++) { const d = Math.abs(x - sites[i].x); if (d < d1) { d1 = d; i1 = i; } }
@@ -1225,7 +1514,7 @@ honey    = wax below · T_liquid · (0.12 + 0.24 · light-through-wax) + in-scat
     const noise = (x, y) => { const ix = Math.floor(x), iy = Math.floor(y), fx = x - ix, fy = y - iy; const a = mix(lat[li(ix, iy)], lat[li(ix + 1, iy)], fx), b = mix(lat[li(ix, iy + 1)], lat[li(ix + 1, iy + 1)], fx); return mix(a, b, fy); };
     const patch = (x, y) => clamp01((noise(x, y) - 0.5) * 2.6 + 0.5);
     const cr = mulberry32(28), cells = [];
-    for (let r = 0; r < 8; r++) for (let c = 0; c < 15; c++) cells.push({ c, r, h: (1 + ((cr() * 254) | 0)) / 255, b: patch(c * 0.34 + 3.1, r * 0.34 + 1.7) });
+    for (let r = 0; r < 8; r++) for (let c = 0; c < 15; c++) cells.push({ c, r, h: (1 + ((cr() * 254) | 0)) / 255, b: patch(c * 0.18 + 3.1, r * 0.18 + 1.7) });
     const sample = [];
     const sr = mulberry32(77);
     for (let i = 0; i < 4000; i++) sample.push([(1 + ((sr() * 254) | 0)) / 255, patch(sr() * NL, sr() * NL)]);
@@ -1294,10 +1583,11 @@ honey    = wax below · T_liquid · (0.12 + 0.24 · light-through-wax) + in-scat
     });
     bind("flF", "flFo", (v) => v.toFixed(2), () => fig.redraw());
     Hi.addEventListener("change", () => fig.redraw());
-    let on = false, last = 0;
+    let on = false, last = 0, fv = 0;
     const btn = $("flP");
-    const step = (now) => { if (!on) return; const dt = last ? (now - last) / 1000 : 0; last = now; Fi.value = (+Fi.value + dt * 0.12) % 1; $("flFo").textContent = (+Fi.value).toFixed(2); fig.redraw(); requestAnimationFrame(step); };
-    btn.addEventListener("click", () => { on = !on; btn.textContent = on ? "pause" : "sweep"; last = 0; if (on) requestAnimationFrame(step); });
+    Fi.addEventListener("input", () => { fv = +Fi.value; });
+    const step = (now) => { if (!on) return; const dt = last ? Math.min(0.05, (now - last) / 1000) : 0; last = now; fv = (fv + dt * 0.12) % 1; Fi.value = fv; $("flFo").textContent = fv.toFixed(2); fig.redraw(); requestAnimationFrame(step); };
+    btn.addEventListener("click", () => { on = !on; btn.textContent = on ? "pause" : "sweep"; last = 0; if (on) { fv = +Fi.value; requestAnimationFrame(step); } });
   }
 
   // ---- 7. Glass case ray ----
@@ -1376,6 +1666,7 @@ honey    = wax below · T_liquid · (0.12 + 0.24 · light-through-wax) + in-scat
   {
     const cv = $("liftFig");
     const Ti = $("ltT"), Ai = $("ltA"), Bi = $("ltB"), Ri = $("ltR");
+    let tv = 0, tvOn = false;
     const AWAY = 1.2, ARRIVE = 1.9, HMAX = 6, T = 60;
     const FILLS = [0.85, 0.12, 0.6, 0.95, 0.3, 0.7, 0.2];
     let sim = null;
@@ -1441,20 +1732,44 @@ honey    = wax below · T_liquid · (0.12 + 0.24 · light-through-wax) + in-scat
         label(ctx, txt, x + 3, lane[1][0] + (txt === "swap" ? 22 : 10), css("--stage-ink"), 9);
       }
       for (let s = 0; s <= T; s += 10) label(ctx, `${s} s`, X(s), H - 8, css("--stage-ink"), 10, "center");
-      const t = +Ti.value, s = sim.out[Math.min(sim.out.length - 1, Math.round(t * 60))];
+      const t = tvOn ? tv : +Ti.value, s = sim.out[Math.min(sim.out.length - 1, Math.round(t * 60))];
       ctx.strokeStyle = "#ffffff"; ctx.beginPath(); ctx.moveTo(X(t), lane[0][0]); ctx.lineTo(X(t), lane[3][0] + lane[3][1]); ctx.stroke();
       $("ltR2").innerHTML = `<span>state <b>${s.state}</b></span><span>height <b>${s.h.toFixed(2)}</b> of ${HMAX}</span><span>room light <b>${s.w.toFixed(2)}</b></span><span>auto change in <b>${s.state === "idle" ? Math.max(0, +Ai.value - s.count).toFixed(1) + " s" : "waiting"}</b></span>`;
     });
     const redraw = () => fig.redraw();
     bind("ltT", "ltTo", (v) => `${v.toFixed(1)} s`, redraw);
+    Ti.addEventListener("input", () => { tv = +Ti.value; });
     bind("ltA", "ltAo", (v) => `${v} s`, () => { sim = null; redraw(); });
     bind("ltB", "ltBo", (v) => `${v.toFixed(1)} s`, () => { sim = null; redraw(); });
     bind("ltR", "ltRo", (v) => (v > 0 ? `${v.toFixed(1)} s` : "never"), () => { sim = null; redraw(); });
     let on = false, last = 0;
     const btn = $("ltP");
-    const step = (now) => { if (!on) return; const dt = last ? Math.min(0.05, (now - last) / 1000) : 0; last = now; Ti.value = (+Ti.value + dt) % T; $("ltTo").textContent = `${(+Ti.value).toFixed(1)} s`; redraw(); requestAnimationFrame(step); };
-    btn.addEventListener("click", () => { on = !on; btn.textContent = on ? "pause" : "play"; last = 0; if (on) requestAnimationFrame(step); });
+    const step = (now) => { if (!on) return; const dt = last ? Math.min(0.05, (now - last) / 1000) : 0; last = now; tv = (tv + dt) % T; Ti.value = tv; $("ltTo").textContent = `${tv.toFixed(1)} s`; redraw(); requestAnimationFrame(step); };
+    btn.addEventListener("click", () => { on = tvOn = !on; btn.textContent = on ? "pause" : "play"; last = 0; if (on) { tv = +Ti.value; requestAnimationFrame(step); } });
   }
+
+  /* ---------- Stacked and compared renders: no lightbox, they take their own clicks ---------- */
+  const unzoom = () => {
+    for (const img of document.querySelectorAll(".stack img, .gallery img")) {
+      img.classList.remove("zoomable"); img.removeAttribute("tabindex"); img.removeAttribute("role"); img.removeAttribute("title");
+    }
+  };
+  for (const box of document.querySelectorAll(".stack")) box.addEventListener("click", (e) => e.stopPropagation(), true);
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", unzoom); else unzoom();
+
+  /* ---------- Segmented image sets ---------- */
+  for (const box of document.querySelectorAll("[data-swap]")) {
+    const btns = [...box.querySelectorAll(".seg button")], stacks = [...box.querySelectorAll(".stack")], cap = box.querySelector("[data-cap]:not(button)");
+    const pick = (i) => {
+      btns.forEach((b, j) => b.setAttribute("aria-pressed", String(i === j)));
+      for (const st of stacks) [...st.children].forEach((im, j) => im.classList.toggle("on", i === j));
+      cap.textContent = btns[i].dataset.cap;
+    };
+    btns.forEach((b, i) => b.addEventListener("click", () => pick(i)));
+    box.pick = pick;
+    pick(Math.max(0, btns.findIndex((b) => b.getAttribute("aria-pressed") === "true")));
+  }
+
 })();
 </script>
 </body>

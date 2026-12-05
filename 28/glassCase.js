@@ -350,8 +350,8 @@ class GlassCasePass {
     this._grids ??= {};
     if (!this._grids[name]) {
       if (!grid) return;
-      const half = new Uint16Array(grid.length);
-      for (let i = 0; i < grid.length; i++) half[i] = DataUtils.toHalfFloat(grid[i]);
+      // The worker sends it as half floats.
+      const half = grid;
       const tex = new Data3DTexture(half, N, N, N);
       tex.format = RedFormat;
       tex.type = HalfFloatType;

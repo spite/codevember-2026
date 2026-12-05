@@ -12,7 +12,7 @@ honey-glazed comb under a warm backlight.
 
 - **Drag on the piece**: turn it (trackball, with momentum); it lifts off the plinth to turn
 - **Drag elsewhere / scroll**: orbit and zoom the camera
-- **R**: a new comb, shape and honey level
+- **R**: a new comb, with a new shape, pattern, sizes, honey and case
 - **G**: a new comb with the same settings
 - **C**: the glass case
 - **Space**: pause
@@ -23,13 +23,17 @@ honey-glazed comb under a warm backlight.
   into a mostly hexagonal packing. The page keeps running while it builds.
 - Cells are drawn in the fragment shader by marching into a 3D Voronoi of those sites (parallax), with cell walls,
   floors, honey surfaces and caps, so the mesh stays light.
+- Three patterns: Wild sheets and Labyrinth grow curved sheets; Coral comb diffuses three times slower, a denser
+  pattern of tubes and closed cells. Openings are round holes centred on the sheets, clear of the faces; the slider
+  opens more of them.
 - Honey fill picks which cells hold honey (in patches), how high, and which are capped. Honey colour comes from
-  absorption along the refracted path through it.
+  absorption along the refracted path through it. Randomized pieces lean full.
 - The room keeps its paint; the fill changes its light: an even white gallery when dry, a warm key pool in a dark
-  room when full. The key orbits the piece, with the environment turned to match, so it shines through when behind.
+  room when full. The key stays behind the piece from the camera, swaying to either side, with the environment
+  turned to match, so the comb is always lit through; a weaker back light adds to the glow.
 - The glass case is a screen pass traced against the shape's distance field; an invisible copy in the shadow map
   gives it a partial shadow.
 - A change lifts the piece, case and all, out of frame in its own look; the new one comes down onto the plinth and
-  the camera reframes to fit it.
+  the camera reframes to fit it, starting as soon as the new build arrives.
 - Shapes include Suzanne and a skull (day 25's distance field, made solid with its sockets kept open, and smoothed).
 - The untouched source zip is in `28_v0/` (not committed).

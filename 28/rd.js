@@ -7,7 +7,7 @@ import { EXTENT, evaluateShape } from "./shapes.js";
 
 const RD_PRESETS = {
   ribbons: { label: "Wild sheets", F: 0.0545, k: 0.062, steps: 200, iso: 0.22, seedFreq: 6.0, seedThresh: 0.26, G: 36 },
-  coral: { label: "Coral comb", F: 0.0505, k: 0.0616, steps: 200, iso: 0.22, seedFreq: 6.0, seedThresh: 0.26, G: 36 },
+  coral: { label: "Coral comb", F: 0.042, k: 0.063, D: 0.35, steps: 800, iso: 0.18, seedFreq: 6.0, seedThresh: 0.26, G: 36 },
   labyrinth: { label: "Labyrinth", F: 0.039, k: 0.0592, steps: 220, iso: 0.15, seedFreq: 7.0, seedThresh: 0.3, G: 40 },
 };
 const DU = 0.84;
@@ -62,6 +62,8 @@ function growComb({ shape, edge = 0.03, preset = "labyrinth", seed = 28, F, k, s
   seedFreq ??= base.seedFreq;
   G ??= base.G;
   const seedThresh = base.seedThresh;
+  // D scales diffusion: a finer pattern than the seed's period.
+  const du = DU * (base.D ?? 1), dv = DV * (base.D ?? 1);
 
   const G2 = G * G;
   const G3 = G2 * G;
@@ -115,8 +117,8 @@ function growComb({ shape, edge = 0.03, preset = "labyrinth", seed = 28, F, k, s
       const lapU = ((mask[n0] ? u[n0] : uc) + (mask[n1] ? u[n1] : uc) + (mask[n2] ? u[n2] : uc) + (mask[n3] ? u[n3] : uc) + (mask[n4] ? u[n4] : uc) + (mask[n5] ? u[n5] : uc)) / 6 - uc;
       const lapV = ((mask[n0] ? v[n0] : vc) + (mask[n1] ? v[n1] : vc) + (mask[n2] ? v[n2] : vc) + (mask[n3] ? v[n3] : vc) + (mask[n4] ? v[n4] : vc) + (mask[n5] ? v[n5] : vc)) / 6 - vc;
       const uvv = uc * vc * vc;
-      const nu = uc + DU * lapU - uvv + F * (1 - uc);
-      const nv = vc + DV * lapV + uvv - Fk * vc;
+      const nu = uc + du * lapU - uvv + F * (1 - uc);
+      const nv = vc + dv * lapV + uvv - Fk * vc;
       un[idx] = nu < 0 ? 0 : nu > 1 ? 1 : nu;
       vn[idx] = nv < 0 ? 0 : nv > 1 ? 1 : nv;
     }

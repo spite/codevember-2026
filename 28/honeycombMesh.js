@@ -113,6 +113,9 @@ uniform vec3 uHoneyColor;
 uniform vec3 uDeepColor;
 uniform vec3 uGlowColor;
 uniform vec3 uKey;
+// A light kept behind the piece from the view, for the light through the wax only.
+uniform vec3 uBack;
+uniform vec3 uBackDir;
 
 const float HC_EXTENT = ${EXTENT.toFixed(4)};
 const float HC_INV = ${(0.5 / EXTENT).toFixed(6)};
@@ -162,7 +165,7 @@ float hcGGX(float ndh, float rough) {
 // base clusters the honey, so filled cells come in patches.
 float hcCellDepth(float hash, float wallDist, float base, float cellDepth, out float kind) {
   float sp = uSiteSpacing;
-  float t = uHoneyFill * 1.25 - 0.12 + (base - 0.5) * 0.7;
+  float t = (uHoneyFill * 1.25 - 0.12 + (base - 0.5) * 0.7) * smoothstep(0.0, 0.1, uHoneyFill);
   kind = 0.0;
   if (hash >= t) return cellDepth;
   float capT = (uHoneyFill - 0.74) * 2.6 + (base - 0.5) * 0.5;
@@ -311,6 +314,7 @@ void surface(inout Surface s) {
   vec3 objCam = (uObjectInverse * vec4(cameraPosition, 1.0)).xyz;
   vec3 rd = normalize(p0 - objCam);
   vec3 toLight = normalize(lightDirection * uObjectRotation);
+  vec3 toBack = normalize(uBackDir * uObjectRotation);
 
   float sp = uSiteSpacing;
   float invSp = 1.0 / sp;
@@ -472,6 +476,7 @@ void surface(inout Surface s) {
   // Optical depth through the comb toward the key and along the view.
   float tauKey  = hcOpticalDepth(pHit - nM * 0.01, toLight, HC_TAU_TAPS, 0.92);
   float tauView = hcOpticalDepth(pHit + rd * 0.02, rd, 2, 0.65);
+  float tauBack = hcOpticalDepth(pHit - nM * 0.01, toBack, HC_TAU_TAPS, 0.92);
 
   vec3 sigmaWax = vec3(0.24, 1.05, 5.10);
   vec3 sigmaHoney = vec3(0.15, 0.82, 5.30);
@@ -479,8 +484,11 @@ void surface(inout Surface s) {
 
   vec3 transKey  = exp(-tauKey  * sigma * 1.38);
   vec3 transView = exp(-tauView * sigma * 0.90);
+  vec3 transBack = exp(-tauBack * sigma * 1.38);
 
-  float phaseKey = hcPhase(dot(-rd, toLight));
+  float phaseKey = hcPhase(dot(rd, toLight));
+  float phaseBack = hcPhase(dot(rd, toBack));
+  vec3 backLight = transBack * phaseBack * uBack;
   float rimTop = (1.0 - smoothstep(0.0, 0.24, depthNorm)) * smoothstep(localWall * 1.6, 0.0, abs(vor.wallDist));
 
   // Wax.
@@ -494,7 +502,7 @@ void surface(inout Surface s) {
   // Light through the wax comes from the real lights: the key (uKey, relative to its dry-room colour), dimmed by the
   // comb it crosses, and the room's ambient along the view. It dims and warms with the room.
   vec3 ambient = max(evalSH(envRotation * nWorld), vec3(0.0)) * envIntensity;
-  vec3 sssWax = (transKey * phaseKey * 1.1 * uKey + transView * ambient * 0.22) * uSssStrength;
+  vec3 sssWax = ((transKey * phaseKey * uKey + backLight) * 1.1 + transView * ambient * 0.22) * uSssStrength;
   vec3 sssTint = mix(uHoneyColor, uGlowColor, 0.30 + 0.42 * rimTop);
   vec3 waxEmissive = sssTint * sssWax * (0.32 + 0.65 * rimTop) * (0.25 + 0.75 * cellOcc);
 
@@ -553,10 +561,10 @@ void surface(inout Surface s) {
     if (!hitSubWall) {
       // Light through the honey pooling on the floor.
       float centerGlow = smoothstep(0.06, 0.36, vSub.wallDist);
-      subWaxCol += vec3(1.0, 0.9, 0.7) * uKey * (0.28 + 0.72 * centerGlow) * transKey * (0.45 + 0.85 * phaseKey) * uSssStrength;
+      subWaxCol += vec3(1.0, 0.9, 0.7) * (uKey * transKey * (0.45 + 0.85 * phaseKey) + uBack * transBack * (0.45 + 0.85 * phaseBack)) * (0.28 + 0.72 * centerGlow) * uSssStrength;
     } else {
       // Light through the thin wall.
-      subWaxCol += vec3(1.0, 0.9, 0.7) * uKey * 0.36 * transKey * (0.35 + 0.65 * phaseKey) * uSssStrength;
+      subWaxCol += vec3(1.0, 0.9, 0.7) * (uKey * transKey * (0.35 + 0.65 * phaseKey) + uBack * transBack * (0.35 + 0.65 * phaseBack)) * 0.36 * uSssStrength;
     }
 
 
@@ -564,7 +572,7 @@ void surface(inout Surface s) {
     vec3 sigmaLiquid = -log(max(uHoneyColor, vec3(0.02))) * 1.0;
     vec3 liquidTrans = exp(-sigmaLiquid * (0.5 + pathNorm));
 
-    vec3 sssH = (transKey * phaseKey * 1.05 * uKey + transView * ambient * 0.25) * uSssStrength;
+    vec3 sssH = ((transKey * phaseKey * uKey + backLight) * 1.05 + transView * ambient * 0.25) * uSssStrength;
     vec3 inScatter = uHoneyColor * (1.0 - dot(liquidTrans, vec3(0.3333))) * (0.1 + sssH * 0.5);
 
     honeyEmissive = subWaxCol * liquidTrans * (0.12 + 0.24 * uSssStrength) + inScatter * 0.3;
@@ -637,6 +645,8 @@ class HoneycombMeshRenderer {
       uDeepColor: { value: new Color("#2a0e01") },
       uGlowColor: { value: new Color("#ffcb36") },
       uKey: { value: new Color(1, 1, 1) },
+      uBack: { value: new Color(0, 0, 0) },
+      uBackDir: { value: new Vector3(0, 0.4, -1).normalize() },
     };
 
     this.material = new PipelineMaterial({
@@ -661,6 +671,8 @@ class HoneycombMeshRenderer {
         uDeepColor: this.uniforms.uDeepColor,
         uGlowColor: this.uniforms.uGlowColor,
         uKey: this.uniforms.uKey,
+        uBack: this.uniforms.uBack,
+        uBackDir: this.uniforms.uBackDir,
       },
       defines: full
         ? { HC_STEPS: 22, HC_BISECT: 2, HC_HONEY_STEPS: 5, HC_TAU_TAPS: 4 }

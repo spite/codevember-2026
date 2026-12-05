@@ -42,6 +42,7 @@ const defaults = {
   wallThick: 0.074,
   honeyFill: 0.6,
   sss: 1.0,
+  backlight: 0.5,
   glassCase: false,
   glassIor: 1.5,
   glassDispersion: 0.65,
@@ -66,6 +67,8 @@ const glassCase = new GlassCasePass();
 const pipeline = new Pipeline(renderer, {
   // High-DPR screens render at most 1.25 pixels per CSS pixel and upscale temporally.
   upscale: { maxDpr: 1.25 },
+  // Sheets hide sheets: each pixel's cells are marched once.
+  depthPrepass: true,
   background: "#000000",
   exposure: 1.0,
   contrast: 1.08,
@@ -81,8 +84,7 @@ const pipeline = new Pipeline(renderer, {
 });
 const honeycomb = new HoneycombMeshRenderer({ quality: pipeline.quality });
 
-// A side key about 37° up: its shadow of the comb lands on the plinth, and as it orbits it passes behind the piece to
-// shine through.
+// A side key about 37° up, kept behind the piece from the camera so the comb is lit through; its shadow lands on the plinth.
 const studio = load.studio.track(
   createStudioEnvironmentAsync(renderer, {
     keyDirection: new Vector3(-0.8, 0.6, -0.1),
@@ -266,18 +268,28 @@ worker.onmessage = ({ data }) => {
 // Frames each new piece: its spinning bounding sphere inside the tighter of the two fields of view, keeping the
 // visitor's orbit angle and changing only distance and target height.
 const framing = { target: new Vector3(0, 0.8, 0), dist: 4, active: false };
-function fitView(snap = false) {
+function framingFor(meshBs, caseBs, centerY) {
   // With the case on, its outline (wider than the comb, e.g. Suzanne's ears) is what must fit.
-  const caseGeo = honeycomb.caseShadow?.geometry;
-  const bs = params.glassCase() && caseGeo?.boundingSphere?.radius > honeycomb.mesh.geometry.boundingSphere.radius ? caseGeo.boundingSphere : honeycomb.mesh.geometry.boundingSphere;
-  const r = (bs.radius + Math.hypot(bs.center.x, bs.center.z)) * SCALE + 0.03;
-  framing.target.set(0, objectCenterY + bs.center.y * SCALE, 0);
+  const bs = params.glassCase() && caseBs?.radius > meshBs.radius ? caseBs : meshBs;
+  const [cx, cy, cz] = Array.isArray(bs.center) ? bs.center : [bs.center.x, bs.center.y, bs.center.z];
+  const r = (bs.radius + Math.hypot(cx, cz)) * SCALE + 0.03;
   const v = (camera.fov * Math.PI) / 180;
   const h = 2 * Math.atan(Math.tan(v / 2) * camera.aspect);
-  framing.dist = (r * 0.98) / Math.sin(Math.min(v, h) / 2);
+  return { dist: (r * 0.98) / Math.sin(Math.min(v, h) / 2), y: centerY + cy * SCALE };
+}
+function applyFraming(f) {
+  framing.target.set(0, f.y, 0);
+  framing.dist = f.dist;
   framing.active = true;
+}
+function fitView(snap = false) {
+  applyFraming(framingFor(honeycomb.mesh.geometry.boundingSphere, honeycomb.caseShadow?.geometry?.boundingSphere, objectCenterY));
   if (snap) stepView(1);
 }
+// The next piece is framed as soon as its build arrives: the camera pulls back while the old piece leaves, or moves in
+// over the empty plinth, so a larger piece never comes down too close.
+const preFrame = { data: null, f: null, applied: false, wait: 0 };
+const nextFraming = (d) => framingFor(d.meshBs, d.caseBs, -d.minY * SCALE);
 const viewOffset = new Vector3();
 // The camera never leaves the set: inside the flat floor's radius and above the floor.
 function keepInSet() {
@@ -291,6 +303,7 @@ function keepInSet() {
   p.y = Math.max(p.y, FLOOR_Y + 0.4);
 }
 const UP = new Vector3(0, 1, 0);
+const backDir = new Vector3();
 function stepView(k) {
   if (!framing.active) return;
   viewOffset.copy(camera.position).sub(controls.target);
@@ -348,9 +361,16 @@ gui.addSlider("Wall thickness", params.wallThick, 0.04, 0.14, 0.004, { randomiza
 gui.addSlider("Comb seed", params.comb, 0, 999999, 1, { randomizable: false });
 gui.addButton("New comb (G)", () => newComb());
 gui.addSeparator();
-gui.addSlider("Honey fill", params.honeyFill, 0, 1, 0.01);
+const fillCtl = gui.addSlider("Honey fill", params.honeyFill, 0, 1, 0.01);
+// Randomized pieces lean full: the same draw, mapped to 0.25–1 and weighted toward the top.
+const rollFill = fillCtl.randomize;
+fillCtl.randomize = () => {
+  rollFill();
+  params.honeyFill.set(Math.round((0.25 + 0.75 * Math.sqrt(params.honeyFill())) * 100) / 100);
+};
 gui.addSelect("Honey", params.honey, Object.entries(HONEYS).map(([k, v]) => [k, v.label]));
 gui.addSlider("Light through wax", params.sss, 0.2, 2, 0.02, { randomizable: false });
+gui.addSlider("Backlight", params.backlight, 0, 2, 0.02, { randomizable: false });
 gui.addSeparator();
 gui.addCheckbox("Glass case", params.glassCase);
 gui.addSlider("Glass IOR", params.glassIor, 1.05, 2.0, 0.01, { randomizable: false });
@@ -359,7 +379,7 @@ gui.addSlider("Glass frost", params.glassFrost, 0, 1, 0.02, { randomizable: fals
 gui.addSlider("Glass tint", params.glassTint, 0, 1, 0.02, { randomizable: false });
 gui.addSeparator();
 gui.addSlider("Camera orbit", params.spin, 0, 0.5, 0.01, { randomizable: false });
-gui.addSlider("Light orbit", params.lightOrbit, 0, 0.6, 0.01, { randomizable: false });
+gui.addSlider("Light sway", params.lightOrbit, 0, 0.6, 0.01, { randomizable: false });
 
 const autoChange = createAutoChange({ enabled: params.auto, every: params.autoTime, gui, ready: () => lift.state === "idle" && !build.pending });
 pipeline.addGUI(gui);
@@ -377,7 +397,8 @@ controls.maxDistance = 8;
 controls.maxPolarAngle = Math.PI * 0.5;
 onResize((w, h, dpr) => {
   pipeline.setSize(w, h, dpr);
-  if (honeycomb.mesh) fitView();
+  if (preFrame.applied && build.ready === preFrame.data) applyFraming((preFrame.f = nextFraming(preFrame.data)));
+  else if (honeycomb.mesh) fitView();
 });
 // Grabbing the view hands it to the visitor until the next piece.
 renderer.domElement.addEventListener("pointerdown", () => (framing.active = false));
@@ -393,8 +414,10 @@ applyUrlState();
 await studio;
 const keyColor = globalUniforms.lightColor.value.clone();
 const keyDirection = globalUniforms.lightDirection.value.clone();
-// The key orbits the piece; the environment (its reflected softbox and the ambient) turns with it.
+// The key sways behind the piece from the camera; the environment (its reflected softbox and the ambient) turns with it.
 let lightAngle = 0;
+let swayPhase = 0;
+const keyAzimuth = Math.atan2(keyDirection.x, keyDirection.z);
 const orbitM4 = new Matrix4();
 const orbitM3 = new Matrix3();
 globalUniforms.aoMin.value = 0.15;
@@ -492,7 +515,8 @@ function placePiece(away, wallDt) {
 placePiece(0, 0);
 glassCase.syncFrom(honeycomb);
 
-await load.compile.track(pipeline.compileAsync(scene, camera), 3);
+// The case's pass is compiled too, so the first case to appear doesn't stall.
+await load.compile.track(Promise.all([pipeline.compileAsync(scene, camera), renderer.compileAsync(glassCase.scene, glassCase.camera)]), 3);
 
 const eased = {
   honeyFill: params.honeyFill(),
@@ -576,7 +600,15 @@ render(({ time, dt }) => {
     build.failed = false;
     lift.state = "arrive";
   }
-  if (lift.state === "wait" && build.ready) {
+  if (build.ready && started && preFrame.data !== build.ready) Object.assign(preFrame, { data: build.ready, f: nextFraming(build.ready), applied: false, wait: 0 });
+  if (build.ready && preFrame.data === build.ready && !preFrame.applied && (lift.state === "wait" || (lift.state === "away" && preFrame.f.dist >= framing.dist))) {
+    applyFraming(preFrame.f);
+    preFrame.applied = true;
+  }
+  if (lift.state === "wait" && build.ready) preFrame.wait += wallDt;
+  // The landing waits (a second at most) until the camera has reached the new framing.
+  const framed = !started || preFrame.data !== build.ready || !framing.active || Math.abs(camera.position.distanceTo(controls.target) - framing.dist) < framing.dist * 0.03 || preFrame.wait > 1;
+  if (lift.state === "wait" && build.ready && framed) {
     swapIn(build.ready);
     lift.state = "arrive";
   }
@@ -635,6 +667,10 @@ render(({ time, dt }) => {
   roomUniforms.uSurround.value = DRY.surround + (FULL.surround - DRY.surround) * w;
   u.uKey.value.setRGB(1, 1, 1).lerp(WARM_KEY, w);
   globalUniforms.lightColor.value.copy(keyColor).multiply(u.uKey.value);
+  // The back light stays behind the piece from the camera, a little to one side and above, so the comb always glows.
+  backDir.copy(objCenter).sub(camera.position).setY(0).normalize().applyAxisAngle(UP, 0.3);
+  u.uBackDir.value.set(backDir.x, 0.25, backDir.z).normalize();
+  u.uBack.value.copy(u.uKey.value).multiplyScalar(params.backlight());
   globalUniforms.envIntensity.value = envIntensity * (DRY.ambient + (FULL.ambient - DRY.ambient) * w);
   pipeline.exposure = DRY.exposure + (FULL.exposure - DRY.exposure) * w;
 
@@ -647,9 +683,13 @@ render(({ time, dt }) => {
     // The camera circles the piece; the piece stays still.
     const a = dt * params.spin();
     camera.position.sub(controls.target).applyAxisAngle(UP, a).add(controls.target);
-    // Against the camera's orbit, so the key passes behind the piece every ~20 s.
-    lightAngle -= dt * params.lightOrbit();
+    // The key stays behind the piece from the camera, swaying to either side, so the comb is always lit through.
+    swayPhase += dt * params.lightOrbit();
   }
+  const camAz = Math.atan2(camera.position.x - controls.target.x, camera.position.z - controls.target.z);
+  const want = camAz + Math.PI + 0.75 * Math.sin(swayPhase) - keyAzimuth;
+  const gap = Math.atan2(Math.sin(want - lightAngle), Math.cos(want - lightAngle));
+  lightAngle += started ? gap * (1 - Math.exp(-wallDt * 1.5)) : gap;
   orbitM3.setFromMatrix4(orbitM4.makeRotationY(lightAngle));
   globalUniforms.lightDirection.value.copy(keyDirection).applyMatrix3(orbitM3);
   globalUniforms.envRotation.value.copy(orbitM3).transpose();
@@ -659,7 +699,7 @@ render(({ time, dt }) => {
   placePiece(1 - e, wallDt);
   glassCase.syncFrom(honeycomb);
 
-  stepView(1 - Math.exp(-wallDt * 2.2));
+  stepView(1 - Math.exp(-wallDt * (lift.rise === 0 ? 4 : 2.2)));
   started = true;
   controls.update();
   keepInSet();
