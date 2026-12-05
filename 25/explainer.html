@@ -94,11 +94,6 @@ button.ghost { background: transparent; color: var(--ink); box-shadow: inset 0 0
 button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .readout { display: flex; flex-wrap: wrap; gap: 6px 22px; font: 400 13px/1.3 var(--mono); color: var(--muted); font-variant-numeric: tabular-nums; }
 .readout b { color: var(--ink); font-weight: 600; }
-.facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
-.fact { background: var(--panel); border-radius: 4px; padding: 14px 16px; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
-.fact b { font: 600 15px/1.2 var(--display); }
-.fact span { font-size: 14px; line-height: 1.45; color: var(--muted); }
-.fact code { font-size: 12.5px; }
 .formula { font: 400 14px/1.6 var(--mono); background: var(--panel); border-radius: 4px; padding: 14px 16px; overflow-x: auto; white-space: pre; }
 .formula .c { color: var(--muted); }
 .table-wrap { overflow-x: auto; background: var(--panel); border-radius: 4px; }
@@ -118,20 +113,61 @@ footer ul { margin: 8px 0 12px; padding-left: 18px; }
 .keys { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 6px 24px; font-size: 15px; line-height: 1.45; margin: 0; padding: 0; list-style: none; }
 .keys li { padding: 6px 0; border-bottom: 1px solid var(--line); }
 .keys b { font: 600 13px/1 var(--mono); }
-.items { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 16px; margin: 8px 0 0; }
-.items.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.items.four { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-.items.five { grid-template-columns: repeat(5, minmax(0, 1fr)); }
-.item { background: var(--panel); border-radius: 4px; overflow: hidden; display: flex; flex-direction: column; min-width: 0; }
-.item img { display: block; width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; background: #060607; }
-.item > div { padding: 12px 14px 14px; display: flex; flex-direction: column; gap: 6px; }
-.item h3 { font-size: 16px; }
-.item p { font-size: 13.5px; line-height: 1.45; color: var(--muted); margin: 0; }
 @media (max-width: 760px) {
-  .items.four, .items.five { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .items.two { grid-template-columns: minmax(0, 1fr); }
-  .item > div { padding: 10px; }
 }
+.prose ul { margin: 0; padding-left: 1.2em; display: flex; flex-direction: column; gap: 6px; }
+.fig .controls .seg { align-self: center; }
+.pads { display: flex; flex-wrap: wrap; gap: 8px; }
+.pads button.busy { opacity: 0.6; }
+button.busy { opacity: 0.6; }
+code.wrap { white-space: normal; }
+.fig-head .controls button + button { margin-left: -12px; }
+
+/* Renders */
+.media { display: flex; flex-direction: column; gap: 10px; min-width: 0; width: 100%; max-width: 560px; }
+.media-head { display: flex; gap: 8px; align-items: center; min-width: 0; }
+.media-head .seg { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; min-width: 0; }
+.media-head .seg button { flex: none; white-space: nowrap; padding-left: 8px; padding-right: 8px; }
+.media-head > button { flex: none; }
+.seg { display: inline-flex; flex-wrap: wrap; gap: 2px; padding: 2px; border-radius: 4px; background: var(--panel); align-self: flex-start; }
+.fig .seg { background: var(--bg); }
+.seg button { background: transparent; color: var(--muted); font-weight: 400; padding: 7px 11px; }
+.seg button[aria-pressed="true"] { background: var(--ink); color: var(--bg); font-weight: 600; }
+.stack { position: relative; border-radius: 2px; overflow: hidden; }
+.stack img { display: block; width: 100%; height: auto; }
+.stack img + img { position: absolute; inset: 0; }
+.stack img:not(.on) { opacity: 0; visibility: hidden; }
+
+figcaption, .credit { font: 400 12px/1.4 var(--mono); color: var(--muted); margin-top: 8px; }
+.pair { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 32px; align-items: center; }
+.pair > .prose { min-width: 0; }
+.seg.seg-wide { flex-wrap: wrap; overflow: visible; }
+.stack::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink) 10%, transparent); pointer-events: none; }
+@media (max-width: 760px) {
+  .pair { grid-template-columns: minmax(0, 1fr); }
+  .seg button { min-height: 40px; padding: 10px 12px; }
+  .media-head > button { min-height: 40px; }
+}
+@media (max-width: 540px) {
+  .media-head { flex-wrap: wrap; }
+  .media-head .seg { width: 100%; }
+}
+@media (max-width: 420px) {
+  .seg:not(.seg-wide) { flex-wrap: nowrap; max-width: 100%; overflow-x: auto; scrollbar-width: none; }
+  .seg button { flex: none; white-space: nowrap; padding: 10px 9px; }
+}
+.nw { white-space: nowrap; }
+.fig-cap { text-wrap: pretty; }
+code { white-space: nowrap; }
+@media (max-width: 540px) { .table-wrap td:nth-child(2)::before { content: "apart "; color: var(--muted); } .table-wrap td.num:nth-child(3)::before { content: "stiffness "; color: var(--muted); } .table-wrap td.num:nth-child(4)::after { content: " links"; color: var(--muted); } }
+.media.wide, .media.w { max-width: none; }
+td { vertical-align: top; }
+@media (max-width: 540px) { .formula { white-space: pre-wrap; font-size: 12.5px; } }
+.pads + .fig-cap { margin-top: -4px; }
+@media (max-width: 540px) { .table-wrap tr { display: grid; grid-template-columns: 1fr auto auto; column-gap: 14px; border-bottom: 1px solid var(--line); padding: 8px 0; } .table-wrap td { border-bottom: 0; padding-top: 2px; padding-bottom: 2px; } .table-wrap td:first-child, .table-wrap td.wrap { grid-column: 1 / -1; } .table-wrap td.wrap { white-space: normal; min-width: 0; } .table-wrap thead { display: none; } .table-wrap td:first-child { font-weight: 600; color: var(--ink); } }
+.stack .tag { position: absolute; top: 10px; font: 600 11px/1 var(--mono); letter-spacing: 0.06em; text-transform: uppercase; color: #fff; background: rgb(0 0 0 / 0.45); padding: 5px 7px; border-radius: 2px; }
+.stack .tag.l { left: 10px; }
+.stack .tag.r { left: calc(50% + 10px); }
 </style>
 </head>
 <body>
@@ -140,7 +176,7 @@ footer ul { margin: 8px 0 12px; padding-left: 18px; }
     <div class="hero-text">
       <div class="eyebrow"><a href="../">Codevember 2026</a> · <b>Day 25</b> · Veil</div>
       <h1>How Veil <span class="glow">hangs</span></h1>
-      <p class="lede">A skull under a thin veil turns as you turn, leans in as you lean in and opens its jaw when you open yours; frown, and its empty sockets fill with light that shines through the cloth. Here is how it is lit and shaded, bone in a dark studio, light inside the sockets, sheer cloth that filters what is behind it, casts a partial shadow and tears; then how it moves, from a face read by a camera at its own pace to 4,096 particles of cloth hanging on the head and blowing away; and what it sounds like.</p>
+      <p class="lede">A skull under a thin veil turns as you turn, leans in as you lean in and opens its jaw when you open yours; frown, and its empty sockets fill with light that shines through the cloth. Here is how the skull and the light in its sockets are drawn, how 4,096 particles of cloth hang on it, drop onto it and blow away, how sheer cloth filters what is behind it and casts a partial shadow, how a face read by a camera at its own pace becomes smooth motion, and what the dark room sounds like.</p>
       <a class="live" href="./">See it live <svg viewBox="0 0 12 12" width="11" height="11" aria-hidden="true"><path d="M3 1.8v8.4c0 .5.5.8.9.5l6.6-4.2a.6.6 0 0 0 0-1L3.9 1.3c-.4-.3-.9 0-.9.5z" fill="currentColor"/></svg></a>
     </div>
     <figure>
@@ -149,73 +185,123 @@ footer ul { margin: 8px 0 12px; padding-left: 18px; }
     </figure>
   </header>
 
-  <!-- 1. The idea -->
   <section>
     <div class="col prose">
       <div class="eyebrow">The idea</div>
       <h2>A face under a shroud</h2>
-      <p>The prompt was <em>Veil</em>. The piece is a mirror that answers with a skull: the webcam watches your head, and a life-size skull in a dark room copies it, under a square of thin cloth that rests on its crown and hangs over its face. The cloth is simulated, so every turn of the head swings it, every gust lifts it, and it settles back by itself. Without a camera the skull follows the mouse or a finger instead, and when nobody is there it looks about on its own.</p>
-      <p>Everything is in real units. The skulls are modelled in metres, resting on <code>y = 0</code> and facing <code>+z</code>; MediaPipe gives the head's pose in centimetres with the webcam at the origin; the world is in decimetres. The skull is scaled by 100 into centimetres and offset by <code>(0, −8.9, −4.1)</code> cm so that its sockets sit on MediaPipe's canonical eyes, and the head group is then scaled by 0.1 into the world. The cloth is simulated in the skull's own space, in metres. The view's camera sits about a metre away.</p>
-    </div>
-    <div class="facts">
-      <div class="fact"><b>64 × 64 particles</b><span>A 52 cm square of cloth, stepped at 90 Hz with five constraint passes, in its own worker.</span></div>
-      <div class="fact"><b>Detection off the main thread</b><span>MediaPipe's Face Landmarker runs on the CPU in a worker, so tracking never waits on a frame and a frame never waits on tracking.</span></div>
-      <div class="fact"><b>Played back by capture time</b><span>A Catmull-Rom curve through the last eight detections, sampled the detection latency plus 1.3 camera frames behind.</span></div>
-      <div class="fact"><b>A shadow that is a chance</b><span>Every texel of the veil blocks the key with the probability that the cloth stops the light there, redrawn every frame.</span></div>
+      <p>It is a mirror that answers with a skull. The webcam watches your head, and a life-size skull in a dark room copies it, under a square of thin cloth that rests on its crown and hangs over its face. The cloth is simulated, so every turn of the head swings it, every gust lifts it, and it settles back by itself. Without a camera the skull follows the mouse or a finger, and when nobody moves it, it looks about on its own.</p>
+      <p>It renders through the shared photographic pipeline: soft shadows, ambient occlusion and bounce light, AgX tonemapping. The rest is the day's own: a skull whose jaw moves in its shader, a cloth simulated in a worker against distance fields of the bone, a veil shader that blurs what is behind it, and a face tracker in another worker whose detections are smoothed and played back.</p>
+      <p>Everything is in real units. The skulls are modelled in metres, resting on <code>y = 0</code> and facing <code>+z</code>; MediaPipe gives the head's pose in centimetres with the webcam at the origin; the world is in decimetres. The skull is scaled by 100 into centimetres and offset by <code>(0, −8.9, −4.1)</code> cm so that its sockets sit on MediaPipe's canonical eyes, and the head group is scaled by 0.1 into the world. The cloth is simulated in the skull's own space, in metres, where the baked fields of the bone never move; gravity, the wind and the head's own motion are carried into it instead.</p>
     </div>
   </section>
-  <!-- 9. Skull -->
+
   <section>
     <div class="col prose">
       <div class="eyebrow">The skull · <b>skull.js, assets/</b></div>
-      <h2>A jaw that reaches every pass</h2>
-      <p>There are three heads, picked in the panel: <em>Evil</em> (the default), <em>Realistic</em> and <em>Suzanne</em>. The realistic one is a scanned human skull with its 1024-pixel colour and normal maps; the evil one is the same scan with a lowered brow, wider cheekbones, hollow temples, a longer chin and pointed canines; Suzanne is Blender's monkey, scaled so her eyes sit where the sockets are. Each glTF carries a two-bone skin: <code>CraniumBone</code>, and <code>JawBone</code> on the jaw joint, carrying the mandible and lower teeth (Suzanne's moves nothing). The first one loads behind the loading pill, the others in the background once the first frame is up.</p>
-      <p>The skin is not used as a skin. On load, each vertex's weight for joint 1 is summed into a <code>jawWeight</code> attribute, the skin attributes are deleted, and the mesh is drawn with one <code>PipelineMaterial</code> whose <code>displace()</code> moves the vertex by the jaw's matrix in proportion to that weight, normal included. Because <code>displace()</code> runs in every variant of the pipeline's shaders, the jaw moves in the shadow map, the prepass (so ambient occlusion, GI and velocity see it) and the main pass alike. The jaw's matrix turns about the joint's rest position, <code>rotateY(0.2·side) · rotateX(open)</code>, after a slide of <code>(8 mm·side, 0, 6 mm·forward)</code>; the cloth's simulation is handed the same matrix for its jaw field.</p>
-      <p>In <code>surface()</code> the bone's colour map multiplies the albedo, and its normal map perturbs the normal through a tangent frame built from screen-space derivatives of the position and the uv (the meshes carry no tangents; glTF's green channel is flipped to match the frame). Roughness is 0.62 for the evil skull, 0.6 for the realistic one and 0.7 for Suzanne, metalness 0.</p>
+      <h2>A jaw in the geometry</h2>
     </div>
-      <div class="items four">
-      <article class="item"><img src="explainer/close-bare.jpg" alt="A close-up of a pale, pitted skull with deep dark eye sockets, lit from the upper right." loading="lazy" width="720" height="720"><div><h3>Evil</h3><p>The default head: the scan with a lowered brow, hollow temples and long canines.</p></div></article>
-      <article class="item"><img src="explainer/close-bare-jaw.jpg" alt="The same skull with its jaw dropped open and the eyes glowing red." loading="lazy" width="720" height="720"><div><h3>The jaw, open</h3><p>displace() swings the mandible and lower teeth on their skin weight; shadows and AO follow.</p></div></article>
-      <article class="item"><img src="explainer/realistic.jpg" alt="A veiled skull with a rounder, plainer cranium showing through the cloth." loading="lazy" width="540" height="540"><div><h3>Realistic</h3><p>The plain scan under a bone-white veil.</p></div></article>
-      <article class="item"><img src="explainer/suzanne.jpg" alt="A veil draped over a monkey head with large ears and a broad muzzle." loading="lazy" width="540" height="540"><div><h3>Suzanne</h3><p>Blender's monkey, with her eyes; the veil sits closer, 8 mm off.</p></div></article>
+    <div class="pair">
+      <div class="prose">
+        <p>There are three heads, picked with the panel's <em>Skull</em>: <em>Evil</em> (the default), <em>Realistic</em> and <em>Suzanne</em>. The realistic one is martinjario's skull with its 1024-pixel colour and normal maps; the evil one is the same model with a lowered brow, wider cheekbones, hollow temples, a longer chin and pointed canines; Suzanne is Blender's monkey, scaled so her eyes sit where the sockets are. Each glTF has a two-bone skin: <code>CraniumBone</code>, and <code>JawBone</code> at the jaw joint, which holds the mandible and lower teeth (Suzanne's moves nothing). The first head loads behind the loading pill, the others in the background once the first frame is up.</p>
+      </div>
+    <div class="media" data-swap>
+      <div class="seg seg-wide" role="group" aria-label="Heads">
+        <button type="button" aria-pressed="true" data-cap="The evil skull under a bone-white veil, 0.2 opaque: lowered brow, wide cheekbones and a long chin, softened by the cloth.">Evil</button>
+        <button type="button" aria-pressed="false" data-cap="The realistic skull under the same veil: rounder, plainer, the cloth hanging the same way from the crown.">Realistic</button>
+        <button type="button" aria-pressed="false" data-cap="Suzanne under the same veil: her ears become lumps the cloth wraps, since her distance field fills them out.">Suzanne</button>
+      </div>
+      <div class="stack">
+        <img class="on" src="explainer/skull-evil.jpg" width="720" height="720" loading="lazy" alt="A skull under a pale sheer veil, its sockets and teeth showing as dark blurs.">
+        <img src="explainer/realistic.jpg" width="720" height="720" loading="lazy" alt="A rounder skull under the same pale veil.">
+        <img src="explainer/suzanne.jpg" width="720" height="720" loading="lazy" alt="A monkey head under the pale veil, its ears and muzzle showing through the cloth.">
+      </div>
+      <p class="fig-cap" data-cap aria-live="polite"></p>
+      <p class="credit">Renders: day 25 at capture quality, each head held facing forward under the same veil.</p>
+    </div>
+    </div>
+    <div class="pair">
+      <div class="prose">
+        <p>The skin is never used as a skin. On load, each vertex's weight for joint 1 is summed into a <code>jawWeight</code> attribute (on the skulls every weight is 0 or 1, so the jaw is rigid), the skin, tangent and colour attributes are deleted, and the mesh is drawn as a plain mesh with one <code>PipelineMaterial</code> whose <code>displace()</code> moves each vertex, normal included, by the jaw's matrix in proportion to that weight. <code>displace()</code> runs in every variant of the pipeline's shaders, so the open jaw is in the shadow map, in the prepass depth and normals that ambient occlusion and GI read, and in the main pass. Velocity sees only the head's motion: the prepass re-runs <code>displace()</code> for the previous pose with the current jaw.</p>
+        <p>The jaw opens (<code>rotateX(open)</code>) and swings (<code>rotateY(0.2·side)</code>, 11.5° at full deflection) about the <code>JawBone</code>'s rest position, 89.6 mm up and 2.1 mm forward, and then slides by <code>(8 mm·side, 0, 6 mm·forward)</code>, all in the skull's space. The cloth's simulation is handed the same matrix for its jaw field.</p>
+      </div>
+    <div class="media" data-swap>
+      <div class="seg seg-wide" role="group" aria-label="Skull and jaw">
+        <button type="button" aria-pressed="false" data-cap="The evil skull without its veil, lit by the softbox from the upper right.">closed</button>
+        <button type="button" aria-pressed="true" data-cap="jawOpen 0.6, so 0.36 rad: the mandible and lower teeth swing about the jaw joint, and the mouth goes dark inside.">open</button>
+        <button type="button" aria-pressed="false" data-cap="Open and swung to one side: jawLeft − jawRight of 0.4, so side = 1, a turn of 0.2 rad and a slide of 8 mm.">side</button>
+        <button type="button" aria-pressed="false" data-cap="The same swung the other way.">other side</button>
+        <button type="button" aria-pressed="false" data-cap="The realistic skull, bare.">Realistic</button>
+        <button type="button" aria-pressed="false" data-cap="Suzanne, bare: no normal map and no nasal cavity.">Suzanne</button>
+      </div>
+      <div class="stack">
+        <img src="explainer/close-bare.jpg" width="720" height="720" loading="lazy" alt="A pale pitted skull close up, dark sockets, lit from the upper right.">
+        <img class="on" src="explainer/close-bare-jaw.jpg" width="720" height="720" loading="lazy" alt="The same skull with the jaw dropped open.">
+        <img src="explainer/close-bare-jaw-side.jpg" width="720" height="720" loading="lazy" alt="The skull with the jaw open and pushed to one side.">
+        <img src="explainer/close-bare-jaw-side2.jpg" width="720" height="720" loading="lazy" alt="The skull with the jaw open and pushed to the other side.">
+        <img src="explainer/realistic-bare.jpg" width="720" height="720" loading="lazy" alt="A plainer, rounder bare skull on black.">
+        <img src="explainer/suzanne-bare.jpg" width="720" height="720" loading="lazy" alt="A grey monkey head on black.">
+      </div>
+      <p class="fig-cap" data-cap aria-live="polite"></p>
+      <p class="credit">Renders: day 25 at capture quality, the skulls held still with the veil off, the jaw set by hand.</p>
+    </div>
+    </div>
+    <div class="col prose">
+      <p>In <code>surface()</code> the colour map multiplies the albedo, and the normal map (at the glTF's strength of 0.85) bends the normal through a tangent frame rebuilt per pixel from screen-space derivatives of the position and the uv, so it follows the displaced jaw for free. Roughness is 0.62 for the evil skull, 0.6 for the realistic one and 0.7 for Suzanne, who has no normal map; metalness 0.</p>
     </div>
   </section>
-  <!-- Studio and bone -->
+
   <section>
     <div class="col prose">
       <div class="eyebrow">Studio and bone · <b>main.js, skull.js, modules/pipeline</b></div>
       <h2>One light in a dark room</h2>
-      <p>The light is a photographer's studio, built procedurally and baked once at load: a seamless cyc (floor sweeping up into a back wall) with a floor albedo of 0.08 and walls of 0.06, so the room barely shows; a softbox key 20° across (<code>keySize = 0.35</code> rad, aspect 0.8) from <code>(0.5, 1, 1)</code>, which puts it 42° above the head and 27° to the right of the view, at intensity 7; and a fill panel on the other side, 8° up and 17° to the left, 1.6 times as wide and only 0.12 bright. The room is rendered into a cube map and prefiltered (PMREM) for reflections, and rendered again without the key into nine spherical-harmonic coefficients for diffuse light. The key's diffuse share comes instead from a directional light along its axis, so it can be shadowed: its colour is the panel's power over the square of its distance. The background is a flat <code>#060607</code>.</p>
-      <p>The shadow pretends the key is smaller than the panel: 7° across (<code>shadowLightSize = tan 3.5°</code>) rather than the 32° the softbox would give. The reflections keep the big soft panel; the shadows are tighter, so the shadow of cloth a few centimetres off the bone survives (see the veil's shadow, below). Shadows are PCSS soft shadows, filtered over at least 3.5 texels and denoised in screen space.</p>
-      <p>The bone is a plain dielectric: albedo from its colour map, no metal, specular F0 of 0.04, roughness 0.62 (evil), 0.6 (realistic) or 0.7 (Suzanne), and the normal map bent onto the surface through the derivative tangent frame. Each pixel adds up:</p>
+      <p>The light is a photographer's studio, built procedurally and baked once at load: a seamless cyc (a floor sweeping up into a back wall) with a floor albedo of 0.08 and walls of 0.06, so the room barely shows; a softbox key about 36° wide and 44° tall (<code>keySize = 0.35</code> rad, aspect 0.8) from <code>(0.5, 1, 1)</code>, 42° above the head and 27° to the right of the view, at intensity 7; and a fill panel on the other side, 8° up and 17° to the left, 1.6 times as wide and at intensity 0.12. The room is rendered into a cube map and prefiltered for reflections, and rendered again without the key into nine spherical-harmonic coefficients for diffuse light. The key's diffuse share comes from a directional light along its axis instead, so it can be shadowed. The background is a flat <code>#060607</code>.</p>
+      <p>The bone is a plain dielectric (F0 0.04). Each pixel adds up:</p>
     </div>
     <div class="formula"><span class="c">// per pixel, in the main pass</span>
 E         = lightColor · max(N·L, 0) · shadow                 <span class="c">// the key, PCSS-shadowed, denoised</span>
 direct    = E · albedo/π  +  E · D<sub>GGX</sub> · V<sub>Smith</sub> · F<sub>Schlick</sub>(0.04)
-ao        = GTAO (half res, multi-bounce by albedo) · occlusion   <span class="c">// occlusion carries the veil's cut</span>
+ao        = GTAO (half res, accumulated, blurred) · occlusion  <span class="c">// occlusion carries what the veil blocks</span>
 indirect  = kD · (SH(N) · ao + SSIL)  +  prefiltered env(R) · split-sum · specular occlusion
-emissive  = albedo · (ember irradiance / π + through-bone glow)
+emissive  = albedo · (ember irradiance / π + through-bone glow) + eyeball · 1.5 · radiance
 colour    = (direct + indirect) · lit + emissive                <span class="c">// lit = smoothstep(0, 0.5, presence)</span></div>
-    <div class="col prose">
-      <p>The ambient light is the studio's spherical harmonics in the normal's direction, darkened by ground-truth ambient occlusion (traced at half resolution, accumulated over frames and blurred) and lifted by one bounce of screen-space indirect light, so the sockets, the gap under the cheekbones and the inside of the jaw go dark while the cheek facing the lit brow picks up a little of its colour. The specular half reads the prefiltered environment at the roughness's mip, with a multiple-scattering term so rough bone doesn't lose energy, and is dimmed where AO says the surface can't see out. Under the veil, two more factors come from the cloth (see the veil's shadow): the soft light is cut through <code>occlusion</code>, and the albedo is tinted by the cloth's hue.</p>
-      <p>When the face is lost and the head drifts off, the key's colour and the environment's intensity are both scaled by <code>smoothstep(0, 0.5, presence)</code>, so by the time it has gone halfway it has gone dark; the embers fade with it. The frame then goes through bloom (0.06, radius 0.7), exposure 1.1 and AgX, a vignette of 0.32 and grain of 0.03: the glow of the sockets is the only thing hot enough to bloom.</p>
+    <div class="pair">
+      <div class="prose">
+        <p>The ambient light is the studio's spherical harmonics in the normal's direction, darkened by ground-truth ambient occlusion traced at half resolution, accumulated over frames and blurred, plus one bounce of screen-space indirect light. The sockets, the gap under the cheekbones and the inside of the jaw go dark, and the cheek facing the lit brow picks up a little of its colour. The specular half reads the prefiltered environment at the roughness's mip, with a multiple-scattering term so rough bone doesn't lose energy, dimmed where the surface can't see out. Under the veil two more factors come from the cloth: the soft light is cut through <code>occlusion</code>, and the albedo is tinted by the cloth's hue (see the veil's shadow).</p>
+        <p>The frame then goes through bloom (0.06, radius 0.7), exposure 1.1 and AgX, a vignette of 0.32 and grain of 0.03: the glow of the sockets is the only thing hot enough to bloom. Screens up to 1.25× get a multisampled main pass; denser ones render jittered at 1.25 pixels per CSS pixel or less and are upscaled temporally, and the canvas itself is capped at 1.5×, which a soft, dark scene doesn't show.</p>
+      </div>
+    <div class="media" data-swap>
+      <div class="seg seg-wide" role="group" aria-label="Passes">
+        <button type="button" aria-pressed="true" data-cap="The bare skull as the page draws it.">final</button>
+        <button type="button" aria-pressed="false" data-cap="Albedo: the colour map alone.">albedo</button>
+        <button type="button" aria-pressed="false" data-cap="Normals, with the normal map bent in.">normals</button>
+        <button type="button" aria-pressed="false" data-cap="Ambient occlusion: dark in the sockets, the nasal cavity and between the teeth.">AO</button>
+        <button type="button" aria-pressed="false" data-cap="With the jaw open, the AO view has it open too, darker at the hinge and around the lower teeth: the displaced jaw reaches the prepass.">AO, jaw open</button>
+        <button type="button" aria-pressed="false" data-cap="The key&#x27;s shadow: the brow shades the sockets, the cheekbones the cheeks.">shadow</button>
+        <button type="button" aria-pressed="false" data-cap="With the jaw open, the cheekbones&#x27; shadow falls across the moved jaw, and the upper teeth shade the lower ones.">shadow, jaw open</button>
+      </div>
+      <div class="stack">
+        <img class="on" src="explainer/bare.jpg" width="720" height="720" loading="lazy" alt="A lit bare skull on black.">
+        <img src="explainer/pass-albedo.jpg" width="720" height="720" loading="lazy" alt="A flat brownish skull with no shading.">
+        <img src="explainer/pass-normals.jpg" width="720" height="720" loading="lazy" alt="The skull in rainbow normal colours.">
+        <img src="explainer/pass-ao.jpg" width="720" height="720" loading="lazy" alt="A white skull with dark sockets, nose and tooth gaps.">
+        <img src="explainer/pass-ao-jaw.jpg" width="720" height="720" loading="lazy" alt="The white AO skull with the jaw open.">
+        <img src="explainer/pass-shadow.jpg" width="720" height="720" loading="lazy" alt="A white skull with black shadow over the sockets and under the cheekbones.">
+        <img src="explainer/pass-shadow-jaw.jpg" width="720" height="720" loading="lazy" alt="The shadow view with the jaw open.">
+      </div>
+      <p class="fig-cap" data-cap aria-live="polite"></p>
+      <p class="credit">Renders: day 25 at capture quality, the bare evil skull held still, in the pipeline's debug views.</p>
     </div>
-      <div class="items five">
-      <article class="item"><img src="explainer/pass-albedo.jpg" alt="The skull's colour map, a flat brownish bone colour with no lighting." loading="lazy" width="540" height="540"><div><h3>Albedo</h3><p>The colour map alone.</p></div></article>
-      <article class="item"><img src="explainer/pass-normals.jpg" alt="The skull in rainbow normal colours." loading="lazy" width="540" height="540"><div><h3>Normals</h3><p>With the normal map, in world space.</p></div></article>
-      <article class="item"><img src="explainer/pass-ao.jpg" alt="The skull in white with dark sockets, nasal cavity and gaps between the teeth." loading="lazy" width="540" height="540"><div><h3>Ambient occlusion</h3><p>Half-res GTAO: sockets, nose and teeth go dark.</p></div></article>
-      <article class="item"><img src="explainer/pass-shadow.jpg" alt="The skull in white, with the shadow of the brow over the sockets in black." loading="lazy" width="540" height="540"><div><h3>Key shadow</h3><p>The denoised shadow mask, no veil.</p></div></article>
-      <article class="item"><img src="explainer/bare.jpg" alt="The lit skull, small in a dark frame." loading="lazy" width="540" height="540"><div><h3>Lit</h3><p>Everything together, then AgX.</p></div></article>
     </div>
   </section>
-  <!-- 10. Embers -->
+
   <section>
     <div class="col prose">
       <div class="eyebrow">The eyes · <b>skull.js</b></div>
       <h2>Light deep in the sockets</h2>
-      <p>The glow has no visible source. Four point lights sit inside the head: one deep in each socket, at <code>(±32, 115, 54)</code> mm in the skull's space, and a weaker pair (weight 0.3) in either half of the nasal cavity, behind its opening at <code>(±6, 85, 76)</code> mm. They are evaluated in the bone's own shader rather than as scene lights, because they must behave like light trapped in a cavity: inside a socket (within about one socket radius, 20 mm, of the light, faded between 0.7 and 1.3 radii) a surface is lit directly from the light; outside it, the light only leaves through the cavity's <em>mouth</em>, a forward-facing disc 16 mm in front of the light along the socket's axis <code>(±0.25, −0.12, 1)</code> (10 mm along <code>(0, −0.3, 1)</code> for the nose), so only what is in front of the opening is lit, and the brow and cheekbones catch it.</p>
+      <p>The glow has no visible source. Four point lights sit inside the head (the <em>embers</em>): one deep in each socket, at <code>(±32, 115, 54)</code> mm in the skull's space, and a weaker pair (weight 0.3) in either half of the nasal cavity, behind its opening at <code>(±6, 85, 76)</code> mm. They are evaluated in the bone's own shader rather than as scene lights, because they must behave like light trapped in a cavity. Within about one socket radius (<code>R</code> = 20 mm, faded between 0.7R and 1.3R) a surface is lit straight from the light. Further out, the light only leaves through the cavity's <em>mouth</em>, a forward-facing disc 16 mm in front of the light along the socket's axis <code>(±0.25, −0.12, 1)</code> (10 mm along <code>(0, −0.3, 1)</code> for the nose), so only what is in front of the opening is lit: the brow and the cheekbones catch it, the skull's sides don't.</p>
     </div>
-    <div class="formula"><span class="c">// per light i, R = socket radius; inside = 1 − smoothstep(0.7R, 1.3R, |L|)</span>
+    <div class="formula"><span class="c">// per light i: L = light − P, M = mouth − P, l and m their directions
+// R = socket radius; inside = 1 − smoothstep(0.7R, 1.3R, |L|)</span>
 E += wᵢ · ( inside · max(n·l, 0) / (|L|² + 0.25R²)
          + (1 − inside) · max(axisᵢ·(−m), 0) · max(n·m, 0) / (|M|² + 0.5R²) · 0.5 )
 <span class="c">// bone is a little translucent: a glow through it, whichever way it faces</span>
@@ -223,61 +309,192 @@ G  = throughBone · Σ wᵢ · e^(−|Pᵢ − P| / 0.55R) / R²
 emissive += albedo · (E / π + G) · radiance
 radiance  = colour · strength · glow · flicker · area · 0.0085      area = (eyeScale · scale)²
 flicker   = 0.9 + 0.07·sin(9t) + 0.03·sin(23t + 1)</div>
-    <div class="col prose">
-      <p>The through-bone term (0.25 for the skulls) adds a glow that falls off over about a centimetre around each light, so the thin bone of the socket floors and the nasal septum seem to glow from inside. The light's radiance scales with the ember's area in world units, so its irradiance is right whatever the scale. The same irradiance, two-sided, is added to the veil's shader, scaled by the cloth's translucency (0.6) and opacity, so the light inside the head shows on the cloth over the sockets.</p>
-      <p>The <em>Eyes</em> select picks the colour: <em>Hellfire</em> <code>(1, 0.03, 0.008)</code> at strength 1, <em>Pale</em> <code>(0.86, 0.93, 1)</code> at 1.1 and <em>Sick</em> <code>(0.4, 1, 0.1)</code> at 0.9, balanced to read about as strongly through the veil. <em>Glow</em> (0 to 3) scales it, and the presence's light factor dims it with the head. Suzanne has eyes, so her sockets are not empty: her eyeball vertices are marked in the vertex colour, which becomes an <code>eyeball</code> attribute, and they glow themselves at 1.5 × the radiance, while her socket lights drop to weight 0.12 (a little light spilling round the eyes), her sockets are 1.8 times bigger, her through-bone glow is 0.04, and she has no nose lights at all.</p>
+    <div class="fig">
+      <div class="fig-head"><h3>Light trapped in a socket</h3>
+        <div class="controls">
+          <label>head <select id="soH"><option value="skull">skull</option><option value="suzanne">Suzanne</option></select></label>
+          <label><input id="soB" type="checkbox" checked> through bone</label>
+        </div>
+      </div>
+      <canvas id="socketFig" aria-label="Left: a slice through one socket light along its axis, coloured by the light a surface turned toward it would get, with the 0.7R and 1.3R circles and the mouth. Right: the inside, mouth and through-bone terms against the distance along the axis, on a log scale."></canvas>
+      <div class="readout" id="soR"></div>
+      <p class="fig-cap">One socket's light in a slice along its axis (drawn level here; the real axis tips out and down), for a surface turned toward the light inside the socket and toward the mouth outside it. Right, the three terms along the axis as multiples of the albedo, at full glow. Suzanne's sockets are 1.8 times bigger: the pattern grows with the socket, and since the radiance carries <code>area</code> and every term divides by about R², it would be as bright at the same fraction of R, but her socket lights weigh only 0.12 and her through-bone glow is 0.04, since her eyeballs carry the light.</p>
     </div>
-      <div class="items two">
-      <article class="item"><img src="explainer/close-bare-glow.jpg" alt="A close-up skull with glowing red light filling its eye sockets and nasal cavity." loading="lazy" width="720" height="720"><div><h3>Hellfire, bare</h3><p>No source shows: the socket walls, the brow's underside and the nasal cavity are lit from inside, and the thin socket floors glow through.</p></div></article>
-      <article class="item"><img src="explainer/close-veil-glow.jpg" alt="A skull under a pale sheer veil, the eye sockets two blurred red glows through the cloth." loading="lazy" width="720" height="720"><div><h3>Under the veil</h3><p>The same light reaches the inside of the cloth and blooms through it.</p></div></article>
+    <div class="pair">
+      <div class="prose">
+        <p>The through-bone term (0.25 for the skulls) falls off over about a centimetre around each light, so the thin socket floors and the nasal septum glow from inside. The positions, mouths and axes are moved into world space every frame, so the light follows every turn. The same irradiance, two-sided, reaches the veil's shader, scaled by the cloth's translucency (0.6) and opacity, so the light inside the head shows on the cloth over the sockets.</p>
+        <p>The <em>Eyes</em> select picks the colour: <em>Hellfire</em> <code>(1, 0.03, 0.008)</code> at strength 1, <em>Pale</em> <code>(0.86, 0.93, 1)</code> at 1.1 and <em>Sick</em> <code>(0.4, 1, 0.1)</code> at 0.9, balanced to read about as strongly through the veil. <em>Glow</em> (0 to 3) scales it, and it dims with the head when the face is lost. Suzanne has eyes, so her sockets are not empty: her eyeball vertices are marked in the glTF's vertex colour, which becomes an <code>eyeball</code> attribute, and they emit 1.5 × the radiance directly, about 4.9 times a skull's, since her radiance already carries 1.8². Her socket lights drop to 0.12 (a little light spilling round the eyes), her through-bone glow is 0.04, and she has no nose lights.</p>
+      </div>
+    <div class="media" data-swap>
+      <div class="seg seg-wide" role="group" aria-label="Eyes">
+        <button type="button" aria-pressed="false" data-cap="Frowning, with the veil off: the light fills the sockets and the nose and lights their walls; the brow and cheekbones catch it through the mouths.">bare</button>
+        <button type="button" aria-pressed="true" data-cap="The same frown and camera under the veil: two blurred red glows through the cloth.">veiled</button>
+        <button type="button" aria-pressed="false" data-cap="Hellfire, from further back.">Hellfire</button>
+        <button type="button" aria-pressed="false" data-cap="Pale, on the same cloth and pose.">Pale</button>
+        <button type="button" aria-pressed="false" data-cap="Sick.">Sick</button>
+        <button type="button" aria-pressed="false" data-cap="The realistic skull frowning.">Realistic</button>
+        <button type="button" aria-pressed="false" data-cap="Suzanne frowning: her eyeballs glow themselves, as two round lights.">Suzanne</button>
+      </div>
+      <div class="stack">
+        <img src="explainer/close-bare-glow.jpg" width="720" height="720" loading="lazy" alt="A skull close up, red light filling the eye sockets and the nose.">
+        <img class="on" src="explainer/close-veil-glow.jpg" width="720" height="720" loading="lazy" alt="The same skull under a pale veil, two red glows through the cloth.">
+        <img src="explainer/eyes-hellfire.jpg" width="720" height="720" loading="lazy" alt="A veiled skull with a red glow through the cloth.">
+        <img src="explainer/eyes-pale.jpg" width="720" height="720" loading="lazy" alt="The same veiled skull with a cold white glow.">
+        <img src="explainer/eyes-sick.jpg" width="720" height="720" loading="lazy" alt="The same veiled skull with a green glow.">
+        <img src="explainer/realistic-glow.jpg" width="720" height="720" loading="lazy" alt="The realistic skull under the veil, red sockets glowing through.">
+        <img src="explainer/suzanne-glow.jpg" width="720" height="720" loading="lazy" alt="A veiled monkey head with two round red glowing eyes.">
+      </div>
+      <p class="fig-cap" data-cap aria-live="polite"></p>
+      <p class="credit">Renders: day 25 at capture quality, the veil off or settled, the frown set by hand to light the eyes.</p>
     </div>
-    <div class="items four">
-      <article class="item"><img src="explainer/eyes-hellfire.jpg" alt="A veiled skull with red light in its eyes." loading="lazy" width="540" height="540"><div><h3>Hellfire</h3><p>(1, 0.03, 0.008) at strength 1.</p></div></article>
-      <article class="item"><img src="explainer/eyes-pale.jpg" alt="A veiled skull with cold white light in its eyes." loading="lazy" width="540" height="540"><div><h3>Pale</h3><p>(0.86, 0.93, 1) at 1.1.</p></div></article>
-      <article class="item"><img src="explainer/eyes-sick.jpg" alt="A veiled skull with green light in its eyes." loading="lazy" width="540" height="540"><div><h3>Sick</h3><p>(0.4, 1, 0.1) at 0.9.</p></div></article>
-      <article class="item"><img src="explainer/suzanne-glow.jpg" alt="A veiled monkey head with two round red glowing eyes." loading="lazy" width="540" height="540"><div><h3>Suzanne's eyes</h3><p>Her eyeballs glow themselves, 1.5 times the radiance.</p></div></article>
     </div>
   </section>
-  <!-- 16. Rendering -->
+
+  <section>
+    <div class="col prose">
+      <div class="eyebrow">The cloth · <b>veil-sim.js</b></div>
+      <h2>Four thousand particles and their links</h2>
+      <p>The veil is a 52 cm square of 64 × 64 particles, 8.25 mm apart, solved with position-based dynamics. It is laid flat 22.5 cm above the skull's base, centred 5 cm forward of the crown so that more of it hangs over the face. Each particle has a position and a previous position (Verlet integration); every step moves it by its velocity times 0.97, plus its acceleration times the step squared, and clamps the move to 12 mm, so a particle can never jump deep into the skull in one step. The step is 1/90 s, at most three per update; if the simulation falls further behind, it runs slow rather than catching up. Then the links are solved in five passes: each link is a pair of particles and a rest length, and the pair is moved toward that length by the link's stiffness, shared between whichever of the two is free:</p>
+    </div>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Link</th><th>Apart</th><th class="num">Stiffness</th><th class="num">Count</th><th>Job</th></tr></thead>
+      <tbody>
+        <tr><td>Structural</td><td>1, along a row or column</td><td class="num">1</td><td class="num">8,064</td><td class="wrap">Keeps the cloth from stretching.</td></tr>
+        <tr><td>Shear</td><td>both diagonals of a cell</td><td class="num">1</td><td class="num">7,938</td><td class="wrap">Keeps each cell square, so the weave doesn't skew.</td></tr>
+        <tr><td>Bend</td><td>2</td><td class="num">1</td><td class="num">7,936</td><td class="wrap">Resists bending, so folds are round.</td></tr>
+        <tr><td>Far bend</td><td>4, starting at every other particle along a row or column</td><td class="num">0.4</td><td class="num">3,840</td><td class="wrap">Keeps folds from collapsing flat into a pinch.</td></tr>
+      </tbody>
+    </table></div>
+    <div class="col prose">
+      <p>Solving in grid order drags the cloth to one side and gathers the error into one big fold, so the 27,778 links are shuffled once with a fixed generator (seed 12345) and solved in that order on every pass. Links exist only where there is cloth: a pair is joined when a cell on either side of the line between them is there, shear links need their own cell, and bend links need every link along their span, so a tattered veil doesn't resist bending across a tear.</p>
+      <p>The cloth is pinned at the crown. Once a dropped veil has come down on the head, every particle within 15 mm of the crown along the flat cloth is fixed where it lies, and a tether keeps every other particle no further from the pin's centre than 1.02 times its distance along the flat cloth, which stops the veil from stretching under gravity and gusts however long it hangs.</p>
+      <h3>Two fields of bone</h3>
+      <p>The cloth collides with signed distance fields of the head, baked offline on 3 mm grids: one for the cranium with the upper teeth and one for the jaw with the lower teeth, both in the skull's rest space. They are not the raw mesh distance: the bake closes every cavity that a ball of 2 cm radius can't roll into (on the skulls), so the cloth sees the sockets, the nose and the gaps between the teeth as filled and drapes over them, as real cloth does, instead of falling in. Each field is stored as 8-bit values between its minimum and maximum (−7 and 6 cm, half a millimetre a step), about a megabyte for both, and sampled trilinearly with the analytic gradient of the interpolant; outside its grid it counts as a metre of free space. The jaw's field is sampled at the point taken into the jaw's rest space by the inverse of its current matrix, and its gradient turned back, so the cloth over the chin moves when the jaw opens; the head's distance is whichever field is nearer. Suzanne's jaw field is empty; her own is closed with a 1.4 cm ball, and more than 6.5 cm to either side and toward the back of her head with a 6 cm ball, swollen by 2 mm, so her ears become lumps the cloth can wrap.</p>
+      <p>Every particle rides 6 mm off the bone (8 mm on Suzanne, whose sharp brow and ears would otherwise poke through between particles). Sampling the fields is the expensive part, so at the start of each step every free particle records the tangent plane under it, and in the first four passes the ones within 45 mm of the head are only pushed out of those planes. The last pass samples the fields for real: a particle closer than its offset is pushed out along the gradient and loses 30% of its velocity along the surface (friction). Near the crown, where the pin holds the cloth, it can't slide back when the head looks up and would buckle into standing folds, so within 7 cm of the crown a particle that lifts more than <code>offset + 6 mm + 0.15·d</code> off the bone, <code>d</code> its distance from the crown along the flat cloth, is pulled back down to that height.</p>
+      <p>Two neighbours can end up on either side of something thin, an ear or a brow, held apart by it however hard their link pulls. They give themselves away by being more than 2.5 spacings apart while the midpoint between them is within 4 cm of the bone; both are lifted off the surface by up to 3 mm a step, from that midpoint, until they slide over the top to the same side. And folds stack instead of passing through each other: every other step, particles more than two apart on the grid are kept at least one spacing apart, binned in a grid of that cell size over the cloth's bounds, with an empty cell all round, so each particle looks only at the 27 cells around its own with no bounds checks.</p>
+    </div>
+  </section>
+
+  <section>
+    <div class="col prose">
+      <div class="eyebrow">Staying on · <b>veil-sim.js, main.js</b></div>
+      <h2>Kept over the face, however it turns</h2>
+      <p>A real veil on a head that bows, looks up and turns would sooner or later slide off. This one must stay over the face, so three limits keep it there, all of which are relaxed by <code>loose</code> (0 to 1) when the head floats away or the veil is blown off:</p>
+      <ul>
+        <li><b>A cone for gravity.</b> Gravity, taken into the skull's space, never leans more than 0.85 rad (49°) from the skull's own down; <code>loose</code> widens the cone to anything.</li>
+        <li><b>A leash to the drape.</b> Each particle stays within <code>30 mm + 0.35·d</code> of where it settled, <code>d</code> as before: short on the head, long at the hem, and up to 9 times longer when loose.</li>
+        <li><b>A cap on lag.</b> The cloth is left behind by 60% of the head's motion each update (it follows by the other 40%), so it trails, but never by more than 12 mm (9 times more when loose).</li>
+      </ul>
+      <p>The drape the leash measures from is worked out when a veil is dropped: the flat cloth falls onto the upright head with the mouth closed and no gust, with the draft still pressing its front, for 120 steps (pinned at step 20), and where every particle ends up is its rest position. A faint pull, 1.2% of the way back per step, draws a veil that a gust or a turn pushed aside back to that drape over a few seconds; it is off while the veil is loose.</p>
+      <p>The head's motion reaches the cloth as a matrix: each update the page sends <code>inverse(now) · before</code> of the skull's world matrix, composed over the frames since the last update, which takes a point that stayed still in the world from the skull's space before to its space after. A tracker glitch should not fling the veil, so if a point just in front of the brow, <code>(0, 10, 10)</code> cm in the skull's space, would move more than 5 cm in one update, the whole motion is ignored as a jump and the cloth rides rigidly with the head.</p>
+    </div>
+    <div class="pair">
+      <div class="prose">
+        <p>A draft of 5 m/s² (<em>Draft</em>, 0 to 12) blows the front of the cloth back onto the face, the same everywhere in front of it, so it presses the cloth onto the features without gathering it anywhere; it fades out between 5 cm in front of the crown and 3 cm behind it, so the back hangs free.</p>
+        <p>Gusts blow in the room. Every 4 to 12 s after the last one ends (the first within 3 to 8 s), a gust picks a direction, mostly sideways with a breath of up, a peak of 2.5 to 5.5 m/s², a smoothstep rise of 0.7 to 1.5 s and a fall of 1.8 to 3.3 s, fluttering by <code>0.8 + 0.2·sin(7.3t)·sin(3.1t + 1)</code>, and goes into the skull's space like gravity. Over the cloth it is patchy, <code class="wrap">0.35 + 0.65·(0.5 + 0.5·sin(37x + 23y + 3.1t)·sin(29z − 41y − 2.3t))</code>, so 35% to 100% from place to place, and it moves the part that hangs: the cloth within 5 cm of the crown is sheltered by the head, fully exposed from 20 cm.</p>
+      </div>
+    <div class="media" data-swap>
+      <div class="seg seg-wide" role="group" aria-label="Turns and gusts">
+        <button type="button" aria-pressed="false" data-cap="The settled drape, facing the camera.">front</button>
+        <button type="button" aria-pressed="true" data-cap="Turned 0.6 rad: the cloth stays over the face and swings with it.">turned</button>
+        <button type="button" aria-pressed="false" data-cap="Turned the other way and tipped down: the veil follows and hangs off the far side.">turned down</button>
+        <button type="button" aria-pressed="false" data-cap="From three quarters: the brow and the cheekbone under the cloth.">¾</button>
+        <button type="button" aria-pressed="false" data-cap="In profile: the cloth clings over the brow, nose and teeth, pressed by the draft, and hangs straight down behind.">profile</button>
+        <button type="button" aria-pressed="false" data-cap="The settled veil before a gust.">before a gust</button>
+        <button type="button" aria-pressed="false" data-cap="A gust at its strongest, 5.5 m/s² from the left, one second in: the whole skirt is pushed to the right, while the crown stays put.">gust</button>
+      </div>
+      <div class="stack">
+        <img src="explainer/veil-front.jpg" width="720" height="720" loading="lazy" alt="A skull under a pale veil, facing forward.">
+        <img class="on" src="explainer/veil-turned.jpg" width="720" height="720" loading="lazy" alt="The veiled skull turned to the right, the veil still over its face.">
+        <img src="explainer/veil-turned-down.jpg" width="720" height="720" loading="lazy" alt="The veiled skull turned left and tipped down.">
+        <img src="explainer/veil-34.jpg" width="720" height="720" loading="lazy" alt="A three-quarter view of the veiled skull.">
+        <img src="explainer/veil-side.jpg" width="720" height="720" loading="lazy" alt="A side view of the veiled skull, the cloth clinging to the face.">
+        <img src="explainer/gust-0.jpg" width="720" height="720" loading="lazy" alt="The veiled skull at rest.">
+        <img src="explainer/gust-1.jpg" width="720" height="720" loading="lazy" alt="The veiled skull with its hanging cloth pushed slightly to the right.">
+      </div>
+      <p class="fig-cap" data-cap aria-live="polite"></p>
+      <p class="credit">Renders: day 25 at capture quality; the turns are held poses, the ¾ and profile views an orbited camera, the gust forced at 5.5 m/s².</p>
+    </div>
+    </div>
+    <div class="fig">
+      <div class="fig-head"><h3>A slice of the veil</h3>
+        <div class="controls">
+          <label>head pitch <input id="clT" type="range" min="-80" max="80" step="1" value="0"><output id="clTo"></output></label>
+          <label>jaw <input id="clJ" type="range" min="0" max="0.45" step="0.01" value="0"><output id="clJo"></output></label>
+          <label>draft <input id="clD" type="range" min="0" max="12" step="0.5" value="5"><output id="clDo"></output></label>
+          <label>gust <input id="clG" type="range" min="0" max="6" step="0.1" value="0"><output id="clGo"></output></label>
+          <label><input id="clC" type="checkbox" checked> gravity cone</label>
+          <label><input id="clL" type="checkbox" checked> leash</label>
+          <button id="clBlow" class="ghost">blow away and drop</button>
+        </div>
+      </div>
+      <canvas id="clothFig" aria-label="A live side view of one column of the veil's particles over a skull-shaped distance field: the crown pin, the drape it is leashed to, gravity and its cone, and the cloth reacting to the head's pitch, the jaw, the draft and gusts."></canvas>
+      <div class="readout" id="clR"></div>
+      <p class="fig-cap">One column of 64 particles through the middle of the veil, run live with the same step, damping, speed cap, links, tether, leash, drape pull, offset, friction, crown lift limit, draft, patchy gust, gravity cone and drop sequence as <code>veil-sim.js</code>, against a stand-in skull drawn from its own distance field (face to the right). It is drawn in the skull's own space, as the simulation sees it, so pitching the head turns gravity rather than the skull: top left, the thin arrow is the room's down and the bold one what the cloth gets after the cone. Pitch the head and the cloth trails, then is pulled back; untick the cone and it pours off. Here the gust is a steady push along the face's axis with the page's flutter, and the blow-away's sideways push is drawn along that axis too, with the draft off while it blows, since in the room the draft pushes across the blow, not against it.</p>
+    </div>
+    <div class="col prose">
+      <h3>Falling onto the head, and letting go</h3>
+    </div>
+    <div class="pair">
+      <div class="prose">
+        <p>A new veil is dropped live. The simulation first works out its drape unseen, then starts the cloth over, flat, 50 cm above the skull's base (above the top of the frame), tilted by a random slope of up to ±0.15 each way, so no two drops fall alike. While it falls it is carried with the head (left behind, it would miss the crown), and its gravity is the skull's own down, so it lands on the crown however the head is tilted. When the patch at the crown comes within 4 mm of its offset from the bone, or after 2 s of falling, it is pinned where it landed and the leash comes on: 7 times its length at first, tightening with a smoothstep over 1.6 s, while the pinned crown slides to where the drape has it. The fall is timed in the simulation's own steps, so it plays the same however the page keeps up.</p>
+        <p>Letting go is the reverse: the pins are released and the tether, the leash and the drape are dropped, so nothing holds the cloth any more. The page sets <code>loose</code> to 1 and blows: an acceleration up and to one side, <code>normalize(±1, 0.9, −0.2…0.2)</code> in the room, building to 16 m/s² over 0.9 s. It goes through the same patchy, sheltered factor as a gust, so the crown feels none of it: the veil is dragged off by its hem and streams away.</p>
+      </div>
+    <div class="media" data-swap>
+      <div class="seg seg-wide" role="group" aria-label="A drop">
+        <button type="button" aria-pressed="false" data-cap="0.2 s after a drop: the flat cloth falls into the frame, tilted, above the bare skull.">0.2 s</button>
+        <button type="button" aria-pressed="false" data-cap="0.3 s: the crown has caught it; the sheet is still flat and its near edge crosses the eyes.">0.3 s</button>
+        <button type="button" aria-pressed="true" data-cap="0.43 s: pinned at the crown, the sheet drapes and spreads into a wide skirt.">0.43 s</button>
+        <button type="button" aria-pressed="false" data-cap="A few seconds later, the leash tightened: settled on its drape.">settled</button>
+      </div>
+      <div class="stack">
+        <img src="explainer/drop-1.jpg" width="720" height="720" loading="lazy" alt="A flat sheet seen edge-on above a bare skull.">
+        <img src="explainer/drop-2.jpg" width="720" height="720" loading="lazy" alt="A flat tilted sheet resting on the crown of the skull.">
+        <img class="on" src="explainer/drop-3.jpg" width="720" height="720" loading="lazy" alt="The sheet draping over the skull in a wide skirt.">
+        <img src="explainer/drop-4.jpg" width="720" height="720" loading="lazy" alt="The veil settled over the skull.">
+      </div>
+      <p class="fig-cap" data-cap aria-live="polite"></p>
+      <p class="credit">Renders: day 25 at capture quality, one drop as the page plays it, on a fixed time step.</p>
+    </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="col prose">
+      <div class="eyebrow">The worker · <b>veil-worker.js, veil.js</b></div>
+      <h2>A worker, and the frames between</h2>
+      <p>The simulation runs in a module worker with no dependencies (it loads the fields itself). Whenever the last surface is back, the page sends the time gathered since its last message (capped at 0.1 s), the draft, how loose the veil is, the wind, gravity, the jaw's matrix and its inverse, and the head's motion composed over those frames, and transfers two buffers that come back filled with the surface to draw. Only one message is ever in flight. Each drop bumps a generation number, and a surface from an earlier generation is thrown away, so a replaced veil never shows for a frame.</p>
+      <p>The surface is smoother than the particles: a uniform cubic B-spline through them, sampled at every particle and halfway between, 127 × 127 vertices, with normals from the cross product of its tangents. It stops at the edges and at tears by repeating the last particle. Particles keep off the bone, but the surface between two of them can still cut through a sharp ridge, so every vertex is pushed out of the fields to the offset, in up to two steps, since around a thin part the way out bends. The index buffer is one array rewritten in place when the cut changes.</p>
+      <p>Surfaces come back every few frames, so the page draws between the last two: each frame, the shown surface is the previous one blended toward the latest by how far into the measured gap it is (a running average, 25% a surface, capped at 100 ms). The cloth moves every frame, one surface behind. Then the cloth on the jaw is moved with it: a surface comes back shaped around where the jaw was when it was sent, so each vertex within 4 cm of the jaw field is carried by the jaw's motion since then, fully within 12 mm and with a smoothstep beyond. Under <code>?capture</code> the same simulation runs on the page, one update of each frame's time per frame, shown on the next, since a capture renders slower than real time and a worker would run ahead of it.</p>
+    </div>
+  </section>
+
   <section>
     <div class="col prose">
       <div class="eyebrow">Drawing the veil · <b>veil.js, modules/pipeline</b></div>
       <h2>Thin cloth over a blurred room</h2>
-      <p>The scene goes through the shared photographic pipeline: soft shadows, half-resolution ambient occlusion and one bounce of GI, a multisampled main pass, bloom (0.06, radius 0.7), AgX at an exposure of 1.1, a 0.32 vignette and 0.03 grain, on a near-black <code>#060607</code>. The studio is the dark room with one light described above.</p>
-      <p>The veil is one surface drawn twice. The <em>far side</em>, the cloth hanging behind the skull, is a back-faced mesh in the skull's group, drawn in the main pass with depth writes off; it is also the mesh that casts the veil's shadow. The <em>near side</em>, the cloth between you and the bone, needs what is behind it, diffused, which a forward pass cannot give it, so it is drawn in the pipeline's <code>composite</code> hook, after the lit image exists:</p>
+      <p>The veil is one surface drawn twice. Its back faces are drawn in the main pass, alpha-blended over the dark room; that mesh casts the veil's shadow. The cloth as you see it, from either side, needs what is behind it, diffused, which a forward pass can't give it, so the whole surface is drawn again, double-sided, in the pipeline's <code>composite</code> hook, once the lit image exists. The bone hides it wherever the bone is in front; beside the head, what lies behind it includes the back faces already drawn:</p>
     </div>
-    <div class="formula"><span class="c">// VeilComposite.render(hdr, { depthTexture, camera })  — skipped when no veil is shown</span>
-half   = copy(hdr)                            <span class="c">// half resolution</span>
-blurB  = blur(blur(half,  ±step·x), ±step·y)  <span class="c">// quarter resolution, 9 taps, w = e^(−i²/8)</span>
-blurB  = blur(blur(blurB, ±2step·x), ±2step·y)   step = 0.2 + 1.3·diffusion texels
-layer  = clear(0) · fill depth from the prepass (gl_FragDepth, no colour) <span class="c">// multisampled like the main pass</span>
-layer += veil, both sides, depth-tested       <span class="c">// premultiplied</span>
+    <div class="formula"><span class="c">// VeilComposite.render(hdr, { depthTexture, camera }): skipped when no veil is shown</span>
+half   = copy(hdr)                               <span class="c">// half resolution</span>
+blurB  = blur(blur(half,  ±step·x), ±step·y)     <span class="c">// quarter resolution, 9 taps, w = e^(−i²/8)</span>
+blurB  = blur(blur(blurB, ±2step·x), ±2step·y)   <span class="c">// step = 0.2 + 1.3·diffusion texels</span>
+layer  = clear(0), then the prepass depth        <span class="c">// gl_FragDepth, no colour</span>
+layer += veil, both sides, depth-tested         <span class="c">// premultiplied</span>
 out    = hdr · (1 − layer.a) + layer.rgb</div>
     <div class="col prose">
-      <p>Because the layer is filled with the scene's depth first, the bone hides the cloth wherever it is in front of it, and because the layer is multisampled like the main pass, that edge is antialiased the same way. Only depth is written into it, not colour. The blur is two rounds, the second twice as wide, since a single wide round would show its taps; with the default diffusion of 0.2 a tap is 0.46 quarter-resolution texels apart in the first round. What the near side's material does with that copy is below.</p>
-      <p>The opacity <code>op</code> at each point is the <em>Veil opacity</em> slider (0.05 to 0.5) raised toward 1 by half the dirt and cut by up to 85% where the cloth is worn thin; <em>Veil diffusion</em> (0 to 0.5) sets the blur. The cloth's colour, opacity and diffusion follow the panel live. The near side's program is compiled with the others before the first frame, in its own throwaway scene.</p>
+      <p>Filling the layer with the scene's depth first makes the bone hide the cloth wherever the bone is in front of it, decided once per pixel against the single-sample prepass depth; the layer's own multisampling smooths only the cloth's edges, such as the hem. The blur is two rounds, the second twice as wide, since a single wide round shows its taps; together they make a Gaussian with a standard deviation of about <code>18·step</code> pixels: 8 at the default diffusion of 0.2, 15 at 0.5.</p>
+      <h3>What a pixel of veil is made of</h3>
+      <p>Sheer cloth is two things at once: a surface that catches light, and a filter for what is behind it. The opacity <code>op</code> splits each pixel between them. The cloth part is a rough, matte fabric: albedo the veil's colour times the dirt map, roughness 0.9, no specular at facing angles (F0 0; woven fibres scatter it into the diffuse), and a sheen of 0.4 at roughness 0.85, the soft velvet-like rim that fabric gets at grazing angles. The albedo, the sheen and the transmission are all scaled by <code>op</code>, so a sheer veil catches little light of its own. The other part, <code>1 − op</code>, is the blurred room behind, tinted by the cloth's colour, and added as emission so the lighting doesn't touch it again:</p>
     </div>
-  </section>
-  <!-- Cloth shading -->
-  <section>
-    <div class="col prose">
-      <div class="eyebrow">Shading the cloth · <b>veil.js, modules/pipeline</b></div>
-      <h2>What a pixel of veil is made of</h2>
-      <p>Sheer cloth is two things at once: a surface that catches light, and a filter for what is behind it. The opacity <code>op</code> splits each pixel between them. The cloth part is a rough, matte fabric: albedo the veil's colour times the dirt map, roughness 0.9, no specular reflection at all (woven fibres scatter it into the diffuse), and a sheen of 0.4 at roughness 0.85, the soft velvet-like rim that fabric gets at grazing angles (Charlie distribution, Neubelt visibility). The albedo, the sheen and the transmission are all scaled by <code>op</code>, so a sheer veil catches little light of its own. The other part, <code>1 − op</code>, is the blurred room behind, tinted by the cloth's colour, and added as emission so the lighting doesn't touch it again:</p>
-    </div>
-    <div class="formula"><span class="c">// near side, in the composite; the far side does the same in the main pass</span>
-cloth     = veilColor · dirt                                  <span class="c">// the dirt map multiplies</span>
+    <div class="formula"><span class="c">// the veil as seen, in the composite</span>
+cloth     = veilColor · dirt                                  <span class="c">// dirt only on a tattered veil</span>
 op        = mix(veilOpacity, 1, 0.5·dirtiness) · (1 − 0.85·thin)
 behind    = blurred(gl_FragCoord) · mix(1, cloth, mix(0.6, 1, dirtiness))
 albedo    = cloth · op        sheen = 0.4 · op        transmission = 0.6 · op
 shadow    = veilShadow(P, N)                                   <span class="c">// the cloth's own, 32 taps</span>
 emissive  = behind · (1 − op)  +  cloth · op · 0.6/π · ember irradiance
 alpha     = coverage                                           <span class="c">// the tatter cut, antialiased</span></div>
-    <div class="col prose">
-      <p>Seen through, the room is tinted 60% of the way to the cloth's colour, all the way where the cloth is dirty: a crimson veil turns the bone behind it crimson, while its own lit surface stays dark if the cloth is dark. Light passing the other way does the same, which is why the bone's albedo is tinted by the cloth's hue in its own shader.</p>
-      <p>Transmission is the pipeline's <em>thin sheet</em>: a sheet lets light through from its back side. The key lights it from behind only where it is geometrically behind the sheet, shadowed from that side; the environment comes through from the far side, scaled by how open that side is, here 0.25, since most of what the cloth sees behind it is skull. So the hanging edges glow faintly when the light is behind them, and the cloth over the face stays dark where the head hides the room. The embers light the cloth from inside: their irradiance at each point, through a translucency of 0.6, lights the cloth in their own colour, so the red of the sockets blooms on the inside of the veil before it shows through.</p>
-      <p>The far side, behind the skull, is the same surface drawn as back faces in the main pass, with the same dirt, opacity, shadow and ember terms; it doesn't need the blurred copy, since what is behind it is only the dark room, so its <code>1 − op</code> is plain alpha blending. Its alpha is <code>coverage · op</code> in colour, and the chance of blocking in the shadow pass.</p>
-    </div>
     <div class="fig">
       <div class="fig-head"><h3>One pixel of veil</h3>
         <div class="controls">
@@ -290,26 +507,49 @@ alpha     = coverage                                           <span class="c">/
       </div>
       <canvas id="pixelFig" aria-label="Two swatches of the veil, over lit bone and over the dark room, and stacked bars of what makes up each: the room seen through, the cloth lit by the key and the room, its sheen, light through it, and the embers' light."></canvas>
       <div class="readout" id="pxR"></div>
-      <p class="fig-cap">The formula above, per channel, with stand-in light: a key irradiance of 2 on the cloth, the room's 0.15 from behind, bone behind lit to about 0.5, the dark room behind at 0.003, and the eyes' light at full strength 6. Swatches go through exposure 1.1 and a simple filmic curve; bars are in linear light. Dirt here is a uniform brown.</p>
+      <p class="fig-cap">The formula above, per channel, with stand-in light: a key irradiance of 2 on the cloth, the room's 0.15 from behind, bone behind lit to about 0.5, the dark room behind at 0.003, and the eyes' light at full strength 6. Light through the cloth carries <code>op</code> twice, in the transmission and in the albedo it is multiplied by. Swatches go through exposure 1.1 and a simple filmic curve; bars are in linear light. Dirt here is a uniform brown.</p>
     </div>
-      <div class="items two">
-      <article class="item"><img src="explainer/diff-0.jpg" alt="A pale veil with the skull's features fairly crisp beneath it." loading="lazy" width="540" height="540"><div><h3>Diffusion 0</h3><p>The blur at its narrowest: the skull reads sharply through the cloth.</p></div></article>
-      <article class="item"><img src="explainer/diff-5.jpg" alt="The same veil with the skull beneath blurred into soft shapes." loading="lazy" width="540" height="540"><div><h3>Diffusion 0.5</h3><p>The widest: features melt into light and dark.</p></div></article>
+    <div class="pair">
+      <div class="prose">
+        <p>Seen through, the room is tinted 60% of the way to the cloth's colour, all the way where the cloth is dirty: a crimson veil turns the bone behind it crimson, while its own lit surface stays dark if the cloth is dark. Light passing the other way does the same, which is why the bone's albedo is tinted by the cloth's hue in its own shader.</p>
+        <p>Transmission is the pipeline's <em>thin sheet</em>: the key lights the sheet from behind only where it is geometrically behind it, and the environment comes through from the far side, scaled by how open that side is, here 0.25, since most of what the cloth sees behind it is skull. So the hanging edges glow faintly when the light is behind them, and the cloth over the face stays dark where the head hides the room. The embers light the cloth from inside, in their own colour, so the red of the sockets blooms on the inside of the veil before it shows through.</p>
+        <p>The main pass's back faces share the dirt, opacity, shadow and ember terms but need no blurred copy, since behind them is only the dark room: they are the plain lit cloth, blended by <code>coverage · op</code>. The cloth's colour, opacity and diffusion follow the panel live.</p>
+      </div>
+    <div class="media" data-swap>
+      <div class="seg seg-wide" role="group" aria-label="Veil look">
+        <button type="button" aria-pressed="true" data-cap="Bone white, opacity 0.2, diffusion 0.3.">reference</button>
+        <button type="button" aria-pressed="false" data-cap="Opacity 0.08, below what a randomize picks: the cloth a dim film, the sockets and teeth clearer through it, still blurred.">opacity 0.08</button>
+        <button type="button" aria-pressed="false" data-cap="Opacity 0.45: mostly cloth, the face barely there.">opacity 0.45</button>
+        <button type="button" aria-pressed="false" data-cap="Diffusion 0: the skull behind is barely blurred, so the teeth and sockets are almost sharp.">diffusion 0</button>
+        <button type="button" aria-pressed="false" data-cap="Diffusion 0.5: the same skull blurred into soft shapes.">diffusion 0.5</button>
+        <button type="button" aria-pressed="false" data-cap="Crimson at 0.45: what is seen through takes the cloth&#x27;s colour.">crimson</button>
+        <button type="button" aria-pressed="false" data-cap="Charcoal at 0.2: dark sheer cloth, the skull clear through it.">charcoal</button>
+        <button type="button" aria-pressed="false" data-cap="Plum at 0.35.">plum</button>
+        <button type="button" aria-pressed="false" data-cap="Ash at 0.3.">ash</button>
+      </div>
+      <div class="stack">
+        <img class="on" src="explainer/veil-front.jpg" width="720" height="720" loading="lazy" alt="A skull under a pale sheer veil.">
+        <img src="explainer/opacity-low.jpg" width="720" height="720" loading="lazy" alt="The skull showing clearly through a faint veil.">
+        <img src="explainer/opacity-high.jpg" width="720" height="720" loading="lazy" alt="A nearly opaque pale veil over the skull.">
+        <img src="explainer/diff-0.jpg" width="720" height="720" loading="lazy" alt="The skull fairly crisp under the cloth.">
+        <img src="explainer/diff-5.jpg" width="720" height="720" loading="lazy" alt="The skull blurred into soft shapes under the cloth.">
+        <img src="explainer/look-crimson.jpg" width="720" height="720" loading="lazy" alt="A crimson veil, the face a dim red blur.">
+        <img src="explainer/look-charcoal.jpg" width="720" height="720" loading="lazy" alt="A dark sheer veil with the skull clearly visible.">
+        <img src="explainer/look-plum.jpg" width="720" height="720" loading="lazy" alt="A plum veil over a softly blurred face.">
+        <img src="explainer/look-ash.jpg" width="720" height="720" loading="lazy" alt="A pale grey veil over a soft face.">
+      </div>
+      <p class="fig-cap" data-cap aria-live="polite"></p>
+      <p class="credit">Renders: day 25 at capture quality, one settled veil with only the named setting changed.</p>
     </div>
-    <div class="items four">
-      <article class="item"><img src="explainer/look-crimson.jpg" alt="A crimson veil, almost opaque, over a skull." loading="lazy" width="540" height="540"><div><h3>Crimson, 0.45</h3><p>Dense: the cloth's own lit surface dominates, and the bone shows only as shape.</p></div></article>
-      <article class="item"><img src="explainer/look-charcoal.jpg" alt="A sheer charcoal veil with the skull clearly visible through it." loading="lazy" width="540" height="540"><div><h3>Charcoal, 0.14</h3><p>Sheer and dark: the skull comes through tinted, the cloth barely lit.</p></div></article>
-      <article class="item"><img src="explainer/look-plum.jpg" alt="A plum-coloured veil over a skull, the face a soft blur." loading="lazy" width="540" height="540"><div><h3>Plum, 0.35</h3><p>Mid opacity, high diffusion: the face is a soft shape.</p></div></article>
-      <article class="item"><img src="explainer/look-ash.jpg" alt="A pale grey veil over a skull." loading="lazy" width="540" height="540"><div><h3>Ash, 0.3</h3><p>A pale grey, in between.</p></div></article>
     </div>
   </section>
-  <!-- 17. Shadow -->
+
   <section>
     <div class="col prose">
       <div class="eyebrow">The veil's shadow · <b>veil.js, modules/pipeline</b></div>
       <h2>A shadow made of chances</h2>
-      <p>A shadow map stores one depth per texel: something blocks the light, or it does not. Sheer cloth blocks some of it. The far side's material uses the pipeline's <em>stochastic shadows</em>: in the shadow pass its alpha is the chance that a texel blocks the key, and each texel compares it with a fresh interleaved-gradient noise value every frame (cycling over 64 frames) and is drawn or discarded. One frame's shadow is a speckle; the pipeline's shadow filter averages it over its disc and the shadow denoiser over time, and the result converges to a partial shadow of exactly that strength, which multiplies through where the cloth is folded over itself.</p>
-      <p>The chance is the share of the light the cloth stops, <code>veilBlocked(op) = mix(0.15 + 0.3·diffusion, 1, op)</code>, times its coverage. Any cloth stops some light: its threads cover part of the beam, at least 15%, and the more it scatters, the more of the beam it turns away; what it hides on top of that, its opacity, it stops too. Dirt and wear reach it through <code>op</code>. So there is never no shadow while there is cloth, and a dirty, diffusing veil throws a deep one.</p>
+      <p>A shadow map stores one depth per texel: something blocks the light, or it doesn't. Sheer cloth blocks some of it. The far side's material uses the pipeline's <em>stochastic shadows</em>: in the shadow pass its alpha is the chance that a texel blocks the key, and each texel compares it with a fresh interleaved-gradient noise value every frame (a fixed screen pattern that spreads thresholds evenly, shifted over 64 frames) and is drawn or discarded. One frame's shadow is a speckle; the shadow filter averages it over its disc and the shadow denoiser over time, and it converges to a partial shadow of exactly that strength, which multiplies through where the cloth folds over itself.</p>
+      <p>The chance is the share of the light the cloth stops, <code>veilBlocked(op) = mix(0.15 + 0.3·diffusion, 1, op)</code>, times its coverage. Even the sheerest cloth stops some light: its threads cover at least 15% of the beam, and a cloth that diffuses more turns more of it away (0.3·diffusion); its opacity then takes the rest of the way toward 1. So there is never no shadow while there is cloth, and a dirty, diffusing veil throws a deep one.</p>
     </div>
     <div class="fig">
       <div class="fig-head"><h3>Blocking by chance</h3>
@@ -322,25 +562,34 @@ alpha     = coverage                                           <span class="c">/
       </div>
       <canvas id="shadowFig" aria-label="Left: the chance of blocking against the cloth's opacity for three diffusions and the current one, with the current cloth marked. Right: one frame of stochastic shadow texels, the same filtered over a disc, and averaged over sixteen frames."></canvas>
       <div class="readout" id="shR"></div>
-      <p class="fig-cap">Left, <code>veilBlocked</code> against the cloth's effective opacity; the dot is the cloth the sliders make. Right, a patch of shadow-map texels: this frame's draw from the same interleaved-gradient noise, the same averaged over a 3.5-texel disc (the pipeline's smallest filter for this day), and that averaged over the last 16 frames, standing in for the denoiser.</p>
+      <p class="fig-cap">Left, <code>veilBlocked</code> against the cloth's effective opacity; the dot is the cloth the sliders make. Right, a patch of shadow-map texels: this frame's draw from the same interleaved-gradient noise, the same averaged over a 3.5-texel disc (the pipeline's smallest filter for this day), and that averaged over the last 16 frames, standing in for the denoiser. The dashed lines are diffusions of 0, 0.25 and 0.5.</p>
     </div>
-    <div class="col prose">
-      <p>A noisy blocker needs a wide filter, so the day sets the pipeline's <code>shadowMinTexels</code> to 3.5: no shadow lookup averages over a smaller disc. And a filter that is too wide loses the veil altogether, because the cloth rides only a few centimetres off the bone: a penumbra much wider than that gap smears its shadow into nothing on surfaces tilted toward the light. So the key is made small, about 7° across (<code>shadowLightSize = tan 3.5°</code>), instead of the studio's wide softbox; its shadow of cloth a few centimetres off the bone survives on the cheekbones and the brow.</p>
-      <p>The cloth's own shadow needs no blocker search: it is soft and thin, so both of its sides use a fixed 32-tap Vogel disc of 9 texels, offset toward the light from whichever side faces it, by the normal bias plus 1.5 to 4.5 texels depending on the angle, faded out near the edges of the map and at grazing light. It takes many taps because the shadow it reads is the stochastic one.</p>
-      <p>The cloth also takes light away from the bone that a shadow map cannot: the soft studio light around it. The bone's material multiplies its occlusion by <code>1 − veilBlock·(1 − 0.35·down)</code>, where <code>veilBlock</code> is the same share as above for the panel's opacity and diffusion, times the veil's fade and 0.8 for a tattered veil (its holes let some through), and <code>down</code> is how much the surface faces downward, since the hem is open underneath. And light that came through the cloth took its colour: the bone's albedo is multiplied by a filter lerped from white toward the cloth's hue (normalised to a maximum channel of 1, since brightness is the shadow's job) by <code>min(1, 0.9·veilBlock)</code>. The embers' light is inside the cloth, so it is added after the filter and keeps its colour.</p>
+    <div class="pair">
+      <div class="prose">
+        <p>A noisy blocker needs a wide filter, so the day sets the pipeline's <code>shadowMinTexels</code> to 3.5. And a filter that is too wide loses the veil altogether, because the cloth hangs only millimetres to a few centimetres off the bone: a penumbra much wider than that gap smears its shadow into nothing. So the shadow pretends the key is about 7° across (<code>shadowLightSize = tan 3.5°</code>) instead of the 32° the studio would set from the softbox's size; the reflections keep the big soft panel, and the veil's shadow survives on the cheekbones and the brow.</p>
+        <p>The cloth's own shadow needs no blocker search: both sides use a fixed 32-tap Vogel disc of 9 texels, offset toward the light, faded out near the map's edges and at grazing light. The cloth also blocks light a shadow map can't: the soft studio light reaching the bone. The bone multiplies its occlusion by <code>1 − veilBlock·(1 − 0.35·down)</code>, where <code>veilBlock</code> is the same share for the panel's opacity and diffusion (0.37 at the defaults), times the veil's fade and 0.8 for a tattered veil, and <code>down</code> is how much the surface faces down, since the hem is open underneath. Its albedo is tinted from white toward the cloth's hue by <code>min(1, 0.9·veilBlock)</code>; the embers' light is inside the cloth, so it keeps its colour.</p>
+      </div>
+    <div class="media" data-swap>
+      <div class="seg seg-wide" role="group" aria-label="Shadow">
+        <button type="button" aria-pressed="true" data-cap="The shadow view under a veil (0.2 opaque, diffusion 0.3): a partial grey shadow over the crown and the face, converged from speckle.">with the veil</button>
+        <button type="button" aria-pressed="false" data-cap="Without a veil, a little closer: only the bone&#x27;s own shadow.">without</button>
+      </div>
+      <div class="stack">
+        <img class="on" src="explainer/pass-shadow-veil.jpg" width="720" height="720" loading="lazy" alt="A white skull with a grey partial shadow over its crown and face, and the veil&#x27;s outline around it.">
+        <img src="explainer/pass-shadow.jpg" width="720" height="720" loading="lazy" alt="A white skull with only its own black shadows.">
+      </div>
+      <p class="fig-cap" data-cap aria-live="polite"></p>
+      <p class="credit">Renders: day 25 at capture quality, the evil skull held still, in the pipeline's shadow view.</p>
     </div>
-      <div class="items two">
-      <article class="item"><img src="explainer/pass-shadow.jpg" alt="A white skull with the brow's shadow over the sockets." loading="lazy" width="540" height="540"><div><h3>No veil</h3><p>The key's shadow on bare bone.</p></div></article>
-      <article class="item"><img src="explainer/pass-shadow-veil.jpg" alt="A white skull with a grey partial shadow over it and the veil's outline around it." loading="lazy" width="540" height="540"><div><h3>Veiled, opacity 0.2</h3><p>The cloth's partial shadow over the whole head, deeper where it folds.</p></div></article>
     </div>
   </section>
-  <!-- 18. Tatters -->
+
   <section>
     <div class="col prose">
       <div class="eyebrow">Tatters · <b>veil-sim.js, tatter.js, tatter-worker.js</b></div>
       <h2>Holes, rips and loose threads</h2>
-      <p>A tattered veil (<em>Tattered</em>, and <em>Tatters</em> 0–15 for which set) is cut at two scales. The simulation cuts its grid: each of the four edges gets a run of triangular notches, 3 to 6.5 cells wide and up to 5 cells deep, laid end to end; along the front they reach 6 cells, and toward its middle, over the mouth, up to 11 cells and half as wide, so the cloth there hangs in narrow shreds rather than leaving a window. A cell of the 63 × 63 is kept if any of nine points in it is inside the outline, and only cells joined to the centre through their sides are kept, so no scrap floats loose. The links and the drawn triangles follow the cells.</p>
-      <p>The look is cut much finer, by two maps made in a worker of their own, 16 texels a cell (1008 × 1008), so they can be made while the old veil is still blowing away. Each seed's maps are kept once made. The <em>outline</em> map holds, in green, the signed distance to the edge of the cloth in texels, and in red how worn thin it is; the <em>dirt</em> map holds what the cloth's colour is multiplied by.</p>
+      <p>A tattered veil (the panel's <em>Tattered</em>; <em>Tatters</em>, 0 to 15, picks the set) is cut at two scales. The simulation cuts its grid: each of the four edges gets a run of triangular notches, 3 to 6.5 cells wide and up to 5 cells deep, laid end to end; along the front they reach 6 cells, and toward its middle, over the mouth, up to 11 cells and half as wide, so the cloth there hangs in narrow shreds rather than leaving a window. Each of the 63 × 63 cells is kept if any of nine points in it is inside the outline, and only cells joined to the centre through their sides are kept, so no scrap floats loose. The links and the drawn triangles follow the cells.</p>
+      <p>The look is cut much finer, by two maps made in a worker of their own at 16 texels a cell (1008 × 1008), so they can be made while the old veil is still blowing away; each seed's maps are kept once made. The <em>outline</em> map holds, in green, the signed distance to the edge of the cloth in texels, and in red how worn thin it is; the <em>dirt</em> map holds what the cloth's colour is multiplied by.</p>
     </div>
     <div class="formula"><span class="c">// per texel, in cells; down = away from the crown at (31.5, 25.5)</span>
 inside = notched outline − 0.25·n(1.3x) − 0.12·n(4.1x)          <span class="c">// the hem wanders</span>
@@ -350,9 +599,9 @@ rip    = hang(23, 12)                                           <span class="c">
 level  = max(eaten − (0.9 − 0.72·hem), rip − (1.05 − 0.45·hem))
 edge   = min(inside, −7·level)                                  <span class="c">// &gt; 0 where there is cloth</span></div>
     <div class="col prose">
-      <p>The noise that eats the holes <em>hangs</em>: it is value noise of the angle round the crown (wrapping, so the bumps meet at the back) and the distance down from it, longer than wide, so holes and rips run down the cloth the way a hanging fabric tears. Holes are more likely toward the hem, and a few big rips start further in. Then everything not joined to the crown through the cloth (a flood fill) is removed, and a two-pass chamfer distance measures how far outside the joined cloth every texel is, which gives the removed islands a proper outside distance.</p>
-      <p>Loose threads hang from edges that face <em>down</em>, away from the crown, up to 3.2 cells below them. Strands are spaced by angle round the crown, 520 of them, so each runs straight down; about half of them exist, with a hashed length that favours a few long strands over a row of stubs (a row of short ones reads as a jagged edge), a width of 0.35 to 0.6 of their spacing and never under about two texels. They are written into the distance field as thin strips, so the shader cuts them like any other edge, and a last 8-connected flood fill from the crown drops any thread that does not reach the cloth.</p>
-      <p>Wear: the cloth goes sheer, up to 45%, within 0.9 cells of every edge, and in fractal patches toward the hem, up to 80%; loose threads are whole thread, only 15%. Dirt starts from an aged off-white with blotches; water stains are dried pools (a smoothstep of low-frequency noise) with a darker tide line round each, a Gaussian 0.025 wide at the pool's edge; grime, a grey-brown, gathers toward the hem (within 16 cells), round the edges, in blotches and in streaks down the folds; and mildew is sparse dark specks where it is grimy. The dirt also raises the opacity (by half its amount) and takes the cloth's tint over what is behind.</p>
+      <p>The noise that eats the holes <em>hangs</em>: it is value noise of the angle round the crown (wrapping, so the bumps meet at the back) and the distance down from it, longer than wide, so holes and rips run down the cloth the way a hanging fabric tears. Holes are likelier toward the hem, and a few big rips start further in. Everything not joined to the crown through the cloth (a flood fill) is removed, and a two-pass chamfer distance gives every texel outside the joined cloth its distance.</p>
+      <p>Loose threads hang from edges that face <em>down</em>, away from the crown, up to 3.2 cells below them. Strands are spaced by angle round the crown, 520 of them, so each runs straight down; about half of them are drawn, with a hashed length that favours a few long strands over a row of stubs (a row of short ones reads as a jagged edge), a width of 0.35 to 0.6 of their spacing and never under about two texels. They are written into the distance field as thin strips, so the shader cuts them like any other edge, and a last flood fill from the crown drops any thread that doesn't reach the cloth.</p>
+      <p>Wear: the cloth goes sheer, up to 45%, within 0.9 cells of every edge, and in fractal patches toward the hem, up to 80%; loose threads, being whole yarn, go only 15% sheer. Dirt starts from an aged off-white with blotches; water stains are dried pools with a darker tide line round each; grime, a grey-brown, gathers toward the hem, round the edges, in blotches and in streaks down the folds; and mildew is sparse dark specks where it is grimy. The dirt raises the opacity by half its amount and takes the cloth's tint over what is behind.</p>
     </div>
     <div class="fig">
       <div class="fig-head"><h3>The tatter maps</h3>
@@ -365,42 +614,97 @@ edge   = min(inside, −7·level)                                  <span class="
       </div>
       <canvas id="tatterFig" aria-label="Left: a tattered veil's maps for the chosen seed, laid out with the crown at the top and the front hem at the bottom. Right: a magnified view of the cut at the marked spot, antialiased from the stored edge distance or cut hard."></canvas>
       <div class="readout" id="ttR"></div>
-      <p class="fig-cap">The same functions as <code>tatter.js</code> at 12 texels a cell instead of 16. Left, the whole cloth, crown at the top, the front hem (over the face) at the bottom; click it to move the magnifier. Right, the cut at that spot, from the 8-bit distance as the shader decodes it, one pixel wide at any zoom; untick the cut to see a plain <code>d &gt; 0</code> test. The <em>cloth</em> view shows bone-white cloth at an opacity of 0.45 over black.</p>
+      <p class="fig-cap">The same functions as <code>tatter.js</code> at 12 texels a cell instead of 16. Left, the whole cloth, crown at the top, the front hem (over the face) at the bottom; click it to move the magnifier. Right, the cut at that spot, from the 8-bit distance as the shader decodes it, one pixel wide at any zoom; untick <em>antialiased cut</em> to see a plain <code>d &gt; 0</code> test. The <em>cloth</em> view shows bone-white cloth at an opacity of 0.45 over black.</p>
     </div>
-    <div class="col prose">
-      <p>The distance is stored over ±4 texels around the edge in 8 bits, and the shader cuts it over exactly one pixel: <code>coverage = clamp(0.5 + d / fwidth(d), 0, 1)</code>, with <code>d = (g − 0.5)·8</code>. Up close, the edge is a smooth line, not a staircase of texels. Far away, threads are finer than a pixel, so the outline map is mipmapped (trilinear, 8× anisotropic) and its averaged distance gives coverage per pixel, and a fringe of threads thins into a soft fuzz. The coverage is the alpha on both sides, and in the shadow pass it multiplies the chance of blocking, so a hole lets light through onto the bone.</p>
+    <div class="pair">
+      <div class="prose">
+        <p>The distance is stored over ±4 texels around the edge in 8 bits, and the shader cuts it over exactly one pixel: <code>coverage = clamp(0.5 + d / fwidth(d), 0, 1)</code>, with <code>d = (g − 0.5)·8</code>. Up close, the edge is a smooth line, not a staircase of texels. Far away, threads are finer than a pixel, so the outline map is mipmapped (trilinear, 8× anisotropic) and its averaged distance gives coverage per pixel: a fringe of threads thins into a soft fuzz.</p>
+        <p>The coverage is the alpha on both sides, and in the shadow pass it multiplies the chance of blocking, so a hole lets light through onto the bone. Holes and threads are only in the look; the notches at the edges are the only cuts the simulation knows about.</p>
+      </div>
+    <div class="media" data-swap>
+      <div class="seg seg-wide" role="group" aria-label="Tatters">
+        <button type="button" aria-pressed="true" data-cap="Ash, tatters seed 10: strips over the face, teeth through the rips, a ragged hem and loose threads.">ash</button>
+        <button type="button" aria-pressed="false" data-cap="The same cut in red: the dirt pulls the hanging strips toward grey-brown.">red</button>
+        <button type="button" aria-pressed="false" data-cap="Close on the hem: the cut is sharp at any zoom, and threads hang straight down.">close</button>
+        <button type="button" aria-pressed="false" data-cap="With the eyes lit: the light through the cloth at the sockets and straight through a rip at the nose.">glowing</button>
+        <button type="button" aria-pressed="false" data-cap="Seed 13, on the crown: water stains with darker tide lines, and a rip over the mouth.">stains</button>
+      </div>
+      <div class="stack">
+        <img class="on" src="explainer/tattered-ash.jpg" width="720" height="720" loading="lazy" alt="A grey tattered veil in strips over a skull, teeth showing through.">
+        <img src="explainer/tattered.jpg" width="720" height="720" loading="lazy" alt="A red tattered veil, greyer toward the hem.">
+        <img src="explainer/tatter-close.jpg" width="720" height="720" loading="lazy" alt="Close up of torn grey strips, teeth through a rip, threads at the hem.">
+        <img src="explainer/tatter-close-glow.jpg" width="720" height="720" loading="lazy" alt="Close up of the tattered veil with red light through the cloth and a rip.">
+        <img src="explainer/tatter-stains.jpg" width="720" height="720" loading="lazy" alt="Close up of a stained grey veil with tide-lined blotches and a rip showing teeth.">
+      </div>
+      <p class="fig-cap" data-cap aria-live="polite"></p>
+      <p class="credit">Renders: day 25 at capture quality, settled tattered veils, the head held still.</p>
     </div>
-      <div class="items two">
-      <article class="item"><img src="explainer/tattered.jpg" alt="A dark red tattered veil over a skull, shredded into strips at the hem, teeth showing through a rip." loading="lazy" width="540" height="540"><div><h3>Tattered, oxblood</h3><p>Rips run down from the hem; one opens over the teeth.</p></div></article>
-      <article class="item"><img src="explainer/tatter-close.jpg" alt="A close-up of the ragged hem of a dark red veil, with threads hanging from its torn edges." loading="lazy" width="720" height="720"><div><h3>At the hem</h3><p>Strips, notches and the loose threads hanging from edges that face down.</p></div></article>
     </div>
   </section>
-  <!-- 2. Start -->
+
+  <section>
+    <div class="col prose">
+      <div class="eyebrow">A new veil · <b>main.js</b></div>
+      <h2>Blown away, then dropped</h2>
+      <p><code>R</code> (or the dice) randomizes the veil, seeded, so a link reproduces it. The colour is one of nine muted ones (red, oxblood, crimson, black, charcoal, bone white, ash, purple, plum), darkened or lightened by 0.85 to 1.15. The diffusion is 0.15 to 0.5. The opacity depends on how dark the colour is (<code>dark = 1 − min(1, luminance / 0.25)</code>): from <code>0.12 + 0.13·dark</code> up to 0.5, since dark, sheer cloth all but disappears over a dark face. The eyes get one of the three lights, the draft 3 to 7 m/s² in half steps, and the panel randomizes whether it is tattered and which tatters. The skull, the control mode, the threshold and the glow are not randomized.</p>
+      <p>A veil never changes its cut in place. When the look calls for a new one (a randomize, <code>D</code>, the panel's <em>Drop the veil again</em>, a change of <em>Tattered</em> or <em>Tatters</em>, auto change), the old one goes first, in its own look and with its own eyes: it is released and blown away for 1.8 s, with a gust's sound, and dissolves over the last 0.5 s through a two-octave noise threshold (0.65 × a noise of 14 cycles per uv plus 0.35 × one of 41), in the shadow pass too, so it breaks up into wisps rather than fading as a sheet. </p>
+      <p>Meanwhile the new cut's tatter maps are made. Then the new look is applied and the new veil is dropped: the page waits until the worker has worked out its drape and sent back its first surface (and its maps), and then shows it whole, falling from above the frame onto the head over the next 2 s. Only then does the state go back to idle, and auto change (on by default, every 15 s) starts its count again. A change asked for during a drop lets that veil land, blows it away in the look it dropped with, then drops the new one.</p>
+    </div>
+    <div class="fig">
+      <div class="fig-head"><h3>One swap</h3>
+        <div class="controls">
+          <label>t <input id="swT" type="range" min="0" max="6" step="any" value="1.5"><output id="swTo"></output></label>
+          <button id="swP" class="ghost">play</button>
+        </div>
+      </div>
+      <canvas id="swapFig" aria-label="A six-second timeline of a veil change: the out, wait, in and idle states; the blow-away wind, the old veil's fade, the new veil's crown falling and landing, the leash tightening, and the wind bed's level."></canvas>
+      <div class="readout" id="swR"></div>
+      <p class="fig-cap">The page's swap states with the simulation's drop. <em>Wait</em> is drawn as a sliver; it really lasts as long as the worker takes to work out the new drape, send back its first surface and make the maps. The new veil's fall is modelled as one particle under the cloth's step, damping and 12 mm-per-step cap, from 50 cm down onto a crown taken as 21 cm up; the leash then tightens over 1.6 s.</p>
+    </div>
+    <div class="pair">
+      <div class="prose">
+        <p>The first veil arrives the same way: when a skull appears, its veil is dropped from above as it comes into view. <code>app.preload()</code>, which a recording waits on, resolves once every head is loaded and that first drop has finished, 2 s after its first surface came back.</p>
+      </div>
+    <div class="media" data-swap>
+      <div class="seg seg-wide" role="group" aria-label="Swap">
+        <button type="button" aria-pressed="true" data-cap="About 0.6 s into a blow-away: the hem streams off to one side, the crown last to go.">blown</button>
+        <button type="button" aria-pressed="false" data-cap="At 1.8 s the old veil has dissolved; the bare skull waits for the new drop.">gone</button>
+        <button type="button" aria-pressed="false" data-cap="The new oxblood veil, settled.">new veil</button>
+      </div>
+      <div class="stack">
+        <img class="on" src="explainer/swap-blow.jpg" width="720" height="720" loading="lazy" alt="A pale veil streaming off a skull to the right.">
+        <img src="explainer/swap-gone.jpg" width="720" height="720" loading="lazy" alt="A bare skull on black.">
+        <img src="explainer/swap-in-3.jpg" width="720" height="720" loading="lazy" alt="A skull under a dark red veil.">
+      </div>
+      <p class="fig-cap" data-cap aria-live="polite"></p>
+      <p class="credit">Renders: day 25 at capture quality, one randomize as the page plays it, on a fixed time step, the blow-away direction fixed.</p>
+    </div>
+    </div>
+  </section>
+
   <section>
     <div class="col prose">
       <div class="eyebrow">Choosing · <b>chooser.js, main.js</b></div>
       <h2>Camera or mouse</h2>
-      <p>When the first frame is up, a card asks how to play: <em>Use my camera</em> (the skull follows your face; the card says the video never leaves the device) or <em>Use the mouse</em> (<em>Use touch</em> on a coarse pointer). It does not appear under <code>?capture</code> or when a take is being replayed. Behind it the skull already moves by itself, and clicks, wheel and pointer events on the card are stopped so they never reach the scene.</p>
-      <p>Choosing the camera starts it at once and the card turns into a waiting screen, refreshed every 200 ms from the tracker's status: <em>Waiting for the camera…</em> with a pointer to the browser's prompt, or <em>Starting the camera…</em> when the Permissions API says the camera is already granted, then <em>Loading the face tracker…</em> while the model downloads. A <em>Use the mouse instead</em> link is there all along, since a permission prompt can be left unanswered. If the camera ends up denied or unsupported, the mode falls back to the mouse and the card says why. Either way it ends on a short list of that mode's instructions and a <em>Start</em> button, and hides by itself after 15 s.</p>
-      <p><code>C</code>, or the camera button next to randomize, brings the card back. The button's icon shows whether the camera is on. In mouse mode the mouse turns the head, so the orbit controls lose their rotation (zoom stays); with the camera, dragging orbits the view. The view is a 30° camera framed so that 2.7 dm above and below the target and 2.1 dm either side always fit, which puts it about 1 m away on a landscape screen (further on a portrait one); zoom goes from 3 to 16 dm, with no panning.</p>
+      <p>When the first frame is up, a card asks how to play: <em>Use my camera</em> (the skull follows your face; the card says the video never leaves the device) or <em>Use the mouse</em> (<em>Use touch</em> on a coarse pointer). It doesn't appear under <code>?capture</code> or when a take is replayed. Behind it the skull already moves by itself, and clicks, wheel and pointer events on the card never reach the scene.</p>
+      <p>Choosing the camera starts it at once and the card becomes a waiting screen, refreshed every 200 ms from the tracker's status: <em>Waiting for the camera…</em> with a pointer to the browser's prompt (or <em>Starting the camera…</em> when the Permissions API says it is already granted), then <em>Loading the face tracker…</em>. A <em>Use the mouse instead</em> link is there all along, since a permission prompt can be left unanswered. If the camera ends up denied or unsupported, the mode falls back to the mouse and the card says why. Either way it ends on that mode's instructions and a <em>Start</em> button, and hides by itself after 15 s. <code>C</code>, or the camera button next to randomize, brings it back; the panel's <em>Control</em> switches directly.</p>
+      <p>In mouse mode the mouse turns the head, so the orbit controls lose their rotation (zoom stays); with the camera, dragging orbits the view. The view is a 30° camera framed so that 2.7 dm above and below the target and 2.1 dm either side always fit: about 10 dm away on a landscape screen, and on a portrait one, where the 30° becomes the horizontal angle, about 7.8 dm. Zoom goes from 3 to 16 dm, with no panning.</p>
     </div>
   </section>
-  <!-- 3. Tracking -->
+
   <section>
     <div class="col prose">
       <div class="eyebrow">Tracking · <b>tracker.js, tracker-worker.js</b></div>
       <h2>A face, in a worker</h2>
-      <p>The camera is opened with <code>getUserMedia</code>, facing the user, asking for 640 × 480, and then for the highest frame rate its track reports in its capabilities if that is more than it picked. The video is muted and inline and is never shown. Each new frame is noticed with <code>requestVideoFrameCallback</code>, which also gives the moment it was captured (<code>captureTime</code>, else its expected display time); without that callback the tracker watches <code>video.currentTime</code> once per rendered frame instead.</p>
-      <p>Detection is MediaPipe Tasks Vision 1.1.0 and its float16 Face Landmarker model, both from their CDNs, in VIDEO mode, one face, with the facial transformation matrix and the 52 blendshapes. It runs in a classic worker (MediaPipe loads its wasm with <code>importScripts</code>), which downloads the model itself and creates the landmarker on the CPU delegate. Once a frame, if a new camera frame exists and the worker is idle, the page grabs the video as an <code>ImageBitmap</code> and transfers it along with its capture time; the worker detects, closes the bitmap and sends back the matrix and the blendshape scores with that same time. Only one frame is ever in flight, so a slow detection drops frames instead of queuing them. If the worker cannot start, the landmarker is created on the main thread instead, on the GPU delegate, falling back to the CPU (<code>?tracker=main</code> asks for this).</p>
-      <p>The panel's <em>Tracking</em> line counts over each second: camera frames against the camera's maximum, the mean detection time, where it ran, and the page's frame rate, e.g. <code>cam 30/30 · 14 ms worker · 120 fps</code>. <em>Camera</em> reads <em>asking for the camera…</em>, <em>loading the face tracker…</em>, <em>following your face</em>, <em>looking for a face…</em>, <em>no permission</em>, <em>unavailable</em>, <em>off (mouse)</em> or <em>off (capture)</em>.</p>
+      <p>The camera is opened with <code>getUserMedia</code>, facing the user, asking for 640 × 480 and then for the highest frame rate the track reports. The video is muted and never shown. Each new frame is noticed with <code>requestVideoFrameCallback</code>, which also gives the moment it was captured. Detection is MediaPipe Tasks Vision 1.1.0 and its float16 Face Landmarker model, loaded from jsDelivr and Google's model storage, in video mode, one face, with the facial transformation matrix and the 52 blendshape scores (0-to-1 weights for expressions such as <code>jawOpen</code> or <code>browDownLeft</code>). It runs in a classic worker on the CPU delegate. Once a frame, if a new camera frame exists and the worker is idle, the page transfers it as an <code>ImageBitmap</code> with its capture time, and gets back the matrix and the blendshape scores with that same time. Only one frame is ever in flight, so a slow detection drops frames instead of queuing them. If the worker can't start, or crashes later, detection moves to the main thread, on the GPU delegate and on the CPU if that fails (<code>?tracker=main</code> asks for it).</p>
     </div>
   </section>
-  <!-- 4. One Euro -->
+
   <section>
     <div class="col prose">
       <div class="eyebrow">Smoothing · <b>tracker.js</b></div>
       <h2>Still when still, quick when quick</h2>
-      <p>A detected pose jitters by a few millimetres and a fraction of a degree from frame to frame, which a skull a metre away magnifies into a visible tremor. A plain low-pass filter that removes the tremor also makes every real turn lag. The position therefore goes through a <a href="https://gery.casiez.net/1euro/">One Euro filter</a> (Casiez et al. 2012): a low-pass whose cutoff rises with the speed of the signal. Each axis keeps its value and a speed, the speed itself low-passed at 1 Hz, and the cutoff is <code>minCutoff + β·|speed|</code>, with <code>minCutoff = 0.5 Hz</code> and <code>β = 0.5</code>. Held still, the head is filtered at half a hertz; moving at 30 cm/s, at 15.5 Hz.</p>
+      <p>A detected pose jitters by a few millimetres and a fraction of a degree from frame to frame, which a life-size skull magnifies into a visible tremor, and a plain low-pass that removes the tremor makes every real turn lag. So the position goes through a <a href="https://gery.casiez.net/1euro/">One Euro filter</a> (Casiez et al. 2012): a low-pass whose cutoff rises with the signal's speed. Each axis keeps its value and a speed, the speed low-passed at 1 Hz, and the cutoff is <code>minCutoff + β·|speed|</code>, with <code>minCutoff = 0.5 Hz</code> and <code>β = 0.5</code> per cm/s: held still, the head is filtered at half a hertz; moving at 30 cm/s, at 15.5 Hz. The rotation is smoothed the same way: its angular speed is low-passed at 1 Hz, and it is slerped (blended along the arc) toward the detected rotation with a cutoff of <code>0.5 + 5·ω</code> Hz, ω in rad/s.</p>
     </div>
     <div class="formula"><span class="c">// a(dt, fc) = 1 / (1 + 1 / (2π · fc · dt)), dt from capture times</span>
 speed += a(dt, 1)                     · ((raw − x) / dt − speed)
@@ -421,17 +725,9 @@ q      = slerp(q, q_raw, a(dt, 0.5 + 5 · ω))</div>
       <p class="fig-cap">Detections arrive every 30 to 46 ms with Gaussian noise. While the head is still the cutoff sits near the minimum and the output is calm; during the fast 14 cm move it jumps to tens of hertz and the output keeps up. Set β to 0 to see a plain low-pass: smooth, and late.</p>
     </div>
     <div class="col prose">
-      <p>The rotation is filtered the same way in spirit: its angular speed is low-passed at 1 Hz and the shown rotation slerps toward each detected one by a factor whose cutoff is <code>0.5 + 5·ω</code> Hz. All the <code>dt</code>s come from when the frames were <em>captured</em>, not from when their detections came back, which varies with the load on the worker. The filters reset whenever the face is lost.</p>
-      <p>Then the pose is mirrored, because a webcam is used like a mirror: turning your head to your left should turn the skull to the left of the screen. Flipping x in the world alone would leave a reflection, which is not a rotation and would turn the skull inside out. So the matrix is mirrored on both sides, <code>S·M·S</code> with <code>S = scale(−1, 1, 1)</code>: in the world and in the head's own space. The skull is symmetric, so mirroring its own space changes nothing about how it looks, and the result is a proper rotation again. A rear-facing camera (<code>facingMode: "environment"</code>) is not mirrored.</p>
-    </div>
-  </section>
-  <!-- 5. Playback -->
-  <section>
-    <div class="col prose">
-      <div class="eyebrow">Playback · <b>tracker.js</b></div>
-      <h2>Played back by when it was seen</h2>
-      <p>A webcam gives 20 to 30 frames a second and the page draws up to 120, so showing each detection as it arrives would make the skull jump to a new pose every four or five frames, by an uneven amount, at uneven times. Instead the tracker keeps the last eight filtered detections, each stamped with its frame's capture time, and the skull is shown where a smooth curve through them was a little while ago.</p>
-      <p>The curve is a uniform Catmull-Rom spline through the positions, and through the four components of the quaternions (each made to lie in the same hemisphere as the one before, so the blend takes the short way round), renormalised. It is sampled at <code>now − delay</code>. The delay eases, at <code>min(1, 2·dt)</code> a frame, toward the detection latency plus 1.3 frame intervals, both measured as running averages (20% a detection) of the capture-to-result time, capped at 200 ms, and of the gap between captures, capped at 150 ms. That is just enough to have a detection on either side of the sampled moment nearly always; typically 80 to 120 ms behind real time.</p>
+      <p>All the <code>dt</code>s come from when the frames were <em>captured</em>, not from when their detections came back, which varies with the load on the worker. Then the pose is mirrored, because a webcam is used like a mirror: turning your head to your left should turn the skull to the left of the screen. Flipping x in the world alone would leave a reflection, which is not a rotation and would turn the skull inside out, so the matrix is mirrored on both sides, <code>S·M·S</code> with <code>S = scale(−1, 1, 1)</code>: in the world and in the head's own space. The skull is symmetric, so mirroring its own space changes nothing about how it looks (only the jaw's side is flipped), and the result is a proper rotation again.</p>
+      <h3>Played back by when it was seen</h3>
+      <p>A webcam gives 20 to 30 frames a second and the page draws up to 120, so showing each detection as it arrives would make the skull jump to a new pose every four or five frames, by an uneven amount, at uneven times, and the cloth would amplify every jolt. Instead the tracker keeps the last eight filtered detections, each stamped with its capture time, and the skull is shown where a smooth curve through them was a little while ago: a uniform Catmull-Rom spline through the positions, and through the four components of the quaternions (each flipped into the same hemisphere as the one before, so the blend takes the short way round), renormalized, sampled at <code>now − delay</code>. The delay eases toward the detection latency plus 1.3 frame intervals, both running averages (20% a detection, capped at 200 and 150 ms): just enough to nearly always have a detection on either side of the sampled moment, typically 80 to 120 ms behind real time.</p>
     </div>
     <div class="fig">
       <div class="fig-head"><h3>Jumping versus playing back</h3>
@@ -442,31 +738,51 @@ q      = slerp(q, q_raw, a(dt, 0.5 + 5 · ω))</div>
           <label>show <select id="crS"><option value="both">both</option><option value="play">playback</option><option value="jump">jump</option></select></label>
         </div>
       </div>
-      <canvas id="crFig" aria-label="A head's yaw in degrees over one and a half seconds: the true motion, the detections at their capture times, the stepped pose of showing each detection when it arrives, and the smooth Catmull-Rom playback that runs a fixed delay behind."></canvas>
+      <canvas id="crFig" aria-label="A head's yaw in degrees over one and a half seconds: the true motion, the detections at their capture times, the stepped pose of showing each detection when it arrives, and the smooth Catmull-Rom playback that runs an adaptive delay behind."></canvas>
       <div class="readout" id="crR"></div>
-      <p class="fig-cap">The same machinery as <code>tracker.js</code> run at 120 frames a second: frames captured with ±25% jitter, each detection back after its own latency. <em>Jump</em> shows the newest detection, as <code>?pose=jump</code> does on the page. <em>Playback</em> is smooth and follows the true motion shifted by the delay (dashed). Missed frames are bridged by the curve and then by a short extrapolation.</p>
+      <p class="fig-cap">The same machinery as <code>tracker.js</code> run at 120 frames a second: frames captured with ±25% jitter, each detection back after its own latency. <em>Jump</em> shows the newest detection as it arrives. <em>Playback</em> is smooth and follows the true motion shifted by the delay (dashed). Missed frames are bridged by the curve and then by a short extrapolation.</p>
     </div>
     <div class="col prose">
-      <p>Past the newest sample the curve carries on in a straight line at the speed of the last two samples (lerp and slerp past 1), for at most 1.5 frame intervals, and then holds. Before the oldest it holds too. Fast moves blur a frame or two and the landmarker misses the face; a miss less than 350 ms after the last good detection is ignored, so the skull plays on through it. A longer one counts as the face being lost: the filters and the samples are cleared, and the next detection starts the curve afresh.</p>
+      <p>Past the newest sample the curve carries on in a straight line at the speed of the last two samples, for at most 1.5 frame intervals, and then holds. Fast moves blur a frame or two and the landmarker misses the face; a miss less than 350 ms after the last good detection is ignored, so the skull plays on through it. A longer one counts as the face being lost: the filters and the samples are cleared, and the next detection starts the curve afresh.</p>
     </div>
   </section>
-  <!-- 6. Mapping -->
+
   <section>
     <div class="col prose">
       <div class="eyebrow">Mapping · <b>main.js</b></div>
       <h2>Where the head goes, and what it does</h2>
-      <p>The skull is placed as the webcam sees the face: in the same direction from the view's camera as the face is from the webcam, and as far from the orbit target as the face is from 50 cm. The face's position in centimetres is scaled by <code>D / 50</code>, where <code>D</code> is the view camera's distance to its target, carried into the world by the camera's matrix, and taken relative to the target. A face 50 cm straight in front of the webcam puts the skull exactly at its usual place; leaning 10 cm in brings it a fifth of the way to the lens and makes it bigger, and moving sideways moves it across the screen at the same angle. Because it goes through the camera's own matrix, this holds wherever the view is orbited to. The rotation is the face's, unchanged.</p>
-      <p>The expression comes from eight of the blendshapes. The jaw opens by <code>0.6 · jawOpen</code> radians, at most 0.45 rad (26°). It swings sideways by <code>clamp(2.5·(jawLeft − jawRight))</code> (flipped when mirrored), as 0.2 rad of turn and 8 mm of slide at full deflection, and slides forward up to 6 mm with <code>jawForward</code>. All three ease toward their targets at <code>1 − e<sup>−20·dt</sup></code> a frame, since blendshapes are not filtered. The frown is the larger of the mean of <code>browDownLeft/Right</code> and of <code>mouthFrownLeft/Right</code>; the panel plots it as <em>Frown</em>. The eyes' glow aims for <code>smoothstep(t − 0.08, t + 0.08, frown)</code>, with the <em>Frown threshold</em> <code>t</code> (0.4 by default, 0.1–0.9), and eases there at <code>1 − e<sup>−8·dt</sup></code>, so the light comes up over a few tenths of a second and goes as you relax.</p>
+      <p>The skull is placed as the webcam sees the face: in the same direction from the view's camera as the face is from the webcam, with a face 50 cm away landing on the orbit target. The face's position in centimetres is scaled by <code>D / 50</code>, where <code>D</code> is the view camera's distance to its target, so 1 cm of face is about 2 cm of world at the default framing, and carried into the world through the camera's matrix. A face 50 cm in front of the webcam puts the skull at its usual place; leaning 10 cm in brings it a fifth of the way to the lens and makes it bigger, and moving sideways moves it across the screen at the same angle. The rotation is the face's, as seen from the default view.</p>
     </div>
-  </section>
-  <!-- 7. Mouse & idle -->
-  <section>
+    <div class="pair">
+      <div class="prose">
+        <p>The expression comes from eight of the blendshapes. The jaw opens by <code>0.6 · jawOpen</code> radians, at most 0.45 rad (26°). It swings sideways by <code>clamp(2.5·(jawLeft − jawRight))</code> (flipped when mirrored), as 0.2 rad of turn and 8 mm of slide at full deflection, and slides forward up to 6 mm with <code>jawForward</code>. All three ease toward their targets at <code>1 − e<sup>−20·dt</sup></code> a frame, since blendshapes are not filtered.</p>
+        <p>The frown is the larger of the mean of <code>browDownLeft/Right</code> and of <code>mouthFrownLeft/Right</code>; the panel plots it as <em>Frown</em>. The eyes' glow aims for <code>smoothstep(t − 0.08, t + 0.08, frown)</code>, with the <em>Frown threshold</em> <code>t</code> (0.4 by default, 0.1 to 0.9), and eases there at <code>1 − e<sup>−8·dt</sup></code>, so the light comes up over a few tenths of a second and goes as you relax.</p>
+      </div>
+    <div class="media" data-swap>
+      <div class="seg seg-wide" role="group" aria-label="A recorded face">
+        <button type="button" aria-pressed="false" data-cap="5.1 s into the take, jawOpen 0.56: under the whole veil the open jaw shows as a darker mouth.">jaw</button>
+        <button type="button" aria-pressed="true" data-cap="7.7 s, browDown 0.81: the eyes light through the veil.">frown</button>
+        <button type="button" aria-pressed="false" data-cap="12 s: turned and off-centre, jaw open, the veil kept on the face.">turned</button>
+        <button type="button" aria-pressed="false" data-cap="20.2 s, a tattered oxblood veil: the open jaw and teeth through a rip.">through a rip</button>
+        <button type="button" aria-pressed="false" data-cap="24.6 s: the face 30 cm from the webcam brings the skull closer; frowning, green through the cloth.">leaning in</button>
+        <button type="button" aria-pressed="false" data-cap="26.6 s: the old veil blowing off at the bottom right, the eyes still lit.">blown away</button>
+      </div>
+      <div class="stack">
+        <img src="explainer/take-jaw.jpg" width="720" height="720" loading="lazy" alt="A veiled skull with a darker mouth under the cloth.">
+        <img class="on" src="explainer/take-frown.jpg" width="720" height="720" loading="lazy" alt="A veiled skull with red light through the cloth at the eyes.">
+        <img src="explainer/take-turn-jaw.jpg" width="720" height="720" loading="lazy" alt="The veiled skull turned, and shifted right of centre.">
+        <img src="explainer/take-tatter-jaw.jpg" width="720" height="720" loading="lazy" alt="A skull under a tattered dark red veil, open jaw visible through a rip.">
+        <img src="explainer/take-lean-frown.jpg" width="720" height="720" loading="lazy" alt="A larger veiled skull with green light at its eyes.">
+        <img src="explainer/take-blown-glow.jpg" width="720" height="720" loading="lazy" alt="A bare skull with green-lit sockets, shreds of cloth leaving at the lower right.">
+      </div>
+      <p class="fig-cap" data-cap aria-live="polite"></p>
+      <p class="credit">Renders: day 25 replaying a recorded take of a real face, at capture quality.</p>
+    </div>
+    </div>
     <div class="col prose">
-      <div class="eyebrow">Without a camera · <b>main.js</b></div>
-      <h2>On a spring, and on its own</h2>
-      <p>With the mouse or a finger, the head turns toward the pointer: a yaw of <code>(x − 0.5)·1.2</code> rad and a pitch of <code>(y − 0.45)·0.8</code> rad, from its position as a fraction of the window. It does not jump there. Yaw and pitch each follow a critically damped spring with <code>k = 7</code> (acceleration <code>k²·(target − θ) − 2k·θ′</code>), so a fast flick of the mouse swings the head, and the cloth with it, and settles without overshoot. The head also rolls by <code>−0.05·yaw′</code> as it turns, leaning into the turn, and moves 6 cm across and 3 cm up and down with the pointer. Pressing the button (or a finger) on the canvas opens the jaw to <code>0.8 · smoothstep(0, 0.25, held)</code>; held for 0.7 to 1.1 s the brows come down to a full scowl, which is a frown, and the eyes light up.</p>
-      <p>When no one is moving it, the skull moves by itself. Every 4 to 9 s it picks a new direction to look, up to ±0.55 rad of yaw, reached on its own critically damped spring (<code>k = 9</code>), and on top of that it wanders slowly: smooth value noise of time adds up to 0.15 rad of yaw, a pitch of <code>0.16·n − 0.04</code> rad, 0.1 rad of roll, and 0.8, 0.5 and 1.5 cm of drift, each channel at its own slow rate, 0.07 to 0.21 noise cells a second. It chatters in bursts (<code>max(0, n − 0.35)·2.2</code> times a 17 rad/s clatter), gapes slowly now and then (<code>max(0, n − 0.45)·2.4</code>), shifts its jaw ±0.25 sideways, and scowls when another noise channel passes 0.05 to 0.35, which lights its eyes.</p>
-      <p>The two blend. The pointer's share of the pose eases toward 1 while the pointer has moved in the last 8 s (and the start card is not up), and toward 0 otherwise, at <code>1.5·dt</code> a frame; the pose is a lerp and slerp between the idle pose and the pointer's, and every blendshape a lerp. So a mouse left alone for 8 s hands the head back to its own wandering over a second or two, and a nudge takes it back. Before anything is chosen, the skull is idle.</p>
+      <h3>On a spring, and on its own</h3>
+      <p>With the mouse or a finger, the head turns toward the pointer: a yaw of <code>(x − 0.5)·1.2</code> rad and a pitch of <code>(y − 0.45)·0.8</code> rad, from its position as a fraction of the window. It doesn't jump there. Yaw and pitch each follow a critically damped spring with <code>k = 7</code> (acceleration <code>k²·(target − θ) − 2k·θ′</code>), so a fast flick swings the head, and the cloth with it, and settles without overshoot. The head rolls by <code>−0.05·yaw′</code>, leaning into the turn, and moves as a face 3 cm either side and 1.5 cm up and down would. Holding the button (or a finger) down sets <code>jawOpen</code> to <code>0.8 · smoothstep(0, 0.25, held)</code>, which opens it to its 0.45 rad cap within a quarter of a second; held for 0.7 to 1.1 s, the brows come down to a full frown and the eyes light up.</p>
+      <p>When no one moves it, the skull moves by itself. Every 4 to 9 s it picks a new direction to look, up to ±0.55 rad of yaw, reached on its own critically damped spring (<code>k = 9</code>), and on top of that it wanders: smooth value noise of time adds up to 0.15 rad of yaw, a pitch of <code>0.16·n − 0.04</code> rad, 0.1 rad of roll, and a little drift, each channel at its own slow rate. It chatters in bursts (<code>max(0, n − 0.35)·2.2</code> times a 17 rad/s clatter), gapes slowly now and then, shifts its jaw sideways, and scowls when another noise channel passes 0.05 to 0.35, which lights its eyes. The pointer's share of the pose eases toward 1 while the pointer has moved in the last 8 s and toward 0 otherwise, at <code>1.5·dt</code> a frame, and the pose and every blendshape blend between the two. So a mouse left alone for 8 s hands the head back to its own wandering over a second or two, and a nudge takes it back.</p>
     </div>
     <div class="fig">
       <div class="fig-head"><h3>The pointer's spring, and holding</h3>
@@ -475,170 +791,80 @@ q      = slerp(q, q_raw, a(dt, 0.5 + 5 · ω))</div>
           <label>frown threshold <input id="spT" type="range" min="0.1" max="0.9" step="0.01" value="0.4"><output id="spTo"></output></label>
         </div>
       </div>
-      <canvas id="springFig" aria-label="Left: the head's yaw after the pointer jumps across the window, for the chosen spring constant and for the idle spring, with the roll it leans into. Right: the jaw opening, the scowl and the eyes' glow against how long the button is held."></canvas>
+      <canvas id="springFig" aria-label="Left: the head's yaw after the pointer jumps across the window, for the chosen spring constant and for the idle spring, with the roll it leans into. Right: the jaw's shape, the scowl and the eyes' glow against how long the button is held."></canvas>
       <div class="readout" id="spR"></div>
-      <p class="fig-cap">Left, the pointer jumps from a quarter to 85% across at 0.1 s; the bold line is the yaw on the spring, stepped at 60 fps as the page does, the dashed line the idle spring, the thin one the roll. Right, holding the button: the jaw shape, the scowl, and the glow it gives for the threshold.</p>
+      <p class="fig-cap">Left, the pointer jumps from a quarter to 85% across at 0.1 s; the bold line is the yaw on the spring, stepped per frame (here at 60 fps), the dashed line the idle spring, the thin one the roll. Right, holding the button: <code>jawOpen</code> (the angle is 0.6 times it, capped at 0.45 rad), the scowl, and the glow it gives for the threshold.</p>
     </div>
-  </section>
-  <!-- 8. Presence -->
-  <section>
     <div class="col prose">
-      <div class="eyebrow">Presence · <b>main.js</b></div>
-      <h2>Drifting off into the dark</h2>
-      <p>A skull that froze when the face was lost would look broken, and one that snapped to an idle pose would look worse. So the head has a <em>presence</em>, from 1 (here) to 0 (gone), which falls over 2.2 s when the face is lost and rises over 2 s when it is back. With <code>away = smootherstep(1 − presence)</code>, the head recedes 75 cm into the room, drifts up to 5 cm sideways and 3 cm up and down on sines of the presence, and tumbles about a point 5 cm behind its origin: 0.5 rad of pitch, 1.8 rad of yaw and 0.7 rad of roll at full absence, each with a 0.25 rad sway. The key light and the environment are scaled by <code>smoothstep(0, 0.5, presence)</code>, so by the time it is gone it is lost in the dark.</p>
-      <p>When the presence reaches 0 with no face, the head switches to idle and comes back by itself in its idle pose; if the face turns up again on the way out it turns around and returns to the face. When a face is found while idle, the pose blends from wherever the head is to the face's over 1.2 s with a smootherstep (at once, if it was fully gone). Changing the skull uses the same path: the old one drifts off, is hidden at presence 0, and the new one comes back in its place, with a fresh veil.</p>
-      <p>The cloth follows the head out and back. While the head is receding, returning, or gliding to a newly found face, the cloth is carried along and feels only the turning, not the travel. It is let loose as the head leaves (<code>loose = smootherstep(1 − presence / 0.75)</code>, which relaxes the limits that keep it over the face, see below), and on the way back, past a presence of 0.75, the leash is <em>shortened</em> by up to 70% on a sine, <code>−0.7·sin(π·(p − 0.75)/0.25)</code>, which draws the veil back into place before the head arrives.</p>
+      <h3>Drifting off into the dark</h3>
+      <p>A skull that froze when the face was lost would look broken, and one that snapped to an idle pose would look worse. So the head has a <em>presence</em>, from 1 (here) to 0 (gone), which falls over 2.2 s when the face is lost and rises over 2 s when it is back. With <code>away = smootherstep(1 − presence)</code>, the head recedes 75 cm into the room, drifts up to 5 cm sideways and 3 cm up and down on sines of the presence, and tumbles about a point 5 cm behind its origin: 0.5 rad of pitch and 0.7 rad of roll, each swaying by 0.25 rad, and 1.8 rad of yaw. The key light, the environment and the eyes' glow are scaled by <code>smoothstep(0, 0.5, presence)</code>: full for the first half of the recede, dark when it is gone. The expression holds the last one seen, so a face that frowned as it left keeps its glow as it goes.</p>
+    </div>
+    <div class="pair">
+      <div class="prose">
+        <p>When the presence reaches 0 with no face, the head switches to idle and comes back by itself; if the face turns up again on the way out, the pose takes the new detection at once and the presence carries the head back. A face found while idle blends in from wherever the head is over 1.2 s with a smootherstep. Changing the skull uses the same path: the old one drifts off, is hidden at presence 0, and the new one comes back in its place, with a fresh veil. The cloth follows: it feels only the head's turning, not its travel, while the head glides; it is let loose as the head leaves (<code>loose = smootherstep(1 − presence / 0.75)</code>), and on the way back, past a presence of 0.75, its leash is <em>shortened</em> by up to 70% on a sine, which draws the veil back into place before the head arrives.</p>
+      </div>
+    <div class="media" data-swap>
+      <div class="seg seg-wide" role="group" aria-label="Face lost">
+        <button type="button" aria-pressed="false" data-cap="0.6 s after the face is lost: the head starts to recede.">0.6 s</button>
+        <button type="button" aria-pressed="true" data-cap="1.2 s: further, tumbling to one side, the veil trailing.">1.2 s</button>
+        <button type="button" aria-pressed="false" data-cap="1.5 s: turned away, the light going.">1.5 s</button>
+        <button type="button" aria-pressed="false" data-cap="1.8 s: nearly gone, a dim shape in the dark.">1.8 s</button>
+        <button type="button" aria-pressed="false" data-cap="0.9 s after the face is found again: the head coming back, turned, its veil swinging.">back</button>
+      </div>
+      <div class="stack">
+        <img src="explainer/lost-1.jpg" width="720" height="720" loading="lazy" alt="The veiled skull smaller and further away.">
+        <img class="on" src="explainer/lost-2.jpg" width="720" height="720" loading="lazy" alt="The veiled skull small and tilted.">
+        <img src="explainer/lost-3.jpg" width="720" height="720" loading="lazy" alt="A small veiled skull turned away.">
+        <img src="explainer/lost-4.jpg" width="720" height="720" loading="lazy" alt="A faint shape in darkness.">
+        <img src="explainer/lost-back.jpg" width="720" height="720" loading="lazy" alt="The veiled skull returning, turned, its veil swinging.">
+      </div>
+      <p class="fig-cap" data-cap aria-live="polite"></p>
+      <p class="credit">Renders: day 25 at capture quality; a test harness fakes losing the face, and the drift and return are the page's own.</p>
+    </div>
     </div>
     <div class="fig">
       <div class="fig-head"><h3>Gone and back</h3>
         <div class="controls">
-          <label>t <input id="prT" type="range" min="0" max="5" step="0.01" value="1.2"><output id="prTo"></output></label>
+          <label>t <input id="prT" type="range" min="0" max="5" step="any" value="1.2"><output id="prTo"></output></label>
           <button id="prP" class="ghost">play</button>
         </div>
       </div>
       <canvas id="presenceFig" aria-label="Left: presence, away, light and the veil's looseness over five seconds as the face is lost and the head returns. Right: a side view of the head receding 75 cm, drifting and tumbling, dimmed by the light."></canvas>
       <div class="readout" id="prR"></div>
-      <p class="fig-cap">The face is lost at 0 (after the 350 ms grace); the head is gone at 2.2 s and comes back idle by 4.2 s. Right, from the side: the head's offset and its pitch (the yaw is given in the readout), dimmed as the light goes.</p>
+      <p class="fig-cap">The face is lost at 0 (after the 350 ms grace); the head is gone at 2.2 s and comes back idle by 4.2 s. Right, from the side: the head's offset and its pitch (the yaw is in the readout), dimmed as the light goes. Below 0, <em>loose</em> shortens the leash as the head comes back.</p>
     </div>
   </section>
-  <!-- 11. Cloth -->
-  <section>
-    <div class="col prose">
-      <div class="eyebrow">The cloth · <b>veil-sim.js</b></div>
-      <h2>Four thousand particles and their links</h2>
-      <p>The veil is a 52 cm square of 64 × 64 particles, 8.25 mm apart, solved with position-based dynamics. It is laid flat 22.5 cm above the skull's base, centred 5 cm forward of the crown so that more of it hangs over the face. Each particle has a position and a previous position (Verlet integration); every step moves it by its velocity times 0.97, plus its acceleration times the step squared, and clamps the move to 12 mm, so a particle can never jump deep into the skull in one step. The step is 1/90 s, at most three steps per update; if the simulation falls further behind than that, it runs slow rather than catching up.</p>
-      <p>Then five passes over the constraints, each a pair of particles and a rest length, moved toward that length by their stiffness and shared between whichever of the two is free:</p>
-    </div>
-    <div class="table-wrap"><table>
-      <thead><tr><th>Link</th><th class="num">Apart</th><th class="num">Stiffness</th><th>Job</th></tr></thead>
-      <tbody>
-        <tr><td>Structural</td><td class="num">1 along a row or column</td><td class="num">1</td><td class="wrap">Keeps the cloth from stretching.</td></tr>
-        <tr><td>Shear</td><td class="num">both diagonals of a cell</td><td class="num">1</td><td class="wrap">Keeps each cell square, so the weave does not skew.</td></tr>
-        <tr><td>Bend</td><td class="num">2</td><td class="num">1</td><td class="wrap">Resists bending, so folds are round.</td></tr>
-        <tr><td>Far bend</td><td class="num">4, from every other particle</td><td class="num">0.4</td><td class="wrap">Keeps folds from collapsing flat into a pinch.</td></tr>
-      </tbody>
-    </table></div>
-    <div class="col prose">
-      <p>Solving in grid order drags the cloth to one side and gathers the error into one big fold, so the list is shuffled once with a fixed generator (seed 12345) and solved in that order every pass. Links exist only where there is cloth: a pair is joined when a cell on either side of the line between them is there, shear links need their own cell, and bend links need every link along their span, so a tattered veil does not resist bending across a tear.</p>
-      <p>The cloth is pinned at the crown. Once a dropped veil has come down on the head (after 20 steps when it is dropped unseen, when its crown lands when it is dropped live), every particle within 15 mm of the crown along the flat cloth is fixed where it lies. From then on a tether keeps every particle no further from the pin's centre than 1.02 times its distance along the flat cloth, which stops the veil from stretching under gravity and gusts however long it hangs.</p>
-    </div>
-  </section>
-  <!-- 12. Collision -->
-  <section>
-    <div class="col prose">
-      <div class="eyebrow">Collision · <b>veil-sim.js, tools/bake_sdf.cpp</b></div>
-      <h2>Two fields of bone</h2>
-      <p>The cloth collides with signed distance fields of the head, baked offline on 3 mm grids: one for the cranium with the upper teeth and one for the jaw with the lower teeth, both in the skull's rest space. They are not the raw mesh distance. The bake closes every cavity that a ball of 2 cm radius cannot roll into, so the cloth sees the eye sockets, the nose and the gaps between the teeth as filled and drapes over them like real cloth rather than falling in. Each field is stored as 8-bit values between its minimum and maximum, about a megabyte for both, and sampled trilinearly with an analytic gradient; outside its grid it counts as a metre of free space. The jaw's field is sampled at the point taken into the jaw's rest space by the inverse of its current matrix, and its gradient turned back, so the cloth over the chin moves when the jaw opens; the head's distance is whichever field is nearer.</p>
-      <p>Every particle rides 6 mm off the bone (8 mm on Suzanne, whose sharp brow and ears would otherwise poke through between particles). Sampling the fields is the expensive part, so at the start of each step every particle within 45 mm of the head records the tangent plane under it, and the first four constraint passes only push particles out of those planes. The last pass samples the fields for real: a particle closer than its offset is pushed out along the gradient and loses 30% of its velocity along the surface (friction). Around the crown, where the pin holds the cloth, it cannot slide back when the head looks up, and would buckle into standing folds, so within 7 cm of the crown it is also pulled back down if it lifts further than 6 mm plus 15% of its distance from the crown.</p>
-      <p>Two neighbours can end up on either side of something thin, an ear or a brow, held apart by it however hard their link pulls. They give themselves away by being more than 2.5 spacings apart while the midpoint between them is within 4 cm of the bone; both are lifted off the surface by up to 3 mm a step, from that midpoint, until they slide over the top to the same side.</p>
-      <p>Folds stack instead of passing through each other: every other step, particles that are not within two of each other on the grid are kept at least one spacing (8.25 mm) apart. They are binned in a hash grid of that cell size over the cloth's bounds, with an empty cell all round so no lookup needs a bounds check, and each particle only looks at the 27 cells around its own.</p>
-    </div>
-  </section>
-  <!-- 13. Staying on -->
-  <section>
-    <div class="col prose">
-      <div class="eyebrow">Staying on · <b>veil-sim.js, main.js</b></div>
-      <h2>Kept over the face, however it turns</h2>
-      <p>A real veil on a real head that bows, looks up and turns sideways would sooner or later slide off. This one must stay over the face, so three limits keep it there, all of which can be let go (<code>loose</code>, from 0 to 1) when the head floats away or the veil is blown off:</p>
-    </div>
-    <div class="facts">
-      <div class="fact"><b>A cone for gravity</b><span>Gravity, expressed in the skull's space, never leans more than 0.85 rad (49°) from the skull's own down; <code>loose</code> widens the cone to anything.</span></div>
-      <div class="fact"><b>A leash to the drape</b><span>Each particle stays within <code>30 mm + 0.35·d</code> of where it settled, <code>d</code> its distance from the crown: short on the head, long at the hem. Up to 9× longer when loose.</span></div>
-      <div class="fact"><b>A cap on lag</b><span>The cloth is left behind by 60% of the head's motion each update, but never by more than 12 mm (9× when loose).</span></div>
-    </div>
-    <div class="col prose">
-      <p>The drape that the leash measures from is worked out when a veil is dropped: the flat cloth falls onto the upright head, in still air and with the mouth closed, for 120 steps (pinned after 20), and where every particle ends up is its rest position. A faint pull, 1.2% of the way back per step in the first constraint pass, draws a veil that a gust or a turn pushed aside back to that drape over a few seconds; it is off while the veil is loose.</p>
-      <p>The head's motion reaches the cloth as a matrix: each update the page sends <code>inverse(now) · before</code> of the skull's world matrix, which takes a point that stayed still in the world from the skull's space before to its space after. The cloth applies 60% of it to every free particle (and to its previous position, so the velocity carries over). A tracker glitch should not fling the veil, so if a point 10 cm in front of the face would move more than 5 cm in one update, the motion is ignored as a jump. Gravity is the world's down taken into the skull's space, inside its cone.</p>
-      <p>A draft of 5 m/s² (<em>Draft</em>, 0 to 12) blows the front of the cloth back onto the face, the same everywhere in front of it, so it presses the cloth onto the features without gathering it anywhere; it fades out between 5 cm in front of the crown and 3 cm behind it, so the back hangs free. Gusts blow in the room: every 4 to 12 s after the last one ends (the first comes within 3 to 8 s), a gust picks a horizontal direction at random (its depth component halved, a breath of up), a peak of 2.5 to 5.5 m/s², a rise of 0.7 to 1.5 s with a smoothstep and a fall of 1.8 to 3.3 s, and a flutter of <code>0.8 + 0.2·sin(7.3t)·sin(3.1t + 1)</code> while it blows. Its direction goes into the skull's space like gravity's. Over the cloth it is patchy, <code>0.35 + 0.65</code> times a product of two sines of the particle's position drifting with time, and it mostly moves the part that hangs: the cloth within 5 cm of the crown is sheltered by the head, and it is fully exposed from 20 cm.</p>
-    </div>
-    <div class="fig">
-      <div class="fig-head"><h3>A slice of the veil</h3>
-        <div class="controls">
-          <label>head pitch <input id="clT" type="range" min="-80" max="80" step="1" value="0"><output id="clTo"></output></label>
-          <label>jaw <input id="clJ" type="range" min="0" max="0.45" step="0.01" value="0"><output id="clJo"></output></label>
-          <label>draft <input id="clD" type="range" min="0" max="12" step="0.5" value="5"><output id="clDo"></output></label>
-          <label>gust <input id="clG" type="range" min="0" max="6" step="0.1" value="0"><output id="clGo"></output></label>
-          <label><input id="clC" type="checkbox" checked> gravity cone</label>
-          <label><input id="clL" type="checkbox" checked> leash</label>
-          <button id="clDrop" class="ghost">drop again</button>
-          <button id="clBlow" class="ghost">blow away</button>
-        </div>
-      </div>
-      <canvas id="clothFig" aria-label="A live side view of one column of the veil's particles over a skull-shaped distance field: the crown pin, the drape it is leashed to, gravity and its cone, and the cloth reacting to the head's pitch, the jaw, the draft and gusts."></canvas>
-      <div class="readout" id="clR"></div>
-      <p class="fig-cap">One column of 64 particles through the middle of the veil, run live with the same step, damping, speed cap, links, tether, leash, drape pull, offset, friction, crown lift limit, draft, patchy gust, gravity cone and drop sequence as <code>veil-sim.js</code>, against a stand-in skull drawn from its own distance field (face to the right). Pitch the head and the cloth is left behind, then pulled back; untick the cone and it pours off. In the slice the blow-away's sideways push is drawn along the face's axis.</p>
-    </div>
-  </section>
-  <!-- 14. Drop & release -->
-  <section>
-    <div class="col prose">
-      <div class="eyebrow">Drop and release · <b>veil-sim.js</b></div>
-      <h2>Falling onto the head, and letting go</h2>
-      <p>A new veil is dropped live. The simulation first works out its drape unseen, as above, and then starts the cloth over, flat, 50 cm above the skull's base (above the top of the frame), tilted a little by a random slope of up to ±0.15 each way so no two drops fall alike. While it falls it is carried with the head (left behind, it would miss the crown), and its gravity is the skull's own down, so it comes down on the crown however the head is tilted. When the patch at the crown comes within 4 mm of its offset from the bone, or after 2 s of falling, it is pinned where it landed and the leash to the drape comes on: 7 times its length at first, tightening with a smoothstep over 1.6 s, while the pinned crown slides to where the drape has it at <code>3·dt</code> a frame. The fall is timed in the simulation's own steps, so it plays the same however the page keeps up.</p>
-      <p>Letting go is the reverse: the pins are released and the tether, the leash and the drape are dropped, so nothing holds the cloth any more. The page then sets <code>loose</code> to 1 and blows: an acceleration up and to one side, <code>normalize(±1, 0.9, −0.2…0.2)</code> in the room, building to 16 m/s² over 0.9 s with a smoothstep. The veil slides off the head and away.</p>
-    </div>
-  </section>
-  <!-- 15. Hand-off -->
-  <section>
-    <div class="col prose">
-      <div class="eyebrow">Hand-off · <b>veil-worker.js, veil.js</b></div>
-      <h2>A worker, and the frames between</h2>
-      <p>The simulation runs in a module worker with no dependencies (it loads the fields itself). Once a frame, the page sends it the time since the last message (capped at 0.1 s), the draft, how loose the veil is, the gust, gravity, the jaw's matrix and its inverse, and the head's motion since the last message (all the frames' motions composed); along with them it transfers two buffers, which come back filled with the surface to draw. There is never more than one message in flight: while the worker is busy the page keeps adding up time and motion. Each drop bumps a generation number, and a surface from an earlier generation is thrown away, so a veil that has been replaced never shows for a frame.</p>
-      <p>The surface is smoother than the particles: a uniform cubic B-spline through them, sampled at every particle and halfway between, 127 × 127 vertices, with normals from the cross product of its tangents. The spline stops at the edges of the cloth and at its tears by repeating the last particle. Particles keep off the bone, but the surface between two of them can still cut through a sharp ridge and show bone in front of the veil, so every vertex is pushed out of the fields to the offset, in up to two steps, since around a thin part the way out bends.</p>
-      <p>Surfaces come back every few frames (the page measures the gap, a running average capped at 100 ms), so the page draws between the last two: each frame, the shown surface is the previous one blended toward the latest by how far into the measured gap it is. The cloth moves every frame, one surface behind. Then the cloth on the jaw is moved with it: a surface comes back shaped around where the jaw was when it was sent, so each vertex within 4 cm of the jaw field is carried by the jaw's motion since then, fully within 12 mm and with a smoothstep beyond. Which vertices those are, and their weights, is worked out once per surface, so a frame only moves the few near the jaw.</p>
-    </div>
-  </section>
-  <!-- 19. New veil -->
-  <section>
-    <div class="col prose">
-      <div class="eyebrow">A new veil · <b>main.js</b></div>
-      <h2>Blown away, then dropped</h2>
-      <p><code>R</code> (or the dice) randomizes the veil, seeded, so a link reproduces it. The colour is one of nine muted ones (red, oxblood, crimson, black, charcoal, bone white, ash, purple, plum), darkened or lightened by 0.85 to 1.15. The diffusion is 0.15 to 0.5. The opacity depends on how dark the colour is (<code>dark = 1 − min(1, luminance / 0.25)</code>): from <code>0.12 + 0.13·dark</code> up to 0.5, since dark, sheer cloth all but disappears over a dark face, and with little blur any cloth over the face does. The eyes get one of the three lights, the draft 3 to 7 m/s² in half steps, and the panel randomizes whether it is tattered and which tatters. The skull, the control mode, the threshold and the glow are not randomized.</p>
-      <p>A veil never changes its cut in place. When the look calls for a new one (a randomize, <code>D</code>, the panel's <em>Drop the veil again</em>, a change of <em>Tattered</em> or <em>Tatters</em>, auto change), the old one goes first, in its own look: it is released and blown away for 1.8 s, with a gust's sound, and dissolves over the last 0.5 s of that through a two-octave noise threshold (0.65 × noise at 14 per uv plus 0.35 × at 41), so it breaks up into wisps rather than fading as a sheet. Meanwhile the new cut's tatter maps are being made. Then the new look is applied, the new veil is dropped from above the frame, the page waits for its first surface (and its maps) to come back, and it falls onto the head over the next 2 s. Only then does the state go back to idle, and auto change (on by default, every 15 s) starts its count again; it waits while a swap is under way.</p>
-    </div>
-    <div class="fig">
-      <div class="fig-head"><h3>One swap</h3>
-        <div class="controls">
-          <label>t <input id="swT" type="range" min="0" max="6" step="0.01" value="1.5"><output id="swTo"></output></label>
-          <button id="swP" class="ghost">play</button>
-        </div>
-      </div>
-      <canvas id="swapFig" aria-label="A six-second timeline of a veil change: the out, wait, in and idle states; the blow-away wind, the old veil's fade, the new veil's crown falling and landing, the leash tightening, and the wind bed's level."></canvas>
-      <div class="readout" id="swR"></div>
-      <p class="fig-cap">The page's swap states with the simulation's drop. The new crown's fall is one particle under the cloth's step, damping and 12 mm-per-step cap, from 50 cm down onto a crown taken as 21 cm up; the leash then tightens over 1.6 s.</p>
-    </div>
-    <div class="col prose">
-      <p>The first veil arrives the same way: when a skull appears, its veil is dropped from above as it comes into view. The first frame of a capture waits for that veil to settle (<code>app.preload()</code> resolves once every head is loaded and the first veil has landed).</p>
-    </div>
-      <div class="items four">
-      <article class="item"><img src="explainer/swap-blow.jpg" alt="A veil streaming sideways off the skull, blown away." loading="lazy" width="720" height="720"><div><h3>Blown away</h3><p>0.9 s in: released, the wind takes it.</p></div></article>
-      <article class="item"><img src="explainer/swap-gone.jpg" alt="The bare skull with no veil." loading="lazy" width="540" height="540"><div><h3>Bare</h3><p>Waiting for the new veil's first surface and maps.</p></div></article>
-      <article class="item"><img src="explainer/swap-in-1.jpg" alt="A flat dark red veil landing on top of the skull like a disc." loading="lazy" width="720" height="720"><div><h3>Landing</h3><p>The new veil, flat, coming down on the crown.</p></div></article>
-      <article class="item"><img src="explainer/swap-in-3.jpg" alt="The new tattered veil hanging over the skull." loading="lazy" width="540" height="540"><div><h3>Draped</h3><p>1.2 s later it hangs, and the leash tightens.</p></div></article>
-    </div>
-  </section>
-  <!-- 20. Sound -->
+
   <section>
     <div class="col prose">
       <div class="eyebrow">Sound · <b>sound.js</b></div>
       <h2>A dungeon, through cloth and stone</h2>
-      <p>The sound is a room you cannot see. A wind bed loops under everything at a gain of 0.18 and rises to 0.48 with the wind: its level is <code>0.18 + 0.3·min(1, w)</code>, where <code>w</code> is the gust's strength over 5.5 m/s², or 1 while a veil is being blown away, eased with a 0.4 s time constant. Each gust and each blow-away also plays one of two gust samples, at 0.22 to 0.44 depending on its peak, panned up to ±0.4. Water drips at random somewhere in the dark every 1.5 to 6 s, one of six samples at 0.3 to 0.5, panned up to ±0.8, pitched 0.9 to 1.15, and a quarter of the time a second, quieter drop (0.2) falls from the same place 0.25 to 0.75 s later. Every 10 to 25 s (the first after 8 s) a chain drags in another room: one of two samples at 0.55 to 0.8, panned up to ±0.7.</p>
-      <p>Everything goes through a gentle low-pass at 1.6 kHz (Q 0.5), as if heard through the veil and the stone; the chains go through a second one at 1.1 kHz first, because they are further off. Every sample is levelled per kind in its file, so these gains set the balance: drips, chains and gusts about equally loud, the wind under them. Each play picks a variant never the same as the last of its kind and spreads it by ±6% of pitch and up to −20% of gain. All variation uses the unseeded generator, so sound never shifts the seeded look.</p>
-      <p>The audio context is created on load and resumed on the first gesture (<code>pointerdown</code>, <code>touchend</code>, <code>click</code>, <code>keydown</code>), but nothing plays until the first rendered frame calls <code>sound.start()</code>. Pausing suspends the context; <code>M</code> or the speaker button mutes it. The samples download as a loading step. A capture cannot play sound, so it is handed each sound as a cue (name, delay, gain, pan, rate, whether it is far) and the wind bed's level ten times a second, to build the soundtrack from.</p>
+      <p>The sound is a room you can't see. A wind bed loops under everything at a gain of 0.18 and rises to 0.48 with the wind: <code>0.18 + 0.3·min(1, w)</code>, where <code>w</code> is the gust's strength over 5.5 m/s², or 1 while a veil is blown away, eased with a 0.4 s time constant. Each gust and each blow-away also plays one of two gust samples, at 0.22 to 0.44 depending on its peak, panned up to ±0.4. Water drips somewhere in the dark every 1.5 to 6 s, one of six samples at 0.3 to 0.5, panned up to ±0.8, pitched 0.9 to 1.15, and a quarter of the time a second, quieter drop (0.2) falls from the same place 0.25 to 0.75 s later. Every 10 to 25 s (the first after 8 s) a chain drags in another room: one of two samples at 0.55 to 0.8, panned up to ±0.7, pitched 0.9 to 1.05.</p>
+      <p>Everything goes through a gentle low-pass at 1.6 kHz (Q 0.5), as if heard through the veil and the stone; the chains go through a second one at 1.1 kHz first, because they are further off. Each sample is levelled per kind in its file, so these gains set the balance. Each play picks a variant other than the last one of its kind, shifts its pitch by up to ±6% and lowers its gain by up to 20%, all from the unseeded generator, so sound never shifts the seeded look. The glow and the jaw are silent.</p>
+      <p>The samples download and decode as a loading step, so the first frame waits for them; nothing plays until that frame. The audio context resumes on the first gesture; pausing suspends it, and <code>M</code> or the speaker button mutes it. A capture can't play sound, so it is handed every cue (name, delay, gain, pan, rate, and whether it takes the far filter) and the wind bed's level ten times a second, to build the soundtrack from.</p>
+    </div>
+    <div class="fig">
+      <div class="fig-head"><h3>The dungeon</h3></div>
+      <div class="pads" id="sndPads">
+        <button type="button" data-s="wind">wind bed</button>
+        <button type="button" data-s="gust">gust</button>
+        <button type="button" data-s="drip">drip</button>
+        <button type="button" data-s="chain">chain</button>
+      </div>
+      <p class="readout"><span id="padR">nothing loads until you press a pad</span></p>
+      <p class="fig-cap">The day's own samples through the same filters: a random variant, never the same twice in a row, at the scheduler's gains, pans and pitches, through the 1.6 kHz low-pass. The chain goes through 1.1 kHz first; a drip sometimes falls twice; a gust plays at a blow-away's strength and, with the wind bed on, raises it to 0.48 for 1.8 s.</p>
     </div>
   </section>
-  <!-- 21. Frames & takes -->
+
   <section>
     <div class="col prose">
-      <div class="eyebrow">Frames, takes and captures · <b>main.js, tracker.js, veil.js</b></div>
+      <div class="eyebrow">Frames and takes · <b>main.js, tracker.js</b></div>
       <h2>Even frames, recorded faces</h2>
-      <p>A frame that sometimes makes a display refresh and sometimes misses it judders, and every jolt shows in the cloth. So frames go out on every <em>N</em>th refresh. The refresh period is measured from the gaps between animation callbacks (between 2 and 50 ms, each counted at most as 1.5 periods, averaged at 5%), and <code>N = round(1 / 120 / period)</code>, at most about 120 fps, plus a step-down. A drawn frame is late if more than <code>N + 0.9</code> periods passed since the last; every 120 drawn frames, more than 30 late ones step <em>N</em> up by one (as long as that still gives 30 fps or more), and five clean windows in a row (fewer than 3 late) step it back down. The time of skipped callbacks is carried into the next drawn frame, capped at 0.1 s. <code>?fps=</code> sets the most, <code>?fps=0</code> draws every refresh.</p>
-      <p>The page renders at most at a 1.5× pixel ratio, which a soft, dark scene does not show; only the page's own default is capped, so <code>?dpr=</code> and the 2× screenshot keep theirs. The loading pill weighs its steps 1 for the studio, 3 for the skull, 1 for its fields, 1 for the sounds and 4 for compiling every program, the veil's near side included.</p>
-      <p><code>Shift+T</code> records a <em>take</em> for videos: every detection (its capture time from the start, whether a face was found, the matrix and the eight blendshapes the skull uses, to four decimals) and cues for what happened around it: the look it started on, each veil change with the look it lands on and which way the old veil blew, each gust with its direction, peak, rise and fall, and each change of skull. <code>Shift+T</code> again downloads it as JSON. <code>?replay=take.json</code> plays one back instead of the camera, looping 100 ms after its last detection, with auto change and random gusts off since the take brings its own; <code>&amp;replayStart=</code> starts partway in, on the look the take had then, set before the first veil drops. The tracker's clock is then the take's, advanced by the page's time step, so a capture at its own virtual time reproduces it exactly; under <code>?capture</code> it holds at the start until the recorder calls <code>app.resumeTake()</code>.</p>
-      <p>Under <code>?capture</code> the camera stays off, the frame cap is lifted, and the cloth is simulated on the page instead of in a worker, one update per frame with the same messages answered at once, because a capture renders slower than real time and a worker would run ahead of it. There, each frame's surface is that frame's, so nothing is drawn between surfaces.</p>
+      <p>A frame that sometimes makes a display refresh and sometimes misses it judders, and every jolt shows in the cloth. So frames go out on every <em>N</em>th refresh. The refresh period is measured from the gaps between animation callbacks, and <code>N = max(1, round(refresh rate / 120))</code>: displays up to about 180 Hz are drawn at their full rate, faster ones divided down (240 Hz gives 120). A frame is late if more than <code>N + 0.9</code> periods passed since the last; every 120 frames, more than 30 late ones step <em>N</em> up by one (while that still gives 30 fps or more), and five clean windows in a row step it back down. The time of skipped callbacks is carried into the next drawn frame. <code>?fps=</code> sets the highest rate, <code>?fps=0</code> draws every refresh.</p>
+      <p><code>Shift+T</code> records a <em>take</em> for videos: every detection (its capture time, whether a face was found, the matrix and the eight blendshapes the skull uses) and cues for what happened around it: the look it started on, each veil change with its look and which way the old veil blew, each gust, each change of skull. <code>Shift+T</code> again downloads it as JSON. <code>?replay=take.json</code> plays one back instead of the camera, looping, with auto change and random gusts off since the take brings its own; <code>&amp;replayStart=</code> starts that many seconds in. The tracker's clock is then the take's, advanced by the page's time step, so a capture at its own virtual time reproduces it exactly.</p>
     </div>
   </section>
-  <!-- Controls -->
+
   <section>
     <div class="col prose">
       <div class="eyebrow">Using it</div>
@@ -647,12 +873,12 @@ q      = slerp(q, q_raw, a(dt, 0.5 + 5 · ω))</div>
     <ul class="keys col">
       <li>The start card: <b>Use my camera</b> or <b>Use the mouse</b> (<b>Use touch</b>). <b>C</b> or the camera button brings it back.</li>
       <li>Camera: turn and tilt your head, lean in and back, open your jaw and push it sideways, frown to light the eyes. Drag to orbit, scroll to zoom.</li>
-      <li>Mouse or touch: move to turn the head; hold the button or a finger to open the jaw, hold on to light the eyes. Scroll or pinch to zoom. Left alone 8 s, the skull moves by itself.</li>
+      <li>Mouse or touch: move to turn the head; hold the button or a finger to open the jaw, keep holding to light the eyes. Scroll or pinch to zoom. Left alone for 8 s, the skull moves by itself.</li>
       <li><b>R</b> or the dice: a new veil. <b>D</b> or <b>Drop the veil again</b>: blow it away and drop the same cut.</li>
       <li><b>Skull</b> (Evil, Realistic, Suzanne), <b>Control</b>, <b>Eyes</b> (Hellfire, Pale, Sick), <b>Frown threshold</b>, <b>Glow</b>; the <b>Camera</b>, <b>Tracking</b>, <b>Take</b> readouts and the <b>Frown</b> graph.</li>
       <li><b>Veil</b> on/off, <b>Veil color</b>, <b>Veil opacity</b>, <b>Veil diffusion</b>, <b>Tattered</b>, <b>Tatters</b>, <b>Draft</b>; <b>Auto change</b> and <b>Change every</b> (15 s by default); the <b>Rendering</b> section.</li>
       <li><b>M</b> or the speaker button: sound on/off. <b>Space</b> pauses, <b>F</b> goes fullscreen, <b>Tab</b> hides the UI, <b>P</b> saves a screenshot (<b>Shift+P</b> at 2×).</li>
-      <li><b>Shift+T</b> records a take of your face, <b>Shift+T</b> again downloads it; <code>?replay=take.json&amp;replayStart=s</code> plays one back. <code>?pose=jump</code> shows raw detections, <code>?tracker=main</code> detects on the main thread, <code>?fps=</code> and <code>?dpr=</code> lift the caps.</li>
+      <li><b>Shift+T</b> records a take of your face, <b>Shift+T</b> again downloads it; <code>?replay=take.json&amp;replayStart=s</code> plays one back. <code>?pose=jump</code> skips the delayed playback, <code>?tracker=main</code> detects on the main thread, <code>?fps=</code> and <code>?dpr=</code> lift the caps.</li>
     </ul>
   </section>
 
@@ -671,6 +897,7 @@ q      = slerp(q, q_raw, a(dt, 0.5 + 5 · ω))</div>
     Sounds: CC0 recordings on freesound.org. Wind: "spooky ghost wind 01" by TitanKaempfer (582300), "Muffled Eerie Wind" by IanStarGem (269591) and "Soft Wind" by florianreichelt (459977). Drips: "Water Drop Dark" by Ev-Dawg (337525), "Water Dripping in Cave" by Sclolex (177958) and "Water drops with reverb" by Patrick_Corra (696438). Chains: "Steel Chain Dragged, Hard Reverb" and "Steel chain dragged, shower reverb" by ani_music (167912, 167914).
   </footer>
 </main>
+
 <script>
 (() => {
   const css = (n) => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
@@ -680,7 +907,8 @@ q      = slerp(q, q_raw, a(dt, 0.5 + 5 · ω))</div>
   const smoothstep = (a, b, x) => { const t = clamp01((x - a) / (b - a)); return t * t * (3 - 2 * t); };
   const smootherstep = (x) => { const t = clamp01(x); return t * t * t * (t * (t * 6 - 15) + 10); };
   const font = (px, w = 400) => `${w} ${px}px ${css("--mono") || "monospace"}`;
-  const rgb = (hex) => { const c = document.createElement("canvas").getContext("2d"); c.fillStyle = hex; const s = c.fillStyle; if (s[0] === "#") return [1, 3, 5].map((i) => parseInt(s.slice(i, i + 2), 16)); return s.match(/\d+/g).slice(0, 3).map(Number); };
+  const rgbMemo = new Map();
+  const rgb = (hex) => { let v = rgbMemo.get(hex); if (!v) { const c = document.createElement("canvas").getContext("2d"); c.fillStyle = hex; const s = c.fillStyle; v = s[0] === "#" ? [1, 3, 5].map((i) => parseInt(s.slice(i, i + 2), 16)) : s.match(/\d+/g).slice(0, 3).map(Number); rgbMemo.set(hex, v); } return v; };
   const rgba = (hex, a) => `rgba(${rgb(hex).join(",")},${a})`;
   const mulberry = (seed) => () => { seed = (seed + 0x6d2b79f5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
   const gauss = (r) => { let u = 0; for (let i = 0; i < 6; i++) u += r(); return (u - 3) / Math.SQRT1_2; };
@@ -705,7 +933,9 @@ q      = slerp(q, q_raw, a(dt, 0.5 + 5 · ω))</div>
   const bind = (id, out, fmt, fn) => { const el = $(id); const o = $(out); const show = () => { if (o) o.textContent = fmt(+el.value); }; el.addEventListener("input", () => { show(); fn(); }); show(); return el; };
   const stage = (ctx, W, H) => { ctx.fillStyle = css("--stage"); ctx.fillRect(0, 0, W, H); };
   const label = (ctx, text, x, y, color = css("--stage-ink"), size = 11, align = "left") => { ctx.fillStyle = color; ctx.font = font(size); ctx.textAlign = align; ctx.fillText(text, x, y); ctx.textAlign = "left"; };
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
   function player(btn, input, speed, loop) {
+    if (reduce) { btn.hidden = true; return; }
     let on = false, last = 0;
     const step = (t) => {
       if (!on) return;
@@ -854,7 +1084,7 @@ q      = slerp(q, q_raw, a(dt, 0.5 + 5 · ω))</div>
       line(ctx, range(0, 1.5, 300).map((t) => [t, truth(t - mean / 1000)]), a.X, a.Y, rgba(css("--accent"), 0.45), 1, [4, 4]);
       for (const d of sim.dets) {
         ctx.fillStyle = css("--ink"); ctx.beginPath(); ctx.arc(a.X(d.t / 1000), a.Y(d.p), 2.2, 0, 7); ctx.fill();
-        ctx.strokeStyle = rgba(css("--stage-ink"), 0.6); ctx.beginPath(); ctx.moveTo(a.X(d.arrival / 1000), b.y + b.h); ctx.lineTo(a.X(d.arrival / 1000), b.y + b.h - 6); ctx.stroke();
+        if (d.arrival <= 1500) { ctx.strokeStyle = rgba(css("--stage-ink"), 0.6); ctx.beginPath(); ctx.moveTo(a.X(d.arrival / 1000), b.y + b.h); ctx.lineTo(a.X(d.arrival / 1000), b.y + b.h - 6); ctx.stroke(); }
       }
       if (show !== "play") {
         ctx.beginPath(); sim.jump.forEach(([t, v], i) => { if (i) ctx.lineTo(a.X(t), a.Y(sim.jump[i - 1][1])); i ? ctx.lineTo(a.X(t), a.Y(v)) : ctx.moveTo(a.X(t), a.Y(v)); });
@@ -894,15 +1124,17 @@ q      = slerp(q, q_raw, a(dt, 0.5 + 5 · ω))</div>
       const k = +$("spK").value;
       const a = axes(ctx, L, [0, 1.5], [-0.45, 0.6], { xt: [0, 0.5, 1, 1.5], xf: (v) => v + " s", yt: [-0.3, 0, 0.3, 0.42], yf: (v) => v.toFixed(2), yl: "yaw, rad · roll ×5" });
       const s = springRun(k), idle = springRun(9);
+      ctx.save(); ctx.beginPath(); ctx.rect(L.x, L.y, L.w, L.h); ctx.clip();
       line(ctx, [[0, -0.3], [0.1, -0.3], [0.1, 0.42], [1.5, 0.42]], a.X, a.Y, rgba(css("--ink"), 0.3), 1);
       line(ctx, idle.map((p) => [p[0], p[1]]), a.X, a.Y, css("--accent2"), 1.3, [5, 4]);
       line(ctx, s.map((p) => [p[0], p[2] * 5]), a.X, a.Y, rgba(css("--accent"), 0.6), 1);
       line(ctx, s.map((p) => [p[0], p[1]]), a.X, a.Y, css("--accent"), 2.2);
+      ctx.restore();
       label(ctx, "pointer", a.X(0.13), a.Y(0.5), css("--stage-ink"));
-      label(ctx, "idle k = 9", a.X(0.55), a.Y(0.3), css("--accent2"));
-      label(ctx, "roll", a.X(0.4), a.Y(-0.32), css("--accent"));
+      label(ctx, "idle k = 9", a.X(0.62), a.Y(0.5), css("--accent2"));
+      label(ctx, "roll", a.X(0.5), a.Y(-0.36), css("--accent"));
       const thr = +$("spT").value;
-      const b = axes(ctx, R, [0, 1.5], [0, 1.05], { xt: [0, 0.5, 1, 1.5], xf: (v) => v + " s held", yt: [0, 0.5, 1], yf: (v) => v.toFixed(1) });
+      const b = axes(ctx, R, [0, 1.5], [0, 1.05], { xt: [0, 0.5, 1, 1.5], xf: (v) => v + " s", xl: "held", yt: [0, 0.5, 1], yf: (v) => v.toFixed(1) });
       const ts = range(0, 1.5, 150);
       line(ctx, ts.map((t) => [t, 0.8 * smoothstep(0, 0.25, t)]), b.X, b.Y, css("--bone2"), 2);
       line(ctx, ts.map((t) => [t, smoothstep(0.7, 1.1, t)]), b.X, b.Y, css("--accent2"), 1.6);
@@ -910,7 +1142,7 @@ q      = slerp(q, q_raw, a(dt, 0.5 + 5 · ω))</div>
       for (let t = 0; t <= 1.5; t += 1 / 60) { const target = smoothstep(thr - 0.08, thr + 0.08, smoothstep(0.7, 1.1, t)); g += (target - g) * (1 - Math.exp(-8 / 60)); glow.push([t, g]); }
       line(ctx, glow, b.X, b.Y, css("--ember"), 2.2);
       label(ctx, "jaw", b.X(0.27), b.Y(0.86), css("--bone2"));
-      label(ctx, "scowl", b.X(1.12), b.Y(0.94), css("--accent2"));
+      label(ctx, "scowl", b.X(0.86), b.Y(0.62), css("--accent2"), 11, "right");
       label(ctx, "glow", b.X(1.2), b.Y(0.55), css("--ember"));
       const settle = s.find((p) => p[0] > 0.1 && Math.abs(p[1] - 0.42) < 0.05 * 0.72);
       const peakRoll = Math.max(...s.map((p) => Math.abs(p[2])));
@@ -936,7 +1168,7 @@ q      = slerp(q, q_raw, a(dt, 0.5 + 5 · ω))</div>
       const narrow = W < 620;
       const L = narrow ? { x: 44, y: 22, w: W - 60, h: H / 2 - 56 } : { x: 44, y: 22, w: W * 0.56 - 60, h: H - 64 };
       const t = +$("prT").value;
-      const a = axes(ctx, L, [0, 5], [-0.75, 1.05], { xt: [0, 1, 2, 3, 4, 5], xf: (v) => v + " s", yt: [-0.5, 0, 0.5, 1], yf: (v) => v.toFixed(1) });
+      const a = axes(ctx, L, [0, 5], [-0.75, 1.3], { xt: [0, 1, 2, 3, 4, 5], xf: (v) => v + " s", yt: [-0.5, 0, 0.5, 1], yf: (v) => v.toFixed(1) });
       const ts = range(0, 5, 250);
       const series = [["p", css("--ink"), "presence"], ["away", css("--accent2"), "away"], ["lit", css("--ember"), "light"], ["loose", css("--accent"), "loose"]];
       series.forEach(([k, c, n], i) => { line(ctx, ts.map((u) => [u, at(u)[k]]), a.X, a.Y, c, k === "p" ? 2.2 : 1.6); label(ctx, n, L.x + 8 + i * 70, L.y + 12, c); });
@@ -954,8 +1186,8 @@ q      = slerp(q, q_raw, a(dt, 0.5 + 5 · ω))</div>
       ctx.fillStyle = css("--bone"); ctx.beginPath(); ctx.ellipse(0, 0, r, r * 0.9, 0, 0, 7); ctx.fill();
       ctx.fillStyle = css("--ember"); ctx.beginPath(); ctx.arc(r * 0.75, -r * 0.1, 2.5, 0, 7); ctx.fill();
       ctx.restore(); ctx.globalAlpha = 1;
-      label(ctx, "−75 cm", camX - 20 * sc - 75 * sc, cy + r + 16, css("--stage-ink"), 10, "center");
-      ctx.strokeStyle = rgba(css("--stage-ink"), 0.5); ctx.beginPath(); ctx.moveTo(camX - 20 * sc - 75 * sc, cy + r + 4); ctx.lineTo(camX - 20 * sc - 75 * sc, cy + r - 2); ctx.stroke();
+      label(ctx, "−75 cm", camX - 20 * sc - 75 * sc, cy + 18, css("--stage-ink"), 10, "center");
+      ctx.strokeStyle = rgba(css("--stage-ink"), 0.5); ctx.beginPath(); ctx.moveTo(camX - 20 * sc - 75 * sc, cy - 4); ctx.lineTo(camX - 20 * sc - 75 * sc, cy + 4); ctx.stroke();
       $("prR").innerHTML = `<span>presence <b>${s.p.toFixed(2)}</b></span><span>back <b>${(-s.z).toFixed(0)} cm</b></span><span>yaw <b>${((s.yaw * 180) / Math.PI).toFixed(0)}°</b></span><span>light <b>${(s.lit * 100).toFixed(0)}%</b></span><span>loose <b>${s.loose.toFixed(2)}</b></span>`;
     });
     const el = bind("prT", "prTo", (v) => v.toFixed(2) + " s", fig.redraw);
@@ -1095,8 +1327,8 @@ q      = slerp(q, q_raw, a(dt, 0.5 + 5 · ω))</div>
     }
     function gravity() {
       let gz = -Math.sin(S.tilt), gy = -Math.cos(S.tilt);
-      if (S.falling && !S.hasAnchor) { gz = 0; gy = -1; }
       const world = [gz, gy];
+      if (S.falling && !S.hasAnchor) { gz = 0; gy = -1; }
       const tilt = $("clC").checked ? MAX_TILT + (Math.PI - MAX_TILT) * Math.max(0, S.loose) : Math.PI;
       const ang = Math.atan2(gz, -gy);
       if (Math.abs(ang) > tilt) { const a = Math.sign(ang) * tilt; gz = Math.sin(a); gy = -Math.cos(a); }
@@ -1113,7 +1345,7 @@ q      = slerp(q, q_raw, a(dt, 0.5 + 5 · ω))</div>
         const g = +$("clG").value;
         S.wind = [g * (0.8 + 0.2 * Math.sin(S.clock * 7.3) * Math.sin(S.clock * 3.1 + 1)), 0];
       }
-      S.draft = +$("clD").value;
+      S.draft = S.state === "blowing" ? 0 : +$("clD").value;
       if (S.pendingTurn && !(S.falling && !S.hasAnchor)) headTurn(S.pendingTurn);
       S.pendingTurn = 0;
       if (S.falling) {
@@ -1183,7 +1415,8 @@ q      = slerp(q, q_raw, a(dt, 0.5 + 5 · ω))</div>
       ctx.globalAlpha = S.fade;
       ctx.beginPath(); for (let i = 0; i < N; i++) (i ? ctx.lineTo(X(pz[i]), Y(py[i])) : ctx.moveTo(X(pz[i]), Y(py[i])));
       ctx.strokeStyle = css("--cloth"); ctx.lineWidth = 2.6; ctx.lineJoin = "round"; ctx.stroke();
-      for (let i = 0; i < N; i++) { ctx.fillStyle = pinned[i] ? css("--accent") : rgba(css("--cloth"), 0.8); ctx.beginPath(); ctx.arc(X(pz[i]), Y(py[i]), pinned[i] ? 3 : 1.3, 0, 7); ctx.fill(); }
+      const dot = rgba(css("--cloth"), 0.8), pin = css("--accent");
+      for (let i = 0; i < N; i++) { ctx.fillStyle = pinned[i] ? pin : dot; ctx.beginPath(); ctx.arc(X(pz[i]), Y(py[i]), pinned[i] ? 3 : 1.3, 0, 7); ctx.fill(); }
       ctx.globalAlpha = 1;
       if (S.hasAnchor) label(ctx, "crown pin", X(S.anchor[0]) + 8, Y(S.anchor[1]) - 10, css("--accent"), 10);
       const { world, g, tilt } = gravity();
@@ -1201,7 +1434,6 @@ q      = slerp(q, q_raw, a(dt, 0.5 + 5 · ω))</div>
     bind("clJ", "clJo", (v) => v.toFixed(2) + " rad", () => { jaw = +$("clJ").value; });
     bind("clD", "clDo", (v) => v + " m/s²", () => {});
     bind("clG", "clGo", (v) => v.toFixed(1) + " m/s²", () => {});
-    $("clDrop").addEventListener("click", () => { if (S.state === "idle") reset(true); });
     $("clBlow").addEventListener("click", () => {
       if (S.state !== "idle") return;
       pinned.fill(0); S.hasAnchor = false; S.hasRest = false; S.falling = false;
@@ -1232,7 +1464,7 @@ q      = slerp(q, q_raw, a(dt, 0.5 + 5 · ω))</div>
       const op = (opacity + (1 - opacity) * 0.5 * dirt) * (1 - 0.85 * worn);
       return { opacity, diff, dirt, worn, op, p: blocked(op, diff) };
     };
-    const fig = setup($("shadowFig"), (W) => (W < 620 ? 1.05 : 0.4), (ctx, W, H) => {
+    const fig = setup($("shadowFig"), (W) => (W < 620 ? 0.9 : 0.4), (ctx, W, H) => {
       stage(ctx, W, H);
       const narrow = W < 620;
       const P = params();
@@ -1251,9 +1483,9 @@ q      = slerp(q, q_raw, a(dt, 0.5 + 5 · ω))</div>
       const cell = Math.floor(Math.min((area.w - 24) / 3, area.h - 10) / G);
       const size = cell * G;
       const lit = rgb(css("--bone")), dark = rgb(css("--shade"));
-      const panels = [[field, "this frame"], [filtered, "filtered, 3.5 texels"], [accum, "over 16 frames"]];
+      const panels = [[field, "this frame"], [filtered, "filtered"], [accum, "16 frames"]];
       panels.forEach(([f, name], k) => {
-        const x0 = area.x + k * (size + 12), y0 = area.y;
+        const x0 = area.x + k * (size + 12), y0 = area.y + Math.max(0, (area.h - size - 18) / 2);
         for (let y = 0; y < G; y++) for (let x = 0; x < G; x++) {
           const b = f[y * G + x];
           const c = lit.map((v, i) => Math.round(v + (dark[i] - v) * b * 0.85));
@@ -1267,7 +1499,7 @@ q      = slerp(q, q_raw, a(dt, 0.5 + 5 · ω))</div>
     });
     for (const [id, f] of [["shO", (v) => v.toFixed(2)], ["shD", (v) => v.toFixed(2)], ["shG", (v) => v.toFixed(2)], ["shW", (v) => v.toFixed(2)]]) bind(id, id + "o", f, () => { history.length = 0; fig.redraw(); });
     const vis = onScreen($("shadowFig"));
-    setInterval(() => { if (vis.visible) { frame++; fig.paint(); } }, 66);
+    if (!reduce) setInterval(() => { if (vis.visible) { frame++; fig.paint(); } }, 66);
   }
 
   // ---- 7. Tatter maps ----
@@ -1472,7 +1704,7 @@ q      = slerp(q, q_raw, a(dt, 0.5 + 5 · ω))</div>
       ctx.drawImage(mapImage(view, aa), A.x, A.y, A.s, A.s);
       const m = maps, px = A.s / C;
       ctx.fillStyle = css("--accent"); ctx.beginPath(); ctx.arc(A.x + (C / 2) * px, A.y + (C / 2 - 6) * px, 3.5, 0, 7); ctx.fill();
-      label(ctx, "crown", A.x + (C / 2) * px + 7, A.y + (C / 2 - 6) * px + 4, css("--accent"), 10);
+      { const cx = A.x + (C / 2) * px + 7, cy = A.y + (C / 2 - 6) * px + 4; ctx.font = font(11); ctx.lineWidth = 3; ctx.strokeStyle = "rgba(0,0,0,0.75)"; ctx.strokeText("crown", cx, cy); label(ctx, "crown", cx, cy, "#f1e9de", 11); }
       label(ctx, "front hem ↓", A.x + 4, A.y + A.s + 14, css("--stage-ink"), 10);
       const zw = B.s / zoom / m.T;
       ctx.strokeStyle = css("--accent"); ctx.lineWidth = 1.2; ctx.strokeRect(A.x + (focus[0] - zw / 2) * px, A.y + (focus[1] - zw / 2) * px, zw * px, zw * px);
@@ -1527,7 +1759,7 @@ q      = slerp(q, q_raw, a(dt, 0.5 + 5 · ω))</div>
       const through = behind.map((b, i) => b * (1 - k + k * cloth[i]) * (1 - op));
       const lit = cloth.map((c) => c * op * (2 + 0.15) / Math.PI);
       const sheen = [0, 1, 2].map(() => 0.4 * op * 0.05);
-      const trans = cloth.map((c) => 0.6 * op * c * 0.15 * 0.25 / Math.PI);
+      const trans = cloth.map((c) => 0.6 * op * op * c * 0.15 * 0.25 / Math.PI);
       const ember = cloth.map((c, i) => c * op * 0.6 / Math.PI * 6 * P.g * [1, 0.03, 0.008][i]);
       return { op, items: [["through", through, "--stage-ink"], ["lit cloth", lit, "--accent2"], ["sheen", sheen, "--cloth"], ["through it", trans, "--muted"], ["embers", ember, "--ember"]] };
     };
@@ -1545,7 +1777,7 @@ q      = slerp(q, q_raw, a(dt, 0.5 + 5 · ω))</div>
         ctx.fillStyle = `rgb(${b.map(tone).join(",")})`; ctx.fillRect(x, y, sw, sw * 0.25);
         ctx.fillStyle = `rgb(${sum.map(tone).join(",")})`; ctx.fillRect(x, y + sw * 0.25, sw, sw * 0.75);
         label(ctx, name, x, y - 7);
-        label(ctx, "behind", x + 4, y + 12, css("--stage-ink"), 9);
+        label(ctx, "behind", x + 4, y + 12, j === 0 ? "rgba(0,0,0,0.55)" : "rgba(255,255,255,0.55)", 9);
         // stacked bar of linear luminance
         const bx = narrow ? 16 : 16 + 2 * (sw + 16) + 30, bw = narrow ? W - 32 : W - bx - 20;
         const by = narrow ? y + sw + 24 + j * 44 : 40 + j * 70, bh = 22;
@@ -1562,7 +1794,7 @@ q      = slerp(q, q_raw, a(dt, 0.5 + 5 · ω))</div>
         }
         ctx.strokeStyle = rgba(css("--stage-ink"), 0.25); ctx.strokeRect(bx, by, bw, bh);
       });
-      $("pxR").innerHTML = `<span>op <b>${op.toFixed(2)}</b></span><span>seen through <b>${Math.round((1 - op) * 100)}%</b></span><span>tint of what's behind <b>${Math.round((0.6 + 0.4 * P.d * 0.45) * 100)}%</b> toward the cloth</span>`;
+      $("pxR").innerHTML = parts(backs[0][1], P).items.map(([n, , c]) => `<span><i style="display:inline-block;width:9px;height:9px;margin-right:5px;background:${css(c)}"></i>${n}</span>`).join("") + `<span>op <b>${op.toFixed(2)}</b></span><span>seen through <b>${Math.round((1 - op) * 100)}%</b></span><span>tint of what's behind <b>${Math.round((0.6 + 0.4 * P.d * 0.45) * 100)}%</b> toward the cloth</span>`;
     });
     const read = () => { P.c = $("pxC").value; P.o = +$("pxO").value; P.d = +$("pxD").value; P.t = +$("pxT").value; P.g = +$("pxG").value; fig.redraw(); };
     bind("pxO", "pxOo", (v) => v.toFixed(2), read);
@@ -1611,14 +1843,14 @@ q      = slerp(q, q_raw, a(dt, 0.5 + 5 · ω))</div>
       const a = axes(ctx, b, [0, 6], [0, 1.05], { xt: [0, 1, 2, 3, 4, 5, 6], xf: (v) => v + " s", yt: [0, 0.5, 1], yf: (v) => v.toFixed(1) });
       const ts = range(0, 6, 600);
       line(ctx, ts.map((u) => [u, at(u).wind]), a.X, a.Y, css("--accent2"), 1.6);
-      line(ctx, ts.map((u) => [u, at(u).fade]), a.X, a.Y, css("--cloth"), 2.2);
+      line(ctx, ts.map((u) => [u, at(u).fade]), a.X, a.Y, css("--ink"), 2.2);
       line(ctx, ts.filter((u) => at(u).crown !== null).map((u) => [u, at(u).crown]), a.X, a.Y, css("--ember"), 2);
       line(ctx, ts.filter((u) => at(u).leash !== null).map((u) => [u, at(u).leash]), a.X, a.Y, css("--accent"), 1.6, [5, 3]);
       line(ctx, bed.map(([u, v]) => [u, v]), a.X, a.Y, rgba(css("--ink"), 0.5), 1);
-      const lab = [["blow 16 m/s²", 0.3, 0.75, css("--accent2")], ["old veil", 1.05, 0.97, css("--cloth")], ["new crown height", BLOW + 0.05, 0.84, css("--ember")], ["leash tightens", BLOW + land + 0.15, 0.55, css("--accent")], ["wind bed", 3.6, 0.27, css("--muted")]];
-      for (const [n, x, y, c] of lab) label(ctx, n, a.X(x), a.Y(y), c, 10);
+      const lab = [["blow 16 m/s²", 0.65, 0.8, css("--accent2")], ["old veil", 1.45, 0.68, css("--ink")], ["new crown height", BLOW + 0.12, 0.84, css("--ember")], ["leash tightens", BLOW + land + 0.15, 0.55, css("--accent")], ["wind bed", 3.6, 0.27, css("--muted")]];
+      for (const [n, x, y, c] of lab) label(ctx, n, a.X(x), a.Y(y), c, 10, n === "old veil" ? "right" : "left");
       ctx.fillStyle = css("--accent"); ctx.beginPath(); ctx.arc(a.X(0), a.Y(1), 3.5, 0, 7); ctx.fill();
-      label(ctx, "gust sound", a.X(0.05), a.Y(1) + 14, css("--accent"), 10);
+      label(ctx, "gust sound", a.X(0.05), a.Y(1) - 6, css("--accent"), 10);
       label(ctx, "auto change restarts", X(BLOW + WAIT + IN) + 4, band.y + band.h + 13, css("--stage-ink"), 10);
       ctx.strokeStyle = css("--ink"); ctx.setLineDash([3, 3]); ctx.beginPath(); ctx.moveTo(a.X(t), band.y); ctx.lineTo(a.X(t), b.y + b.h); ctx.stroke(); ctx.setLineDash([]);
       const s = at(t);
@@ -1627,6 +1859,161 @@ q      = slerp(q, q_raw, a(dt, 0.5 + 5 · ω))</div>
     const el = bind("swT", "swTo", (v) => v.toFixed(2) + " s", fig.redraw);
     player($("swP"), el, 1, true);
   }
+
+  // ---- 10. Light in a socket ----
+  {
+    const HEADS = { skull: { es: 1, w: 1, tb: 0.25 }, suzanne: { es: 1.8, w: 0.12, tb: 0.04 } };
+    const fig = setup($("socketFig"), (W) => (W < 560 ? 0.9 : 0.5), (ctx, W, H) => {
+      stage(ctx, W, H);
+      const h = HEADS[$("soH").value], bone = $("soB").checked, R = 0.02 * h.es, mouth = 0.016 * h.es, area = h.es * h.es;
+      const col = rgb(css("--accent")).map((v) => v / 255);
+      const narrow = W < 560, pw = narrow ? W - 24 : W * 0.62 - 24, ph = narrow ? H * 0.62 - 30 : H - 40, px = 12, py = 14;
+      // y (up) from −50 to 50 mm around the light, z (forward along the axis) from −40 to 100 mm
+      const z0 = -0.04, z1 = 0.1, y0 = -0.05, y1 = 0.05, sc = Math.min(pw / (z1 - z0), ph / (y1 - y0));
+      const ox = px + (pw - (z1 - z0) * sc) / 2 - z0 * sc, oy = py + (ph - (y1 - y0) * sc) / 2 + y1 * sc;
+      const E = (z, y) => {
+        const d2 = z * z + y * y, d = Math.sqrt(d2), inside = 1 - smoothstep(0.7 * R, 1.3 * R, d);
+        const mz = z - mouth, m2 = mz * mz + y * y, facing = Math.max(mz / Math.sqrt(m2), 0);
+        const e = h.w * (inside / (d2 + 0.25 * R * R) + (1 - inside) * facing / (m2 + 0.5 * R * R) * 0.5);
+        const g = bone ? h.tb * h.w * Math.exp(-d / (0.55 * R)) / (R * R) : 0;
+        return (e / Math.PI + g) * 0.0085 * area;
+      };
+      const res = Math.max(2, Math.round(3 / Math.min(2, devicePixelRatio || 1)));
+      const gw = Math.ceil(((z1 - z0) * sc) / res), gh = Math.ceil(((y1 - y0) * sc) / res);
+      const img = ctx.createImageData(gw, gh), base = rgb(css("--stage"));
+      for (let j = 0; j < gh; j++) for (let i = 0; i < gw; i++) {
+        const z = z0 + ((i + 0.5) * res) / sc, y = y1 - ((j + 0.5) * res) / sc, v = 1 - Math.exp(-E(z, y) * 0.35), k = (j * gw + i) * 4;
+        for (let c = 0; c < 3; c++) img.data[k + c] = base[c] + (255 * Math.min(1, col[c] * 1.4 + v * 0.25) - base[c]) * v;
+        img.data[k + 3] = 255;
+      }
+      const off = document.createElement("canvas"); off.width = gw; off.height = gh; off.getContext("2d").putImageData(img, 0, 0);
+      ctx.imageSmoothingEnabled = true; ctx.drawImage(off, ox + z0 * sc, oy - y1 * sc, gw * res, gh * res);
+      const X = (z) => ox + z * sc, Y = (y) => oy - y * sc;
+      ctx.strokeStyle = css("--stage-ink"); ctx.setLineDash([3, 3]); ctx.lineWidth = 1;
+      for (const r of [0.7 * R, 1.3 * R]) { ctx.beginPath(); ctx.arc(X(0), Y(0), r * sc, 0, 7); ctx.stroke(); }
+      ctx.beginPath(); ctx.moveTo(X(0), Y(0)); ctx.lineTo(X(z1), Y(0)); ctx.stroke(); ctx.setLineDash([]);
+      const mark = "#1c1817";
+      ctx.strokeStyle = mark; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(X(mouth), Y(-R)); ctx.lineTo(X(mouth), Y(R)); ctx.stroke();
+      ctx.fillStyle = mark; ctx.beginPath(); ctx.arc(X(0), Y(0), 3, 0, 7); ctx.fill();
+      label(ctx, "light", X(0), Y(0) + 1.3 * R * sc + 14, css("--stage-ink"), 10, "center");
+      label(ctx, "mouth", X(mouth) + 4, Y(-R) + 10, mark, 10);
+      label(ctx, "axis → forward", X(z1) - 4, Y(0) - 6, css("--stage-ink"), 10, "right");
+      label(ctx, "0.7R, 1.3R", X(0) - 1.3 * R * sc * 0.72, Y(0) - 1.3 * R * sc * 0.72 - 4, css("--stage-ink"), 10, "right");
+      label(ctx, "20 mm", X(z0) + 6, Y(y0) - 8, css("--stage-ink"), 10);
+      ctx.strokeStyle = css("--stage-ink"); ctx.beginPath(); ctx.moveTo(X(z0) + 52, Y(y0) - 11); ctx.lineTo(X(z0) + 52 + 0.02 * sc, Y(y0) - 11); ctx.stroke();
+      // the three terms along the axis, ×albedo
+      const qx = narrow ? 34 : W * 0.62 + 30, qy = narrow ? H * 0.62 + 14 : 20, qw = narrow ? W - 50 : W * 0.38 - 46, qh = narrow ? H * 0.38 - 44 : H - 60;
+      ctx.strokeStyle = css("--stage-line"); ctx.strokeRect(qx, qy, qw, qh);
+      const dMax = 0.08, top = 60, QX = (d) => qx + (d / dMax) * qw, QY = (v) => qy + qh - (Math.log10(Math.max(v, 0.01)) + 2) / (Math.log10(top) + 2) * qh;
+      const terms = [
+        ["inside", "--accent", (d) => { const inside = 1 - smoothstep(0.7 * R, 1.3 * R, d); return (h.w * inside / (d * d + 0.25 * R * R) / Math.PI) * 0.0085 * area; }],
+        ["through the mouth", "--accent2", (d) => { const inside = 1 - smoothstep(0.7 * R, 1.3 * R, d), mz = d - mouth; return mz <= 0 ? 0 : (h.w * (1 - inside) / (mz * mz + 0.5 * R * R) * 0.5 / Math.PI) * 0.0085 * area; }],
+        ["through bone", "--sick", (d) => (h.tb * h.w * Math.exp(-d / (0.55 * R)) / (R * R)) * 0.0085 * area],
+      ];
+      for (const v of [0.1, 1, 10]) { ctx.strokeStyle = css("--stage-line"); ctx.beginPath(); ctx.moveTo(qx, QY(v)); ctx.lineTo(qx + qw, QY(v)); ctx.stroke(); label(ctx, "×" + v, qx - 4, QY(v) + 3, css("--stage-ink"), 9.5, "right"); }
+      for (const d of [0, 0.02, 0.04, 0.06, 0.08]) label(ctx, String(Math.round(d * 1000)), QX(d), qy + qh + 12, css("--stage-ink"), 9.5, "center");
+      ctx.setLineDash([3, 3]); ctx.strokeStyle = css("--stage-ink"); ctx.lineWidth = 1;
+      for (const [d, n] of [[0.7 * R, "0.7R"], [1.3 * R, "1.3R"], [mouth, "mouth"]]) { ctx.beginPath(); ctx.moveTo(QX(d), qy); ctx.lineTo(QX(d), qy + qh); ctx.stroke(); }
+      ctx.setLineDash([]);
+      label(ctx, "0.7R", QX(0.7 * R) - 3, qy + qh - 6, css("--stage-ink"), 9, "right"); label(ctx, "1.3R", QX(1.3 * R) + 3, qy + qh - 6, css("--stage-ink"), 9); label(ctx, "mouth", QX(mouth) + 3, qy + qh - 18, css("--stage-ink"), 9);
+      terms.forEach(([name, c, f], i) => {
+        if (name === "through bone" && !bone) return;
+        ctx.strokeStyle = css(c); ctx.lineWidth = 1.8; ctx.beginPath(); let first = true;
+        for (let k = 0; k <= 160; k++) { const d = (k / 160) * dMax, v = f(d); if (v < 0.01) { first = true; continue; } const x = QX(d), y = QY(v); if (first) { ctx.moveTo(x, y); first = false; } else ctx.lineTo(x, y); }
+        ctx.stroke(); label(ctx, name, qx + qw - 6, qy + 14 + i * 13, css(c), 10, "right");
+      });
+      label(ctx, "mm from the light along the axis →", qx + qw, qy + qh + 26, css("--stage-ink"), 9.5, "right");
+      const f0 = terms[0][2], f1 = terms[1][2], f2 = terms[2][2];
+      $("soR").innerHTML = `<span>R <b>${(R * 1000).toFixed(0)} mm</b></span><span>at 0.5R <b>×${f0(0.5 * R).toFixed(1)}</b></span><span>R past the mouth <b>×${f1(mouth + R).toFixed(2)}</b></span><span>through bone at the light <b>×${(bone ? f2(0) : 0).toFixed(1)}</b></span>`;
+    });
+    $("soH").addEventListener("change", fig.redraw); $("soB").addEventListener("change", fig.redraw);
+  }
+
+  // ---- 11. Sound pads, routed as sound.js routes them: gain → pan → master → low-pass 1.6 kHz (Q 0.5); chains through 1.1 kHz first ----
+  {
+    const out = $("padR"), say = (t) => (out.textContent = t);
+    const SETS = { drip: 6, chain: 2, gust: 2, windbed: 1 };
+    let ctx = null, master = null, far = null, windGain = null, windSrc = null, bufs = null, loading = false;
+    const last = {};
+    const pads = document.querySelectorAll("#sndPads button");
+    const init = async () => {
+      if (bufs) return true;
+      if (loading) return false;
+      loading = true; pads.forEach((b) => b.classList.add("busy")); say("loading the eleven samples…");
+      try {
+        ctx = ctx || new AudioContext();
+        master = ctx.createGain();
+        const muffle = ctx.createBiquadFilter(); muffle.type = "lowpass"; muffle.frequency.value = 1600; muffle.Q.value = 0.5;
+        master.connect(muffle).connect(ctx.destination);
+        far = ctx.createBiquadFilter(); far.type = "lowpass"; far.frequency.value = 1100; far.Q.value = 0.5; far.connect(master);
+        windGain = ctx.createGain(); windGain.gain.value = 0; windGain.connect(master);
+        const load = async (n, i) => { const r = await fetch(`sounds/${n}-${i}.mp3`); if (!r.ok) throw r.status; return ctx.decodeAudioData(await r.arrayBuffer()); };
+        const got = {};
+        await Promise.all(Object.entries(SETS).map(async ([n, c]) => { got[n] = await Promise.all(Array.from({ length: c }, (_, i) => load(n, i))); }));
+        bufs = got;
+      } catch { say("couldn't load the samples, press to try again"); }
+      loading = false; pads.forEach((b) => b.classList.remove("busy"));
+      return !!bufs;
+    };
+    const play = (name, { gain = 1, rate = 1, pan = 0, dest = master, when = 0 } = {}) => {
+      const set = bufs[name];
+      let k = Math.floor(Math.random() * set.length);
+      if (set.length > 1 && k === last[name]) k = (k + 1) % set.length;
+      last[name] = k;
+      rate *= 0.94 + 0.12 * Math.random(); gain *= 0.8 + 0.2 * Math.random();
+      const src = ctx.createBufferSource(), g = ctx.createGain(), p = ctx.createStereoPanner();
+      src.buffer = set[k]; src.playbackRate.value = rate; g.gain.value = gain; p.pan.value = pan;
+      src.connect(g).connect(p).connect(dest); src.start(ctx.currentTime + when);
+      return `${name}-${k} · gain ${gain.toFixed(2)} · pan ${pan >= 0 ? "+" : "−"}${Math.abs(pan).toFixed(2)} · rate ${rate.toFixed(2)}`;
+    };
+    const bed = (level) => windGain.gain.setTargetAtTime(level, ctx.currentTime, 0.4);
+    let gustTimer = 0;
+    for (const b of pads) b.addEventListener("click", async () => {
+      if (!(await init())) return;
+      if (ctx.state === "suspended") await ctx.resume();
+      const kind = b.dataset.s;
+      if (kind === "wind") {
+        if (windSrc) { const now = ctx.currentTime; clearTimeout(gustTimer); windGain.gain.cancelScheduledValues(now); windGain.gain.setTargetAtTime(0, now, 0.08); windSrc.stop(now + 0.4); windSrc = null; b.textContent = "wind bed"; b.setAttribute("aria-pressed", "false"); say("wind bed off"); return; }
+        windSrc = ctx.createBufferSource(); windSrc.buffer = bufs.windbed[0]; windSrc.loop = true; windSrc.connect(windGain); windSrc.start();
+        bed(0.18); b.textContent = "stop the wind"; b.setAttribute("aria-pressed", "true"); say("windbed-0 · looping at 0.18"); return;
+      }
+      if (kind === "drip") {
+        const pan = (Math.random() - 0.5) * 1.6;
+        let t = play("drip", { gain: 0.3 + 0.2 * Math.random(), pan, rate: 0.9 + 0.25 * Math.random() });
+        if (Math.random() < 0.25) t += " · and an echo: " + play("drip", { gain: 0.2, pan, when: 0.25 + 0.5 * Math.random() });
+        say(t); return;
+      }
+      if (kind === "chain") { say(play("chain", { gain: 0.55 + 0.25 * Math.random(), pan: (Math.random() - 0.5) * 1.4, dest: far, rate: 0.9 + 0.15 * Math.random() }) + " · through 1.1 kHz"); return; }
+      if (kind === "gust") {
+        const t = play("gust", { gain: 0.44, pan: (Math.random() - 0.5) * 0.8 });
+        if (windSrc) { bed(0.48); clearTimeout(gustTimer); gustTimer = setTimeout(() => windSrc && bed(0.18), 1800); }
+        say(t + (windSrc ? " · the bed rises to 0.48" : ""));
+      }
+    });
+  }
+
+  /* ---------- Stacked and compared renders: no lightbox, they take their own clicks ---------- */
+  const unzoom = () => {
+    for (const img of document.querySelectorAll(".stack img")) {
+      img.classList.remove("zoomable"); img.removeAttribute("tabindex"); img.removeAttribute("role"); img.removeAttribute("title");
+    }
+  };
+  for (const box of document.querySelectorAll(".stack")) box.addEventListener("click", (e) => e.stopPropagation(), true);
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", unzoom); else unzoom();
+
+  /* ---------- Segmented image sets ---------- */
+  for (const box of document.querySelectorAll("[data-swap]")) {
+    const btns = [...box.querySelectorAll(".seg button")], stacks = [...box.querySelectorAll(".stack")], cap = box.querySelector("[data-cap]:not(button)");
+    const pick = (i) => {
+      btns.forEach((b, j) => b.setAttribute("aria-pressed", String(i === j)));
+      for (const st of stacks) [...st.children].forEach((im, j) => im.classList.toggle("on", i === j));
+      cap.textContent = btns[i].dataset.cap;
+    };
+    btns.forEach((b, i) => b.addEventListener("click", () => pick(i)));
+    box.pick = pick;
+    pick(Math.max(0, btns.findIndex((b) => b.getAttribute("aria-pressed") === "true")));
+  }
+
 })();
 </script>
 </body>
