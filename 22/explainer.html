@@ -27,6 +27,8 @@
   --wall: #4a4535;
   --ray: #f4efe0;
   --heard: #2b2818;
+  --carpet: #b59a55;
+  --tile: #b8b2a0;
   --display: "Bricolage Grotesque", "Avenir Next", "Segoe UI", system-ui, sans-serif;
   --text: "Literata", Georgia, "Times New Roman", serif;
   --mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
@@ -35,14 +37,14 @@
   :root:not([data-theme="light"]) {
     --bg: #121109; --panel: #1b1a12; --ink: #ece8da; --muted: #a39d89; --line: #2d2a1f;
     --accent: #7f9cff; --accent2: #f06a5c; --stage: #070604; --stage-ink: #8a8473; --stage-line: #24221a;
-    --dot: #e8d482; --dot2: #b3b86a; --wall: #3e3a2c; --ray: #f4efe0; --heard: #24211a;
+    --dot: #e8d482; --dot2: #b3b86a; --wall: #3e3a2c; --ray: #f4efe0; --heard: #24211a; --carpet: #b59a55; --tile: #b8b2a0;
     color-scheme: dark;
   }
 }
 :root[data-theme="dark"] {
   --bg: #121109; --panel: #1b1a12; --ink: #ece8da; --muted: #a39d89; --line: #2d2a1f;
   --accent: #7f9cff; --accent2: #f06a5c; --stage: #070604; --stage-ink: #8a8473; --stage-line: #24221a;
-  --dot: #e8d482; --dot2: #b3b86a; --wall: #3e3a2c; --ray: #f4efe0; --heard: #24211a;
+  --dot: #e8d482; --dot2: #b3b86a; --wall: #3e3a2c; --ray: #f4efe0; --heard: #24211a; --carpet: #b59a55; --tile: #b8b2a0;
   color-scheme: dark;
 }
 * { box-sizing: border-box; }
@@ -93,11 +95,6 @@ button.ghost { background: transparent; color: var(--ink); box-shadow: inset 0 0
 button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .readout { display: flex; flex-wrap: wrap; gap: 6px 22px; font: 400 13px/1.3 var(--mono); color: var(--muted); font-variant-numeric: tabular-nums; }
 .readout b { color: var(--ink); font-weight: 600; }
-.facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
-.fact { background: var(--panel); border-radius: 4px; padding: 14px 16px; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
-.fact b { font: 700 15px/1.2 var(--display); }
-.fact span { font-size: 14px; line-height: 1.45; color: var(--muted); }
-.fact code { font-size: 12.5px; }
 .formula { font: 400 14px/1.6 var(--mono); background: var(--panel); border-radius: 4px; padding: 14px 16px; overflow-x: auto; white-space: pre; }
 .formula .c { color: var(--muted); }
 .table-wrap { overflow-x: auto; background: var(--panel); border-radius: 4px; }
@@ -116,6 +113,57 @@ footer { font: 400 13px/1.6 var(--mono); color: var(--muted); border-top: 1px so
 .keys { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 6px 24px; font-size: 15px; line-height: 1.45; margin: 0; padding: 0; list-style: none; }
 .keys li { padding: 6px 0; border-bottom: 1px solid var(--line); }
 .keys b { font: 600 13px/1 var(--mono); }
+.prose ul { margin: 0; padding-left: 1.2em; display: flex; flex-direction: column; gap: 6px; }
+.fig .controls .seg { align-self: center; }
+.pads { display: flex; flex-wrap: wrap; gap: 8px; }
+.pads button.busy { opacity: 0.6; }
+button.busy { opacity: 0.6; }
+code.wrap { white-space: normal; }
+.fig-head .controls button + button { margin-left: -12px; }
+
+/* Renders */
+.media { display: flex; flex-direction: column; gap: 10px; min-width: 0; width: 100%; max-width: 560px; }
+.media-head { display: flex; gap: 8px; align-items: center; min-width: 0; }
+.media-head .seg { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; min-width: 0; }
+.media-head .seg button { flex: none; white-space: nowrap; padding-left: 8px; padding-right: 8px; }
+.media-head > button { flex: none; }
+.seg { display: inline-flex; flex-wrap: wrap; gap: 2px; padding: 2px; border-radius: 4px; background: var(--panel); align-self: flex-start; }
+.fig .seg { background: var(--bg); }
+.seg button { background: transparent; color: var(--muted); font-weight: 400; padding: 7px 11px; }
+.seg button[aria-pressed="true"] { background: var(--ink); color: var(--bg); font-weight: 600; }
+.stack { position: relative; border-radius: 2px; overflow: hidden; }
+.stack img { display: block; width: 100%; height: auto; }
+.stack img + img { position: absolute; inset: 0; }
+.stack img:not(.on) { opacity: 0; visibility: hidden; }
+
+figcaption, .credit { font: 400 12px/1.4 var(--mono); color: var(--muted); margin-top: 8px; }
+.pair { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 32px; align-items: center; }
+.pair > .prose { min-width: 0; }
+.seg.seg-wide { flex-wrap: wrap; overflow: visible; }
+.stack::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink) 10%, transparent); pointer-events: none; }
+@media (max-width: 760px) {
+  .pair { grid-template-columns: minmax(0, 1fr); }
+  .seg button { min-height: 40px; padding: 10px 12px; }
+  .media-head > button { min-height: 40px; }
+}
+@media (max-width: 540px) {
+  .media-head { flex-wrap: wrap; }
+  .media-head .seg { width: 100%; }
+}
+@media (max-width: 420px) {
+  .seg:not(.seg-wide) { flex-wrap: nowrap; max-width: 100%; overflow-x: auto; scrollbar-width: none; }
+  .seg button { flex: none; white-space: nowrap; padding: 10px 9px; }
+}
+.nw { white-space: nowrap; }
+.fig-cap { text-wrap: pretty; }
+code { white-space: nowrap; }
+.media.wide, .media.w { max-width: none; }
+td { vertical-align: top; }
+@media (max-width: 540px) { .formula { white-space: pre-wrap; font-size: 12.5px; } }
+.pads + .fig-cap { margin-top: -4px; }
+.stack .tag { position: absolute; top: 10px; font: 600 11px/1 var(--mono); letter-spacing: 0.06em; text-transform: uppercase; color: #fff; background: rgb(0 0 0 / 0.45); padding: 5px 7px; border-radius: 2px; }
+.stack .tag.l { left: 10px; }
+.stack .tag.r { left: calc(50% + 10px); }
 </style>
 </head>
 <body>
@@ -124,7 +172,7 @@ footer { font: 400 13px/1.6 var(--mono); color: var(--muted); border-top: 1px so
     <div class="hero-text">
       <div class="eyebrow"><a href="../">Codevember 2026</a> · <b>Day 22</b> · Echo</div>
       <h1>How Echo <span class="glow">listens</span></h1>
-      <p class="lede">An endless maze of yellowed back rooms, completely dark. You call out, and for a few seconds you can see what the sound reached: a scatter of dots on the walls, the floor, a sculpture on a plinth, something blue standing across the room. Here is how the maze is built, how a call becomes dots and echoes, how it walks itself when you just watch, and how it ends up looking like a camcorder tape played on an old television.</p>
+      <p class="lede">An endless maze of yellowed back rooms, completely dark. You call out, and for a few seconds you can see what the sound reached: a scatter of dots on the walls, the floor, a sculpture on a plinth, the hole a figure leaves across the room. Here is how a call becomes rays, dots and echoes you can hear, how the maze is built as you go, how it walks itself like someone afraid of it, and how it ends up looking like a camcorder tape played on an old television.</p>
       <a class="live" href="./">See it live <svg viewBox="0 0 12 12" width="11" height="11" aria-hidden="true"><path d="M3 1.8v8.4c0 .5.5.8.9.5l6.6-4.2a.6.6 0 0 0 0-1L3.9 1.3c-.4-.3-.9 0-.9.5z" fill="currentColor"/></svg></a>
     </div>
     <figure>
@@ -138,24 +186,95 @@ footer { font: 400 13px/1.6 var(--mono); color: var(--muted); border-top: 1px so
     <div class="col prose">
       <div class="eyebrow">The idea</div>
       <h2>Seeing with your ears</h2>
-      <p>Echolocation works because sound takes time. A click comes back from a wall 3 m away 17 ms later and from one 10 m away after 58 ms, and a brain that has learnt the trick hears the shape of a room in that spread. The sketch does it the other way round: every call sends out thousands of rays that travel at the speed of sound (slowed to 14 m/s so the eye can follow it) and, where each one lands, leaves a dot coloured by the surface it hit. The dots fade after ten seconds, so the maze is only ever what your last few calls reached. Everything else is black.</p>
-      <p>The place is the back rooms, the internet's endless office of damp yellow wallpaper and buzzing carpet: corridors that never end, rooms that should not be there, and the feeling of being watched. Deeper in it goes wrong. Rooms lose their ceilings, floors break into platforms, shapes are sunk half into the walls, and figures stand in the distance that you only notice by the hole they leave in the echoes. It is filmed on a camcorder: the whole frame is run through a model of a VHS signal and then drawn as a CRT draws it.</p>
+      <p>Echolocation works because sound takes time. A click comes back from a wall 3 m away 17 ms later and from one 10 m away after 58 ms, and a brain that has learnt the trick hears the shape of a room in that spread. The sketch turns it into something you can see. Every call sends out thousands of rays at the speed of sound, slowed to 14 m/s so the eye can follow it, and where each one lands it leaves a dot coloured by the surface it hit. The dots fade with a time constant of 10 s (about a third is left after 10 s, a twentieth after 30 s), so the maze is only ever what your last few calls reached. Everything else is black.</p>
+      <p>The place is the back rooms, the internet's endless office of yellow wallpaper, damp carpet and humming lights: corridors that never end, rooms that should not be there, and the feeling of being watched. Deeper in, it goes wrong. Rooms lose their ceilings, floors break into platforms, shapes are sunk half into the walls, and figures stand in the distance that you only notice by the hole they leave in the dots. It is all filmed on a camcorder: the frame is run through a model of a VHS signal and then drawn the way a CRT draws it.</p>
+      <p>There are three ways in: with your voice through the microphone (then only your voice calls), clicking to shout a recorded hello, or just watching while it walks itself. The tape is ten minutes long; when it runs out the camcorder stops, rewinds, and starts a fresh one in a new maze.</p>
     </div>
-    <div class="facts">
-      <div class="fact"><b>Three ways in</b><span>With your voice (the microphone, and only it, calls), clicking to shout (a recorded hello), or just watching while it walks itself.</span></div>
-      <div class="fact"><b>4,000 rays a call</b><span>200 traced at once for the sound, the rest over the next frames; two bounces each, a dot wherever one lands.</span></div>
-      <div class="fact"><b>A ten-minute tape</b><span>When it runs out the camcorder stops, rewinds, and starts a fresh one in a new maze.</span></div>
+    <div class="media w" data-swap>
+      <div class="seg seg-wide" role="group" aria-label="Time after the call">
+        <button type="button" aria-pressed="true" data-cap="A sixth of a second after the call: only the nearest walls and ceiling, within about 2.3 m, have dots, large and bright as they land. The corridor ahead is still black.">0.17 s</button>
+        <button type="button" aria-pressed="false" data-cap="At 0.42 s the sound has gone about 6 m: walls, ceiling and carpet are filled a few metres on, with a black rectangle where the far end hasn&#x27;t been reached.">0.42 s</button>
+        <button type="button" aria-pressed="false" data-cap="After a second the front is 14 m out: the corridor is dotted along its whole length, but its far end is still a dark rectangle the sound hasn&#x27;t reached; the first dots have stopped flashing.">1.0 s</button>
+        <button type="button" aria-pressed="false" data-cap="Four seconds on, every dot has landed and is fading, at about two thirds of its brightness; the far wall at the end has filled in, and the corridor stays outlined until the next call. The tracking band crosses the frame.">4 s</button>
+      </div>
+      <div class="stack">
+        <img class="on" src="explainer/call-1.jpg" width="1280" height="720" loading="lazy" alt="A corridor seen through a camcorder display: bright yellow dots on the near walls and ceiling, black straight ahead.">
+        <img src="explainer/call-2.jpg" width="1280" height="720" loading="lazy" alt="The corridor&#x27;s walls, ceiling and floor dotted a few metres ahead, with a black rectangle at the far end.">
+        <img src="explainer/call-3.jpg" width="1280" height="720" loading="lazy" alt="The corridor dotted along its length, the far end still a dark rectangle.">
+        <img src="explainer/call-4.jpg" width="1280" height="720" loading="lazy" alt="The corridor outlined by dimmer dots, a band of tracking noise across the picture.">
+      </div>
+      <p class="fig-cap" data-cap aria-live="polite"></p>
+      <p class="credit">Day 22 at capture quality, one call at full voice 13 m from the start, frames at exact times after it.</p>
     </div>
   </section>
 
-  <!-- 2. The maze -->
+  <!-- 2. Rays -->
+  <section>
+    <div class="col prose">
+      <div class="eyebrow">Seeing · <b>scan.js, world.js</b></div>
+      <h2>A call is four thousand rays</h2>
+      <p>A call starts at the mouth, 12 cm ahead of the eyes and 11 cm below them. A fresh click sends 4,000 rays; the count is <code>4000 × (0.5 + 0.5 I)</code> for a call of strength I, so a tired click sends about 2,500, the walker's calls 3,800, and a loud shout into the microphone up to 5,300. Their directions are uniform over the sphere, then pulled toward where you face by adding 0.55 of the view direction and renormalising. Since any one component of a uniform sphere is uniform between −1 and 1, that puts <code>(1 + 0.55) / 2</code> = 77.5% of the rays ahead and the rest behind.</p>
+      <p>Each ray is traced on the CPU through the grid of 2.4 m cells by a digital differential analyser: from the cell it starts in, it steps to whichever neighbour it crosses into next and tests only what that cell holds, at most 64 cells and 40 m. The trick that makes this exact is ownership. A wall is a 0.2 m slab straddling a cell edge, and each cell holds only the 0.1 m half on its own side, plus a quarter of each post (the square pillar wherever walls meet) at its corners. Cells come in the order the ray crosses them and a cell holds nothing outside itself, so the first hit found in a cell is the nearest anywhere, and the walk can stop there without looking ahead.</p>
+    </div>
+    <div class="fig">
+      <div class="fig-head"><h3>Walking the grid</h3>
+        <div class="controls">
+          <label>direction <input id="gdA" type="range" min="-180" max="180" step="1" value="22"><output id="gdAo"></output></label>
+        </div>
+      </div>
+      <canvas id="gridFig" aria-label="A top-down patch of eight by four cells with wall slabs, a ray from a listener, the cells it visits numbered in order and the wall halves each visited cell owns highlighted, ending at the first hit."></canvas>
+      <div class="readout" id="gdR"></div>
+      <p class="fig-cap">The cells the ray visits, numbered, each with the wall halves and post quarters it owns lit; the small dots are where it leaves one cell for the next, and the red dot is its hit. Turn the ray and see how few boxes it ever tests.</p>
+    </div>
+    <div class="col prose">
+      <p>Floors and ceilings are planes at the cell's own heights, so steps and platforms need no geometry of their own: leaving a cell, a ray stops at the edge if it is below the next cell's floor (the face of a step, a riser) or above its ceiling (the underside of a drop, a soffit). Rooms without a ceiling have it at 40 m and are never hit from below, so rays going up there escape and leave nothing: those rooms read as open black sky. Objects are registered in every cell their bounds overlap and count only where the ray is inside the cell testing them; each is tested against a bounding sphere first and only then with three.js's raycaster against its mesh (for Suzanne a lighter one, subdivided once instead of twice). Bodies, yours and the watchers' (below), are ten capsules each: head, neck, shoulders, a torso in two halves, hips, two arms and two legs. They absorb any ray that reaches them.</p>
+      <p>A ray does not land the moment it is traced. It leaves at the call's time and travels at 14 m/s; when it has gone as far as its hit, its dot appears. It then reflects about the surface with a random wobble of ±0.175 per axis and 55% of its energy, until it has bounced twice or its energy falls under 0.06; a bounce starts when its parent lands. The dashes themselves are never drawn, so you see the call's front only as dots appearing in order of distance.</p>
+      <p>The first 200 rays are traced the moment you call, because their distances make the sound. Every frame after that has a budget of 600 traces, shared by the call's remaining rays and the bounces, bounces first because they land soonest. Each keeps its launch time, so however late it is traced, its dot lands at exactly <code>t₀ + distance / 14</code>.</p>
+    </div>
+    <div class="fig">
+      <div class="fig-head"><h3>A call in a slice of the maze</h3>
+        <div class="controls">
+          <label>time <input id="rcT" type="range" min="0" max="2.5" step="any" value="0.9"><output id="rcTo"></output></label>
+          <label>focus <input id="rcF" type="range" min="0" max="1.5" step="0.05" value="0.55"><output id="rcFo"></output></label>
+          <label><input id="rcW" type="checkbox"> a watcher</label>
+          <button id="rcP" class="ghost">play</button>
+        </div>
+      </div>
+      <canvas id="rayFig" aria-label="A top-down plan of a room and corridors: a listener facing right, the ring of how far the sound has gone, and dots appearing on walls, floor and ceiling where rays have landed, with an optional watcher whose shadow leaves a gap in the dots behind it."></canvas>
+      <div class="readout" id="rcR"></div>
+      <p class="fig-cap">600 rays traced as above, in 3D under a 2.7 m ceiling, seen from above: yellow dots on walls, darker ones on the carpet, grey on the ceiling, dimmer after each bounce. The ring is how far the sound has gone across the floor plan; floor and ceiling dots land inside it, since those rays also climb or drop. Raise the focus and the call leans forward; turn on the watcher and its sound shadow opens a gap on the wall behind it.</p>
+    </div>
+    <div class="media w" data-swap>
+      <div class="seg seg-wide" role="group" aria-label="Rays">
+        <button type="button" aria-pressed="false" data-cap="The 200 rays that make the sound, on their own: a sprinkle of dots that says how far away things are, but not what they are.">200 rays</button>
+        <button type="button" aria-pressed="true" data-cap="A whole call of 4,000 rays with focus 0.55, in the same room: the raised floor block in front, the floor and ceiling and, in the middle distance, a sculpture with blue dots.">4,000 rays</button>
+        <button type="button" aria-pressed="false" data-cap="The same call with focus 0: the rays go evenly in every direction, so fewer land ahead and the view thins out.">focus 0</button>
+        <button type="button" aria-pressed="false" data-cap="The same moment with the debug view on: the black maze drawn shaded. Raised platforms, a pair of octahedra on the plinth, a sphere floating over the block beside it, a torus sunk in the left wall, an octahedron half sunk in the floor, and two watchers in red, all of it hidden in the dark until a ray lands on it.">what is there</button>
+      </div>
+      <div class="stack">
+        <img src="explainer/rays-200.jpg" width="1280" height="720" loading="lazy" alt="A sparse sprinkle of dots in the dark, larger on the near floor.">
+        <img class="on" src="explainer/rays-full.jpg" width="1280" height="720" loading="lazy" alt="The same room drawn in dots: a raised block in front, the floor, the ceiling and a distant sculpture with blue dots.">
+        <img src="explainer/focus-0.jpg" width="1280" height="720" loading="lazy" alt="The same room with fewer dots ahead.">
+        <img src="explainer/maze-shaded.jpg" width="1280" height="720" loading="lazy" alt="The room shaded in grey: raised platforms, two octahedra on a plinth, a floating sphere, a torus in the left wall and two red figures.">
+      </div>
+      <p class="fig-cap" data-cap aria-live="polite"></p>
+      <p class="credit">Day 22 without the lens, tape or screen, in a room 69 m from the start (w = 0.47), one call each; the debug view is Show the maze (debug).</p>
+    </div>
+    <div class="col prose">
+      <p>A dot is a disc lying on the surface it hit, 6 cm across, twice that as it lands and easing back over about half a second, never narrower than 1.5 pixels far away. It flashes five times brighter as it lands, then fades exponentially; dots are added together, so a dense patch glows. All dots live in one ring buffer of 400,000 (160,000 on phones), written in place as they land, and only the changed range is uploaded.</p>
+      <p>Its colour is the surface's, and the surfaces are where the place comes from. Walls have wallpaper: stripes 16 cm apart, a faint damask figure over them, and a darker skirting under 12 cm. Floors are carpet with a fine speck. Ceilings are 0.6 m tiles with dark grout and a 0.6 × 1.2 m light panel in the middle of every cell, about four times as bright, which is what the bloom catches. With depth, the wallpaper goes from yellow through olive and brown to dried-blood red and the carpet darkens with it. The black maze itself is drawn too, only to hide the dots behind it: there is no lighting, no shadow and no ambient occlusion, just dots and the dark.</p>
+      <p>Your own body is in the world too: the same ten capsules stand where you do and cast a sound shadow behind you. The <em>watchers</em> are those bodies placed 9 to 16 m away with a clear line to you, facing you, one near the start and up to four deep in. They are black like everything else, so you never see one, only a person-shaped hole in the dots on the wall behind it. Come within 7 m of one, or more than 22 m from it, and it is somewhere else.</p>
+    </div>
+  </section>
+
+  <!-- 3. The maze -->
   <section>
     <div class="col prose">
       <div class="eyebrow">The maze · <b>world.js</b></div>
       <h2>A maze that never ends</h2>
-      <p>The floor plan is a grid of 2.4 m cells, grouped into chunks of 8×8. A chunk is generated from nothing but the seed and its own coordinates, so any chunk can be built at any time and always comes out the same; the seven chunks either side of the one you stand in are kept, 7×7 in all, and the rest are dropped. Inside a chunk a randomised depth-first search carves a spanning tree, so every cell can reach every other. Then rooms are knocked through: two to five rectangles of 2 to 7 cells a side lose their inner walls. A few extra walls are opened at random to make loops, three of them near the start and up to thirteen deep in, because a perfect maze has exactly one way between two points and that reads as a puzzle rather than a place.</p>
-      <p>Chunks must agree where they meet. Each shared side is opened in two places, plus about one in eight of its other cells, chosen by a hash of the side itself rather than of either chunk, so both neighbours compute the same openings without ever talking to each other.</p>
-      <p>Everything strange grows with <em>weirdness</em>, a number that is 0 for the first 18 m from where you start and climbs linearly to 1 at 128 m. It sets how many rooms there are and how big, the chance a room loses its ceiling (35% × w) or has one raised up to 7 m higher, the chance a floor cell becomes a platform up to 2.4 m tall (45% × w, with its ceiling raised to keep 2.7 m of headroom), how many shapes are sunk into the walls, how wrong the sculptures go, and whether a presence stands in the chunk.</p>
+      <p>The cells are grouped into chunks of 8 × 8, 19.2 m a side. A chunk is built from nothing but the seed and its own coordinates, so it can be built at any time and always comes out the same. Its data is made the first time anything needs it and is kept; its black mesh exists only within three chunks of yours (7 × 7 of them) and is dropped once it is more than four away, so a walk along a border doesn't rebuild the same mesh over and over.</p>
+      <p>Inside a chunk, a randomised depth-first search carves a spanning tree, so every cell can reach every other. Rooms are knocked through: rectangles that lose their inner walls. Then a few walls are opened at random to make loops, three tries near the start and up to thirteen deep in, because a perfect maze has exactly one way between two points and reads as a puzzle rather than a place. Chunks must agree where they meet, so each side's openings come from a hash of the side itself: two cells always open (sometimes the same one) plus each other cell with a 12% chance, which both neighbours compute without ever talking to each other.</p>
+      <p>Everything strange grows with <em>weirdness</em>, <code>w = clamp((d − 18) / 110, 0, 1)</code> for a chunk whose centre is d metres from the start. It is one value per chunk, so it rises in steps at the borders: 0 in the first chunk, 0.11 in the next one out, 1 past 128 m. It sets how many rooms there are and how big, the chance that a room has no ceiling (35% × w) or one raised by up to 7 m, the chance that a room's floor cells become platforms in 0.4 m steps, how many shapes are sunk into the walls and floors, how wrong the sculptures go, and whether a presence stands in the chunk. The echoes, the breathing and the number of watchers instead follow your own distance from the start, smoothly.</p>
     </div>
     <div class="fig">
       <div class="fig-head"><h3>One chunk at a given depth</h3>
@@ -164,61 +283,77 @@ footer { font: 400 13px/1.6 var(--mono); color: var(--muted); border-top: 1px so
           <button id="mzN" class="ghost">another chunk</button>
         </div>
       </div>
-      <canvas id="mazeFig" aria-label="A top-down 8 by 8 cell maze chunk: walls as lines, rooms shaded, platforms lighter and ceilingless rooms hatched, changing with the depth slider."></canvas>
+      <canvas id="mazeFig" aria-label="A top-down 8 by 8 cell maze chunk: walls as lines, the chunk border in red with its hashed openings, rooms shaded, platforms lighter and ceilingless rooms hatched, changing with the depth slider."></canvas>
       <div class="readout" id="mzR"></div>
-      <p class="fig-cap">The chunk generator, as in <code>world.js</code>: spanning tree, rooms, loops, the two openings per side. Rooms are shaded; lighter cells are raised platforms and hatched ones have no ceiling. Drag the depth up and the rooms multiply, grow and lose their ceilings.</p>
+      <p class="fig-cap">The chunk generator, as in <code>world.js</code>: spanning tree, rooms, loops; the border (red) is what the four side hashes leave closed. Rooms are shaded, lighter cells are raised platforms and hatched ones have no ceiling. Drag the depth up and the rooms multiply, grow and lose their ceilings.</p>
     </div>
-    <div class="col prose">
-      <p>The walls are real slabs 0.2 m thick, with square posts wherever walls meet, built per chunk into a single black mesh. They are drawn black on purpose: the maze is never lit, it only hides the dots behind it. Each room gets a plinth in its middle with a sculpture on it (a sphere, polyhedron, torus, box or Suzanne), and deeper in the sculptures float above the plinth, tilt, and crowd two or three to a plinth. Shapes are sunk into walls, floors and ceilings at random, up to seven a chunk at full weirdness. A presence, a large glowing shape, stands in some chunks and takes one step towards you every time you call, at most one every 1.5 seconds.</p>
-    </div>
-  </section>
-
-  <!-- 3. Rays -->
-  <section>
-    <div class="col prose">
-      <div class="eyebrow">Seeing · <b>scan.js, world.js</b></div>
-      <h2>A call is four thousand rays</h2>
-      <p>A call starts at the mouth, 12 cm ahead of the eyes and 11 cm below them, and sends out 4,000 rays (scaled by the call's strength: a shout up to 1.5×, a whisper half). Their directions are uniform over the sphere and then pulled toward where you face by adding 0.55 of the view direction and renormalising, so most of the rays go ahead but some always go behind. Each ray is traced on the CPU through the cell grid with a digital differential analyser: step from cell to cell along the ray and, in each cell, test only what is in it. Walls and posts are axis-aligned boxes, so they are slab tests; floors and ceilings are planes at the cell's own heights; objects are meshes, tested with three.js's raycaster only when the ray passes near them; and bodies are capsules. Rays go at most 40 m.</p>
-      <p>A ray does not draw itself instantly. It is a dash that leaves at the call's time and travels at the speed of sound; when it has gone as far as its hit, it lands: it leaves a dot there and, if it has bounces left, sets off again, reflected about the surface with a random wobble of ±0.175 per axis and 55% of its energy, until it has bounced twice or its energy falls under 0.06. Nothing draws the dashes themselves (they are invisible): you see the front of the call only as the dots appearing in order of distance.</p>
-      <p>The first 200 rays are traced the moment you call, because their distances set the sound you hear; the other 3,800 are traced at up to 600 a frame over the next frames, keeping the call's start time so they land exactly when they would have.</p>
-    </div>
-    <div class="fig">
-      <div class="fig-head"><h3>A call in a slice of the maze</h3>
-        <div class="controls">
-          <label>time <input id="rcT" type="range" min="0" max="2.5" step="0.01" value="0.9"><output id="rcTo"></output></label>
-          <label>focus <input id="rcF" type="range" min="0" max="1.5" step="0.05" value="0.55"><output id="rcFo"></output></label>
-          <button id="rcP" class="ghost">play</button>
-        </div>
+    <div class="media w" data-swap>
+      <div class="seg seg-wide" role="group" aria-label="Depth">
+        <button type="button" aria-pressed="true" data-cap="6 m from the start, w = 0: a straight corridor of yellow wallpaper under a bright ceiling, a doorway dark at its far end. A tracking band crosses the picture.">start, 6 m</button>
+        <button type="button" aria-pressed="false" data-cap="69 m in, w = 0.47: an olive room with raised floor blocks and platforms, and a sculpture on its plinth in the middle distance.">room, 69 m</button>
+        <button type="button" aria-pressed="false" data-cap="126 m in, w = 0.98: a dark red room without a ceiling (black above), on raised steps, a white faceted sculpture floating close in and more shapes floating higher up.">deep, 126 m</button>
+        <button type="button" aria-pressed="false" data-cap="A presence 110 m in: a Suzanne head at eye height in the next cell, seen only through its blue dots against the dark red wall.">a presence</button>
+        <button type="button" aria-pressed="false" data-cap="A watcher 12.5 m away in the room at 69 m: it is black like the maze and blocks the rays, so all there is of it is a person-shaped shadow against the lit wall behind it.">a watcher</button>
       </div>
-      <canvas id="rayFig" aria-label="A top-down slice of corridors: a listener with a view direction, rays fanning out from it, and dots appearing where rays have reached walls by the time on the slider, then bounces."></canvas>
-      <div class="readout" id="rcR"></div>
-      <p class="fig-cap">In 2D, 600 rays at 14 m/s with two bounces. The ring is how far sound has gone; dots appear as rays reach walls, dimmer after each bounce. Raise the focus and the call leans forward, as it does by 0.55 in the sketch.</p>
+      <div class="stack">
+        <img class="on" src="explainer/depth-start.jpg" width="1280" height="720" loading="lazy" alt="A long yellow corridor in dots under a bright white ceiling, a band of tracking noise across it.">
+        <img src="explainer/depth-room.jpg" width="1280" height="720" loading="lazy" alt="An olive room with raised blocks and a sculpture with blue dots in the distance.">
+        <img src="explainer/depth-deep.jpg" width="1280" height="720" loading="lazy" alt="A dark red room with black above, a white faceted sculpture floating in front and a blue shape to the right.">
+        <img src="explainer/depth-presence.jpg" width="1280" height="720" loading="lazy" alt="A head-shaped cluster of blue dots in front of a dark red wall.">
+        <img src="explainer/depth-watcher.jpg" width="1280" height="720" loading="lazy" alt="A dark person-shaped gap against a dotted yellow wall in a room of platforms.">
+      </div>
+      <p class="fig-cap" data-cap aria-live="polite"></p>
+      <p class="credit">Day 22 at capture quality, three or four calls 0.6 s apart, each frame 2 s after the last call.</p>
     </div>
     <div class="col prose">
-      <p>Each dot is a small disc lying on the surface it hit (its normal is stored with it), 6 cm across, grown just enough to stay about a pixel wide far away. Its colour is the surface's: wallpaper, carpet, ceiling tile or the light panels, which go from yellow to olive, brown and dried-blood red with depth, with a brick-like pattern on walls and tiles on floors so a scan has texture. A dot flashes five times brighter as it lands and fades over 0.17 s to its colour, then away with a time constant of 10 s. All dots live in one ring buffer of 400,000 instances (160,000 on phones), written in place as they land and uploaded only in the range that changed; a draw covers only as many instances as have been written.</p>
-      <p>Your own body is in the world too: a set of capsules where you stand, which casts a sound shadow behind you. And the <em>watchers</em> are the same body placed 9 to 16 m away with a clear line to you, facing you: they are drawn black and block rays, so you never see one directly, only a person-shaped hole in the dots on the wall behind it. Come within 7 m and it is somewhere else.</p>
+      <p>Each room gets a plinth in its middle with a sculpture on it: a sphere, an icosahedron, a dodecahedron, an octahedron, a torus or Suzanne (Blender's monkey head). Deeper in they grow, tilt, lift off the plinth and crowd two or three to one. Shapes are sunk half into walls and floors, none near the start and up to seven a chunk at full weirdness. And beyond the first chunk a <em>presence</em> may stand in a chunk, with a chance of 1.4 × w, so in every one past about 96 m: a black Suzanne head at eye height, seen only through its dots. Each time you call, every presence within 21.6 m takes one step to the open cell next to it that is nearest you, at most once every 1.5 s and never into your own cell, and turns to face you.</p>
     </div>
   </section>
 
   <!-- 4. Sound -->
   <section>
     <div class="col prose">
-      <div class="eyebrow">Hearing · <b>audio.js</b></div>
+      <div class="eyebrow">Hearing · <b>audio.js, main.js</b></div>
       <h2>What comes back</h2>
-      <p>The sound of a call is built from the 200 rays traced at once. Their hit distances are sorted, and eight echoes are taken at evenly spaced places in that list, the 1/9th to the 8/9ths of the way, so the echoes follow the room: a corridor gives a tight bunch of early echoes, a big room a spread of late ones. Each echo is the call itself, delayed by its distance over the speed of sound, at a gain of <code>0.9 / (1 + 0.25 d)</code>, low-passed at 3.2 kHz for the first three and 2 kHz after, and sent into a short convolution reverb. At most ten are scheduled, never closer than 55 ms apart.</p>
-      <p>Each echo plays from its direction around your head: the direction to the surface that returned it, turned into the head's own frame, fed to an HRTF panner, which models how a sound reaches each ear, so behind and above read differently from in front. With headphones, a corridor ahead sounds ahead.</p>
-      <p>Tight spaces ring. The share of hits within 1.4 m sets a flutter: a feedback delay of 11 to 16 ms (a round trip between walls about 2 m apart) with 35 to 65% feedback, darkened by a 2.6 kHz low-pass on every pass, fed by the call and its first echoes. Deeper in, the echoes go wrong with weirdness w: they come back up to 14% lower and slower, wobble in pitch by up to 60 cents at 3 to 7 Hz like a stretched tape, one in a call comes back reversed (up to 35% of calls), and past halfway a different take sometimes answers, late, quiet and muffled, from somewhere behind you (up to 45% of calls).</p>
+      <p>The sound of a call is built from its first 200 rays. Their hit distances are sorted, and eight echoes are taken at 1/9, 2/9, … 8/9 of the way through that list, so the echoes follow the room: a corridor gives a tight bunch of early echoes, a big room a spread of late ones. Each echo is the call itself, delayed by <code>d / 14</code>, the time the sound takes to reach the surface, so it plays exactly when its dot lands; a real echo would take the round trip, but then you would hear it after you see it.</p>
+      <p>Its gain is <code>0.9 / (1 + 0.25 d)</code>, the first three are low-passed at 3.2 kHz, the later five at 2 kHz and at 0.7 of the level, and all go into a 1.9 s convolution reverb made from decaying noise. An echo is dropped if it would come within 60 ms of the call (a hit nearer than 0.84 m) or within 55 ms of the last one kept, so in a tight spot the eight collapse into a few.</p>
+      <p>Each echo plays from its direction around your head: the direction to the surface it came from, turned into the head's own frame and fed to an HRTF panner, which models how a sound reaches each ear, so behind and above read differently from in front. The panner adds no distance falloff of its own; the gain carries that. With headphones, a corridor ahead sounds ahead.</p>
+      <p>Tight spaces ring. When more than 17% of the hits are within 1.4 m, a flutter echo switches on, full at 55%: a feedback delay of 11 to 16 ms (a round trip between walls about 2 m apart) with 35 to 65% feedback, darkened by a 2.6 kHz low-pass on every pass, fed by the call and its first three echoes.</p>
+      <p>Deeper in, the echoes go wrong. They come back lower and slower, up to 14% for the first three and about 20% for the rest; past w = 0.1 they warble by up to 60 cents (0.6 of a semitone) at 3 to 7 Hz, like a stretched tape; with a chance of 35% × w one of them comes back reversed; and past halfway, with a chance of <code>(w − 0.5) × 0.9</code>, another take of the hello answers, late, quiet and muffled, from off to one side or behind.</p>
     </div>
     <div class="fig">
       <div class="fig-head"><h3>The same call, heard</h3>
-        <div class="controls"><label>weirdness <input id="snW" type="range" min="0" max="1" step="0.01" value="0"><output id="snWo"></output></label></div>
+        <div class="controls">
+          <label>weirdness <input id="snW" type="range" min="0" max="1" step="0.01" value="0"><output id="snWo"></output></label>
+          <button id="snP" class="ghost">play it</button>
+        </div>
       </div>
-      <canvas id="soundFig" aria-label="A timeline of a call's echoes: the call at zero, then eight echoes at the delays of the sampled hit distances, their heights their gains, darker for later ones; with weirdness, stretched echoes, a reversed one and a late answer."></canvas>
-      <p class="fig-cap">The echoes of the call in the figure above, at its final time: delay is distance over 14 m/s, height is gain, colour darkens with order. With weirdness, the stretch, the reversed echo (striped) and the late answer (red) appear as they would.</p>
+      <canvas id="soundFig" aria-label="A timeline of a call's echoes: the call at zero, then the kept echoes at the delays of the sampled hit distances, their heights their gains, darker for the later ones, dropped ones dashed; with weirdness, stretched echoes, a possibly reversed one and a late answer."></canvas>
+      <div class="readout" id="snR"></div>
+      <p class="fig-cap">The echoes of the call above, from the first hits of its first 200 rays: one lane per echo, labelled with its distance; each starts at its distance ÷ 14 m/s, is as tall as its gain and as long as the take, 0.6 s here, and dashed ones are dropped. It follows the focus and watcher above. With weirdness each echo stretches, one of the second to fifth can come back reversed (striped here), and the answer appears past halfway. <b>Play it</b> plays this call through the sketch's chain, best with headphones.</p>
     </div>
     <div class="col prose">
-      <p>The calls are one synthetic voice saying hello, generated with Gemini Flash 3.8's text-to-speech: eight shouted takes and nine plain ones, each trimmed when it loads so its first vowel lands exactly 60 ms in, in step with the rays leaving. A strong call picks a shouted take. Takes from a set play in shuffled order, every one before any repeats and never the same twice in a row. Breaths come from the same generated recording: light ones, deep ones (more likely deeper in, while walking, and when your voice is spent) and a gasp when it runs out.</p>
-      <p>With the microphone, your voice is the only thing that calls: footsteps stop sending rays. A rise in level over the room's noise floor is a call, its strength the level, at most one every 280 ms. Your own voice is the echo: the microphone runs through a 120 ms delay all the time, and each call opens a 1.3 s gate on it into one delay line per echo, so the echoes include the instant before the call was detected. The page then ignores the microphone until its echoes are over, so they do not call again, though through speakers your echoes can still ring; hence the advice to wear headphones.</p>
+      <p>The hello is one synthetic voice, generated with Gemini Flash 3.8's text-to-speech: eight shouted takes and nine plain ones, each trimmed as it loads so its first vowel lands exactly 60 ms in, in step with the rays leaving. A stronger call is more likely to be shouted (half the time for a fresh click), and takes play in a shuffled order, each before any repeats and never the same twice in a row. Footsteps are synthesised, a sine thud falling to 48 Hz and a short scuff of filtered noise; breaths come from the same generated recording, the deep ones more likely deeper in, while walking and as your voice runs out.</p>
+    </div>
+    <div class="fig">
+      <div class="fig-head"><h3>Sound pads</h3></div>
+      <div class="pads" id="soundPads">
+        <button type="button" class="ghost" data-kind="room">call in the room</button>
+        <button type="button" class="ghost" data-kind="corridor">in a corridor</button>
+        <button type="button" class="ghost" data-kind="close">in a tight spot</button>
+        <button type="button" class="ghost" data-kind="shout">a shout</button>
+        <button type="button" class="ghost" data-kind="tired">a tired voice</button>
+        <button type="button" class="ghost" data-kind="deep">deep in</button>
+        <button type="button" class="ghost" data-kind="steps">footsteps</button>
+        <button type="button" class="ghost" data-kind="breath">breaths</button>
+        <button type="button" class="ghost" data-kind="gasp">out of voice</button>
+        <button type="button" class="ghost" data-kind="rewind">rewind</button>
+      </div>
+      <div class="readout" id="padsR"></div>
+      <p class="fig-cap" id="padsCap">The sketch's own takes and sound chain; nothing loads until you press one. The calls are traced from three spots in the plan of “A call in a slice of the maze”, so the same hello comes back differently; “deep in” forces the reversed echo and the answer that would otherwise be left to chance.</p>
+    </div>
+    <div class="col prose">
+      <p>With the microphone your voice is the only thing that calls, and footsteps stop sending rays. The page keeps a running noise floor and calls when the level jumps above it, at most every 280 ms: a sustained “hellooo” calls once, a “hel-LO” or a clap again. The call's strength comes from how far above the threshold it is. Your own voice then makes the echoes. The microphone runs through a 120 ms delay all the time; each call opens a 1.3 s gate on that delayed signal into one delay line per echo, each 120 ms shorter than its echo's time, so the echoes include the instant before the call was noticed. While its own echoes play, a sound has to be three times louder than the threshold to call, so they don't set themselves off but a real shout still gets through. Through speakers your echoes can still ring, which is why the start screen asks for headphones.</p>
     </div>
   </section>
 
@@ -227,41 +362,69 @@ footer { font: 400 13px/1.6 var(--mono); color: var(--muted); border-top: 1px so
     <div class="col prose">
       <div class="eyebrow">Watching · <b>walk.js</b></div>
       <h2>Walking it like someone afraid of it</h2>
-      <p>When you just watch, it walks itself, and it walks like a person: someone lost and nervous who keeps to the walls. It picks a destination and goes for it. The destination comes from a breadth-first search from where it stands that only passes through cells it has <em>heard</em> (cells some ray has hit), up to 900 of them: the unheard cells at the edge of that search are the candidates, scored by how far they are (best between 3 and 14 cells), how much they lie ahead (<code>1.3 + cos</code> of the angle to the heading), how much further from the start they are (<code>exp(0.15 Δr / 2.4)</code>), and a random factor between 0.7 and 1.3. Because the route only crosses heard cells, it can never walk into a dead end it has already heard; when there is nothing unheard in reach, it heads for the heard cell farthest out.</p>
-      <p>The route is a list of cells, turned into waypoints that keep to a wall: each one sits 0.6 m off the cell's centre toward a wall beside the path (about 10 cm from it), on the same side as before when it can. At a corner, the waypoint is pushed into the corner's outer side, so the turn is taken wide and comes out along the outer wall. At forks and rooms, at most every third cell and three times in four, it stops: puts its back to a wall if one is within a small turn, calls, looks down each way out from left to right (not the way it came), and then plans again from what that call has just revealed, which is when it may change its mind.</p>
+      <p>When you just watch, it walks itself like a person: someone lost and nervous who keeps to the walls. Every cell a sound ray passes through (calls, bounces and footsteps) is marked <em>heard</em> at the moment the ray is traced; the eyes' rays, below, don't count. The destination comes from a breadth-first search from where it stands that only passes through heard cells, until 900 cells have been reached. Every unheard cell the search reaches is a candidate, and so is every heard one at least three cells away along the route, at a quarter of the weight. Each is scored as</p>
+    </div>
+    <div class="formula">score = (unheard ? 1 : 0.25) × near × (1.3 + cos ahead)
+        × out × random(0.7, 1.3)
+<span class="c">near:  0.35 under 3 cells of route, 0.6 over 14, else 1
+ahead: angle between the way it last walked and the line to the cell
+out:   exp(clamp(0.15 Δr / 2.4, −1, 1)), Δr metres further from the start</span></div>
+    <div class="col prose">
+      <p>Because the route only crosses heard cells, it never walks into a dead end it has already heard. It is turned into waypoints that keep to a wall: each sits 0.6 m off the cell's centre toward a wall beside the path, on the same side as before when it can, which leaves the body about 15 cm from the wall. At a corner the waypoint moves into the corner's outer side, so the turn is taken wide and comes out along the outer wall. At three forks or rooms in four, never within three cells of the last stop, it stops: puts its back to a wall if it can turn less than about 75° to do it, calls, looks down each way out from left to right, and then plans again from what that call has just revealed, which is when it may change its mind. If nothing is left to plan toward, it takes a single step to a neighbouring cell, preferring straight ahead and away from the start.</p>
     </div>
     <div class="fig">
       <div class="fig-head"><h3>A route through what it has heard</h3>
-        <div class="controls"><button id="wkN" class="ghost">another walk</button></div>
+        <div class="controls"><button id="wkN" class="ghost">another walk</button><button id="wkP" class="ghost">walk</button></div>
       </div>
-      <canvas id="walkFig" aria-label="A maze with the heard cells shaded, the walker, the destination ring at the edge of the heard region, and the route as waypoints hugging the walls and swinging wide at corners, with the eye's chosen direction as a fan."></canvas>
-      <p class="fig-cap">Heard cells are shaded; the candidates are the unheard cells at their edge; the ring is the chosen destination. The waypoints keep 0.6 m off the centre toward a wall and swing wide through each corner's outer side.</p>
+      <canvas id="walkFig" aria-label="A maze plan with the cells one call has heard shaded, candidate cells as squares sized by score, the destination ring, the waypoints hugging the walls, the walked path as a pursuit curve, and the eyes' fan of rays with the chosen direction in red."></canvas>
+      <div class="readout" id="wkR"></div>
+      <p class="fig-cap">One call's heard cells are shaded; the squares are the candidates, sized by score (fainter for heard ones), and the ring is the winner. The line is the walk itself, simulated with the body's turn spring and pace, cutting inside the waypoints at corners. The fan is the eyes' 17 rays, the red one where they rest.</p>
     </div>
     <div class="col prose">
-      <p>The body turns like a body: its turn rate is a critically damped spring toward the direction of the route (stiffness 2.6, damping 3.2, at most 0.9 rad/s), always the short way round unless the turn is within 9° of a full half-turn, where it keeps going the way it already turns. It slows into turns and walks at about 1.1 m/s with a little wander in pace. A step every 0.72 m bobs, sways and rolls the head and plays a footstep, which also lights the floor round the foot with 90 rays of its own. The breath is a slow cycle, quicker deeper in and while walking.</p>
-      <p>The eyes rest on where it is going, but never on a wall. Four times a second it finds the farthest point of the route it can see, then sweeps 17 rays across ±0.8 rad around it at eye height and looks along the longest clear one, weighted toward the route; the head can turn up to 85° from the body to do it. It glances back over a shoulder at whatever is most open behind it, six times in ten as it sets off after a stop and half the time four cells into a long corridor.</p>
+      <p>It doesn't fit a path through the waypoints: the body turns toward the next one with a critically damped turn rate (stiffness 2.6, damping 3.2, at most 0.9 rad/s), always the short way round unless the turn is within 9° of 180°, where it keeps turning the way it already is. Within 1.1 m of a waypoint it starts to aim at the next segment, and it counts as reached at 0.6 m. It walks the way its body faces, bent only a quarter of the way toward the target, at about 1 m/s with a slow wander in pace, slowing to a quarter of that for turns of 75° or more. So corners come out as arcs that cut inside the waypoints, the way a person rounds them. A step every 0.72 m bobs, sways and rolls the head and plays a footstep, which also lights the floor round the foot with 90 rays of its own.</p>
+      <p>The eyes rest on where it is going, but never on a wall. Four times a second it finds the farthest of the next six waypoints it can see, then sweeps 17 rays across ±0.8 rad around it at eye height and looks along the longest clear one, up to 12 m, weighted toward the route; the head turns up to 85° from the body to do it. It glances back over a shoulder at whatever is most open behind it, six times in ten as it sets off after a stop, and half the time four cells into a long corridor. Passing close to a room's sculpture (at most once every 12 s), half the time it circles it instead: half to three quarters of a turn over six to nine seconds, slowing to about 0.55 m/s, its head on the sculpture. Shapes in its way are passed on their near side, and if it stops getting closer for 1.1 s it plans again around that cell. It calls at every stop and halfway round a sculpture, and otherwise every 7.5 s, with two or three quick follow-ups when a call reaches far, and it rests its voice when it runs low.</p>
+    </div>
+    <div class="media w">
+      <div class="stack"><img class="on" src="explainer/autopilot-map.jpg" width="1280" height="720" loading="lazy" alt="The camcorder view in the dark, with a top-down map of heard cells, a trail, an arrow and a destination ring in the lower left."></div>
+      <p class="fig-cap">Watching, 50 s in, with the debug map on (bottom left): heard cells in tan, objects in grey, a presence in magenta and a watcher in red, the walker's trail, the arrow where it faces (blinking orange while it stops), its next waypoint as a cyan dot and the one after as a ring, and its destination as the double ring. Here it has stopped at a fork and is looking down a way out.</p>
+      <p class="credit">Day 22 at capture quality, walking by itself from the start, with Show the map (debug) on.</p>
     </div>
   </section>
 
   <!-- 6. Tape -->
   <section>
     <div class="col prose">
-      <div class="eyebrow">The tape · <b>vhs.js</b></div>
+      <div class="eyebrow">The tape · <b>lens.js, vhs.js</b></div>
       <h2>A camcorder recording, as a signal</h2>
-      <p>The look of a VHS tape is not a filter laid over a picture; it is what happens to a signal. So the frame is turned into one, following <a href="https://github.com/valadaptive/ntsc-rs">ntsc-rs</a>, the open-source simulator of the NTSC and VHS chain, and run through it on the GPU at the signal's own resolution: 360 lines a frame, 640 samples per picture height, 4 samples per cycle of the colour subcarrier. (A real field has 240 lines; the extra half is a deliberate gain in definition, and every wobble and tear is scaled up to keep its size on screen.) Five passes, each a full-screen draw into a small half-float target:</p>
+      <p>The camcorder starts at the lens. The camera renders a wider view than it shows, 107° tall instead of 62°, and a full-screen pass remaps it toward an equidistant fisheye (distance from the centre proportional to angle) with the same corners, so nothing is lost there. On a 16:9 screen the centre keeps the magnification of a plain 62° lens, and the extra 45° all goes into the edges, which bow outward.</p>
+    </div>
+    <div class="media w" data-swap>
+      <div class="seg seg-wide" role="group" aria-label="Lens">
+        <button type="button" aria-pressed="false" data-cap="A plain 62° perspective view of the deep room.">fisheye off</button>
+        <button type="button" aria-pressed="true" data-cap="The fisheye: 107° rendered and bent back to the frame. The sculpture in the middle keeps its size, while things near the edges are squeezed inward: the blue shape at the right comes further into view.">fisheye on</button>
+      </div>
+      <div class="stack">
+        <img src="explainer/fisheye-0.jpg" width="1280" height="720" loading="lazy" alt="The deep room in a plain perspective view.">
+        <img class="on" src="explainer/fisheye-1.jpg" width="1280" height="720" loading="lazy" alt="The same room with a fisheye: the centre the same, the blue shape at the right edge drawn further in.">
+      </div>
+      <p class="fig-cap" data-cap aria-live="polite"></p>
+      <p class="credit">Day 22 at capture quality, the same paused frame with the Fisheye slider at 0 and 1.</p>
+    </div>
+    <div class="col prose">
+      <p>The look of a VHS tape is not a filter laid over a picture; it is what happens to a signal. So the frame is turned into one, following <a href="https://github.com/valadaptive/ntsc-rs">ntsc-rs</a>, the open-source simulator of the NTSC and VHS chain, and run through it on the GPU at the signal's own resolution: 360 lines, about 640 samples per picture height (1,139 across a 16:9 frame), 14.318 million samples a second, four to each cycle of the 3.58 MHz colour subcarrier (the wave the colour is carried on). A real field has 240 lines; the extra 120 are a deliberate gain in definition, and every wobble and tear is scaled up to keep its size on screen. Five passes, each a full-screen draw into a small half-float target:</p>
     </div>
     <div class="table-wrap"><table>
       <thead><tr><th>pass</th><th class="wrap">what happens</th></tr></thead>
       <tbody>
-        <tr><td>1 camera</td><td class="wrap">The lit frame averaged over each sample's footprint, the highlights compressed (<code>c / (1 + 0.6 c)</code> after a gain of 1.4, the camera's knee), gamma-encoded at 1/2.2, low-light sensor noise added (strongest in the dark), the camcorder's display burned in, then converted to YIQ.</td></tr>
-        <tr><td>2 encode</td><td class="wrap">I and Q band-limited to 1.3 and 0.6 MHz, modulated onto the subcarrier (its phase flipping every line and every field) and added to luma: one composite number per sample. Then what happens to that signal: noise, snow (short decaying ringing bursts), the last six lines skewed right by up to 54 samples where the video heads switch, and now and then a band of torn lines rolling up the frame. A displaced line shifts the subcarrier's phase too, so its colour goes wrong, as on a real tape.</td></tr>
-        <tr><td>3 decode</td><td class="wrap">A notch at the subcarrier frequency gives luma; what it removed is demodulated back into I and Q (the subcarrier leaking through the notch is the dot crawl and rainbows). Tape noise is added: fine in luma, blotchy in chroma; a small random hue error per line; and one line in about 700 loses its colour.</td></tr>
-        <tr><td>4 tape</td><td class="wrap">The VHS record and playback filters: luma low-passed at 2.4 MHz then sharpened twice (the ringing halos beside edges), chroma low-passed at 320 kHz, arriving 4 samples late; every line displaced by the edge wave.</td></tr>
-        <tr><td>5 output</td><td class="wrap">Chroma averaged with the line above (the playback comb filter) and back to gamma-encoded RGB, with the lifted, slightly green blacks of a worn tape.</td></tr>
+        <tr><td>1 camera</td><td class="wrap">The frame averaged over each sample's footprint, the highlights compressed (<code>c / (1 + 0.6 c)</code> after a gain of 1.4, the camera's knee), gamma-encoded at 1/2.2, low-light grain added (strongest in the dark), the camcorder's display burned in, then converted to YIQ: brightness (Y) and two colour-difference signals (I and Q).</td></tr>
+        <tr><td>2 encode</td><td class="wrap">Luma notched at the subcarrier; I and Q low-passed (three poles each, at 1.3 and 0.6 MHz), modulated onto the subcarrier, whose phase inverts every line and every frame, and added: one composite number per sample. Then what happens to that signal: noise; snow, comet-like streaks 8 to 64 samples long; the bottom nine lines skewed right where the video heads switch, more toward the bottom: from about 12 samples at the top of the band to 57 at the last line; and, about half the time, a band of torn lines crawling up the frame.</td></tr>
+        <tr><td>3 decode</td><td class="wrap">The composite sharpened, notched and slightly smeared gives luma; what the notch removed is demodulated back into I and Q over three samples, and whatever leaks through becomes dot crawl and rainbows. Tape noise is added, fine in luma and blotchy in chroma, with a tiny hue error per line, and about one line in 670 loses its colour.</td></tr>
+        <tr><td>4 tape</td><td class="wrap">The VHS record and playback filters: luma low-passed at 2.4 MHz then sharpened twice (the ringing halos beside edges), chroma low-passed at 320 kHz and placed 4 samples behind luma; every line bent by the edge wave (below).</td></tr>
+        <tr><td>5 output</td><td class="wrap">Chroma averaged with the line above (the playback comb filter), back to gamma-encoded RGB, with the lifted, slightly green blacks of a worn tape.</td></tr>
       </tbody>
     </table></div>
     <div class="col prose">
-      <p>ntsc-rs's filters are IIR filters: each output depends on the previous outputs, which is cheap on a CPU running along a line but has no direct GPU form. Here each filter's impulse response is computed once in JavaScript by running its difference equation on a unit impulse, the cascades are convolved together, and the result is run as a causal FIR filter: every sample sums its 19 to 115 predecessors in a float texture of kernels. Causal is the point: a real tape smears only forward in time, which is why VHS colour trails to the right of what it belongs to. The kernels are designed at the true sample rate, 14.318 MHz.</p>
+      <p>ntsc-rs's filters are IIR filters: each output depends on the previous outputs, which is cheap on a CPU running along a line but has no direct GPU form. So each filter's impulse response is computed once in JavaScript by running its difference equation on a unit impulse, the cascades are convolved together, and the result runs as a causal FIR filter: every sample sums its 19 to 115 predecessors from a float texture of kernels. Causal is the point: a real tape smears only forward in time, which is why VHS colour trails to the right of what it belongs to.</p>
     </div>
     <div class="fig">
       <div class="fig-head"><h3>One line through the tape</h3>
@@ -271,10 +434,37 @@ footer { font: 400 13px/1.6 var(--mono); color: var(--muted); border-top: 1px so
         </div>
       </div>
       <canvas id="tapeFig" aria-label="Plots of one line of signal: the input in grey, the luma after the tape's filters with ringing beside edges, and the chroma after its much narrower low-pass, trailing to the right."></canvas>
-      <p class="fig-cap">The kernels as <code>vhs.js</code> designs them, applied to one line of 160 samples. Luma (light) keeps edges but rings beside them; chroma (yellow, here the I channel of a yellow input) is smeared over about 20 samples and lags to the right. The VHS amount blends each filter toward a straight line through it at the filter's own delay, so a partial amount softens the smear instead of showing two copies.</p>
+      <p class="fig-cap">The tape pass's own kernels, built as <code>vhs.js</code> builds them, applied to one line of 160 samples: luma (light) keeps its edges but rings beside them, chroma (yellow, the I channel) rises more than ten times more slowly and sits to the right. The VHS slider blends each kernel toward a plain delay at the kernel's own centre, so a partial setting softens the smear instead of showing two copies.</p>
     </div>
     <div class="col prose">
-      <p>The edge wave is noise over lines and time that changes shape rather than travelling: four octaves of value noise, a strength that wanders between calm and wobbly over several seconds, a little jitter per line every field, and now and then a jolt that kinks a few lines sharply, as when the tape snags. The tracking trouble comes and goes on two slow sines, about one band every half minute, crawling up the frame at 6% of its height a second.</p>
+      <p>The colour goes wrong exactly where a real tape's does, for the same reason. The colour rides on the subcarrier, its hue in the wave's phase and its saturation in its amplitude, and the subcarrier turns a quarter cycle per sample, so a line read even one sample out of place is decoded with the wrong phase and its hue turns by 90°. The head switching and the tracking band shift lines by whole samples before the signal is decoded, so they turn its hue for free. The edge wave is different: noise over lines and time that changes shape rather than travelling, four octaves, a strength that wanders between calm and wobbly, a little jitter per line and now and then a jolt that kinks a few lines, as when the tape snags. It bends lines by any amount, fractions of a sample included, after decoding, so it moves them without touching their colour.</p>
+    </div>
+    <div class="fig">
+      <div class="fig-head"><h3>A displaced line</h3>
+        <div class="controls">
+          <label>shift <input id="phS" type="range" min="0" max="4" step="0.05" value="1"><output id="phSo"></output></label>
+          <label>by <select id="phM"><option value="head">head switch (whole samples)</option><option value="wave">edge wave (after decoding)</option></select></label>
+          <label>colour <select id="phC"><option value="red">REC red</option><option value="blue">blue</option><option value="wallpaper">wallpaper</option></select></label>
+        </div>
+      </div>
+      <canvas id="phaseFig" aria-label="Three lines of a coloured bar with the middle line displaced; below, the composite signal of the line, sample by sample, and the same signal read late."></canvas>
+      <p class="fig-cap">Above, three lines of a coloured bar with the middle one displaced. Below, that line's composite signal; the ticks are samples and every fourth one is a full subcarrier cycle. Shifted by whole samples before decoding, the hue turns by 90° a sample and comes back after four samples; moved by the edge wave, it keeps its colour.</p>
+    </div>
+    <div class="media w" data-swap>
+      <div class="seg seg-wide" role="group" aria-label="Chain">
+        <button type="button" aria-pressed="true" data-cap="The lit frame before the camcorder: sharp dots, and no display, since it is drawn by the camera pass.">clean</button>
+        <button type="button" aria-pressed="false" data-cap="Through the tape only: everything smears to the right, the colour more than the brightness, and the display is burned in with its red REC bleeding.">VHS</button>
+        <button type="button" aria-pressed="false" data-cap="Through the screen only: the camera&#x27;s signal, display included, with none of the tape&#x27;s damage, drawn as scanlines with the aperture grille, slightly curved and darker at the corners.">CRT</button>
+        <button type="button" aria-pressed="false" data-cap="Both, as the page shows it.">both</button>
+      </div>
+      <div class="stack">
+        <img class="on" src="explainer/tape-clean.jpg" width="1280" height="720" loading="lazy" alt="Sharp dots of a dark red room, a white sculpture and a blue shape, no on-screen display.">
+        <img src="explainer/tape-vhs.jpg" width="1280" height="720" loading="lazy" alt="The same picture softened and smeared to the right, with the camcorder display.">
+        <img src="explainer/tape-crt.jpg" width="1280" height="720" loading="lazy" alt="The picture with its camcorder display, sharp but on a slightly curved CRT, scanlines and a darker edge.">
+        <img src="explainer/tape-both.jpg" width="1280" height="720" loading="lazy" alt="The picture smeared by the tape and drawn by the CRT.">
+      </div>
+      <p class="fig-cap" data-cap aria-live="polite"></p>
+      <p class="credit">Day 22 at capture quality, one paused frame 126 m in, with the VHS and CRT sliders at 0 or 1.</p>
     </div>
   </section>
 
@@ -283,16 +473,38 @@ footer { font: 400 13px/1.6 var(--mono); color: var(--muted); border-top: 1px so
     <div class="col prose">
       <div class="eyebrow">The screen · <b>crt.js</b></div>
       <h2>Played on a television</h2>
-      <p>The tape's signal is then drawn the way a CRT draws it, after <a href="https://github.com/libretro/slang-shaders/tree/master/crt/shaders/guest/advanced">crt-guest-advanced</a>, the libretro shader. The signal is linearised (gamma 2.4) and each of its lines is an electron beam: across the line, the beam's brightness falls off as <code>2^(−shape · (f · width)² · sat)</code>, where f is the distance from the beam's centre in lines, the shape goes from 6 at the centre to 8 at the edges, and the width runs from 1.3 for dark beams (narrow) to 1.0 for bright ones (wide): bright lines swell and nearly meet, dark ones leave black gaps. Saturated channels get thinner beams still (sat up to 1.75), which is why pure colours look striped on a real set. Each pixel sums the two nearest beams and is never allowed above full.</p>
-      <p>Along the line, the beam's spot is a Gaussian over four samples (<code>2^(−2.4 d²)</code>), red landing 0.3 samples to one side and blue to the other (misconvergence). Over it all is an aperture grille: vertical stripes of red, green and blue phosphor, one screen pixel each (magenta and green pairs on narrow screens), strong in the dark and weaker on bright beams (strength 1.0 to 0.35), with the light it removes given back. A blurred copy of the picture at a quarter of the signal's size adds glow (3%) and halation (6%, through the mask). The face is slightly curved and zoomed to fill the view, with no frame.</p>
+      <p>The tape's signal is then drawn the way a CRT draws it, after <a href="https://github.com/libretro/slang-shaders/tree/master/crt/shaders/guest/advanced">crt-guest-advanced</a>, the libretro shader. The signal is linearised (gamma 2.4) and each of its 360 lines is an electron beam: across the line, the beam's brightness falls off as <code>2^(−shape · (f · width)² · sat)</code>, where f is the distance from the beam's centre in lines, the shape goes from 6 at the beam's centre to 8 a line away, the width runs from 1.3 for dark beams (narrow) to 1.0 for bright ones (wide), and sat is 1 for a pixel's strongest channel, rising to 1.75 for a channel far weaker than it. Midway between two lines, the two beams add up to about 31% of a line's peak brightness when dark and about 59% when white: bright lines swell into much of the gap, dark ones leave deep gaps. In a coloured pixel the weaker channels get thinner beams still, which is why pure colours look striped on a real set. Each pixel sums the two nearest beams and is never allowed above full.</p>
+
+    </div>
+    <div class="pair">
+      <div class="prose">
+        <p>Along the line, the beam's spot is a Gaussian over four samples (<code>2^(−2.4 d²)</code>), with red landing 0.3 samples to one side and blue to the other (misconvergence). Over it all is an aperture grille: vertical stripes of red, green and blue phosphor one pixel each, or magenta and green pairs below 1,100 pixels across, strong in the dark and weaker on bright beams (strength 1.0 to 0.35). The light the stripes remove is given back, a little more for dark pixels. A copy blurred by about 8 samples by 4 lines adds 3% of glow and 6% of halation (light scattered back through the glass), the halation partly through the mask. The screen is slightly curved and zoomed to fill the view, with no frame.</p>
+      </div>
+    <div class="media" data-swap>
+      <div class="seg seg-wide" role="group" aria-label="Detail">
+        <button type="button" aria-pressed="true" data-cap="The REC, magnified four times from a 1920 × 1080 frame: the red spreads past the letters as a haze, since colour is far softer than brightness on tape, and the red, green and blue stripes of the grille show through.">REC</button>
+        <button type="button" aria-pressed="false" data-cap="The edge of the white sculpture against the red wall, at the same scale: soft edges, colour fringes and the grille.">an edge</button>
+      </div>
+      <div class="stack">
+        <img class="on" src="explainer/crop-osd.jpg" width="720" height="720" loading="lazy" alt="Magnified red REC letters in a red haze, with vertical coloured stripes.">
+        <img src="explainer/crop-edge.jpg" width="720" height="720" loading="lazy" alt="Magnified white dots against red ones, soft and fringed, with scanlines and stripes.">
+      </div>
+      <p class="fig-cap" data-cap aria-live="polite"></p>
+      <p class="credit">Day 22 at 1920 × 1080, crops of 180 pixels enlarged four times without filtering.</p>
+    </div>
     </div>
     <div class="fig">
       <div class="fig-head"><h3>Beams and mask</h3>
-        <div class="controls"><label>brightness <input id="crB" type="range" min="0.02" max="1" step="0.01" value="0.35"><output id="crBo"></output></label></div>
+        <div class="controls">
+          <label>brightness <input id="crB" type="range" min="0.02" max="1" step="0.01" value="0.35"><output id="crBo"></output></label>
+          <label>colour <select id="crC"><option value="white">white</option><option value="wallpaper">wallpaper</option><option value="red">REC red</option></select></label>
+          <label>mask <select id="crM"><option value="rgb">RGB stripes</option><option value="mg">magenta / green</option></select></label>
+        </div>
       </div>
-      <canvas id="crtFig" aria-label="Left, the vertical profile across three scanlines for the chosen brightness, beams widening as it rises; right, a magnified patch of screen with scanlines and RGB stripes."></canvas>
-      <p class="fig-cap">Left: brightness across three lines, from the formula above; at low brightness the gaps between lines are deep, at full brightness the beams almost merge. Right: a magnified patch of the screen, beams times the aperture grille.</p>
+      <canvas id="crtFig" aria-label="Left, the red, green and blue profiles across three scanlines for the chosen colour and brightness; right, a magnified patch of screen with the scanlines and the aperture grille."></canvas>
+      <p class="fig-cap">Left: the three channels across three lines, from the formula above; raise the brightness and the gaps fill; pick REC red and its weaker green and blue beams narrow. Right: a magnified patch of the screen, beams times the grille, with its light given back.</p>
     </div>
+
   </section>
 
   <!-- 8. OSD -->
@@ -300,27 +512,40 @@ footer { font: 400 13px/1.6 var(--mono); color: var(--muted); border-top: 1px so
     <div class="col prose">
       <div class="eyebrow">The display · <b>osdfont.js, vhs.js</b></div>
       <h2>REC, a dying battery, the date</h2>
-      <p>A camcorder burns its display into the picture before it records it, so the display here is drawn into the camera pass and goes through the tape like everything else: smeared to the right, its red REC bleeding. It is drawn on a canvas only 112 pixels tall, in a 5×7 bitmap font of its own, with every pixel either fully on or off and a one-pixel dark edging under everything, then sampled without filtering, which is what a character generator's blocky letters are. The layout is a viewfinder's: brackets in the corners; top left a red REC with a blinking dot and a battery about to die; top right SP ▶, a counter with frames and the minutes of tape left; bottom left the VOICE meter, the time and the date.</p>
+      <p>A camcorder burns its display into the picture before it records it, so the display here is drawn into the camera pass and goes through the tape like everything else: white text smears right, and the red REC bleeds by the width of a chroma edge. It is drawn on a canvas 112 pixels on its short side, in a 5×7 bitmap font of its own, every pixel either fully on or off with a one-pixel dark edging under everything, and sampled without filtering, for the blocky letters of a camcorder's character generator. The layout is a viewfinder's: brackets in the corners; top left a red REC with a blinking ● and a battery about to die; top right SP ▶, a tape counter down to frames and the minutes of tape left; bottom left, while recording, the VOICE meter (ten segments, red and blinking when nearly spent), then a 12-hour time and the date.</p>
     </div>
     <div class="fig">
       <div class="fig-head"><h3>The character generator</h3>
-        <div class="controls"><label>text <select id="osT"><option>REC</option><option>0:02:45:28</option><option>23. NOV. 2026</option><option>TAPE END</option><option>◀◀ REW</option><option>STBY</option></select></label></div>
+        <div class="controls"><label>text <select id="osT"><option>● REC</option><option>0:02:45:28</option><option>23. NOV. 2026</option><option>TAPE END</option><option>◀◀ REW</option><option>STBY</option></select></label></div>
       </div>
       <canvas id="osdFig" aria-label="The chosen text in the camcorder's 5 by 7 bitmap font, magnified, each lit pixel a square with its dark edging."></canvas>
+      <p class="fig-cap">The display's own 5×7 glyphs from <code>osdfont.js</code>, each font pixel a square: first a dark copy one pixel down and right (the character generator's edging), then the text in white, or red for REC.</p>
+    </div>
+    <div class="media w" data-swap>
+      <div class="seg seg-wide" role="group" aria-label="Display">
+        <button type="button" aria-pressed="true" data-cap="Standby, before you choose how to play: the flat blue screen with STBY, the counter at zero and the minutes of tape.">standby</button>
+        <button type="button" aria-pressed="false" data-cap="After ten quick calls: the VOICE meter is down to two bars and has turned red, blinking.">voice spent</button>
+      </div>
+      <div class="stack">
+        <img class="on" src="explainer/standby.jpg" width="1280" height="720" loading="lazy" alt="A flat blue camcorder screen with STBY, a zero counter, the time and the date.">
+        <img src="explainer/voice-low.jpg" width="1280" height="720" loading="lazy" alt="The camcorder view of the deep room, the VOICE meter at two red bars.">
+      </div>
+      <p class="fig-cap" data-cap aria-live="polite"></p>
+      <p class="credit">Day 22 at high quality before the start, and at capture quality after ten calls at 0.55 s.</p>
     </div>
     <div class="col prose">
-      <p>Before you choose how to play, the camcorder is on standby: the picture is its flat blue screen, the display says STBY and the counter stands at zero; nothing runs behind the start screen. Choosing cuts to the picture and starts the counter. The tape is ten minutes long; when it runs out the display shows STOP and a blinking TAPE END for three seconds, then ◀◀ REW for three more, with the counter running back to zero, the picture rolling vertically past a black blanking bar under heavy tracking noise, and the whirr of the motor and the hiss of the tape. Then a fresh tape goes in: a new maze, back to the start screen, or straight on when watching.</p>
+      <p>Before you choose how to play, the camcorder is on standby: the picture is its flat blue screen, the display says STBY and the counter stands at zero. Choosing cuts to the picture and starts the counter. When the tape runs out the display shows STOP and a blinking TAPE END for three seconds, then ◀◀ REW for three more, the counter running back to zero, the picture rolling past a black blanking bar under heavy tracking noise, with the whine of the motor and the hiss of the tape. Then a fresh tape goes in: a new maze, back to the start screen, or straight on when watching.</p>
     </div>
   </section>
 
-  <!-- 9. Voice and modes -->
+  <!-- 9. Voice -->
   <section>
     <div class="col prose">
-      <div class="eyebrow">Playing · <b>main.js, chooser.js</b></div>
+      <div class="eyebrow">Playing · <b>main.js</b></div>
       <h2>A voice that tires</h2>
-      <p>Clicking to shout would be too easy if it were free, so the voice tires. Each call spends <code>0.085 × strength</code> of it, a call needs half a second after the last one, and the voice comes back at 7% a second once it has rested 0.8 s. A tired voice is weaker: the call's strength is scaled by <code>0.2 + 0.8 × voice</code>, so fewer rays go out and the hello is quieter and slightly lower. Spend it all and it is gone: a gasp, and nothing for five seconds and until a whole bar has come back. When watching, it rests its voice by itself. With the microphone none of this applies; your real voice is limit enough.</p>
+      <p>Clicking to shout would be too easy if it were free, so the voice tires. Each call spends 0.085 times the strength asked for (before the voice weakens it), needs half a second after the last one, and the voice comes back at 7% a second once it has rested 0.8 s. A tired voice is weaker: the call's strength is scaled by <code>0.2 + 0.8 × voice</code>, so fewer rays go out, the hello is quieter and up to 5% lower, and a shout is less likely. Spend it all and it is gone: a gasp 0.9 s later, and nothing more until five seconds have passed and a whole segment of the VOICE meter, a tenth, has come back. The walker spends its voice too, and rests it. With the microphone none of this applies; your real voice is limit enough.</p>
     </div>
-    <div class="formula"><span class="c">// per call</span>
+    <div class="formula"><span class="c">// per call; asked is the strength requested</span>
 strength  ×= 0.2 + 0.8 · voice
 voice      = max(0, voice − 0.085 · asked)
 <span class="c">// per frame, after 0.8 s without a call</span>
@@ -332,35 +557,10 @@ voice      = min(1, voice + 0.07 · dt)
   <!-- 10. Recording -->
   <section>
     <div class="col prose">
-      <div class="eyebrow">Recording · <b>record.js</b></div>
+      <div class="eyebrow">Recording · <b>record.js, audio.js</b></div>
       <h2>A walk you can play back</h2>
-      <p><code>K</code> records a walk: the camera's position and orientation every frame, and every call (with its strength), footstep and breath, all in scene time. A take starts from a fresh state of the maze (nothing heard, everyone where they began), so playing it back reproduces it: the camera follows the recorded poses, interpolated, and the calls fire at their moments, so the dots land the same way and the presences step the same. Only the rays' random scatter and the watchers' placement differ. A take is about 15 kB a second.</p>
-      <p>For a video, the recorder drives the page on a virtual clock at a fixed 60 frames a second, however slowly each frame renders. The sound cannot be recorded from the speakers on that clock, so it is rendered offline: from the moment the capture starts, every sound goes to an offline audio context scheduled on the page's clock, and at the end it is rendered in one go and muxed with the frames.</p>
-    </div>
-  </section>
-
-  <!-- 11. Cost -->
-  <section>
-    <div class="col prose">
-      <div class="eyebrow">Cost</div>
-      <h2>What a frame does</h2>
-      <p>The scene itself is cheap to draw: black walls and a few hundred thousand small discs. The ray tracing is on the CPU, spread over frames. The rest is the post chain, all at the signal's small size except the last pass:</p>
-    </div>
-    <div class="table-wrap"><table>
-      <thead><tr><th>pass</th><th class="num">size</th><th class="num">work per pixel</th></tr></thead>
-      <tbody>
-        <tr><td>fisheye (lens.js)</td><td class="num">screen</td><td class="num">1 tap</td></tr>
-        <tr><td>camera</td><td class="num">640·aspect × 360</td><td class="num">6 taps</td></tr>
-        <tr><td>encode</td><td class="num">same</td><td class="num">19 + 29 + 56 taps</td></tr>
-        <tr><td>decode</td><td class="num">same</td><td class="num">19 + 3 × 21 taps</td></tr>
-        <tr><td>tape</td><td class="num">same</td><td class="num">19 + 106 + 115 taps</td></tr>
-        <tr><td>output</td><td class="num">same</td><td class="num">2 taps</td></tr>
-        <tr><td>glow (2 passes)</td><td class="num">¼ signal</td><td class="num">17 taps</td></tr>
-        <tr><td>CRT</td><td class="num">screen</td><td class="num">24 + 1 taps</td></tr>
-      </tbody>
-    </table></div>
-    <div class="col prose">
-      <p>Phones get the pipeline's medium quality and 160,000 dots instead of 400,000.</p>
+      <p><code>K</code> records a walk: the camera's position and orientation every frame, and every call (with its strength), footstep and breath, all in scene time. A take starts from a fresh state of the maze, nothing heard and everyone where they began, so playing it back follows the recorded poses and fires the calls at their moments: the same walls light up in the same order. The rays' random scatter and the watchers' placement differ, and so can the presences' steps, which are limited on the wall clock. A take is a few kilobytes a second, one pose per rendered frame.</p>
+      <p>For a video, the recorder drives the page on a virtual clock at a fixed 60 frames a second, however slowly each frame renders. Sound can't be recorded from the speakers on that clock, so it is rendered offline: from the moment the capture starts, every sound goes to an offline audio context scheduled on the page's clock, and at the end it is rendered in one go and muxed with the frames.</p>
     </div>
   </section>
 
@@ -372,14 +572,14 @@ voice      = min(1, voice + 0.07 · dt)
     </div>
     <ul class="keys col">
       <li>At the start, choose how to explore: your voice (the microphone), clicking to shout, or watching. <b>V</b> brings the choice back.</li>
-      <li><b>WASD</b> or the arrow keys walk; the first click grabs the mouse to look around, <b>Esc</b> lets go. On touch, drag to look and hold to walk.</li>
-      <li>In click mode, click (or <b>E</b>) to shout. <b>Auto walk</b> walks by itself, calling every few seconds (<b>Call every</b>).</li>
+      <li>With your voice or clicking, <b>WASD</b> or the arrow keys walk; the first click grabs the mouse to look around (that click doesn't shout), <b>Esc</b> lets go. On touch, drag to look and hold for a third of a second to walk.</li>
+      <li>In click mode, click (or <b>E</b>; tap on touch) to shout. When watching, <b>Auto walk</b> walks by itself; it calls at each stop and otherwise every three times the <b>Call every</b> setting (7.5 s by default).</li>
       <li>The scan: <b>Rays per call</b>, <b>Bounces</b>, <b>Sound speed</b>, <b>Memory</b>, <b>Dot size</b>, <b>Forward focus</b>; <b>Mic sensitivity</b>.</li>
       <li>The picture: <b>Fisheye</b>, <b>VHS</b>, <b>CRT</b>, <b>Camcorder display</b>; <b>Tape</b> sets its length in minutes.</li>
-      <li>The body: its sound shadow, <b>Footsteps reveal the floor</b>, <b>Watchers in the distance</b>, <b>Breathing</b>; two debug views show the maze and the map.</li>
+      <li>The body: <b>Body casts a sound shadow</b>, <b>Footsteps reveal the floor</b>, <b>Watchers in the distance</b>, <b>Breathing</b>; <b>Show the maze (debug)</b> and <b>Show the map (debug)</b>.</li>
       <li><b>K</b> records a walk (again to stop); the Recording section saves, plays, or loads a take.</li>
-      <li><b>Auto change</b> (on by default): a new maze every 120 s (<b>Change every</b>, 20–180 s), not while the microphone is on or a take records or plays.</li>
-      <li><b>R</b> for a new maze, <b>M</b> or the speaker button toggles sound, <b>Space</b> pauses, <b>F</b> goes fullscreen, <b>Tab</b> hides the panel, <b>P</b> saves a screenshot (<b>Shift+P</b> at 2×).</li>
+      <li><b>Auto change</b> is off by default, since the end of the tape already brings a new maze; on, it brings one every 120 s (<b>Change every</b>, 20–180 s), but not while the microphone is on or a take records or plays.</li>
+      <li><b>R</b> brings a new maze; <b>M</b> or the speaker button toggles sound, <b>Space</b> pauses, <b>F</b> goes fullscreen, <b>Tab</b> hides the panel, <b>P</b> saves a screenshot (<b>Shift+P</b> at 2×).</li>
     </ul>
   </section>
 
@@ -387,9 +587,10 @@ voice      = min(1, voice + 0.07 · dt)
     <div class="meta">
       <span><b>three.js</b> r187</span><span>WebGL2</span><span>CPU ray tracing</span><span>HRTF Web Audio</span><span>NTSC/VHS signal model after ntsc-rs</span><span>CRT after crt-guest-advanced</span><span>started in <b>Antigravity</b> with Gemini 4 Neon, finished in <b>Claude Code</b> with Opus 5.5</span><span>voices by <b>Gemini Flash 3.8 TTS</b></span>
     </div>
-    Day 22 of <a href="../">Codevember 2026</a> by Jaume Sanchez Elias. See it live at <a href="https://spite.github.io/codevember-2026/22/">spite.github.io/codevember-2026/22</a>; the source is in <a href="https://github.com/spite/codevember-2026/tree/main/22">22/ of the codevember-2026 repository</a>. The tape follows <a href="https://github.com/valadaptive/ntsc-rs">ntsc-rs</a> by valadaptive; the screen follows <a href="https://github.com/libretro/slang-shaders/tree/master/crt/shaders/guest/advanced">crt-guest-advanced</a> by guest(r). Suzanne comes from <a href="../7/explainer.html">day 7</a>.
+    Day 22 of <a href="../">Codevember 2026</a> by Jaume Sanchez Elias. See it live at <a href="https://spite.github.io/codevember-2026/22/">spite.github.io/codevember-2026/22</a>; the source is in <a href="https://github.com/spite/codevember-2026/tree/main/22">22/ of the codevember-2026 repository</a>. The tape follows <a href="https://github.com/valadaptive/ntsc-rs">ntsc-rs</a> by valadaptive; the screen follows <a href="https://github.com/libretro/slang-shaders/tree/master/crt/shaders/guest/advanced">crt-guest-advanced</a> by guest(r). Suzanne is Blender's monkey, Loop-subdivided by the shared <code>modules/suzanne</code>.
   </footer>
 </main>
+
 <script>
 (() => {
   const css = (n) => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
@@ -397,9 +598,12 @@ voice      = min(1, voice + 0.07 · dt)
   const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
   const font = (px, w = 400) => `${w} ${px}px ${css("--mono") || "monospace"}`;
   const TAU = Math.PI * 2;
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const mulberry = (a) => () => { a |= 0; a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
-  const rgb = (hex) => { const c = document.createElement("canvas").getContext("2d"); c.fillStyle = hex; const s = c.fillStyle; if (s[0] === "#") return [1, 3, 5].map((i) => parseInt(s.slice(i, i + 2), 16)); return s.match(/\d+/g).slice(0, 3).map(Number); };
+  const rgbCache = new Map();
+  const rgb = (hex) => { let v = rgbCache.get(hex); if (!v) { const c = document.createElement("canvas").getContext("2d"); c.fillStyle = hex; const s = c.fillStyle; v = s[0] === "#" ? [1, 3, 5].map((i) => parseInt(s.slice(i, i + 2), 16)) : s.match(/\d+/g).slice(0, 3).map(Number); rgbCache.set(hex, v); } return v; };
   const rgba = (hex, a) => `rgba(${rgb(hex).join(",")},${a})`;
+  const wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a));
 
   function setup(canvas, aspect, draw) {
     const ctx = canvas.getContext("2d");
@@ -416,15 +620,174 @@ voice      = min(1, voice + 0.07 · dt)
     new ResizeObserver(() => requestAnimationFrame(fit)).observe(canvas);
     matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => fit(true));
     new MutationObserver(() => fit(true)).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
-    return { redraw: () => fit(true) };
+    return { redraw: () => fit(true), paint: () => { if (W) draw(ctx, W, H); } };
+  }
+  function animate(canvas, step) {
+    let on = false, last = 0;
+    new IntersectionObserver(([e]) => { on = e.isIntersecting; if (on) { last = performance.now(); requestAnimationFrame(loop); } }).observe(canvas);
+    function loop(now) {
+      if (!on) return;
+      const dt = Math.min(0.05, (now - last) / 1000); last = now;
+      step(dt);
+      requestAnimationFrame(loop);
+    }
+  }
+  // A play/pause button driving a range input from its value to its max.
+  function player(btn, input, rate) {
+    let playing = false;
+    const set = (p) => { playing = p; btn.textContent = p ? "pause" : "play"; };
+    btn.addEventListener("click", () => {
+      if (playing) return set(false);
+      if (+input.value >= +input.max - 1e-6) input.value = input.min;
+      set(true);
+    });
+    animate(btn.closest(".fig").querySelector("canvas"), (dt) => {
+      if (!playing) return;
+      input.value = Math.min(+input.max, +input.value + dt * rate());
+      input.dispatchEvent(new Event("input"));
+      if (+input.value >= +input.max) set(false);
+    });
+    if (reduce) btn.hidden = true;
   }
   const bind = (id, out, fmt, fn) => { const el = $(id); const o = $(out); const show = () => { if (o) o.textContent = fmt(+el.value); }; el.addEventListener("input", () => { show(); fn(); }); show(); return el; };
   const stage = (ctx, W, H) => { ctx.fillStyle = css("--stage"); ctx.fillRect(0, 0, W, H); };
   const label = (ctx, text, x, y, color = css("--stage-ink"), size = 11) => { ctx.fillStyle = color; ctx.font = font(size); ctx.fillText(text, x, y); };
 
-  // ---- The chunk generator (as world.js) ----
+  // ---- The maze, in metres: 2.4 m cells, walls 0.2 m slabs on the cell edges, posts where walls meet ----
+  const CELL = 2.4, HW = 0.1, SPEED = 14, CEIL = 2.7, MOUTH = 1.49;
+  // A fixed plan for the slice figures: '|' and '-' are walls between cells, '.' cells.
+  const PLAN = [
+    "+-+-+-+-+-+-+-+-+-+-+-+-+",
+    "|. . . . . . .|. . . . .|",
+    "+-+-+ +-+-+-+ + +-+-+-+ +",
+    "|. . . . . . .|.|. . .|.|",
+    "+ + + + + + + + + +-+ + +",
+    "|. . . . . . . . .|. .|.|",
+    "+ + + + + + + + +-+ +-+ +",
+    "|. . . . . . .|. . . . .|",
+    "+ + + + + + + +-+-+-+ + +",
+    "|. . . . . . .|. . .|.|.|",
+    "+-+-+-+ +-+-+-+ +-+ + + +",
+    "|. . .|. . .|. . .|. .|.|",
+    "+ +-+ + +-+ +-+-+ +-+-+ +",
+    "|.|. . .|. . . . . . . .|",
+    "+-+-+-+-+-+-+-+-+-+-+-+-+",
+  ];
+  const NX = (PLAN[0].length - 1) / 2, NY = (PLAN.length - 1) / 2;
+  // Wall on the east side of cell (i, j), and on its south side; outside the plan is solid.
+  const wallE = (i, j) => i < -1 || j < 0 || i >= NX || j >= NY ? true : i === -1 ? true : PLAN[2 * j + 1][2 * i + 2] === "|";
+  const wallS = (i, j) => i < 0 || j < -1 || i >= NX || j >= NY ? true : j === -1 ? true : PLAN[2 * j + 2][2 * i + 1] === "-";
+  const postAt = (i, j) => wallE(i - 1, j - 1) || wallE(i - 1, j) || wallS(i - 1, j - 1) || wallS(i, j - 1);
+  const wallBetween = (i, j, di, dj) => (di === 1 ? wallE(i, j) : di === -1 ? wallE(i - 1, j) : dj === 1 ? wallS(i, j) : wallS(i, j - 1));
+  const inside = (i, j) => i >= 0 && j >= 0 && i < NX && j < NY;
+
+  // The boxes cell (i, j) owns: the halves of its walls on its side, the quarters of its corner posts.
+  function owned(i, j) {
+    const x0 = i * CELL, x1 = x0 + CELL, z0 = j * CELL, z1 = z0 + CELL, b = [];
+    if (wallE(i, j)) b.push([x1 - HW, x1, z0, z1]);
+    if (wallE(i - 1, j)) b.push([x0, x0 + HW, z0, z1]);
+    if (wallS(i, j)) b.push([x0, x1, z1 - HW, z1]);
+    if (wallS(i, j - 1)) b.push([x0, x1, z0, z0 + HW]);
+    if (postAt(i, j)) b.push([x0, x0 + HW, z0, z0 + HW]);
+    if (postAt(i + 1, j)) b.push([x1 - HW, x1, z0, z0 + HW]);
+    if (postAt(i, j + 1)) b.push([x0, x0 + HW, z1 - HW, z1]);
+    if (postAt(i + 1, j + 1)) b.push([x1 - HW, x1, z1 - HW, z1]);
+    return b;
+  }
+  const ownedCache = new Map();
+  const ownedOf = (i, j) => { const k = i * 1000 + j; let v = ownedCache.get(k); if (!v) ownedCache.set(k, (v = owned(i, j))); return v; };
+  function slab(ox, oz, dx, dz, [bx0, bx1, bz0, bz1]) {
+    let tn = -Infinity, tf = Infinity, nx = 0, nz = 0;
+    if (Math.abs(dx) < 1e-9) { if (ox < bx0 || ox > bx1) return null; } else { let a = (bx0 - ox) / dx, b = (bx1 - ox) / dx; if (a > b) [a, b] = [b, a]; if (a > tn) { tn = a; nx = -Math.sign(dx); nz = 0; } tf = Math.min(tf, b); }
+    if (Math.abs(dz) < 1e-9) { if (oz < bz0 || oz > bz1) return null; } else { let a = (bz0 - oz) / dz, b = (bz1 - oz) / dz; if (a > b) [a, b] = [b, a]; if (a > tn) { tn = a; nx = 0; nz = -Math.sign(dz); } tf = Math.min(tf, b); }
+    return tn > tf ? null : { t: tn, nx, nz };
+  }
+  // world.js's walk: cell to cell (Amanatides–Woo), testing only what each cell owns; the first hit is final.
+  // o and d are 3D (x, y up, z); the floor is at 0 and the ceiling at CEIL. bodies: plan circles [x, z, r].
+  function trace(o, d, maxT = 40, { visit, bodies } = {}) {
+    let i = Math.floor(o[0] / CELL), j = Math.floor(o[2] / CELL);
+    const si = d[0] > 0 ? 1 : -1, sj = d[2] > 0 ? 1 : -1;
+    const ddx = Math.abs(CELL / d[0]), ddz = Math.abs(CELL / d[2]);
+    let tx = d[0] > 0 ? ((i + 1) * CELL - o[0]) / d[0] : (o[0] - i * CELL) / -d[0];
+    let tz = d[2] > 0 ? ((j + 1) * CELL - o[2]) / d[2] : (o[2] - j * CELL) / -d[2];
+    if (!isFinite(tx)) tx = Infinity; if (!isFinite(tz)) tz = Infinity;
+    let tEnter = 0;
+    for (let n = 0; n < 64; n++) {
+      const tExit = Math.min(tx, tz, maxT);
+      visit?.(i, j, tEnter, tExit);
+      let best = null;
+      if (bodies) for (const [bx, bz, br] of bodies) {
+        const px = o[0] - bx, pz = o[2] - bz, a = d[0] * d[0] + d[2] * d[2], b = px * d[0] + pz * d[2], c = px * px + pz * pz - br * br;
+        const disc = b * b - a * c; if (disc < 0 || a < 1e-9) continue;
+        const t = (-b - Math.sqrt(disc)) / a, y = o[1] + d[1] * t;
+        if (t > 1e-4 && t >= tEnter - 1e-4 && t <= tExit + 1e-4 && y > 0 && y < 1.75 && (!best || t < best.t)) best = { t, kind: "body" };
+      }
+      for (const box of ownedOf(i, j)) {
+        const h = slab(o[0], o[2], d[0], d[2], box);
+        if (h && h.t > 1e-4 && h.t >= tEnter - 1e-4 && h.t <= tExit + 1e-4 && (!best || h.t < best.t)) best = { t: h.t, n: [h.nx, 0, h.nz], kind: "wall" };
+      }
+      if (d[1] < -1e-6) { const t = -o[1] / d[1]; if (t >= tEnter - 1e-4 && t <= tExit && (!best || t < best.t)) best = { t, n: [0, 1, 0], kind: "floor" }; }
+      else if (d[1] > 1e-6) { const t = (CEIL - o[1]) / d[1]; if (t >= tEnter - 1e-4 && t <= tExit && (!best || t < best.t)) best = { t, n: [0, -1, 0], kind: "ceiling" }; }
+      if (best) return { ...best, i, j, p: [o[0] + d[0] * best.t, o[1] + d[1] * best.t, o[2] + d[2] * best.t] };
+      if (tExit >= maxT) return null;
+      const alongX = tx < tz, di = alongX ? si : 0, dj = alongX ? 0 : sj;
+      if (wallBetween(i, j, di, dj)) return { t: tExit, n: [-di, 0, -dj], kind: "wall", i, j, p: [o[0] + d[0] * tExit, o[1] + d[1] * tExit, o[2] + d[2] * tExit] };
+      tEnter = tExit;
+      if (alongX) { i += si; tx += ddx; } else { j += sj; tz += ddz; }
+    }
+    return null;
+  }
+  const norm3 = (v) => { const l = Math.hypot(v[0], v[1], v[2]) || 1; return [v[0] / l, v[1] / l, v[2] / l]; };
+  // scan.js's call: directions uniform on the sphere, plus focus × forward; bounces reflect with a wobble.
+  function call(from, forward, { count = 600, focus = 0.55, seed = 3, bodies, bounces = 2, mark } = {}) {
+    const rand = mulberry(seed), rays = [];
+    const fw = [forward[0], 0, forward[1]];
+    for (let k = 0; k < count; k++) {
+      const z = rand() * 2 - 1, a = rand() * TAU, s = Math.sqrt(1 - z * z);
+      let d = norm3([s * Math.cos(a) + fw[0] * focus, z, s * Math.sin(a) + fw[2] * focus]);
+      let o = [from[0] + forward[0] * 0.12, MOUTH, from[1] + forward[1] * 0.12], e = 1, t0 = 0;
+      const segs = [];
+      for (let b = 0; b <= bounces; b++) {
+        const h = trace(o, d, 40, { bodies, visit: mark });
+        if (!h || h.kind === "body") { if (h) segs.push({ o, d, t: h.t, t0, e, p: h.p, kind: "body" }); break; }
+        segs.push({ o, d, t: h.t, t0, e, p: h.p, kind: h.kind });
+        t0 += h.t / SPEED; e *= 0.55;
+        if (e <= 0.06) break;
+        const dn = d[0] * h.n[0] + d[1] * h.n[1] + d[2] * h.n[2];
+        d = norm3([d[0] - 2 * dn * h.n[0] + (rand() - 0.5) * 0.35, d[1] - 2 * dn * h.n[1] + (rand() - 0.5) * 0.35, d[2] - 2 * dn * h.n[2] + (rand() - 0.5) * 0.35]);
+        const along = d[0] * h.n[0] + d[1] * h.n[1] + d[2] * h.n[2];
+        if (along < 0.05) d = norm3([d[0] + 0.1 * h.n[0], d[1] + 0.1 * h.n[1], d[2] + 0.1 * h.n[2]]);
+        o = [h.p[0] + h.n[0] * 0.003, h.p[1] + h.n[1] * 0.003, h.p[2] + h.n[2] * 0.003];
+      }
+      rays.push({ segs, dir0: segs[0]?.d });
+    }
+    return rays;
+  }
+  // Plan view of the maze: fit, then walls drawn as their slabs.
+  function planView(W, H, pad = 10) {
+    const s = Math.min((W - 2 * pad) / (NX * CELL), (H - 2 * pad) / (NY * CELL));
+    const ox = (W - s * NX * CELL) / 2, oy = (H - s * NY * CELL) / 2;
+    return { s, P: (x, z) => [ox + x * s, oy + z * s], ox, oy };
+  }
+  function drawWalls(ctx, v, color) {
+    ctx.fillStyle = color;
+    for (let j = -1; j <= NY; j++) for (let i = -1; i <= NX; i++) {
+      const x = i * CELL, z = j * CELL;
+      if (i >= 0 && j >= -1 && j < NY && i < NX && wallS(i, j) && !(j === -1 && i < 0)) { const [a, b] = v.P(x, z + CELL - HW); ctx.fillRect(a, b, CELL * v.s, 2 * HW * v.s); }
+      if (j >= 0 && i >= -1 && i < NX && j < NY && wallE(i, j)) { const [a, b] = v.P(x + CELL - HW, z); ctx.fillRect(a, b, 2 * HW * v.s, CELL * v.s); }
+    }
+    for (let j = 0; j <= NY; j++) for (let i = 0; i <= NX; i++) if (postAt(i, j)) { const [a, b] = v.P(i * CELL - HW, j * CELL - HW); ctx.fillRect(a, b, 2 * HW * v.s, 2 * HW * v.s); }
+  }
+
+  // ---- 1. The chunk generator (as world.js) ----
   const N = 8;
-  function chunk(seed, w) {
+  // An integer hash of a chunk side, so both chunks on it agree.
+  const sideHash = (ci, cj, axis) => { let h = 0x811c9dc5 ^ axis; for (const v of [ci, cj]) { h = Math.imul(h ^ (v & 0xffff), 16777619); } h ^= h >>> 16; h = Math.imul(h, 0x85ebca6b); h ^= h >>> 13; h = Math.imul(h, 0xc2b2ae35); h ^= h >>> 16; return h >>> 0; };
+  function sideOpen(ci, cj, axis) {
+    const r = mulberry(sideHash(ci, cj, axis)), a = Math.floor(r() * N), b = Math.floor(r() * N);
+    return Array.from({ length: N }, (_, k) => k === a || k === b || r() < 0.12);
+  }
+  function chunk(seed, w, ci, cj) {
     const rand = mulberry(seed);
     const id = (x, z) => z * N + x;
     const wallE = new Array(N * N).fill(true), wallS = new Array(N * N).fill(true);
@@ -441,12 +804,10 @@ voice      = min(1, voice + 0.07 · dt)
       seen[id(a, b)] = true; stack.push([a, b]);
     }
     const roomCount = 2 + Math.floor(rand() * (2 + w * 1.5));
-    let rooms = 0;
     for (let r = 0; r < roomCount; r++) {
       const rw = 2 + Math.floor(rand() * (3 + w * 3)), rh = 2 + Math.floor(rand() * (3 + w * 3));
       const x0 = Math.floor(rand() * Math.max(1, N - rw)), z0 = Math.floor(rand() * Math.max(1, N - rh));
       const height = rand() < w * 0.35 ? 40 : 2.7 + (rand() < w ? rand() * w * 7 : 0);
-      rooms++;
       for (let z = z0; z < Math.min(N, z0 + rh); z++) for (let x = x0; x < Math.min(N, x0 + rw); x++) {
         if (x < x0 + rw - 1 && x < N - 1) wallE[id(x, z)] = false;
         if (z < z0 + rh - 1 && z < N - 1) wallS[id(x, z)] = false;
@@ -455,32 +816,24 @@ voice      = min(1, voice + 0.07 · dt)
         if (rand() < w * 0.45) floor[id(x, z)] = Math.round(rand() * (1 + w * 5)) * 0.4;
       }
     }
-    let loops = 0;
-    for (let k = 0; k < 3 + w * 10; k++) {
+    const attempts = Math.ceil(3 + w * 10);
+    for (let k = 0; k < attempts; k++) {
       const x = Math.floor(rand() * N), z = Math.floor(rand() * N);
       if (rand() < 0.5 && x < N - 1) wallE[id(x, z)] = false; else if (z < N - 1) wallS[id(x, z)] = false;
-      loops++;
     }
-    // Two openings per outer side (east and south shown).
-    for (const side of ["E", "S"]) {
-      const a = Math.floor(rand() * N), b = Math.floor(rand() * N);
-      for (let k = 0; k < N; k++) {
-        const open = k === a || k === b || rand() < 0.12;
-        if (side === "E") wallE[id(N - 1, k)] = !open; else wallS[id(k, N - 1)] = !open;
-      }
-    }
-    return { wallE, wallS, floor, ceil, room, rooms, loops, id };
+    // Each side: two forced openings and 12% of the rest, from a hash of the side (east/south its own, west/north the neighbours').
+    const east = sideOpen(ci, cj, 0), south = sideOpen(ci, cj, 1), west = sideOpen(ci - 1, cj, 0), north = sideOpen(ci, cj - 1, 1);
+    for (let k = 0; k < N; k++) { wallE[id(N - 1, k)] = !east[k]; wallS[id(k, N - 1)] = !south[k]; }
+    return { wallE, wallS, west, north, floor, ceil, room, rooms: roomCount, attempts, id };
   }
-
-  // ---- 1. The maze ----
   {
     let seed = 7;
     const fig = setup($("mazeFig"), (W) => (W < 520 ? 1 : 0.62), (ctx, W, H) => {
       stage(ctx, W, H);
       const d = +$("mzD").value, w = clamp((d - 18) / 110, 0, 1);
-      const c = chunk(seed * 131 + 1, w);
-      const s = Math.min((W - 40) / N, (H - 40) / N), ox = (W - s * N) / 2, oy = (H - s * N) / 2;
-      const dot = css("--dot"), wall = css("--dot2");
+      const c = chunk(seed * 131 + 1, w, seed, 3);
+      const s = Math.min((W - 40) / N, (H - 44) / N), ox = (W - s * N) / 2, oy = (H - s * N) / 2 + 6;
+      const dot = css("--dot"), acc = css("--accent");
       let voids = 0, plats = 0;
       for (let z = 0; z < N; z++) for (let x = 0; x < N; x++) {
         const i = c.id(x, z);
@@ -489,279 +842,444 @@ voice      = min(1, voice + 0.07 · dt)
         if (c.ceil[i] >= 40) {
           voids++;
           ctx.save(); ctx.beginPath(); ctx.rect(ox + x * s, oy + z * s, s, s); ctx.clip();
-          ctx.strokeStyle = rgba(css("--accent"), 0.5); ctx.lineWidth = 1;
+          ctx.strokeStyle = rgba(acc, 0.5); ctx.lineWidth = 1;
           for (let k = -2; k < 4; k++) { ctx.beginPath(); ctx.moveTo(ox + x * s + (k * s) / 2, oy + z * s + s); ctx.lineTo(ox + x * s + ((k + 2) * s) / 2, oy + z * s); ctx.stroke(); }
           ctx.restore();
         }
       }
-      ctx.strokeStyle = rgb(wall) && dot; ctx.lineWidth = Math.max(2, s * 0.083); ctx.lineCap = "square";
-      ctx.beginPath();
-      ctx.moveTo(ox, oy); ctx.lineTo(ox + N * s, oy); ctx.moveTo(ox, oy); ctx.lineTo(ox, oy + N * s);
+      ctx.lineWidth = Math.max(2, s * 0.083); ctx.lineCap = "square";
+      ctx.strokeStyle = dot; ctx.beginPath();
       for (let z = 0; z < N; z++) for (let x = 0; x < N; x++) {
         const i = c.id(x, z);
-        if (c.wallE[i]) { ctx.moveTo(ox + (x + 1) * s, oy + z * s); ctx.lineTo(ox + (x + 1) * s, oy + (z + 1) * s); }
-        if (c.wallS[i]) { ctx.moveTo(ox + x * s, oy + (z + 1) * s); ctx.lineTo(ox + (x + 1) * s, oy + (z + 1) * s); }
+        if (c.wallE[i] && x < N - 1) { ctx.moveTo(ox + (x + 1) * s, oy + z * s); ctx.lineTo(ox + (x + 1) * s, oy + (z + 1) * s); }
+        if (c.wallS[i] && z < N - 1) { ctx.moveTo(ox + x * s, oy + (z + 1) * s); ctx.lineTo(ox + (x + 1) * s, oy + (z + 1) * s); }
       }
       ctx.stroke();
-      label(ctx, "2.4 m", ox, oy - 8);
-      $("mzR").innerHTML = `<span>weirdness <b>${w.toFixed(2)}</b></span><span>rooms <b>${c.rooms}</b></span><span>loops opened <b>${c.loops}</b></span><span>platform cells <b>${plats}</b></span><span>ceilingless cells <b>${voids}</b></span>`;
+      // The chunk's border: what the side hashes left closed.
+      ctx.strokeStyle = css("--accent2"); ctx.beginPath();
+      for (let k = 0; k < N; k++) {
+        if (c.wallE[c.id(N - 1, k)]) { ctx.moveTo(ox + N * s, oy + k * s); ctx.lineTo(ox + N * s, oy + (k + 1) * s); }
+        if (c.wallS[c.id(k, N - 1)]) { ctx.moveTo(ox + k * s, oy + N * s); ctx.lineTo(ox + (k + 1) * s, oy + N * s); }
+        if (!c.west[k]) { ctx.moveTo(ox, oy + k * s); ctx.lineTo(ox, oy + (k + 1) * s); }
+        if (!c.north[k]) { ctx.moveTo(ox + k * s, oy); ctx.lineTo(ox + (k + 1) * s, oy); }
+      }
+      ctx.stroke();
+      label(ctx, "one cell: 2.4 m", ox, oy - 10);
+      $("mzR").innerHTML = `<span>weirdness <b>${w.toFixed(2)}</b></span><span>rooms <b>${c.rooms}</b></span><span>loop attempts <b>${c.attempts}</b></span><span>platform cells <b>${plats}</b></span><span>ceilingless cells <b>${voids}</b></span>`;
     });
     bind("mzD", "mzDo", (v) => `${v} m`, fig.redraw);
     $("mzN").addEventListener("click", () => { seed++; fig.redraw(); });
   }
 
-  // ---- A small fixed map for the slice figures: 1 = wall cell ----
-  const MAP = [
-    "################",
-    "#......#.......#",
-    "#.####.#.#####.#",
-    "#.#....#.....#.#",
-    "#.#.######.#.#.#",
-    "#...#......#...#",
-    "###.#.####.###.#",
-    "#...#.#......#.#",
-    "#.###.#.####.#.#",
-    "#.....#....#...#",
-    "################",
-  ];
-  const MW = MAP[0].length, MH = MAP.length;
-  const solid = (x, y) => x < 0 || y < 0 || x >= MW || y >= MH || MAP[y][x] === "#";
-  // DDA through the map in cell units: distance and wall normal of the first solid cell.
-  function cast(ox, oy, dx, dy, maxT = 40) {
-    let x = Math.floor(ox), y = Math.floor(oy);
-    const sx = dx > 0 ? 1 : -1, sy = dy > 0 ? 1 : -1;
-    const tdx = Math.abs(1 / dx), tdy = Math.abs(1 / dy);
-    let tx = dx > 0 ? (x + 1 - ox) * tdx : (ox - x) * tdx, ty = dy > 0 ? (y + 1 - oy) * tdy : (oy - y) * tdy;
-    for (let i = 0; i < 200; i++) {
-      let n;
-      if (tx < ty) { x += sx; if (solid(x, y)) return { t: tx, nx: -sx, ny: 0 }; tx += tdx; }
-      else { y += sy; if (solid(x, y)) return { t: ty, nx: 0, ny: -sy }; ty += tdy; }
-      if (Math.min(tx, ty) > maxT) return null;
-    }
-    return null;
-  }
-  const CELLM = 2.4, SPEED = 14;
-  const listener = [5.5, 5.5], facing = [1, 0];
-  function shoot(count, focus, seed) {
-    const rand = mulberry(seed);
-    const rays = [];
-    for (let i = 0; i < count; i++) {
-      const a = rand() * TAU;
-      let dx = Math.cos(a) + facing[0] * focus, dy = Math.sin(a) + facing[1] * focus;
-      const l = Math.hypot(dx, dy); dx /= l; dy /= l;
-      // up to 3 segments: the ray and two bounces
-      const segs = [];
-      let ox = listener[0], oy = listener[1], e = 1, t0 = 0;
-      for (let b = 0; b < 3 && e > 0.06; b++) {
-        const h = cast(ox, oy, dx, dy);
-        if (!h) break;
-        const hx = ox + dx * h.t, hy = oy + dy * h.t;
-        segs.push({ ox, oy, dx, dy, t: h.t, t0, e, hx, hy });
-        t0 += (h.t * CELLM) / SPEED;
-        // reflect with a wobble
-        const dn = dx * h.nx + dy * h.ny;
-        dx = dx - 2 * dn * h.nx + (rand() - 0.5) * 0.35; dy = dy - 2 * dn * h.ny + (rand() - 0.5) * 0.35;
-        const l2 = Math.hypot(dx, dy); dx /= l2; dy /= l2;
-        ox = hx + h.nx * 0.01; oy = hy + h.ny * 0.01; e *= 0.55;
-      }
-      rays.push(segs);
-    }
-    return rays;
-  }
-
-  // ---- 2. Rays ----
-  let lastRays = null;
+  // ---- 2. The grid walk ----
   {
-    const fig = setup($("rayFig"), (W) => (W < 520 ? 0.8 : 0.55), (ctx, W, H) => {
+    const fig = setup($("gridFig"), (W) => (W < 520 ? 0.62 : 0.52), (ctx, W, H) => {
       stage(ctx, W, H);
-      const t = +$("rcT").value, focus = +$("rcF").value;
-      const rays = shoot(600, focus, 3);
-      lastRays = rays;
-      const s = Math.min(W / MW, H / MH), ox = (W - s * MW) / 2, oy = (H - s * MH) / 2;
-      const P = (x, y) => [ox + x * s, oy + y * s];
-      ctx.fillStyle = rgba(css("--wall"), 0.35);
-      for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) if (solid(x, y)) ctx.fillRect(ox + x * s, oy + y * s, s + 0.5, s + 0.5);
-      // sound front
-      const rr = ((t * SPEED) / CELLM) * s;
-      ctx.strokeStyle = rgba(css("--ray"), 0.25); ctx.lineWidth = 1;
-      ctx.beginPath(); ctx.arc(...P(...listener), rr, 0, TAU); ctx.stroke();
-      const dot = rgb(css("--dot"));
-      let landed = 0;
-      for (const segs of rays) for (const g of segs) {
-        const land = g.t0 + (g.t * CELLM) / SPEED;
-        if (t >= land) {
-          landed++;
-          const age = t - land, flash = 1 + 4 * Math.exp(-age * 6), a = clamp(g.e * 0.55 * flash, 0, 1);
-          ctx.fillStyle = `rgba(${dot.join(",")},${a})`;
-          ctx.beginPath(); ctx.arc(...P(g.hx, g.hy), 1.8, 0, TAU); ctx.fill();
-        } else if (t > g.t0) {
-          const k = ((t - g.t0) * SPEED) / CELLM;
-          ctx.fillStyle = rgba(css("--ray"), 0.5 * g.e);
-          ctx.fillRect(...P(g.ox + g.dx * k, g.oy + g.dy * k), 1, 1);
-        }
-      }
-      ctx.fillStyle = css("--ray");
-      ctx.beginPath(); ctx.arc(...P(...listener), 5, 0, TAU); ctx.fill();
-      ctx.strokeStyle = css("--ray"); ctx.lineWidth = 2;
-      ctx.beginPath(); ctx.moveTo(...P(...listener)); ctx.lineTo(...P(listener[0] + 0.9, listener[1])); ctx.stroke();
-      $("rcR").innerHTML = `<span>sound has gone <b>${(t * SPEED).toFixed(1)} m</b></span><span>dots landed <b>${landed}</b></span>`;
-    });
-    bind("rcT", "rcTo", (v) => `${v.toFixed(2)} s`, () => { fig.redraw(); soundFig?.redraw(); });
-    bind("rcF", "rcFo", (v) => v.toFixed(2), () => { fig.redraw(); soundFig?.redraw(); });
-    let playing = false;
-    $("rcP").addEventListener("click", () => {
-      if (playing) return; playing = true;
-      const el = $("rcT"); el.value = 0; let last = performance.now();
-      const step = (now) => {
-        const v = Math.min(2.5, +el.value + (now - last) / 1000); last = now;
-        el.value = v; el.dispatchEvent(new Event("input"));
-        if (v < 2.5) requestAnimationFrame(step); else playing = false;
-      };
-      requestAnimationFrame(step);
-    });
-  }
-
-  // ---- 3. Sound ----
-  var soundFig = setup($("soundFig"), (W) => (W < 520 ? 0.55 : 0.3), (ctx, W, H) => {
-    stage(ctx, W, H);
-    const w = +$("snW").value;
-    if (!lastRays) return;
-    const first = lastRays.slice(0, 200).map((s) => s[0]).filter(Boolean).map((g) => g.t * CELLM).sort((a, b) => a - b);
-    const echoes = [];
-    for (let k = 1; k <= 8; k++) { const d = first[Math.min(first.length - 1, Math.floor((k / 9) * first.length))]; echoes.push({ d, delay: d / SPEED, gain: 0.9 / (1 + d * 0.25), order: k < 4 ? 1 : 2 }); }
-    const rand = mulberry(11);
-    const tMax = 2.2, x0 = 30, x1 = W - 16, base = H - 28, top = 18;
-    const X = (t) => x0 + (t / tMax) * (x1 - x0);
-    ctx.strokeStyle = css("--stage-line"); ctx.lineWidth = 1;
-    ctx.beginPath(); ctx.moveTo(x0, base); ctx.lineTo(x1, base); ctx.stroke();
-    for (let t = 0; t <= tMax + 1e-6; t += 0.5) { label(ctx, `${t.toFixed(1)} s`, X(t) - 10, base + 16); }
-    const bar = (t, g, color, len, striped) => {
-      const h = (base - top) * g;
-      ctx.fillStyle = color;
-      ctx.fillRect(X(t), base - h, Math.max(2, (len / tMax) * (x1 - x0)), h);
-      if (striped) { ctx.strokeStyle = css("--stage"); ctx.lineWidth = 1; for (let k = 0; k < 8; k++) { const xx = X(t) + k * 4; ctx.beginPath(); ctx.moveTo(xx, base); ctx.lineTo(xx + 4, base - h); ctx.stroke(); } }
-    };
-    const clip = 0.5;
-    bar(0, 0.55, css("--ray"), clip, false);
-    label(ctx, "call", X(0) + 2, top + 2, css("--ray"));
-    const reverse = rand() < w * 0.35 ? 2 + Math.floor(rand() * 4) : -1;
-    let last = 0;
-    echoes.forEach((e, k) => {
-      const late = e.order > 1;
-      const speed = 1 - w * (0.04 + 0.1 * rand()) * (late ? 1.4 : 1);
-      const c = late ? css("--dot2") : css("--dot");
-      bar(e.delay, 0.45 * e.gain * (late ? 0.7 : 1), rgba(c, 0.85), clip / speed, k + 1 === reverse);
-      last = e.delay;
-    });
-    if (w > 0.5 && rand() < (w - 0.5) * 0.9 + 0.2) {
-      const at = Math.max(last, 0.3) + 0.5 + rand() * 0.9;
-      bar(at, 0.22, rgba(css("--accent2"), 0.9), clip / 0.9, false);
-      label(ctx, "an answer", X(at), base - (base - top) * 0.22 - 6, css("--accent2"));
-    }
-  });
-  bind("snW", "snWo", (v) => v.toFixed(2), soundFig.redraw);
-
-  // ---- 4. Walking ----
-  {
-    let seed = 5;
-    const fig = setup($("walkFig"), (W) => (W < 520 ? 0.8 : 0.55), (ctx, W, H) => {
-      stage(ctx, W, H);
-      const s = Math.min(W / MW, H / MH), ox = (W - s * MW) / 2, oy = (H - s * MH) / 2;
-      const P = (x, y) => [ox + x * s, oy + y * s];
-      // heard cells: hit by a call from the walker
-      const rand = mulberry(seed);
-      const open = []; for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) if (!solid(x, y)) open.push([x, y]);
-      const start = open[Math.floor(rand() * open.length)];
-      const me = [start[0] + 0.5, start[1] + 0.5];
-      const heard = new Set([`${start[0]},${start[1]}`]);
-      for (let i = 0; i < 400; i++) {
-        const a = rand() * TAU, dx = Math.cos(a), dy = Math.sin(a);
-        const h = cast(me[0], me[1], dx, dy, 6 + rand() * 4);
-        const t = h ? h.t : 6;
-        for (let k = 0.2; k < t; k += 0.2) heard.add(`${Math.floor(me[0] + dx * k)},${Math.floor(me[1] + dy * k)}`);
-      }
-      for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) {
-        if (solid(x, y)) { ctx.fillStyle = rgba(css("--wall"), 0.8); ctx.fillRect(ox + x * s, oy + y * s, s + 0.5, s + 0.5); }
-        else if (heard.has(`${x},${y}`)) { ctx.fillStyle = rgba(css("--dot"), 0.28); ctx.fillRect(ox + x * s, oy + y * s, s + 0.5, s + 0.5); }
-      }
-      // BFS through heard cells; candidates are unheard cells at the edge
-      const prev = new Map([[`${start[0]},${start[1]}`, null]]);
-      const q = [[start[0], start[1], 0]];
-      const cands = [];
-      for (let h = 0; h < q.length; h++) {
-        const [x, y, d] = q[h];
-        for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
-          const nx = x + dx, ny = y + dy, k = `${nx},${ny}`;
-          if (solid(nx, ny) || prev.has(k)) continue;
-          prev.set(k, [x, y]);
-          if (heard.has(k)) q.push([nx, ny, d + 1]);
-          else {
-            const near = d + 1 < 3 ? 0.35 : d + 1 > 14 ? 0.6 : 1;
-            // In the sketch distance also scores through "ahead" and "outward"; here, a little further is better.
-            cands.push({ x: nx, y: ny, s: near * Math.min(d + 1, 8) * (0.7 + rand() * 0.6) });
-          }
-        }
-      }
-      for (const c of cands) { ctx.strokeStyle = rgba(css("--accent"), 0.55); ctx.lineWidth = 1; ctx.strokeRect(ox + c.x * s + 3, oy + c.y * s + 3, s - 6, s - 6); }
-      if (!cands.length) return;
-      cands.sort((a, b) => b.s - a.s);
-      const dest = cands[0];
-      const cells = [];
-      for (let c = [dest.x, dest.y]; c && (c[0] !== start[0] || c[1] !== start[1]); c = prev.get(`${c[0]},${c[1]}`)) cells.unshift(c);
-      // waypoints, hugging walls and swinging wide at corners
-      const HUG = 0.6 / CELLM;
-      let side = 1, last = start;
-      const pts = [me];
-      cells.forEach((c, k) => {
-        const hin = [c[0] - last[0], c[1] - last[1]], next = cells[k + 1];
-        const hout = next ? [next[0] - c[0], next[1] - c[1]] : hin;
-        let px = c[0] + 0.5, py = c[1] + 0.5;
-        if (hout[0] !== hin[0] || hout[1] !== hin[1]) {
-          if (solid(c[0] + hin[0], c[1] + hin[1])) { px += hin[0] * HUG; py += hin[1] * HUG; }
-          if (solid(c[0] - hout[0], c[1] - hout[1])) { px -= hout[0] * HUG; py -= hout[1] * HUG; }
-          side = -hout[1] === hin[0] && hout[0] === hin[1] ? 1 : -1;
-        } else {
-          for (const sd of [side, -side]) {
-            const wx = -hin[1] * sd, wy = hin[0] * sd;
-            if (solid(c[0] + wx, c[1] + wy)) { side = sd; px += wx * HUG; py += wy * HUG; break; }
-          }
-        }
-        pts.push([px, py]); last = c;
+      const a = (+$("gdA").value * Math.PI) / 180;
+      // A window on the plan: cells 0..7 by 0..3.
+      const C0 = 0, C1 = 8, R0 = 0, R1 = 4;
+      const s = Math.min((W - 20) / ((C1 - C0) * CELL), (H - 34) / ((R1 - R0) * CELL));
+      const ox = (W - s * (C1 - C0) * CELL) / 2, oy = 8;
+      const P = (x, z) => [ox + (x - C0 * CELL) * s, oy + (z - R0 * CELL) * s];
+      ctx.save(); ctx.beginPath(); ctx.rect(ox, oy, (C1 - C0) * CELL * s, (R1 - R0) * CELL * s); ctx.clip();
+      ctx.strokeStyle = css("--stage-line"); ctx.lineWidth = 1;
+      for (let i = C0; i <= C1; i++) { ctx.beginPath(); ctx.moveTo(...P(i * CELL, R0 * CELL)); ctx.lineTo(...P(i * CELL, R1 * CELL)); ctx.stroke(); }
+      for (let j = R0; j <= R1; j++) { ctx.beginPath(); ctx.moveTo(...P(C0 * CELL, j * CELL)); ctx.lineTo(...P(C1 * CELL, j * CELL)); ctx.stroke(); }
+      for (let j = R0; j < R1; j++) for (let i = C0; i < C1; i++) for (const [x0, x1, z0, z1] of ownedOf(i, j)) { ctx.fillStyle = rgba(css("--wall"), 0.9); const [px, py] = P(x0, z0); ctx.fillRect(px, py, (x1 - x0) * s, (z1 - z0) * s); }
+      const o = [1.3 * CELL, MOUTH, 1.45 * CELL], d = [Math.cos(a), 0, Math.sin(a)];
+      const visited = [];
+      const h = trace(o, d, 40, { visit: (i, j, t0, t1) => visited.push([i, j, t0, t1]) });
+      const tone = [css("--dot"), css("--dot2")];
+      visited.forEach(([i, j], k) => {
+        const [px, py] = P(i * CELL, j * CELL);
+        ctx.fillStyle = rgba(tone[k % 2], 0.08); ctx.fillRect(px, py, CELL * s, CELL * s);
+        for (const [x0, x1, z0, z1] of ownedOf(i, j)) { ctx.fillStyle = rgba(tone[k % 2], 0.75); const [qx, qy] = P(x0, z0); ctx.fillRect(qx, qy, (x1 - x0) * s, (z1 - z0) * s); }
+        label(ctx, `${k + 1}`, px + 6, py + 15, tone[k % 2]);
       });
-      // the walk, smoothed: a Catmull-Rom curve through the waypoints
-      ctx.strokeStyle = css("--ray"); ctx.lineWidth = 2; ctx.beginPath();
-      ctx.moveTo(...P(...pts[0]));
-      for (let i = 0; i < pts.length - 1; i++) {
-        const p0 = pts[Math.max(0, i - 1)], p1 = pts[i], p2 = pts[i + 1], p3 = pts[Math.min(pts.length - 1, i + 2)];
-        for (let t = 0.1; t <= 1.0001; t += 0.1) {
-          const t2 = t * t, t3 = t2 * t;
-          const f = (a, b, c, d) => 0.5 * (2 * b + (-a + c) * t + (2 * a - 5 * b + 4 * c - d) * t2 + (-a + 3 * b - 3 * c + d) * t3);
-          ctx.lineTo(...P(f(p0[0], p1[0], p2[0], p3[0]), f(p0[1], p1[1], p2[1], p3[1])));
-        }
-      }
-      ctx.stroke();
-      ctx.fillStyle = css("--dot");
-      for (const p of pts.slice(1)) { ctx.beginPath(); ctx.arc(...P(...p), 2.5, 0, TAU); ctx.fill(); }
-      ctx.strokeStyle = css("--accent"); ctx.lineWidth = 2;
-      for (const r of [5, 9]) { ctx.beginPath(); ctx.arc(...P(dest.x + 0.5, dest.y + 0.5), r, 0, TAU); ctx.stroke(); }
-      // the eye: the most open direction toward the route
-      const toward = Math.atan2(pts[Math.min(3, pts.length - 1)][1] - me[1], pts[Math.min(3, pts.length - 1)][0] - me[0]);
-      let best = toward, bestS = -1;
-      for (let k = -8; k <= 8; k++) {
-        const a = toward + (k / 8) * 0.8; const h = cast(me[0], me[1], Math.cos(a), Math.sin(a), 14);
-        const d = h ? h.t : 14; const sc = Math.min(d, 12 / CELLM) * Math.exp(-(((a - toward) / 0.7) ** 2));
-        ctx.strokeStyle = rgba(css("--ray"), 0.12); ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(...P(...me)); ctx.lineTo(...P(me[0] + Math.cos(a) * d, me[1] + Math.sin(a) * d)); ctx.stroke();
-        if (sc > bestS) { bestS = sc; best = a; }
-      }
-      const hb = cast(me[0], me[1], Math.cos(best), Math.sin(best), 14);
-      ctx.strokeStyle = css("--accent2"); ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(...P(...me)); ctx.lineTo(...P(me[0] + Math.cos(best) * (hb ? hb.t : 14), me[1] + Math.sin(best) * (hb ? hb.t : 14))); ctx.stroke();
-      ctx.fillStyle = css("--ray"); ctx.beginPath(); ctx.arc(...P(...me), 5, 0, TAU); ctx.fill();
-      label(ctx, "red: where the eyes rest", 10, H - 10);
+      const end = h ? h.t : 40;
+      ctx.strokeStyle = css("--ray"); ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(...P(o[0], o[2])); ctx.lineTo(...P(o[0] + d[0] * end, o[2] + d[2] * end)); ctx.stroke();
+      visited.forEach(([, , , t1], k) => { if (k < visited.length - 1) { ctx.fillStyle = css("--stage-ink"); ctx.beginPath(); ctx.arc(...P(o[0] + d[0] * t1, o[2] + d[2] * t1), 2.5, 0, TAU); ctx.fill(); } });
+      if (h) { ctx.fillStyle = css("--accent2"); ctx.beginPath(); ctx.arc(...P(h.p[0], h.p[2]), 5, 0, TAU); ctx.fill(); }
+      ctx.fillStyle = css("--ray"); ctx.beginPath(); ctx.arc(...P(o[0], o[2]), 4.5, 0, TAU); ctx.fill();
+      ctx.restore();
+      $("gdR").innerHTML = `<span>cells visited <b>${visited.length}</b></span><span>boxes tested <b>${visited.reduce((n, [i, j]) => n + ownedOf(i, j).length, 0)}</b></span><span>hit at <b>${h ? h.t.toFixed(2) + " m" : "none"}</b></span>`;
+      label(ctx, W < 520 ? "each cell tests only the boxes it owns" : "each cell tests only its own halves of walls and quarters of posts", 10, H - 8);
     });
-    $("wkN").addEventListener("click", () => { seed++; fig.redraw(); });
+    bind("gdA", "gdAo", (v) => `${v}°`, fig.redraw);
   }
 
-  // ---- 5. Tape filters (as vhs.js) ----
+  // ---- 3. A call in a slice ----
+  const ROOM = { from: [1.6 * CELL, 2.55 * CELL], forward: [1, 0] };
+  const WATCHER = [5.1 * CELL, 3.45 * CELL, 0.22];
+  const sound = {};
+  let cache = null;
+  const currentCall = () => {
+      const focus = +$("rcF").value, body = $("rcW").checked;
+      const key = `${focus}|${body}`;
+      if (!cache || cache.key !== key) cache = { key, rays: call(ROOM.from, ROOM.forward, { focus, bodies: body ? [WATCHER] : null }) };
+      return cache.rays;
+  };
+  {
+    const fig = setup($("rayFig"), (W) => (W < 520 ? 0.75 : 0.56), (ctx, W, H) => {
+      stage(ctx, W, H);
+      const t = +$("rcT").value, rays = currentCall();
+      const v = planView(W, H);
+      drawWalls(ctx, v, rgba(css("--wall"), 0.7));
+      ctx.strokeStyle = rgba(css("--ray"), 0.22); ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.arc(...v.P(...ROOM.from), t * SPEED * v.s, 0, TAU); ctx.stroke();
+      const col = { wall: rgb(css("--dot")), floor: rgb(css("--carpet")), ceiling: rgb(css("--tile")) };
+      let landed = 0;
+      for (const r of rays) for (const g of r.segs) {
+        if (g.kind === "body") continue;
+        const land = g.t0 + g.t / SPEED;
+        if (t < land) continue;
+        landed++;
+        const age = t - land, flash = 1 + 4 * Math.exp(-age * 6), a = clamp(g.e * 0.6 * flash * Math.exp(-age / 10), 0, 1);
+        ctx.fillStyle = `rgba(${col[g.kind].join(",")},${a})`;
+        ctx.beginPath(); ctx.arc(...v.P(g.p[0], g.p[2]), 1.7, 0, TAU); ctx.fill();
+      }
+      if ($("rcW").checked) { ctx.strokeStyle = css("--accent2"); ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(...v.P(WATCHER[0], WATCHER[1]), Math.max(3, WATCHER[2] * v.s), 0, TAU); ctx.stroke(); }
+      const [lx, ly] = v.P(...ROOM.from);
+      ctx.fillStyle = css("--ray"); ctx.beginPath(); ctx.arc(lx, ly, 4.5, 0, TAU); ctx.fill();
+      ctx.strokeStyle = css("--ray"); ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(lx, ly); ctx.lineTo(lx + 16, ly); ctx.stroke();
+      const ahead = rays.filter((r) => r.dir0 && r.dir0[0] > 0).length / rays.length;
+      $("rcR").innerHTML = `<span>sound has gone <b>${(t * SPEED).toFixed(1)} m</b></span><span>dots landed <b>${landed}</b></span><span>rays going ahead <b>${Math.round(ahead * 100)}%</b> (expected ${Math.round(Math.min(1, (1 + +$("rcF").value) / 2) * 100)}%)</span>`;
+    });
+    bind("rcT", "rcTo", (v) => `${v.toFixed(2)} s`, fig.redraw);
+    bind("rcF", "rcFo", (v) => v.toFixed(2), () => { fig.redraw(); sound.redraw?.(); });
+    $("rcW").addEventListener("change", () => { fig.redraw(); sound.redraw?.(); });
+    player($("rcP"), $("rcT"), () => 0.8);
+  }
+
+  // ---- 4. Echoes: main.js picks them, audio.js plays them ----
+  // The 8 echoes of a call: quantiles of its first 200 hits, then the filters playVoice applies.
+  function echoesOf(rays, forward) {
+    const hits = rays.slice(0, 200).map((r) => r.segs[0]).filter((g) => g && g.kind !== "body").sort((a, b) => a.t - b.t);
+    const right = [-forward[1], forward[0]];
+    const all = [];
+    for (let k = 1; k <= 8; k++) {
+      const g = hits[Math.min(hits.length - 1, Math.floor((k / 9) * hits.length))];
+      const dx = g.p[0] - g.o[0], dy = g.p[1] - g.o[1], dz = g.p[2] - g.o[2], l = Math.hypot(dx, dy, dz) || 1;
+      all.push({ d: g.t, delay: g.t / SPEED, gain: 0.9 / (1 + 0.25 * g.t), order: k < 4 ? 1 : 2, dir: [(dx * right[0] + dz * right[1]) / l, dy / l, -(dx * forward[0] + dz * forward[1]) / l] });
+    }
+    let last = -1;
+    for (const e of all) { e.kept = !(e.delay < 0.06 || e.delay - last < 0.055); if (e.kept) last = e.delay; }
+    const close = hits.filter((g) => g.t < 1.4).length / Math.max(1, hits.length);
+    return { echoes: all, flutter: clamp((close - 0.15) * 2.5, 0, 1), close };
+  }
+  {
+    const fig = setup($("soundFig"), (W) => (W < 520 ? 0.85 : 0.4), (ctx, W, H) => {
+      stage(ctx, W, H);
+      const w = +$("snW").value;
+      const { echoes, flutter } = echoesOf(currentCall(), ROOM.forward);
+      const rand = mulberry(11);
+      const tMax = 2.6, x0 = 64, x1 = W - 12, base = H - 22, top = 8;
+      const X = (t) => x0 + (t / tMax) * (x1 - x0);
+      ctx.strokeStyle = css("--stage-line"); ctx.lineWidth = 1;
+      for (let t = 0; t <= tMax + 1e-6; t += 0.5) { ctx.beginPath(); ctx.moveTo(X(t), top); ctx.lineTo(X(t), base); ctx.stroke(); label(ctx, `${t.toFixed(1)} s`, X(t) + 3, base + 15); }
+      const lanes = 10, lh = (base - top) / lanes, clip = 0.6;
+      // One lane per sound: a bar from when it starts for as long as it plays, its height its gain.
+      const bar = (lane, t, g, color, len, striped) => {
+        const h = Math.max(2, (lh - 3) * Math.min(1, g / 0.55)), y = top + lh * (lane + 1) - 2 - h, w = (len / tMax) * (x1 - x0);
+        ctx.fillStyle = color; ctx.fillRect(X(t), y, w, h);
+        if (striped) { ctx.save(); ctx.beginPath(); ctx.rect(X(t), y, w, h); ctx.clip(); ctx.strokeStyle = css("--stage"); ctx.lineWidth = 2; for (let x = X(t) - h; x < X(t) + w; x += 7) { ctx.beginPath(); ctx.moveTo(x, y + h); ctx.lineTo(x + h, y); ctx.stroke(); } ctx.restore(); }
+      };
+      const small = W < 520 ? 9 : 10;
+      bar(0, 0, 0.55, css("--ray"), clip, false);
+      label(ctx, "call", 6, top + lh - 4, css("--ray"), small);
+      const kept = echoes.filter((e) => e.kept);
+      const reverseAt = kept.length >= 2 ? 1 : -1;
+      let lastKept = 0;
+      echoes.forEach((e, k) => {
+        const late = e.order > 1, speed = 1 - w * (0.04 + 0.1 * rand()) * (late ? 1.4 : 1), g = 0.45 * e.gain * (late ? 0.7 : 1);
+        label(ctx, `${e.d.toFixed(1)} m`, 6, top + lh * (k + 2) - 4, e.kept ? css("--stage-ink") : rgba(css("--stage-ink"), 0.5), small);
+        if (!e.kept) { const h = Math.max(2, (lh - 3) * Math.min(1, g / 0.55)), y = top + lh * (k + 2) - 2 - h; ctx.strokeStyle = rgba(css("--stage-ink"), 0.8); ctx.setLineDash([3, 3]); ctx.strokeRect(X(e.delay), y, (clip / tMax) * (x1 - x0), h); ctx.setLineDash([]); return; }
+        const flip = w > 0 && kept.indexOf(e) === reverseAt;
+        bar(k + 1, e.delay, g, rgba(late ? css("--dot2") : css("--dot"), 0.9), clip / speed, flip);
+        lastKept = e.delay;
+      });
+      const pRev = w * 0.35, pAns = w > 0.5 ? (w - 0.5) * 0.9 : 0;
+      if (pAns > 0) {
+        const at = Math.max(lastKept, 0.3) + 0.5 + 0.45;
+        bar(9, at, 0.22, css("--accent2"), clip / 0.9, false);
+        label(ctx, "answer", 6, top + lh * 10 - 4, css("--accent2"), small);
+      }
+      $("snR").innerHTML = `<span>echoes kept <b>${kept.length} of 8</b></span><span>flutter <b>${flutter.toFixed(2)}</b></span><span>chance of a reversed echo <b>${Math.round(pRev * 100)}%</b></span><span>of an answer <b>${Math.round(pAns * 100)}%</b></span>`;
+    });
+    sound.redraw = fig.redraw;
+    bind("snW", "snWo", (v) => v.toFixed(2), fig.redraw);
+    $("snP").addEventListener("click", async () => {
+      const b = $("snP");
+      b.classList.add("busy"); const ok = await audio.init(); b.classList.remove("busy");
+      if (!ok) { b.disabled = true; b.textContent = "couldn't load the sounds"; return; }
+      audio.stopAll();
+      const { echoes, flutter } = echoesOf(currentCall(), ROOM.forward);
+      audio.call({ echoes, flutter, w: +$("snW").value });
+    });
+  }
+
+  // ---- Sound: audio.js's voice chain. Nothing loads or plays until a click. ----
+  const audio = (() => {
+    const VOICES = ["voice/hello-2", "voice/hello-5", "voice/hello-7", "voice/hello-loud-3", "voice/hello-loud-6"];
+    const BREATHS = ["breath/light-2", "breath/light-5", "breath/deep-1", "breath/deep-3", "breath/gasp-1"];
+    let ctx = null, bus = null, reverbSend = null, noise = null, loading = null, sources = [];
+    const buffers = {};
+    const R = Math.random;
+    // audio.js's trimOnset: the first vowel 60 ms in.
+    function trim(clip, pre = 0.06) {
+      const d = clip.getChannelData(0), w = Math.max(1, Math.round(clip.sampleRate * 0.005));
+      let peak = 0, sum = 0; const env = new Float32Array(d.length);
+      for (let i = 0; i < d.length; i++) { sum += Math.abs(d[i]) - (i >= w ? Math.abs(d[i - w]) : 0); env[i] = sum / w; peak = Math.max(peak, env[i]); }
+      const at = env.findIndex((v) => v > peak * 0.4) - Math.round(w / 2), n = Math.round(pre * clip.sampleRate), on = Math.max(0, at - n);
+      const pad = on === 0 ? Math.max(0, n - at) : 0;
+      const out = new AudioBuffer({ length: clip.length - on + pad, numberOfChannels: clip.numberOfChannels, sampleRate: clip.sampleRate });
+      for (let c = 0; c < clip.numberOfChannels; c++) out.copyToChannel(clip.getChannelData(c).subarray(on), c, pad);
+      return out;
+    }
+    const init = () => {
+      if (loading) { if (ctx.state !== "running") ctx.resume().catch(() => {}); return loading; }
+      ctx = new AudioContext();
+      const master = ctx.createGain(); master.gain.value = 0.72; master.connect(ctx.destination);
+      bus = ctx.createGain(); bus.connect(master);
+      const len = Math.floor(ctx.sampleRate * 1.9), ir = ctx.createBuffer(2, len, ctx.sampleRate);
+      for (let ch = 0; ch < 2; ch++) { const d = ir.getChannelData(ch); for (let i = 0; i < len; i++) d[i] = (R() * 2 - 1) * Math.pow(1 - i / len, 2.8) * (i < ctx.sampleRate * 0.03 ? i / (ctx.sampleRate * 0.03) : 1) * 0.32; }
+      const reverb = ctx.createConvolver(); reverb.buffer = ir; reverb.connect(bus);
+      reverbSend = ctx.createGain(); reverbSend.gain.value = 0.34; reverbSend.connect(reverb);
+      const nl = Math.floor(ctx.sampleRate * 0.06); noise = ctx.createBuffer(1, nl, ctx.sampleRate);
+      const nd = noise.getChannelData(0); for (let i = 0; i < nl; i++) nd[i] = (R() * 2 - 1) * Math.exp(-i / (ctx.sampleRate * 0.008));
+      const files = [...VOICES, ...BREATHS];
+      loading = Promise.all(files.map((f) => fetch(`${f}.mp3`).then((r) => { if (!r.ok) throw r.status; return r.arrayBuffer(); }).then((b) => ctx.decodeAudioData(b)).then((b) => (buffers[f] = f.startsWith("voice") ? trim(b) : b)).catch(() => {}))).then(() => Object.keys(buffers).length === files.length);
+      return loading;
+    };
+    const track = (src) => { sources.push(src); src.onended = () => (sources = sources.filter((s) => s !== src)); return src; };
+    function stopAll() { for (const s of sources) { try { s.stop(); } catch {} } sources = []; }
+    const reversed = new Map();
+    const reverseOf = (b) => { let r = reversed.get(b); if (!r) { r = ctx.createBuffer(b.numberOfChannels, b.length, b.sampleRate); for (let c = 0; c < b.numberOfChannels; c++) r.getChannelData(c).set(b.getChannelData(c).slice().reverse()); reversed.set(b, r); } return r; };
+    function play(buffer, time, gain, cutoff, { speed = 1, dir = null, reverb = true, ring = null, warble = 0 } = {}) {
+      const src = track(ctx.createBufferSource()); src.buffer = buffer; src.playbackRate.value = speed;
+      if (warble) { const lfo = ctx.createOscillator(); lfo.frequency.value = 3 + R() * 4; const dg = ctx.createGain(); dg.gain.value = warble; lfo.connect(dg).connect(src.detune); lfo.start(time); lfo.stop(time + buffer.duration / speed + 0.1); }
+      const lp = ctx.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = cutoff;
+      const g = ctx.createGain(); g.gain.value = gain;
+      let pan;
+      if (dir) { pan = ctx.createPanner(); pan.panningModel = "HRTF"; pan.distanceModel = "linear"; pan.rolloffFactor = 0; pan.positionX.value = dir[0]; pan.positionY.value = dir[1]; pan.positionZ.value = dir[2]; }
+      else pan = ctx.createStereoPanner();
+      src.connect(lp).connect(g).connect(pan).connect(bus);
+      if (reverb) pan.connect(reverbSend);
+      if (ring) pan.connect(ring);
+      src.start(time);
+    }
+    // playVoice: the call, the kept echoes, and with depth the drift, warble, a reversed echo and an answer.
+    function voice({ echoes, flutter = 0, w = 0, loud = false, tired = 1, forceOdd = false }) {
+      const which = loud ? 3 + Math.floor(R() * 2) : Math.floor(R() * 3), clip = buffers[VOICES[which]];
+      const t0 = ctx.currentTime + 0.05, rate = 0.95 + 0.05 * tired, intensity = (0.2 + 0.8 * tired) * (loud ? 1 : 0.9);
+      let ring = null;
+      if (flutter > 0.05) {
+        ring = ctx.createDelay(0.05); ring.delayTime.value = 0.011 + R() * 0.005;
+        const fb = ctx.createGain(); fb.gain.value = 0.35 + 0.3 * flutter;
+        const dark = ctx.createBiquadFilter(); dark.type = "lowpass"; dark.frequency.value = 2600;
+        const out = ctx.createGain(); out.gain.value = 0.5 * flutter;
+        ring.connect(dark); dark.connect(fb); fb.connect(ring); dark.connect(out); out.connect(bus);
+        setTimeout(() => ring.disconnect(), (clip.duration + 3) * 1000);
+      }
+      play(clip, t0, 0.55 * Math.min(1.2, intensity), 12000, { speed: rate, ring });
+      let lastDelay = 0, n = 0;
+      const kept = echoes.filter((e) => e.kept);
+      const pick = 2 + Math.floor(R() * 4), reverse = w > 0 && (forceOdd || R() < w * 0.35) ? (forceOdd ? Math.min(kept.length, pick) : pick) : -1;
+      for (const e of kept) {
+        n++;
+        const late = e.order > 1, speed = rate * (1 - w * (0.04 + 0.1 * R()) * (late ? 1.4 : 1));
+        play(n === reverse ? reverseOf(clip) : clip, t0 + e.delay, 0.45 * e.gain * (late ? 0.7 : 1), late ? 2000 : 3200, { speed, dir: e.dir, ring: late ? null : ring, warble: w > 0.1 ? w * (25 + 35 * R()) : 0 });
+        lastDelay = e.delay;
+      }
+      if (w > 0.5 && (forceOdd || R() < (w - 0.5) * 0.9)) {
+        const other = buffers[VOICES[(which + 1) % 3]];
+        const side = (R() < 0.5 ? -1 : 1) * (0.5 + 0.5 * R()), a = side * (1.6 + R() * 1.2);
+        play(other, t0 + Math.max(lastDelay, 0.3) + 0.5 + R() * 0.9, 0.22, 1500, { speed: 0.86 + R() * 0.08, warble: 20, dir: [Math.sin(a), 0.1, -Math.cos(a)] });
+      }
+    }
+    // playStep: a sine thud falling to 48 Hz and a short filtered scuff.
+    function step(at, gain = 1, pan = 0) {
+      const t = ctx.currentTime + at;
+      const out = ctx.createStereoPanner(); out.pan.value = pan; out.connect(bus);
+      const thud = track(ctx.createOscillator()); thud.frequency.setValueAtTime(95 + R() * 25, t); thud.frequency.exponentialRampToValueAtTime(48, t + 0.09);
+      const tg = ctx.createGain(); tg.gain.setValueAtTime(0.0001, t); tg.gain.exponentialRampToValueAtTime(0.22 * gain, t + 0.008); tg.gain.exponentialRampToValueAtTime(0.0001, t + 0.13);
+      thud.connect(tg).connect(out); thud.start(t); thud.stop(t + 0.15);
+      const sc = track(ctx.createBufferSource()); sc.buffer = noise; sc.playbackRate.value = 0.5 + R() * 0.3;
+      const lp = ctx.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 700 + R() * 400;
+      const sg = ctx.createGain(); sg.gain.value = 0.5 * gain; sc.connect(lp).connect(sg).connect(out); sc.start(t + 0.01);
+    }
+    function breath(name, at = 0, gain = 0.6) { const s = track(ctx.createBufferSource()); s.buffer = buffers[name]; s.playbackRate.value = 0.96 + R() * 0.08; const g = ctx.createGain(); g.gain.value = gain; s.connect(g).connect(bus); s.start(ctx.currentTime + 0.01 + at); }
+    // playRewind: the motor's sawtooth rising, tape hiss swept up through a band-pass.
+    function rewind(seconds = 3) {
+      const t = ctx.currentTime + 0.02, out = ctx.createGain();
+      out.gain.setValueAtTime(0, t); out.gain.linearRampToValueAtTime(0.18, t + 0.25); out.gain.setValueAtTime(0.18, t + seconds - 0.35); out.gain.linearRampToValueAtTime(0, t + seconds); out.connect(bus);
+      const m = track(ctx.createOscillator()); m.type = "sawtooth"; m.frequency.setValueAtTime(70, t); m.frequency.exponentialRampToValueAtTime(190, t + seconds * 0.8);
+      const tone = ctx.createBiquadFilter(); tone.type = "lowpass"; tone.frequency.value = 700; const mg = ctx.createGain(); mg.gain.value = 0.35; m.connect(tone).connect(mg).connect(out);
+      const len = Math.ceil(ctx.sampleRate * seconds), buf = ctx.createBuffer(1, len, ctx.sampleRate), d = buf.getChannelData(0); for (let i = 0; i < len; i++) d[i] = R() * 2 - 1;
+      const h = track(ctx.createBufferSource()); h.buffer = buf; const band = ctx.createBiquadFilter(); band.type = "bandpass"; band.Q.value = 1.2; band.frequency.setValueAtTime(900, t); band.frequency.exponentialRampToValueAtTime(3200, t + seconds * 0.8);
+      const hg = ctx.createGain(); hg.gain.value = 0.25; h.connect(band).connect(hg).connect(out);
+      m.start(t); h.start(t); m.stop(t + seconds); h.stop(t + seconds);
+    }
+    return { init, stopAll, call: voice, step, breath, rewind };
+  })();
+
+  // ---- Sound pads ----
+  {
+    const at = (cell, forward) => ({ from: [cell[0] * CELL, cell[1] * CELL], forward });
+    const PLACES = { room: ROOM, corridor: at([11.5, 3.0], [0, 1]), close: at([7.5, 1.15], [0, -1]) };
+    const echoCache = {};
+    const echoes = (k) => (echoCache[k] ??= echoesOf(call(PLACES[k].from, PLACES[k].forward, { count: 200, seed: 9, bounces: 0 }), PLACES[k].forward));
+    const ACTIONS = {
+      room: () => audio.call({ ...echoes("room"), w: 0 }),
+      corridor: () => audio.call({ ...echoes("corridor"), w: 0 }),
+      close: () => audio.call({ ...echoes("close"), w: 0 }),
+      shout: () => audio.call({ ...echoes("room"), w: 0, loud: true }),
+      tired: () => audio.call({ ...echoes("room"), w: 0, tired: 0.15 }),
+      deep: () => audio.call({ ...echoes("room"), w: 1, forceOdd: true }),
+      steps: () => { for (let k = 0; k < 4; k++) audio.step(k * 0.62, 0.8 + Math.random() * 0.4, (k % 2 ? 1 : -1) * 0.12); },
+      breath: () => { audio.breath("breath/light-2"); audio.breath("breath/deep-1", 2.6, 0.7); },
+      gasp: () => audio.breath("breath/gasp-1", 0, 0.7),
+      rewind: () => audio.rewind(3),
+    };
+    for (const b of document.querySelectorAll("#soundPads button")) {
+      b.addEventListener("click", async () => {
+        b.classList.add("busy");
+        const ok = await audio.init();
+        b.classList.remove("busy");
+        if (!ok) { for (const o of document.querySelectorAll("#soundPads button")) o.disabled = true; $("padsCap").textContent = "Couldn't load the sounds."; return; }
+        audio.stopAll();
+        ACTIONS[b.dataset.kind]();
+      });
+    }
+    const r = $("padsR");
+    if (r) r.innerHTML = Object.entries({ room: "in the room", corridor: "in a corridor", close: "in a tight spot" }).map(([k, n]) => { const e = echoes(k); return `<span>${n}: <b>${e.echoes.filter((x) => x.kept).length}</b> echoes, flutter <b>${e.flutter.toFixed(2)}</b></span>`; }).join("");
+  }
+
+  // ---- 5. Walking: plan, waypoints, the body's pursuit ----
+  {
+    let seed = 11;
+    const open = []; for (let j = 0; j < NY; j++) for (let i = 0; i < NX; i++) open.push([i, j]);
+    function walkWith(seed) {
+      const rand = mulberry(seed);
+      const start = open[Math.floor(rand() * open.length)];
+      const ways = [[1, 0], [-1, 0], [0, 1], [0, -1]].filter(([di, dj]) => !wallBetween(start[0], start[1], di, dj));
+      const heading = ways[Math.floor(rand() * ways.length)];
+      const me = [(start[0] + 0.5) * CELL, (start[1] + 0.5) * CELL];
+      const heard = new Set([`${start[0]},${start[1]}`]);
+      call(me, heading, { count: 400, seed: seed * 7 + 1, mark: (i, j) => heard.add(`${i},${j}`) });
+      // world.js plan(): BFS through heard cells, every reached unheard cell and heard ones 3+ away as candidates.
+      const prev = new Map([[`${start[0]},${start[1]}`, null]]), q = [[start[0], start[1], 0]], cands = [];
+      const radial = (i, j) => Math.hypot((i + 0.5) * CELL - 1.2, (j + 0.5) * CELL - 1.2), r0 = radial(...start);
+      const score = (i, j, d, unheard) => {
+        const vx = i - start[0], vz = j - start[1], vl = Math.hypot(vx, vz) || 1;
+        const ahead = (vx * heading[0] + vz * heading[1]) / vl, near = d < 3 ? 0.35 : d > 14 ? 0.6 : 1;
+        const out = Math.exp(clamp(((radial(i, j) - r0) / CELL) * 0.15, -1, 1));
+        return (unheard ? 1 : 0.25) * near * (1.3 + ahead) * out * (0.7 + rand() * 0.6);
+      };
+      for (let h = 0; h < q.length && prev.size < 900; h++) {
+        const [i, j, d] = q[h];
+        for (const [di, dj] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+          const ni = i + di, nj = j + dj, k = `${ni},${nj}`;
+          if (prev.has(k) || !inside(ni, nj) || wallBetween(i, j, di, dj)) continue;
+          prev.set(k, [i, j]);
+          if (heard.has(k)) { q.push([ni, nj, d + 1]); if (d + 1 >= 3) cands.push({ i: ni, j: nj, unheard: false, s: score(ni, nj, d + 1, false) }); }
+          else cands.push({ i: ni, j: nj, unheard: true, s: score(ni, nj, d + 1, true) });
+        }
+      }
+      if (!cands.length) return { start, me, heading, heard, cands, pts: [], path: [] };
+      const dest = [...cands].sort((a, b) => b.s - a.s)[0];
+      const cells = [];
+      for (let c = [dest.i, dest.j]; c && (c[0] !== start[0] || c[1] !== start[1]); c = prev.get(`${c[0]},${c[1]}`)) cells.unshift(c);
+      // walk.js replan(): waypoints 0.6 m toward a wall beside the path, corners through their outer side.
+      const HUG = 0.6, wallsAt = (i, j) => [[1, 0], [-1, 0], [0, 1], [0, -1]].filter(([a, b]) => wallBetween(i, j, a, b));
+      let hugSide = 1, last = start;
+      const pts = [];
+      cells.forEach((c, k) => {
+        const hin = [c[0] - last[0], c[1] - last[1]], next = cells[k + 1], hout = next ? [next[0] - c[0], next[1] - c[1]] : hin;
+        const t = [(c[0] + 0.5) * CELL, (c[1] + 0.5) * CELL], walls = wallsAt(...c), has = (a, b) => walls.some(([x, y]) => x === a && y === b);
+        if (hout[0] !== hin[0] || hout[1] !== hin[1]) {
+          if (has(hin[0], hin[1])) { t[0] += hin[0] * HUG; t[1] += hin[1] * HUG; }
+          if (has(-hout[0], -hout[1])) { t[0] -= hout[0] * HUG; t[1] -= hout[1] * HUG; }
+          hugSide = -hout[1] === hin[0] && hout[0] === hin[1] ? 1 : -1;
+        } else for (const sd of [hugSide, -hugSide]) { const di = -hin[1] * sd, dj = hin[0] * sd; if (has(di, dj)) { hugSide = sd; t[0] += di * HUG; t[1] += dj * HUG; break; } }
+        pts.push(t); last = c;
+      });
+      // The pursuit: a damped turn rate toward the aim, walking where the body faces.
+      let p = [...me], yaw = Math.atan2(heading[1], heading[0]), rate = 0, speed = 0, k = 0;
+      const path = [[...p, yaw]], dt = 1 / 30;
+      for (let n = 0; n < 30 * 90 && k < pts.length; n++) {
+        const tg = pts[k], dx = tg[0] - p[0], dz = tg[1] - p[1], d = Math.hypot(dx, dz);
+        if (d < 0.6) { k++; continue; }
+        const look = [dx / d, dz / d], aim = [...look];
+        if (pts[k + 1]) { const nx = pts[k + 1][0] - tg[0], nz = pts[k + 1][1] - tg[1], nl = Math.hypot(nx, nz) || 1, f = Math.max(0, 1 - d / 1.1) * 0.8; aim[0] += (nx / nl - aim[0]) * f; aim[1] += (nz / nl - aim[1]) * f; }
+        const goal = Math.atan2(aim[1], aim[0]);
+        let dy = wrap(goal - yaw);
+        if (Math.abs(dy) > Math.PI - 0.15 && rate !== 0) dy = Math.sign(rate) * Math.abs(dy);
+        rate = clamp(rate + (dy * 2.6 - rate * 3.2) * dt, -0.9, 0.9); yaw += rate * dt;
+        const want = 1.1 * 0.9 * Math.max(0.05, 1 - 0.75 * Math.min(1, Math.abs(wrap(goal - yaw)) / 1.3));
+        speed += (want - speed) * (1 - Math.exp(-dt * 1.8));
+        let fx = Math.cos(yaw) + (look[0] - Math.cos(yaw)) * 0.25, fz = Math.sin(yaw) + (look[1] - Math.sin(yaw)) * 0.25; const fl = Math.hypot(fx, fz); fx /= fl; fz /= fl;
+        p = [p[0] + fx * speed * dt, p[1] + fz * speed * dt];
+        // room.collide, roughly: keep 0.35 m off any wall of the cell.
+        const ci = Math.floor(p[0] / CELL), cj = Math.floor(p[1] / CELL), lx = p[0] - ci * CELL, lz = p[1] - cj * CELL, m = 0.45;
+        if (wallE(ci, cj) && lx > CELL - m) p[0] = ci * CELL + CELL - m; if (wallE(ci - 1, cj) && lx < m) p[0] = ci * CELL + m;
+        if (wallS(ci, cj) && lz > CELL - m) p[1] = cj * CELL + CELL - m; if (wallS(ci, cj - 1) && lz < m) p[1] = cj * CELL + m;
+        path.push([...p, yaw]);
+      }
+      // The eyes: the farthest of the next six route points in sight, then the most open of 17 rays round it.
+      const eye = [me[0], 1.6, me[1]];
+      let lookPoint = pts[0];
+      for (const c of pts.slice(0, 6).reverse()) {
+        const dx = c[0] - me[0], dz = c[1] - me[1], dist = Math.hypot(dx, dz);
+        if (dist < 0.3) continue;
+        const h = trace(eye, [dx / dist, 0, dz / dist], dist);
+        if (!h || h.t > dist - 0.25) { lookPoint = c; break; }
+      }
+      const yaw0 = Math.atan2(heading[1], heading[0]);
+      const around = yaw0 + clamp(wrap(Math.atan2(lookPoint[1] - me[1], lookPoint[0] - me[0]) - yaw0), -1.3, 1.3);
+      const fan = [];
+      let best = around, bestS = -1;
+      for (let k2 = -8; k2 <= 8; k2++) {
+        const a = around + (k2 / 8) * 0.8, h = trace(eye, [Math.cos(a), 0, Math.sin(a)], 14), d = h ? h.t : 14;
+        const sc = Math.min(d, 12) * Math.exp(-(((a - around) / 0.7) ** 2));
+        fan.push([a, d]); if (sc > bestS) { bestS = sc; best = a; }
+      }
+      best = yaw0 + clamp(wrap(best - yaw0), -1.5, 1.5);
+      return { start, me, heading, heard, cands, dest, pts, path, fan, best, lookPoint };
+    }
+    let walk = walkWith(seed), cursor = -1;
+    const fig = setup($("walkFig"), (W) => (W < 520 ? 0.75 : 0.56), (ctx, W, H) => {
+      stage(ctx, W, H);
+      const v = planView(W, H);
+      for (const k of walk.heard) { const [i, j] = k.split(",").map(Number); if (!inside(i, j)) continue; const [x, y] = v.P(i * CELL, j * CELL); ctx.fillStyle = rgba(css("--dot"), 0.16); ctx.fillRect(x, y, CELL * v.s + 0.5, CELL * v.s + 0.5); }
+      drawWalls(ctx, v, rgba(css("--wall"), 0.9));
+      const sMax = Math.max(...walk.cands.map((c) => c.s));
+      for (const c of walk.cands) { const [x, y] = v.P(c.i * CELL, c.j * CELL), r = (CELL * v.s - 8) * Math.sqrt(c.s / sMax); ctx.strokeStyle = rgba(css("--accent"), c.unheard ? 0.7 : 0.35); ctx.lineWidth = 1; ctx.strokeRect(x + (CELL * v.s - r) / 2, y + (CELL * v.s - r) / 2, r, r); }
+      if (!walk.pts.length) return;
+      const [mx, my] = v.P(...walk.me);
+      for (const [a, d] of walk.fan) { ctx.strokeStyle = rgba(css("--ray"), 0.14); ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(mx, my); ctx.lineTo(...v.P(walk.me[0] + Math.cos(a) * d, walk.me[1] + Math.sin(a) * d)); ctx.stroke(); }
+      const hb = trace([walk.me[0], 1.6, walk.me[1]], [Math.cos(walk.best), 0, Math.sin(walk.best)], 14);
+      ctx.strokeStyle = css("--accent2"); ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(mx, my); ctx.lineTo(...v.P(walk.me[0] + Math.cos(walk.best) * (hb ? hb.t : 14), walk.me[1] + Math.sin(walk.best) * (hb ? hb.t : 14))); ctx.stroke();
+      ctx.strokeStyle = css("--ray"); ctx.lineWidth = 2; ctx.beginPath();
+      walk.path.forEach((p, i) => (i ? ctx.lineTo(...v.P(p[0], p[1])) : ctx.moveTo(...v.P(p[0], p[1])))); ctx.stroke();
+      ctx.fillStyle = css("--dot");
+      for (const p of walk.pts) { ctx.beginPath(); ctx.arc(...v.P(...p), 2.6, 0, TAU); ctx.fill(); }
+      ctx.strokeStyle = css("--accent"); ctx.lineWidth = 2;
+      for (const r of [5, 9]) { ctx.beginPath(); ctx.arc(...v.P((walk.dest.i + 0.5) * CELL, (walk.dest.j + 0.5) * CELL), r, 0, TAU); ctx.stroke(); }
+      const at = cursor >= 0 ? walk.path[Math.min(walk.path.length - 1, Math.floor(cursor * 30))] : [...walk.me, Math.atan2(walk.heading[1], walk.heading[0])];
+      const [ax, ay] = v.P(at[0], at[1]);
+      ctx.fillStyle = css("--ray"); ctx.beginPath(); ctx.arc(ax, ay, 5, 0, TAU); ctx.fill();
+      ctx.strokeStyle = css("--ray"); ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(ax + Math.cos(at[2]) * 14, ay + Math.sin(at[2]) * 14); ctx.stroke();
+      $("wkR").innerHTML = `<span>heard cells <b>${walk.heard.size}</b></span><span>candidates <b>${walk.cands.filter((c) => c.unheard).length}</b> unheard, <b>${walk.cands.filter((c) => !c.unheard).length}</b> heard</span><span>route <b>${walk.pts.length} cells</b>, walked in <b>${(walk.path.length / 30).toFixed(1)} s</b></span>`;
+    });
+    $("wkN").addEventListener("click", () => { seed++; walk = walkWith(seed); cursor = -1; fig.redraw(); });
+    const btn = $("wkP");
+    btn.addEventListener("click", () => { cursor = 0; });
+    if (reduce) btn.hidden = true;
+    animate($("walkFig"), (dt) => { if (cursor < 0) return; cursor += dt; if (cursor * 30 >= walk.path.length) cursor = -1; fig.paint(); });
+  }
+
+  // ---- 6. Tape filters (as vhs.js) ----
   {
     const FSC = 315e6 / 88, RATE = FSC * 4, KM = 256;
     const impulse = (num, den, n = KM) => { const y = new Float64Array(n); for (let i = 0; i < n; i++) { let v = i < num.length ? num[i] : 0; for (let k = 0; k < den.length && i - 1 - k >= 0; k++) v -= den[k] * y[i - 1 - k]; y[i] = v; } return y; };
@@ -773,10 +1291,11 @@ voice      = min(1, voice + 0.07 · dt)
     const lowpass = (cut) => { const dt = 1 / RATE, tau = 1 / (cut * TAU), al = dt / (tau + dt); return impulse([al], [-(1 - al)]); };
     const lowpass3 = (cut) => chain(lowpass(cut), lowpass(cut), lowpass(cut));
     const run = (x, k) => x.map((_, i) => { let s = 0; for (let j = 0; j < KM && j <= i; j++) s += k[j] * x[i - j]; for (let j = i + 1; j < KM; j++) s += k[j] * x[0]; return s; });
+    // 10–90% rise of a kernel's step response, in samples.
+    const rise = (h) => { let s = 0, a = -1, b = -1; const total = h.reduce((p, v) => p + v, 0); for (let i = 0; i < KM; i++) { s += h[i]; if (a < 0 && s >= 0.1 * total) a = i; if (b < 0 && s >= 0.9 * total) b = i; } return b - a; };
     const fig = setup($("tapeFig"), (W) => (W < 520 ? 0.7 : 0.42), (ctx, W, H) => {
       stage(ctx, W, H);
-      const a = +$("tpA").value, kind = $("tpS").value;
-      const L = 160;
+      const a = +$("tpA").value, kind = $("tpS").value, L = 160;
       const x = new Array(L).fill(0.08).map((v, i) => {
         if (kind === "edge") return i > 60 ? 0.85 : 0.08;
         if (kind === "dots") return (i >= 50 && i < 53) || (i >= 100 && i < 103) ? 0.9 : 0.08;
@@ -784,62 +1303,99 @@ voice      = min(1, voice + 0.07 · dt)
       });
       const tapeL = mixDelta(chain(lowpass3(2.4e6), withScale(lowpass(2.4e6), -1.6), withScale(lowpass3(2.4e6 * 4), -0.5)), a);
       const tapeI = mixDelta(conv(lowpass3(320e3), lowpass3(1.3e6)), a);
-      const lag = centroid(tapeL) + 4 * a;
-      const shiftL = 0, shiftI = Math.round(centroid(tapeI) - lag);
-      const yl = run(x, tapeL), yi0 = run(x, tapeI);
-      const yi = yi0.map((_, i) => yi0[clamp(i + shiftI, 0, L - 1)]);
-      const x0 = 16, x1 = W - 16, top = 20, bot = H - 26;
+      const lag = centroid(tapeL) + 4 * a, shiftI = Math.round(centroid(tapeI) - lag);
+      const yl = run(x, tapeL), yi0 = run(x, tapeI), yi = yi0.map((_, i) => yi0[clamp(i + shiftI, 0, L - 1)]);
+      const x0 = 16, x1 = W - 16, top = 26, bot = H - 30;
       const X = (i) => x0 + (i / (L - 1)) * (x1 - x0), Y = (v) => bot - v * (bot - top) * 0.85;
       ctx.strokeStyle = css("--stage-line"); ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(x0, Y(0)); ctx.lineTo(x1, Y(0)); ctx.stroke();
       const plot = (arr, color, w) => { ctx.strokeStyle = color; ctx.lineWidth = w; ctx.beginPath(); arr.forEach((v, i) => (i ? ctx.lineTo(X(i), Y(v)) : ctx.moveTo(X(i), Y(v)))); ctx.stroke(); };
       plot(x, rgba(css("--stage-ink"), 0.6), 1);
       plot(yl, css("--ray"), 2);
       plot(yi, css("--dot"), 2);
-      label(ctx, "input", x0, top - 4);
-      label(ctx, "luma", x0 + 60, top - 4, css("--ray"));
-      label(ctx, "chroma", x0 + 110, top - 4, css("--dot"));
-      label(ctx, `luma kernel ${tapeL.length && Math.round(centroid(tapeL))} samples late · chroma smeared over ~${Math.round(centroid(lowpass3(320e3)))} samples`, x0, H - 8);
+      label(ctx, "input", x0, top - 10);
+      label(ctx, "luma", x0 + 60, top - 10, css("--ray"));
+      label(ctx, "chroma (I)", x0 + 110, top - 10, css("--dot"));
+      label(ctx, `luma edges rise over ${rise(tapeL)} samples · chroma over ${rise(tapeI)}, ${(4 * a).toFixed(1)} behind`, x0, H - 10);
     });
     bind("tpA", "tpAo", (v) => v.toFixed(2), fig.redraw);
     $("tpS").addEventListener("change", fig.redraw);
   }
 
-  // ---- 6. CRT ----
+  // ---- 7. A displaced line: whole samples turn the hue, the edge wave doesn't ----
   {
-    const beam = (f, c) => { const l = Math.pow(c, 1 / 2.4); const width = 1.3 + (1.0 - 1.3) * l; const shape = 6 + 2 * f; const ex = f * width; return Math.pow(2, -shape * ex * ex); };
-    const fig = setup($("crtFig"), (W) => (W < 520 ? 0.9 : 0.42), (ctx, W, H) => {
+    const toYIQ = ([r, g, b]) => [0.299 * r + 0.587 * g + 0.114 * b, 0.5959 * r - 0.2746 * g - 0.3213 * b, 0.2115 * r - 0.5227 * g + 0.3112 * b];
+    const toRGB = ([y, i, q]) => [y + 0.956 * i + 0.619 * q, y - 0.272 * i - 0.647 * q, y - 1.106 * i + 1.703 * q];
+    const COLORS = { red: [1, 0.2, 0.16], blue: [0.2, 0.35, 0.85], wallpaper: [0.79, 0.71, 0.42] };
+    const iM = [1, 0, -1, 0], qM = [0, 1, 0, -1];
+    const fig = setup($("phaseFig"), (W) => (W < 520 ? 0.62 : 0.34), (ctx, W, H) => {
       stage(ctx, W, H);
-      const b = +$("crB").value;
-      const split = W < 520 ? H / 2 : W / 2;
-      // left: profile across three lines
-      const pw = W < 520 ? W : split - 12, ph = W < 520 ? split - 10 : H;
-      const lines = 3, x0 = 16, x1 = pw - 10, top = 16, bot = ph - 20;
-      const val = (y) => { const ly = y - 0.5, l0 = Math.floor(ly), f = ly - l0; let w1 = beam(f, b), w2 = beam(1 - f, b); const s = w1 + w2; if (s > 1) { w1 /= s; w2 /= s; } return b * (w1 + w2); };
-      ctx.strokeStyle = css("--dot"); ctx.lineWidth = 2; ctx.beginPath();
-      for (let i = 0; i <= 300; i++) { const y = (i / 300) * lines; const v = val(y); const X = x0 + (i / 300) * (x1 - x0), Y = bot - (v / 1) * (bot - top); i ? ctx.lineTo(X, Y) : ctx.moveTo(X, Y); }
-      ctx.stroke();
-      label(ctx, "across three lines", x0, ph - 4);
-      // right: a magnified patch
-      const qx = W < 520 ? 0 : split, qy = W < 520 ? split : 0, qw = W < 520 ? W : W - split, qh = W < 520 ? H - split : H;
-      const px = 3, rows = Math.floor(qh / px), cols = Math.floor(qw / px), linePx = 12;
+      const shift = +$("phS").value, mode = $("phM").value, base = toYIQ(COLORS[$("phC").value]);
+      // Encode, then read the composite back `round(shift)` samples late, decoding with each sample's own phase.
+      const n = mode === "head" ? Math.round(shift) : 0;
+      let [y, i, q] = base;
+      for (let k = 0; k < ((n % 4) + 4) % 4; k++) [i, q] = [-q, i];
+      const out = toRGB([y, i, q]).map((v) => clamp(v, 0, 1));
+      const css3 = (c) => `rgb(${c.map((v) => Math.round(v * 255)).join(",")})`;
+      // Three lines of picture: the middle one displaced.
+      const x0 = 16, x1 = W - 16, sp = (x1 - x0) / 48, lh = Math.min(26, (H * 0.45) / 3);
+      const bar = (row, dx, color) => { ctx.fillStyle = color; ctx.fillRect(x0 + (14 + dx) * sp, 14 + row * (lh + 3), 20 * sp, lh); };
+      bar(0, 0, css3(COLORS[$("phC").value])); bar(1, mode === "head" ? n : shift, css3(out)); bar(2, 0, css3(COLORS[$("phC").value]));
+      // The composite under it: one sample per tick, the subcarrier's four phases.
+      const top = 14 + 3 * (lh + 3) + 14, bot = H - 28, mid = (top + bot) / 2, amp = (bot - top) * 0.4;
+      ctx.strokeStyle = css("--stage-line"); ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(x0, mid); ctx.lineTo(x1, mid); ctx.stroke();
+      const comp = (x) => (x >= 14 && x < 34 ? base[0] + base[1] * iM[((x % 4) + 4) % 4] + base[2] * qM[((x % 4) + 4) % 4] : 0.05);
+      const plot = (off, color, wd) => { ctx.strokeStyle = color; ctx.lineWidth = wd; ctx.beginPath(); for (let x = 0; x <= 47; x++) { const v = comp(x - off), X = x0 + x * sp, Y = mid - (v - 0.4) * amp * 1.6; x ? ctx.lineTo(X, Y) : ctx.moveTo(X, Y); } ctx.stroke(); };
+      plot(0, rgba(css("--stage-ink"), 0.7), 1);
+      if (mode === "head" && n) plot(n, css("--dot"), 2);
+      for (let x = 0; x < 48; x++) { ctx.fillStyle = css("--stage-ink"); ctx.fillRect(x0 + x * sp, bot + 4, 1, x % 4 ? 3 : 6); }
+      label(ctx, mode === "head" ? `read ${n} sample${n === 1 ? "" : "s"} late: hue turned ${(((n % 4) + 4) % 4) * 90}°` : `moved ${shift.toFixed(2)} samples after decoding: hue kept`, x0, H - 4);
+    });
+    bind("phS", "phSo", (v) => v.toFixed(2), fig.redraw);
+    for (const id of ["phM", "phC"]) $(id).addEventListener("change", fig.redraw);
+  }
+
+  // ---- 8. CRT ----
+  {
+    const COLORS = { white: [1, 1, 1], wallpaper: [0.79, 0.71, 0.42], red: [1, 0.2, 0.16] };
+    // crt.js's beam: width from the brightest channel, the weaker channels thinner (sat).
+    const beam = (f, c) => { const mc = Math.max(...c) + 1e-6, bright = Math.pow(mc, 1 / 2.4), width = 1.3 + (1.0 - 1.3) * bright, shape = 6 + 2 * f, ex = f * width; return c.map((v) => Math.pow(2, -shape * ex * ex * (1.75 + (1 - 1.75) * (v / mc)))); };
+    const fig = setup($("crtFig"), (W) => (W < 520 ? 0.95 : 0.42), (ctx, W, H) => {
+      stage(ctx, W, H);
+      const b = +$("crB").value, base = COLORS[$("crC").value].map((v) => v * b), rgbMask = $("crM").value === "rgb";
+      const narrow = W < 520, split = narrow ? H / 2 : W / 2;
+      const val = (y) => { const ly = y - 0.5, f = ly - Math.floor(ly); let w1 = beam(f, base), w2 = beam(1 - f, base); const wm = Math.max(...w1.map((v, i) => v + w2[i])); if (wm > 1) { w1 = w1.map((v) => v / wm); w2 = w2.map((v) => v / wm); } return base.map((c, i) => c * (w1[i] + w2[i])); };
+      const pw = narrow ? W : split - 12, ph = narrow ? split - 10 : H, x0 = 16, x1 = pw - 10, top = 16, bot = ph - 22;
+      const chans = ["#ff4a3a", "#3ee05a", "#4a6aff"];
+      ctx.globalCompositeOperation = "lighter";
+      for (let c = 0; c < 3; c++) {
+        ctx.strokeStyle = chans[c]; ctx.lineWidth = 1.6; ctx.beginPath();
+        for (let i = 0; i <= 300; i++) { const y = (i / 300) * 3, v = val(y)[c], X = x0 + (i / 300) * (x1 - x0), Y = bot - v * (bot - top); i ? ctx.lineTo(X, Y) : ctx.moveTo(X, Y); }
+        ctx.stroke();
+      }
+      ctx.globalCompositeOperation = "source-over";
+      const peak = Math.max(...val(1.5)), dip = Math.max(...val(1.0));
+      label(ctx, `three lines; between them ${Math.round((dip / peak) * 100)}% of the peak`, x0, ph - 6);
+      const qx = narrow ? 0 : split, qy = narrow ? split : 0, qw = narrow ? W : W - split, qh = narrow ? H - split : H;
+      const px = 3, rows = Math.floor(qh / px), cols = Math.floor(qw / px), linePx = 12, stripes = rgbMask ? 3 : 2;
       const img = ctx.createImageData(cols, rows);
-      for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) {
-        const y = j / linePx; const v = val(y + 0.5);
-        const stripe = i % 3; const strength = 1.0 + (0.35 - 1.0) * Math.pow(Math.min(1, v), 1 / 2.4);
-        const m = [stripe === 0 ? 1 : 1 - strength, stripe === 1 ? 1 : 1 - strength, stripe === 2 ? 1 : 1 - strength];
-        const avg = (1 + 2 * (1 - strength)) / 3;
-        const base = [0.95, 0.86, 0.55];
-        const o = (j * cols + i) * 4;
-        for (let c = 0; c < 3; c++) img.data[o + c] = clamp(Math.pow(v * base[c] * m[c] / avg, 1 / 2.2), 0, 1) * 255;
-        img.data[o + 3] = 255;
+      for (let j = 0; j < rows; j++) {
+        const v = val(j / linePx + 0.5), mx = Math.pow(Math.max(...v), 1 / 2.4), strength = clamp(1.0 + (0.35 - 1.0) * mx, 0, 1);
+        const avg = rgbMask ? (1 + 2 * (1 - strength)) / 3 : 1 - 0.5 * strength, boost = (1.4 + (1.1 - 1.4) * mx) / 1.1;
+        for (let i = 0; i < cols; i++) {
+          const s = i % stripes, stripe = rgbMask ? [s === 0, s === 1, s === 2] : [s === 0, s === 1, s === 0];
+          const o = (j * cols + i) * 4;
+          for (let c = 0; c < 3; c++) { const m = 1 + ((stripe[c] ? 1 : 0) - 1) * strength; img.data[o + c] = clamp(Math.pow((v[c] * m) / avg * boost, 1 / 2.2), 0, 1) * 255; }
+          img.data[o + 3] = 255;
+        }
       }
       const tmp = document.createElement("canvas"); tmp.width = cols; tmp.height = rows; tmp.getContext("2d").putImageData(img, 0, 0);
       ctx.imageSmoothingEnabled = false; ctx.drawImage(tmp, qx, qy, cols * px, rows * px); ctx.imageSmoothingEnabled = true;
     });
     bind("crB", "crBo", (v) => v.toFixed(2), fig.redraw);
+    for (const id of ["crC", "crM"]) $(id).addEventListener("change", fig.redraw);
   }
 
-  // ---- 7. The character generator (as osdfont.js) ----
+  // ---- 9. The character generator (as osdfont.js) ----
   {
     const G = {
       0: [".###.", "#...#", "#..##", "#.#.#", "##..#", "#...#", ".###."], 1: ["..#..", ".##..", "..#..", "..#..", "..#..", "..#..", ".###."],
@@ -855,22 +1411,47 @@ voice      = min(1, voice + 0.07 · dt)
       T: ["#####", "..#..", "..#..", "..#..", "..#..", "..#..", "..#.."], V: ["#...#", "#...#", "#...#", "#...#", "#...#", ".#.#.", "..#.."],
       W: ["#...#", "#...#", "#...#", "#.#.#", "#.#.#", "##.##", "#...#"], Y: ["#...#", "#...#", ".#.#.", "..#..", "..#..", "..#..", "..#.."],
       ":": [".....", ".##..", ".##..", ".....", ".##..", ".##..", "....."], ".": [".....", ".....", ".....", ".....", ".....", ".##..", ".##.."],
-      "◀": ["....#", "..###", ".####", "#####", ".####", "..###", "....#"], " ": [".....", ".....", ".....", ".....", ".....", ".....", "....."],
+      "◀": ["....#", "..###", ".####", "#####", ".####", "..###", "....#"], "●": [".....", ".###.", "#####", "#####", "#####", ".###.", "....."],
+      " ": [".....", ".....", ".....", ".....", ".....", ".....", "....."],
     };
     const fig = setup($("osdFig"), (W) => (W < 520 ? 0.35 : 0.2), (ctx, W, H) => {
       ctx.fillStyle = "#1d3ea8"; ctx.fillRect(0, 0, W, H);
       const text = $("osT").value;
-      const cells = text.length * 6, px = Math.max(2, Math.floor(Math.min((W - 24) / cells, (H - 16) / 8)));
-      const x0 = Math.round((W - cells * px) / 2), y0 = Math.round((H - 7 * px) / 2);
-      const red = text === "REC";
+      const cells = text.length * 6, px = Math.max(2, Math.floor(Math.min((W - 24) / cells, (H - 24) / 8)));
+      const x0 = Math.round((W - cells * px) / 2), y0 = Math.round((H - 8 * px) / 2);
       for (const pass of [0, 1]) {
-        ctx.fillStyle = pass ? (red ? "#ff3328" : "#eeeeea") : "rgba(0,0,0,0.8)";
         const o = pass ? 0 : px;
-        [...text].forEach((ch, k) => (G[ch] || G[" "]).forEach((row, j) => { for (let i = 0; i < 5; i++) if (row[i] === "#") ctx.fillRect(x0 + (k * 6 + i) * px + o, y0 + j * px + o, px, px); }));
+        [...text].forEach((ch, k) => {
+          ctx.fillStyle = pass ? (text.includes("REC") ? "#ff3328" : "#eeeeea") : "rgba(0,0,0,0.8)";
+          (G[ch] || G[" "]).forEach((row, j) => { for (let i = 0; i < 5; i++) if (row[i] === "#") ctx.fillRect(x0 + (k * 6 + i) * px + o, y0 + j * px + o, px, px); });
+        });
       }
     });
     $("osT").addEventListener("change", fig.redraw);
   }
+
+  /* ---------- Stacked and compared renders: no lightbox, they take their own clicks ---------- */
+  const unzoom = () => {
+    for (const img of document.querySelectorAll(".stack img")) {
+      img.classList.remove("zoomable"); img.removeAttribute("tabindex"); img.removeAttribute("role"); img.removeAttribute("title");
+    }
+  };
+  for (const box of document.querySelectorAll(".stack")) box.addEventListener("click", (e) => e.stopPropagation(), true);
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", unzoom); else unzoom();
+
+  /* ---------- Segmented image sets ---------- */
+  for (const box of document.querySelectorAll("[data-swap]")) {
+    const btns = [...box.querySelectorAll(".seg button")], stacks = [...box.querySelectorAll(".stack")], cap = box.querySelector("[data-cap]:not(button)");
+    const pick = (i) => {
+      btns.forEach((b, j) => b.setAttribute("aria-pressed", String(i === j)));
+      for (const st of stacks) [...st.children].forEach((im, j) => im.classList.toggle("on", i === j));
+      cap.textContent = btns[i].dataset.cap;
+    };
+    btns.forEach((b, i) => b.addEventListener("click", () => pick(i)));
+    box.pick = pick;
+    pick(Math.max(0, btns.findIndex((b) => b.getAttribute("aria-pressed") === "true")));
+  }
+
 })();
 </script>
 </body>
