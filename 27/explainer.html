@@ -95,11 +95,6 @@ button.ghost { background: transparent; color: var(--ink); box-shadow: inset 0 0
 button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .readout { display: flex; flex-wrap: wrap; gap: 6px 22px; font: 400 13px/1.3 var(--mono); color: var(--muted); font-variant-numeric: tabular-nums; }
 .readout b { color: var(--ink); font-weight: 600; }
-.facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
-.fact { background: var(--panel); border-radius: 4px; padding: 14px 16px; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
-.fact b { font: 700 15px/1.2 var(--display); }
-.fact span { font-size: 14px; line-height: 1.45; color: var(--muted); }
-.fact code { font-size: 12.5px; }
 .formula { font: 400 14px/1.6 var(--mono); background: var(--panel); border-radius: 4px; padding: 14px 16px; overflow-x: auto; white-space: pre; }
 .formula .c { color: var(--muted); }
 .table-wrap { overflow-x: auto; background: var(--panel); border-radius: 4px; }
@@ -125,6 +120,60 @@ footer ul { margin: 8px 0 12px; padding-left: 18px; }
 .tile img { display: block; width: 100%; height: auto; aspect-ratio: 1; transition: transform 0.4s; }
 .tile:hover img { transform: scale(1.04); }
 .tile span { position: absolute; left: 0; right: 0; bottom: 0; padding: 20px 8px 7px; font: 400 11px/1.2 var(--mono); color: #e8e2d8; background: linear-gradient(transparent, rgba(0, 0, 0, 0.72)); }
+.nw { white-space: nowrap; }
+@media (max-width: 540px) { .t-finish tr { grid-template-columns: 1fr auto auto auto !important; } }
+.prose ul { margin: 0; padding-left: 1.2em; display: flex; flex-direction: column; gap: 6px; }
+.fig .controls .seg { align-self: center; }
+.pads { display: flex; flex-wrap: wrap; gap: 8px; }
+.pads button.busy { opacity: 0.6; }
+button.busy { opacity: 0.6; }
+code.wrap { white-space: normal; }
+.fig-head .controls button + button { margin-left: -12px; }
+
+/* Renders */
+.media { display: flex; flex-direction: column; gap: 10px; min-width: 0; width: 100%; max-width: 560px; }
+.media-head { display: flex; gap: 8px; align-items: center; min-width: 0; }
+.media-head .seg { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; min-width: 0; }
+.media-head .seg button { flex: none; white-space: nowrap; padding-left: 8px; padding-right: 8px; }
+.media-head > button { flex: none; }
+.seg { display: inline-flex; flex-wrap: wrap; gap: 2px; padding: 2px; border-radius: 4px; background: var(--panel); align-self: flex-start; }
+.fig .seg { background: var(--bg); }
+.seg button { background: transparent; color: var(--muted); font-weight: 400; padding: 7px 11px; }
+.seg button[aria-pressed="true"] { background: var(--ink); color: var(--bg); font-weight: 600; }
+.stack { position: relative; border-radius: 2px; overflow: hidden; }
+.stack img { display: block; width: 100%; height: auto; }
+.stack img + img { position: absolute; inset: 0; }
+.stack img:not(.on) { opacity: 0; visibility: hidden; }
+
+figcaption, .credit { font: 400 12px/1.4 var(--mono); color: var(--muted); margin-top: 8px; }
+.pair { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 32px; align-items: center; }
+.pair > .prose { min-width: 0; }
+.seg.seg-wide { flex-wrap: wrap; overflow: visible; }
+.stack::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink) 10%, transparent); pointer-events: none; }
+@media (max-width: 760px) {
+  .pair { grid-template-columns: minmax(0, 1fr); }
+  .seg button { min-height: 40px; padding: 10px 12px; }
+  .media-head > button { min-height: 40px; }
+}
+@media (max-width: 540px) {
+  .media-head { flex-wrap: wrap; }
+  .media-head .seg { width: 100%; }
+}
+@media (max-width: 420px) {
+  .seg:not(.seg-wide) { flex-wrap: nowrap; max-width: 100%; overflow-x: auto; scrollbar-width: none; }
+  .seg button { flex: none; white-space: nowrap; padding: 10px 9px; }
+}
+.nw { white-space: nowrap; }
+.fig-cap { text-wrap: pretty; }
+code { white-space: nowrap; }
+.media.wide, .media.w { max-width: none; }
+td { vertical-align: top; }
+@media (max-width: 540px) { .formula { white-space: pre-wrap; font-size: 12.5px; } }
+.pads + .fig-cap { margin-top: -4px; }
+@media (max-width: 540px) { .table-wrap tr { display: grid; grid-template-columns: 1fr auto auto; column-gap: 14px; border-bottom: 1px solid var(--line); padding: 8px 0; } .table-wrap td { border-bottom: 0; padding-top: 2px; padding-bottom: 2px; } .table-wrap td:first-child, .table-wrap td.wrap { grid-column: 1 / -1; } .table-wrap td.wrap { white-space: normal; min-width: 0; } .table-wrap thead { display: none; } .table-wrap td:first-child { font-weight: 600; color: var(--ink); } }
+.stack .tag { position: absolute; top: 10px; font: 600 11px/1 var(--mono); letter-spacing: 0.06em; text-transform: uppercase; color: #fff; background: rgb(0 0 0 / 0.45); padding: 5px 7px; border-radius: 2px; }
+.stack .tag.l { left: 10px; }
+.stack .tag.r { left: calc(50% + 10px); }
 </style>
 </head>
 <body>
@@ -133,52 +182,91 @@ footer ul { margin: 8px 0 12px; padding-left: 18px; }
     <div class="hero-text">
       <div class="eyebrow"><a href="../">Codevember 2026</a> · <b>Day 27</b> · Burrow</div>
       <h1>How Burrow <span class="glow">casts</span></h1>
-      <p class="lede">An ant nest, a termite mound or a root system, cast in metal and set in a block of frosted resin on a plinth, under one gallery spot in a dark room. Each piece plays out as a cycle: the plinth stands empty, molten metal pours in and finds the tunnels, it cools as the resin rises around it, and the finished piece rests until a new one lifts it away. Here is how the burrows are grown, baked into a distance volume that also knows when the metal reaches each point, poured, and drawn through the block by a raymarch of their own: refraction, one bounce inside, frost that blurs by depth, a beam of lit dust, and the sound of it.</p>
+      <p class="lede">An ant nest, a termite mound or a root system, cast in metal and set in a block of frosted resin on a plinth, under one gallery spot in a dark room. Each piece plays out as a cycle: the plinth stands empty, molten metal pours in and finds the tunnels, it cools as the resin rises around it, and the finished piece rests until a new one lifts it away. Here is how the burrows are grown, baked into a distance volume that also knows when the metal reaches each point, poured and cooled, then drawn through the block by the day&#39;s own raymarcher (refraction, one reflection back inside, frost that blurs by depth, a beam of lit dust), and how it all sounds.</p>
       <a class="live" href="./">See it live <svg viewBox="0 0 12 12" width="11" height="11" aria-hidden="true"><path d="M3 1.8v8.4c0 .5.5.8.9.5l6.6-4.2a.6.6 0 0 0 0-1L3.9 1.3c-.4-.3-.9 0-.9.5z" fill="currentColor"/></svg></a>
     </div>
     <figure>
-      <img src="../screenshots/27.jpg" width="1080" height="1080" alt="A cast-metal burrow of branching tunnels inside a frosted resin block on a black plinth, lit by a single spotlight in a dark room." fetchpriority="high" decoding="async">
+      <img src="../screenshots/27.jpg" width="1080" height="1080" alt="A bronze cast of branching tunnels inside a frosted resin paperweight, a sphere cut flat underneath, on a dark slate plinth under a single spotlight in a dark room." fetchpriority="high" decoding="async">
       <figcaption>A bronze brood cast at rest in its frosted paperweight, under the spot.</figcaption>
     </figure>
   </header>
-
-  <!-- 1. The idea -->
   <section>
     <div class="col prose">
       <div class="eyebrow">The idea</div>
       <h2>A cast of a hole</h2>
-      <p>Entomologists map ant nests by pouring molten aluminium into the entrance: the metal runs down every gallery and fills every chamber, and once it has cooled the soil is dug away to leave a metal cast of the hole. The casts are strange, beautiful objects, part root, part coral, and they end up on plinths. The day makes one, from the pour to the display case: a burrow is grown procedurally, the metal runs into it from a hole at the top, white-hot at the front and cooling to bare metal behind it, and a block of frosted resin rises around it to make the finished piece.</p>
-      <p>The look is a museum photograph: a near-black room, a black slate plinth, one hard spot from above, and the cast seen through sandblasted resin, sharp where a branch touches the face and dissolving into milky grey deeper in. None of that is meshes. The cast is a 3D distance texture, and a full-screen pass refracts every pixel's ray through the block and raymarches it.</p>
-    </div>
-    <div class="facts">
-      <div class="fact"><b>6 × 8 × 7</b><span>Six burrow kinds, eight resin encasings and seven metal finishes, any combination.</span></div>
-      <div class="fact"><b>One 144³ volume</b><span>Distance, resting heat, pour arrival and pool level per voxel, in half floats (96³ to 160³ by quality tier).</span></div>
-      <div class="fact"><b>About 27 s a piece</b><span>0.8 s empty, 4.2 s pour, 6.3 s cooling and resin, 14 s at rest, 1.8 s lifting out.</span></div>
+      <p>Entomologists map ant nests by pouring molten aluminum into the entrance: the metal runs down every gallery and fills every chamber, and once it has cooled the soil is dug away to leave a metal cast of the hole. The casts are strange, beautiful objects, part root, part coral, and they end up on plinths. The day makes one, from the pour to the display case: a burrow is grown procedurally, the metal runs into it from a hole at the top, white-hot at the front and molten behind it until the pour ends, then cools to bare metal, the first metal in cooling first, while a block of frosted resin rises around it to make the finished piece.</p>
+      <p>The look is a museum photograph: a near-black room, a black slate plinth, one hard spot from above, and the cast seen through sandblasted resin, sharp where a branch touches the face and dissolving into milky grey deeper in. The plinth and the room are meshes in the shared photographic pipeline; the block and the cast are not. The cast is a 3D distance texture, and a full-screen pass, run as the pipeline's composite, refracts every pixel's ray through the block and raymarches it.</p>
     </div>
   </section>
-
-  <!-- 2. Burrows -->
   <section>
     <div class="col prose">
       <div class="eyebrow">The burrows · <b>volume.js</b></div>
       <h2>Six ways to dig</h2>
-      <p>A burrow is a list of primitives: tapered capsules (a segment with a radius at each end), ellipsoids and, for ant chambers, wobbly flat discs. Each carries a <em>heat</em> at its ends, how warm that part of the cast stays once it has cooled, which concentrates toward the bottom and the tips. Every archetype grows inside the block it will be cast in, held a margin of about 0.1 (<code>min(0.11, 0.24 × the narrower half-width)</code>) inside its walls, so a column gets a tall narrow nest and a slab a wide flat one.</p>
-      <p>Three archetypes grow by <b>space colonization</b>. Attractor points are scattered through the block, 45% of them held near the walls and the lower corners so the growth reaches the whole case. A hub sits 0.20 below the top with five splayed stubs (four in a column, six in a slab). Each iteration, every attractor pulls the node nearest to it within 1.6 × the block's largest half-size; each pulled node grows one step toward the mean of its pulls, plus a random wander and a downward bias of 0.14; an attractor within 2.05 steps of a node is used up. Growth stops after 76 iterations, 340 nodes, or when no attractor pulls. Steps that would leave the block or creep along its floor are dropped. Radii then follow the pipe model: a branch's radius goes from the minimum to the base radius with <code>(tips downstream / all tips)<sup>0.42</sup></code>, so a branch's radius<sup>2.4</sup> scales with the tips it feeds, as in Murray's law.</p>
-      <p>In all three, 24% of the larger branches sprout a dead-end spur of three bent, tapering segments 0.08–0.19 long, and 55% of the hot tips end in a teardrop. The other three archetypes are drawn as paths: wandering helical shafts studded with lobed chambers, one meandering trunk that forks recursively, and fluted chimneys bridged by arched galleries.</p>
+      <p>A burrow is a list of primitives: tapered capsules (a segment with a radius at each end), ellipsoids and, for ant chambers, wobbly flat discs. Each also carries a resting <em>heat</em>, one at each end of a capsule: how warm that part of the cast stays once it has cooled, highest toward the bottom and the tips. Every archetype grows inside the block it will be cast in, kept about 0.1 inside its walls (<code>min(0.11, 0.24 × the narrower half-width)</code>, a little less for the shaft): points are pulled back toward the axis until they fit, and the usable width is measured at each height, so a column gets a tall narrow nest, a slab a wide flat one and a dome one that narrows to its crown.</p>
+      <p>Three archetypes, dendritic, brood and filigree, grow by <b>space colonization</b>: a tree grows toward a cloud of attractor points, each node stepping toward the attractors nearest it, and an attractor it reaches is used up, so the branches spread to fill the space without crossing. Attractor points are scattered through the block, 45% of them held within 0.32 of the walls or in the lowest 28% of the block so the growth reaches the whole block, and most of those crowding the hub are thrown away. A hub sits 0.20 below the top with five splayed stubs (four in a column, six in a slab). Each iteration, every attractor pulls the node nearest to it within 1.6 × the block's largest half-size; each pulled node grows one step toward the mean of its pulls, plus a random wander and a downward bias of 0.14; an attractor within 2.05 steps of a node is used up. Growth stops after 76 iterations, 340 nodes, or when no attractor pulls. Steps that would leave the block or creep along its floor are dropped. Radii then follow the pipe model: a branch's radius goes from the minimum to the base radius with <code>(tips downstream / all tips)<sup>0.42</sup></code>, so above the minimum its radius<sup>2.4</sup> grows with the tips it feeds, an exponent between da Vinci's rule (2) and Murray's law (3).</p>
+      <p>In all three, 24% of the larger branches sprout a dead-end spur of three bent, tapering segments 0.08–0.19 long, and 55% of the tips with a resting heat above 0.6 end in a teardrop.</p>
+      <p>The other three, antcast, shaft and termite, are drawn as paths: wandering helical shafts studded with lobed chambers, one meandering trunk that forks recursively, and fluted chimneys bridged by arched galleries.</p>
     </div>
     <div class="table-wrap"><table>
       <thead><tr><th>archetype</th><th>built as</th><th class="num">blend k</th></tr></thead>
       <tbody>
-        <tr><td>dendritic</td><td class="wrap">Space colonization, 90–170 attractors by complexity, step 0.09, radius 0.018–0.088, wander 0.40; 8% of nodes from depth 3 swell into chambers.</td><td class="num">0.024</td></tr>
-        <tr><td>brood</td><td class="wrap">The same growth with 80–155 attractors, step 0.095 and wander 0.36; 30% of nodes from depth 3 swell into brood chambers 1.65–2.25× the tunnel radius.</td><td class="num">0.026</td></tr>
+        <tr><td>dendritic</td><td class="wrap">Space colonization, 90–170 attractors by complexity, step 0.09, radius 0.018–0.088, wander 0.40; 8% of the inner nodes from depth 3 swell into chambers.</td><td class="num">0.024</td></tr>
+        <tr><td>brood</td><td class="wrap">The same growth with 80–155 attractors, step 0.095 and wander 0.36; 30% of the inner nodes from depth 3 swell into brood chambers 1.65–2.25× the tunnel radius.</td><td class="num">0.026</td></tr>
         <tr><td>filigree</td><td class="wrap">Fine and dense: 130–220 attractors, step 0.078, radius 0.014–0.056, wander 0.44, no chambers.</td><td class="num">0.018</td></tr>
         <tr><td>antcast</td><td class="wrap">A harvester-ant nest: 4–6 lobed shelves just under the entrance, then 3–4 shafts (2 in a column, 3–5 in a slab) of 28 segments spiralling 1–2 turns down, each with 5–8 chambers of 2–4 overlapping wafers 0.014–0.022 thick; 35% of chambers loop back, and each shaft ends in 1–2 dripping tips.</td><td class="num">0.022</td></tr>
         <tr><td>shaft</td><td class="wrap">One trunk of 28 segments, radius 0.070 to 0.036 with a pinching rhythm, meandering on three frequencies; 7–12 forks peel off from 22% of the way down and fork again (46% a step) up to two levels deep, hot ends swelling into drops.</td><td class="num">0.024</td></tr>
-        <tr><td>termite</td><td class="wrap">A cathedral mound: 4–6 fluted chimneys (3 in a column) of 26 segments flaring from the crown, radius 0.050 to 0.028, bridged by 8–15 arched galleries, 16% of segments swelling into chambers.</td><td class="num">0.028</td></tr>
+        <tr><td>termite</td><td class="wrap">A cathedral mound: 4–6 fluted chimneys (3 in a column) of 26 segments, one a thicker centre chimney except in a slab, the others flaring from the crown, radius 0.050 to 0.028; bridged by 8–15 arched galleries, segments 7–23 each with a 16% chance of a flattened chamber.</td><td class="num">0.028</td></tr>
       </tbody>
     </table></div>
-    <div class="col prose">
-      <p>Every archetype draws from its own random stream, seeded from the page's seed plus the archetype, case and complexity, so the same seed always grows the same burrow, whatever was cast before it.</p>
+    <div class="pair">
+      <div class="prose">
+        <p>Every archetype draws from its own random stream, seeded from the page's seed plus the archetype, block shape and complexity, so the same seed always grows the same burrow, whatever was cast before it. Complexity (0.2–1) scales the attractor and segment counts: at the default 0.65, in the default cube, a dendritic burrow is about 440 capsules and 28 ellipsoids (chambers and teardrop tips), a filigree one about 590 capsules.</p>
+      </div>
+    <div class="media" data-swap>
+      <div class="seg seg-wide" role="group" aria-label="Archetypes">
+        <button type="button" aria-pressed="true" data-cap="Dendritic: a root system hanging from the hub, thick near the top and thinning toward the many tips, its lower tips still glowing.">dendritic</button>
+        <button type="button" aria-pressed="false" data-cap="Brood: fewer, fatter tunnels swelling into chambers along the way.">brood</button>
+        <button type="button" aria-pressed="false" data-cap="Filigree: a fine, many-branched lace of thin tunnels.">filigree</button>
+        <button type="button" aria-pressed="false" data-cap="Antcast: flat, lobed shelves stacked under the entrance, with thin shafts spiralling down through more chambers to glowing, dripping tips, as in a poured ant nest.">antcast</button>
+        <button type="button" aria-pressed="false" data-cap="Shaft: one meandering trunk with a few forks peeling off it.">shaft</button>
+        <button type="button" aria-pressed="false" data-cap="Termite: chimneys flaring down from the crown, bridged by arched galleries, a small cathedral.">termite</button>
+      </div>
+      <div class="stack">
+        <img class="on" src="explainer/01_dendritic_excavated.jpg" width="720" height="720" loading="lazy" alt="A bronze cast of a branching root system standing in the air over a dark plinth, its lower tips glowing orange.">
+        <img src="explainer/01_brood_excavated.jpg" width="720" height="720" loading="lazy" alt="A bronze cast with thick tunnels and bulbous chambers, glowing at the bottom.">
+        <img src="explainer/01_filigree_excavated.jpg" width="720" height="720" loading="lazy" alt="A delicate bronze lace of fine branches over the plinth.">
+        <img src="explainer/01_antcast_excavated.jpg" width="720" height="720" loading="lazy" alt="A bronze cast of stacked flat discs joined by a twisting shaft.">
+        <img src="explainer/01_shaft_excavated.jpg" width="720" height="720" loading="lazy" alt="A single winding bronze trunk with a few forks, glowing at its feet.">
+        <img src="explainer/01_termite_excavated.jpg" width="720" height="720" loading="lazy" alt="A bronze cage of arched ribs and pillars, glowing at their feet.">
+      </div>
+      <p class="fig-cap" data-cap aria-live="polite"></p>
+      <p class="credit">Renders: day 27 at capture quality, one seed, the piece set at rest and held still (no spin), from the home camera. Excavated (Level 0): the cast stands bare where the resin would hold it.</p>
+    </div>
+    </div>
+    <div class="pair">
+      <div class="prose">
+        <p><b>Level</b> (0–1) sets how high the resin rises; E toggles it between 0 and 1. At 1 the cast sits in its block, its deep tips softened by the frost and lit by their own glow.</p>
+      </div>
+    <div class="media" data-swap>
+      <div class="seg seg-wide" role="group" aria-label="Archetypes, encased">
+        <button type="button" aria-pressed="true" data-cap="Dendritic, encased in the default frosted cube: what the deep tips lose to the frost, their glow keeps.">dendritic</button>
+        <button type="button" aria-pressed="false" data-cap="Brood, encased.">brood</button>
+        <button type="button" aria-pressed="false" data-cap="Filigree, encased: the finest branches dissolve into the frost.">filigree</button>
+        <button type="button" aria-pressed="false" data-cap="Antcast, encased.">antcast</button>
+        <button type="button" aria-pressed="false" data-cap="Shaft, encased.">shaft</button>
+        <button type="button" aria-pressed="false" data-cap="Termite, encased.">termite</button>
+      </div>
+      <div class="stack">
+        <img class="on" src="explainer/01_dendritic_encased.jpg" width="720" height="720" loading="lazy" alt="A frosted resin cube holding a branching bronze cast.">
+        <img src="explainer/01_brood_encased.jpg" width="720" height="720" loading="lazy" alt="A frosted cube holding the brood cast.">
+        <img src="explainer/01_filigree_encased.jpg" width="720" height="720" loading="lazy" alt="A frosted cube holding the filigree cast.">
+        <img src="explainer/01_antcast_encased.jpg" width="720" height="720" loading="lazy" alt="A frosted cube holding stacked bronze discs.">
+        <img src="explainer/01_shaft_encased.jpg" width="720" height="720" loading="lazy" alt="A frosted cube holding the single trunk.">
+        <img src="explainer/01_termite_encased.jpg" width="720" height="720" loading="lazy" alt="A frosted cube holding the arched cage.">
+      </div>
+      <p class="fig-cap" data-cap aria-live="polite"></p>
+      <p class="credit">Renders: day 27 at capture quality, one seed, the piece set at rest and held still (no spin), from the home camera.</p>
+    </div>
     </div>
   </section>
 
@@ -186,48 +274,64 @@ footer ul { margin: 8px 0 12px; padding-left: 18px; }
     <div class="col prose">
       <div class="eyebrow">Gallery</div>
       <h2>Twenty-four random pieces</h2>
-      <p>Twenty-four seeds taken at random, each at rest once its resin has set: whatever archetype, case, finish, frost and heat the seed drew. Each opens the live page on that seed.</p>
+      <p>Twenty-four seeds taken at random, each at rest once its resin has set: whatever archetype, block, finish, frost and heat the seed drew. Each opens the live page on that seed.</p>
     </div>
     <div class="gallery">
-      <a class="tile" href="./?seed=gkgath"><img src="gallery/gkgath.jpg" alt="copper termite burrow in a paperweight of frosted resin" loading="lazy" width="360" height="360"><span>termite · paperweight · copper</span></a>
-      <a class="tile" href="./?seed=ydanup"><img src="gallery/ydanup.jpg" alt="aluminum dendritic burrow in a slab of frosted resin" loading="lazy" width="360" height="360"><span>dendritic · slab · aluminum</span></a>
-      <a class="tile" href="./?seed=kf5ui4"><img src="gallery/kf5ui4.jpg" alt="copper dendritic burrow in a cylinder of frosted resin" loading="lazy" width="360" height="360"><span>dendritic · cylinder · copper</span></a>
-      <a class="tile" href="./?seed=yg9h5p"><img src="gallery/yg9h5p.jpg" alt="bismuth shaft burrow in a column of frosted resin" loading="lazy" width="360" height="360"><span>shaft · column · bismuth</span></a>
-      <a class="tile" href="./?seed=q0yqzy"><img src="gallery/q0yqzy.jpg" alt="bronze antcast burrow in a cube of frosted resin" loading="lazy" width="360" height="360"><span>antcast · cube · bronze</span></a>
-      <a class="tile" href="./?seed=wucxz3"><img src="gallery/wucxz3.jpg" alt="aluminum termite burrow in a hex of frosted resin" loading="lazy" width="360" height="360"><span>termite · hex · aluminum</span></a>
-      <a class="tile" href="./?seed=02eccv"><img src="gallery/02eccv.jpg" alt="iron brood burrow in a monolith of frosted resin" loading="lazy" width="360" height="360"><span>brood · monolith · iron</span></a>
-      <a class="tile" href="./?seed=eq8maz"><img src="gallery/eq8maz.jpg" alt="iron shaft burrow in a cylinder of frosted resin" loading="lazy" width="360" height="360"><span>shaft · cylinder · iron</span></a>
-      <a class="tile" href="./?seed=lo2fsy"><img src="gallery/lo2fsy.jpg" alt="blued termite burrow in a cube of frosted resin" loading="lazy" width="360" height="360"><span>termite · cube · blued</span></a>
-      <a class="tile" href="./?seed=sbgyuq"><img src="gallery/sbgyuq.jpg" alt="aluminum termite burrow in a monolith of frosted resin" loading="lazy" width="360" height="360"><span>termite · monolith · aluminum</span></a>
-      <a class="tile" href="./?seed=1rnt8n"><img src="gallery/1rnt8n.jpg" alt="gold dendritic burrow in a cube of frosted resin" loading="lazy" width="360" height="360"><span>dendritic · cube · gold</span></a>
-      <a class="tile" href="./?seed=b2ykxs"><img src="gallery/b2ykxs.jpg" alt="iron filigree burrow in a dome of frosted resin" loading="lazy" width="360" height="360"><span>filigree · dome · iron</span></a>
-      <a class="tile" href="./?seed=oyi1ao"><img src="gallery/oyi1ao.jpg" alt="iron dendritic burrow in a monolith of frosted resin" loading="lazy" width="360" height="360"><span>dendritic · monolith · iron</span></a>
-      <a class="tile" href="./?seed=c43u5x"><img src="gallery/c43u5x.jpg" alt="blued dendritic burrow in a hex of frosted resin" loading="lazy" width="360" height="360"><span>dendritic · hex · blued</span></a>
-      <a class="tile" href="./?seed=dzurvs"><img src="gallery/dzurvs.jpg" alt="blued termite burrow in a cylinder of frosted resin" loading="lazy" width="360" height="360"><span>termite · cylinder · blued</span></a>
-      <a class="tile" href="./?seed=tvc0s8"><img src="gallery/tvc0s8.jpg" alt="gold shaft burrow in a column of frosted resin" loading="lazy" width="360" height="360"><span>shaft · column · gold</span></a>
-      <a class="tile" href="./?seed=12l3yw"><img src="gallery/12l3yw.jpg" alt="iron dendritic burrow in a cylinder of frosted resin" loading="lazy" width="360" height="360"><span>dendritic · cylinder · iron</span></a>
-      <a class="tile" href="./?seed=d4yzbi"><img src="gallery/d4yzbi.jpg" alt="blued antcast burrow in a column of frosted resin" loading="lazy" width="360" height="360"><span>antcast · column · blued</span></a>
-      <a class="tile" href="./?seed=z8r0mh"><img src="gallery/z8r0mh.jpg" alt="iron dendritic burrow in a slab of frosted resin" loading="lazy" width="360" height="360"><span>dendritic · slab · iron</span></a>
-      <a class="tile" href="./?seed=5fsfxs"><img src="gallery/5fsfxs.jpg" alt="blued brood burrow in a paperweight of frosted resin" loading="lazy" width="360" height="360"><span>brood · paperweight · blued</span></a>
-      <a class="tile" href="./?seed=k6rrd1"><img src="gallery/k6rrd1.jpg" alt="iron brood burrow in a dome of frosted resin" loading="lazy" width="360" height="360"><span>brood · dome · iron</span></a>
-      <a class="tile" href="./?seed=redel4"><img src="gallery/redel4.jpg" alt="iron filigree burrow in a paperweight of frosted resin" loading="lazy" width="360" height="360"><span>filigree · paperweight · iron</span></a>
-      <a class="tile" href="./?seed=m1z093"><img src="gallery/m1z093.jpg" alt="iron termite burrow in a cube of frosted resin" loading="lazy" width="360" height="360"><span>termite · cube · iron</span></a>
-      <a class="tile" href="./?seed=fhc7e9"><img src="gallery/fhc7e9.jpg" alt="copper termite burrow in a column of frosted resin" loading="lazy" width="360" height="360"><span>termite · column · copper</span></a>
+      <a class="tile" href="./?seed=gkgath"><img src="gallery/gkgath.jpg" alt="copper termite burrow in a paperweight of frosted resin" loading="lazy" width="360" height="360"><span>termite · paperweight<br>copper</span></a>
+      <a class="tile" href="./?seed=ydanup"><img src="gallery/ydanup.jpg" alt="aluminum dendritic burrow in a slab of frosted resin" loading="lazy" width="360" height="360"><span>dendritic · slab<br>aluminum</span></a>
+      <a class="tile" href="./?seed=kf5ui4"><img src="gallery/kf5ui4.jpg" alt="copper dendritic burrow in a cylinder of frosted resin" loading="lazy" width="360" height="360"><span>dendritic · cylinder<br>copper</span></a>
+      <a class="tile" href="./?seed=yg9h5p"><img src="gallery/yg9h5p.jpg" alt="bismuth shaft burrow in a column of frosted resin" loading="lazy" width="360" height="360"><span>shaft · column<br>bismuth</span></a>
+      <a class="tile" href="./?seed=q0yqzy"><img src="gallery/q0yqzy.jpg" alt="bronze antcast burrow in a cube of frosted resin" loading="lazy" width="360" height="360"><span>antcast · cube<br>bronze</span></a>
+      <a class="tile" href="./?seed=wucxz3"><img src="gallery/wucxz3.jpg" alt="aluminum termite burrow in a hexagonal prism of frosted resin" loading="lazy" width="360" height="360"><span>termite · hex<br>aluminum</span></a>
+      <a class="tile" href="./?seed=02eccv"><img src="gallery/02eccv.jpg" alt="iron brood burrow in a monolith of frosted resin" loading="lazy" width="360" height="360"><span>brood · monolith<br>iron</span></a>
+      <a class="tile" href="./?seed=eq8maz"><img src="gallery/eq8maz.jpg" alt="iron shaft burrow in a cylinder of frosted resin" loading="lazy" width="360" height="360"><span>shaft · cylinder<br>iron</span></a>
+      <a class="tile" href="./?seed=lo2fsy"><img src="gallery/lo2fsy.jpg" alt="blued termite burrow in a cube of frosted resin" loading="lazy" width="360" height="360"><span>termite · cube<br>blued</span></a>
+      <a class="tile" href="./?seed=sbgyuq"><img src="gallery/sbgyuq.jpg" alt="aluminum termite burrow in a monolith of frosted resin" loading="lazy" width="360" height="360"><span>termite · monolith<br>aluminum</span></a>
+      <a class="tile" href="./?seed=1rnt8n"><img src="gallery/1rnt8n.jpg" alt="gold dendritic burrow in a cube of frosted resin" loading="lazy" width="360" height="360"><span>dendritic · cube<br>gold</span></a>
+      <a class="tile" href="./?seed=b2ykxs"><img src="gallery/b2ykxs.jpg" alt="iron filigree burrow in a dome of frosted resin" loading="lazy" width="360" height="360"><span>filigree · dome<br>iron</span></a>
+      <a class="tile" href="./?seed=oyi1ao"><img src="gallery/oyi1ao.jpg" alt="iron dendritic burrow in a monolith of frosted resin" loading="lazy" width="360" height="360"><span>dendritic · monolith<br>iron</span></a>
+      <a class="tile" href="./?seed=c43u5x"><img src="gallery/c43u5x.jpg" alt="blued dendritic burrow in a hexagonal prism of frosted resin" loading="lazy" width="360" height="360"><span>dendritic · hex<br>blued</span></a>
+      <a class="tile" href="./?seed=dzurvs"><img src="gallery/dzurvs.jpg" alt="blued termite burrow in a cylinder of frosted resin" loading="lazy" width="360" height="360"><span>termite · cylinder<br>blued</span></a>
+      <a class="tile" href="./?seed=tvc0s8"><img src="gallery/tvc0s8.jpg" alt="gold shaft burrow in a column of frosted resin" loading="lazy" width="360" height="360"><span>shaft · column<br>gold</span></a>
+      <a class="tile" href="./?seed=12l3yw"><img src="gallery/12l3yw.jpg" alt="iron dendritic burrow in a cylinder of frosted resin" loading="lazy" width="360" height="360"><span>dendritic · cylinder<br>iron</span></a>
+      <a class="tile" href="./?seed=d4yzbi"><img src="gallery/d4yzbi.jpg" alt="blued antcast burrow in a column of frosted resin" loading="lazy" width="360" height="360"><span>antcast · column<br>blued</span></a>
+      <a class="tile" href="./?seed=z8r0mh"><img src="gallery/z8r0mh.jpg" alt="iron dendritic burrow in a slab of frosted resin" loading="lazy" width="360" height="360"><span>dendritic · slab<br>iron</span></a>
+      <a class="tile" href="./?seed=5fsfxs"><img src="gallery/5fsfxs.jpg" alt="blued brood burrow in a paperweight of frosted resin" loading="lazy" width="360" height="360"><span>brood · paperweight<br>blued</span></a>
+      <a class="tile" href="./?seed=k6rrd1"><img src="gallery/k6rrd1.jpg" alt="iron brood burrow in a dome of frosted resin" loading="lazy" width="360" height="360"><span>brood · dome<br>iron</span></a>
+      <a class="tile" href="./?seed=redel4"><img src="gallery/redel4.jpg" alt="iron filigree burrow in a paperweight of frosted resin" loading="lazy" width="360" height="360"><span>filigree · paperweight<br>iron</span></a>
+      <a class="tile" href="./?seed=m1z093"><img src="gallery/m1z093.jpg" alt="iron termite burrow in a cube of frosted resin" loading="lazy" width="360" height="360"><span>termite · cube<br>iron</span></a>
+      <a class="tile" href="./?seed=fhc7e9"><img src="gallery/fhc7e9.jpg" alt="copper termite burrow in a column of frosted resin" loading="lazy" width="360" height="360"><span>termite · column<br>copper</span></a>
     </div>
   </section>
-
-
-  <!-- 3. The volume -->
   <section>
     <div class="col prose">
       <div class="eyebrow">The volume · <b>volume.js, textures.js</b></div>
       <h2>A narrow band of distance</h2>
-      <p>The primitives are rasterized into a cube of <code>T³</code> voxels spanning ±1.65 around the block's centre: <code>T</code> is 96 on the low tier, 128 on medium, 144 on high and 160 for captures, so a voxel is 0.023 units on high. Each voxel stores the signed distance to the nearest metal, but only within a <b>narrow band</b> of 8 voxels: the distance is packed as <code>0.5 − d / (2 · 8 voxels)</code>, so 0.5 is the surface, 1 is deep inside and anything farther than 8 voxels saturates at 0. That is all a sphere tracer needs, since it never steps farther than the distance it reads, and it keeps the precision where the surface is.</p>
-      <p>Each primitive writes only the box of voxels within its radius plus the band and the blend. Primitives merge with a polynomial smooth minimum of width <code>k</code> (the table above), which welds a branch onto its parent with a fillet. Consecutive segments of one branch are tagged with the same chain and merge with a plain minimum instead, so a tunnel stays a smooth tube rather than a string of sausages. The heat blends with the same weight as the distance. Close to the surface, two octaves of value noise (at 7.5 and 17 per unit, clamped to −0.014…+0.0055) roughen the distance into a sand-cast skin.</p>
-      <p>Each voxel's four channels are written as <b>half floats</b>: R the distance, G the resting heat, B when the stream reaches it, A when the pool fills it. At 8 bits the distance would round to 1/255 of the band, which shows up in the normals as terracing that shimmers as the cast turns. On the high tier the texture is 144³ × 8 bytes, 23.9 MB.</p>
+      <p>The primitives are rasterized into a cube of <code>T³</code> voxels spanning ±1.65 around the block's centre: <code>T</code> follows the pipeline's quality tier, 96 on low, 128 on medium (phones), 144 on high (desktops) and 160 for captures, so a voxel is 0.023 units on high. Each voxel stores the signed distance to the nearest metal, but only within a <b>narrow band</b> of 8 voxels: the distance is packed as <code>0.5 − d / (2 · 8 voxels)</code>, so 0.5 is the surface, 1 is deep inside and anything farther than 8 voxels saturates at 0. That is all a sphere tracer needs: beyond the band it reads 8 voxels, never more than the true distance, so it still never oversteps; it only takes more steps through empty space. And it keeps the precision where the surface is: on high only about 0.1–1.3% of the voxels are metal and 3–11% lie in the band.</p>
+      <p>Each primitive writes only the box of voxels within its radius plus the band and the blend. Primitives merge with a polynomial smooth minimum of width <code>k</code> (the table above), which welds a branch onto its parent with a fillet. Paths drawn as one piece (the antcast and shaft tunnels, the termite chimneys and galleries, the grown archetypes' spurs) carry one chain tag, and segments of the same chain merge with a plain minimum, so a tunnel stays a smooth tube rather than a string of sausages; the grown archetypes blend every joint with the smooth minimum. The heat blends toward each new primitive by how far its distance wins. Close to the surface, two octaves of value noise (at 7.5 and 17 per unit) roughen the distance into a sand-cast skin: bumps grow out by up to about 0.01, but pits are clamped to 0.0055, so thin tips never break.</p>
+      <p>Each voxel's four channels are written as <b>half floats</b>: R the distance, G the resting heat, B when the stream reaches it, A when the pool fills it. At 8 bits a step would be 1/255 of twice the band, 0.06 of a voxel, which shows up in the normals as terracing that shimmers as the cast turns; half floats near the surface step by under 1% of a voxel. On the high tier the texture is 144³ × 8 bytes, 23.9 MB.</p>
+    </div>
+  </section>
+  <section>
+    <div class="col prose">
+      <div class="eyebrow">The pour · <b>volume.js, glass.js</b></div>
+      <h2>Finding the way down</h2>
+      <p>For the metal to run through the burrow, every voxel needs to know when the stream reaches it. The bake floods the inside of the cast with <b>Dijkstra's algorithm</b>, a flood that always advances its cheapest point first, on the voxel grid, through the six face neighbours of every voxel within 0.010 of the surface or inside it. Seeds are the voxels within the pour hole's radius (0.072–0.088 by shape) plus 0.18 of the axis, and within 0.34 of the top, each starting at <code>(top − y) × 0.5</code>. Moving down costs 0.65, sideways 1.0 and up 1.5, so the front races down shafts and crawls up into side pockets, as gravity would make it. The arrival costs, divided by the largest and clamped to 0.01–0.99, become the stream channel, from the hole to the farthest tip, so every burrow fills in the same time whatever its size; they are copied 4 voxels out into the band, so that filtering at the surface never mixes in the "unreached" value. The pool channel is simpler: height above the lowest metal, 0 at the bottom and 1 at the top.</p>
+      <p>The shader turns those two fields into a pour driven by one number, <code>pour</code>, rising at 0.24 a second, 4.2 s from empty to full:</p>
+    </div>
+    <div class="formula"><span class="c">// the stream: the metal the front has reached, thinned into falling blobs</span>
+front   = mix(−0.04, 1.08, clamp(pour / 0.48))          <span class="c">// at the deepest tip by pour 0.44, 1.84 s</span>
+dTip    = (stream − front) × 0.55
+blobs   = smax(d + shrink(waves), dTip, 0.018)          <span class="c">// thinner by 0.032→0.012 between two travelling wave trains</span>
+<span class="c">// the pool: full thickness where it has risen and the front has been</span>
+level   = mix(−0.04, 1.08, smoothstep(0.32, 0.96, pour))
+pool    = smax(d, max((poolT − level) × 0.60, dTip), 0.024)
+d       = mix(d, smin(blobs, pool, 0.020) × 0.65, 1 − smoothstep(0.95, 0.998, pour))</div>
+    <div class="col prose">
+      <p>The blobs are two cosine-squared trains running down the stream coordinate (4.8 and 7.6 waves along it, moving with the pour), plus a lead blob at the front; their pinch fades out between pour 0.72 and 0.95. The fields mixed in here change faster than a true distance, so the scales below 1 shrink the result until it never overstates how far the metal is, and the tracer never steps through it. Past pour 0.998 the shader reads the baked distance alone.</p>
     </div>
     <div class="fig">
-      <div class="fig-head"><h3>A slice through the bake</h3>
+      <div class="fig-head"><h3>A slice through the bake and the pour</h3>
         <div class="controls">
           <label>field <select id="slM"><option value="dist" selected>stored distance</option><option value="stream">stream arrival</option><option value="pool">pool level</option></select></label>
           <label>time <input id="slT" type="range" min="0" max="10" step="0.02" value="3"><output id="slTo"></output></label>
@@ -237,86 +341,109 @@ footer ul { margin: 8px 0 12px; padding-left: 18px; }
       </div>
       <canvas id="sliceFig" aria-label="Left: a vertical slice through a burrow in a cube block, coloured by the chosen baked field: the stored narrow-band distance, when the stream reaches each point, or when the pool fills it. Right: the same slice at the chosen time of the pour, metal where the pour's distance is negative, coloured by its heat."></canvas>
       <div class="readout" id="slR"></div>
-      <p class="fig-cap">The bake in two dimensions: the dendritic growth in a cube block (with 60% of the attractors, since a plane fills faster than a volume), rasterized at the medium tier's 128 voxels across the ±1.65 volume, then flooded from the hole as the day does. Left, the baked field, read with bilinear filtering as the GPU reads it; in the stream view, the dashed box is where the flood starts. Right, the pour at that moment, run through the same formula as the shader.</p>
+      <p class="fig-cap">The bake in two dimensions: the dendritic growth in a cube block (with 60% of the attractors, since a plane fills faster than a volume), rasterized at the medium tier's 128 voxels across the ±1.65 volume, then flooded from the hole as the day does. It leaves out the spurs, the chambers and the sand-cast skin. Left, the baked field, read with bilinear filtering as the GPU reads it; in the stream view, the dashed box is where the flood starts. Right, the pour at that moment, run through the same formula as the shader.</p>
     </div>
-  </section>
-
-  <!-- 4. The pour -->
-  <section>
-    <div class="col prose">
-      <div class="eyebrow">The pour · <b>volume.js, glass.js</b></div>
-      <h2>Finding the way down</h2>
-      <p>For the metal to run through the burrow, every voxel needs to know when the stream reaches it. The bake floods the inside of the cast with <b>Dijkstra's algorithm</b> on the voxel grid, through the six face neighbours of every voxel within 0.010 of the surface or inside it. Seeds are the voxels within <code>hole radius + 0.18</code> of the axis and 0.34 of the top, each starting at <code>(top − y) × 0.5</code>. Moving down costs 0.65, sideways 1.0 and up 1.5, so the front races down shafts and crawls up into side pockets, as gravity would make it. The arrival costs, divided by the largest, become the stream channel, 0 at the hole and 1 at the farthest tip; they are copied 4 voxels out into the band, so that filtering at the surface never mixes in the "unreached" value. The pool channel is simpler: height above the lowest metal, 0 at the bottom and 1 at the top.</p>
-      <p>The shader turns those two fields into a pour driven by one number, <code>pour</code>, rising at 0.24 a second, 4.2 s from empty to full:</p>
+    <div class="pair">
+      <div class="prose">
+        <p>Heat comes from the same clock. A point's arrival time is the pour's own: <code>0.48 · (stream + 0.04) / 1.12 / 0.24</code> seconds. From then on it is white-hot, <code>1.3 · e<sup>−age/0.5</sup></code>, settling within a fraction of a second to molten 1.1, where it stays while the metal keeps coming. When the pour ends, each point starts to cool a little later the later it was reached (by <code>0.36 × its arrival time</code>), so the first metal in cools first, with a time constant of 1.6 s; the resting heat baked into G, times <em>Heat</em> and 0.85, is the floor it cools to, so deep tips keep an ember glow. The pour's own heat ignores <em>Heat</em>: at 0 the metal still pours white-hot, then cools to bare metal with no embers.</p>
+      </div>
+    <div class="media" data-swap>
+      <div class="seg seg-wide" role="group" aria-label="Heat">
+        <button type="button" aria-pressed="true" data-cap="Half way through the pour: everything the front has reached is molten, so hot the tone mapper takes it to a flat cream, and the stream still runs into the crown.">pouring</button>
+        <button type="button" aria-pressed="false" data-cap="Under a second after the pour ends: the heat drops toward orange, first where the metal arrived first.">cooling</button>
+        <button type="button" aria-pressed="false" data-cap="Two seconds after the pour ends: red-orange, and the resin&#x27;s top face just rising off the plinth.">red</button>
+        <button type="button" aria-pressed="false" data-cap="At rest with Heat at 1: the lower tips keep their ember floor and light the resin from inside.">at rest</button>
+        <button type="button" aria-pressed="false" data-cap="The same piece at Heat 0: no embers and no glow, a cold cast in dark, unlit resin.">Heat 0</button>
+      </div>
+      <div class="stack">
+        <img class="on" src="explainer/04_05_mid_pour.jpg" width="720" height="720" loading="lazy" alt="A cream-white glowing cage of metal hanging under a thin molten stream, over an empty plinth.">
+        <img src="explainer/04_08_cool_orange.jpg" width="720" height="720" loading="lazy" alt="The same cage glowing orange.">
+        <img src="explainer/04_09_cool_red_resin_starts.jpg" width="720" height="720" loading="lazy" alt="The termite cage glowing red-orange over a thin plate of rising resin.">
+        <img src="explainer/04_12_rest.jpg" width="720" height="720" loading="lazy" alt="The finished frosted cube with embers glowing in its lower tips.">
+        <img src="explainer/04_17_rest_heat0.jpg" width="720" height="720" loading="lazy" alt="The same cube with a dark, unlit cast inside.">
+      </div>
+      <p class="fig-cap" data-cap aria-live="polite"></p>
+      <p class="credit">Renders: day 27 at capture quality, the page's own cycle on a fixed time step, no spin. Heat 0 is the panel slider.</p>
     </div>
-    <div class="formula"><span class="c">// the stream: the metal the front has reached, thinned into falling blobs</span>
-front   = mix(−0.04, 1.08, clamp(pour / 0.48))          <span class="c">// at the deepest tip by pour 0.45, 1.9 s</span>
-dTip    = (stream − front) × 0.55
-blobs   = smax(d + shrink(waves), dTip, 0.018)           <span class="c">// thinner by 0.032→0.012 between two travelling wave trains</span>
-<span class="c">// the pool: full thickness where it has risen and the front has been</span>
-level   = mix(−0.04, 1.08, smoothstep(0.32, 0.96, pour))
-pool    = smax(d, max((poolT − level) × 0.60, dTip), 0.024)
-d       = mix(d, smin(blobs, pool, 0.020) × 0.65, 1 − smoothstep(0.95, 0.998, pour))</div>
-    <div class="col prose">
-      <p>The blobs are two cosine-squared trains running down the stream coordinate (4.8 and 7.6 waves along it, moving with the pour), plus a lead blob at the front; their pinch fades out between pour 0.72 and 0.95. The scales below 1 keep the combined field a safe lower bound for the tracer, since stretching distance by the field's gradient would otherwise overstep. Past pour 0.998 the shader reads the baked distance alone.</p>
-      <p>Heat comes from the same clock. A point's arrival time is the pour's own: <code>0.48 · (stream + 0.04) / 1.12 / 0.24</code> seconds. From then on it is white-hot, <code>1.3 · e<sup>−age/0.5</sup></code>, settling to molten 1.1 while the metal keeps coming. When the pour ends, each point starts to cool a little later the later it was reached (by <code>0.36 × its arrival time</code>), with a time constant of 1.6 s; the resting heat baked into G, × 0.85, is the floor it cools to, so deep tips keep an ember glow.</p>
     </div>
     <div class="fig">
       <div class="fig-head"><h3>The pour, by the clock</h3>
         <div class="controls">
           <label>point along the stream <input id="htS" type="range" min="0" max="1" step="0.01" value="0.6"><output id="htSo"></output></label>
+          <label>resting heat <input id="htE" type="range" min="0" max="1" step="0.01" value="0.3"><output id="htEo"></output></label>
         </div>
       </div>
       <canvas id="heatFig" aria-label="Top: the pour, the stream front and the pool level over ten seconds from the start of the pour, with the stream's thinning. Bottom: the heat of three points along the stream and of the chosen point, coloured by the molten colour ramp, with the crackle level and the threshold below which the metal stops glowing."></canvas>
       <div class="readout" id="htR"></div>
-      <p class="fig-cap">Top, the shader's inputs over the first 10 s of a pour. Bottom, the heat of points 0.1, 0.5 and 0.95 along the stream (thin) and of the chosen point (thick, in its colour), with the glow ramp's stops: deep red from 0.16, orange from 0.38, yellow from 0.62, white above 0.88; below 0.14 the metal no longer glows. Dashed: the cooling level that drives the crackle.</p>
+      <p class="fig-cap">Top, the shader's inputs over the first 10 s of a pour. Bottom, the heat of points 0.1, 0.5 and 0.95 along the stream (thin) and of the chosen point (thick, in its colour), cooling to the chosen point's resting heat (× 0.85, the ember floor), with the glow ramp's stops: deep red from 0.16, red-orange from 0.38, orange from 0.62, pale white above 0.88; below 0.16 the metal no longer glows. Dashed: the cooling level that drives the crackle, rising as the stream thins and falling after the pour ends.</p>
     </div>
   </section>
-
-  <!-- 5. The bake split -->
   <section>
     <div class="col prose">
       <div class="eyebrow">Baking · <b>textures.js, bake-worker.js, volume.js</b></div>
-      <h2>Drawn on the page, rasterized in a worker</h2>
-      <p>The bake has two parts. Growing the primitives draws from its own seeded stream (the page's seed plus the archetype, case and complexity), so it runs on the page, where the seed is. Rasterizing, flooding, packing and the glow volume are deterministic and heavy (about a second on high), so the primitives are posted to a module worker and the packed arrays come back as transferred buffers, with no copy. The next piece is baked while the old one lifts away; its textures are uploaded the moment they arrive, and a bake that a newer request has overtaken is thrown away. If a worker can't be made, or fails to load, the same function runs on the page.</p>
-      <p>Alongside the distance volume, the bake makes a 48³ RGBA8 texture. R is the <b>ember glow</b>: the heat of every voxel within 1.5 voxels of the metal and hotter than 0.18, raised to the power 1.45, blurred by four separable passes of a 5-tap kernel (0.08, 0.22, 0.4, 0.22, 0.08) along x, y and z, normalized and stored with a 0.72 gamma. G holds <b>frost wisps</b>, three octaves of value noise at 1.45 per unit, and B <b>frost blotches</b>, domain-warped noise, both read by the resin's volume. A third, shared 48³ texture holds tileable noise, 12 cells to its period, with its gradient precomputed into GBA, for every surface relief in the shaders. The highest metal on the axis, found by scanning the 3 × 3 central columns of the volume downward, is where the falling stream lands.</p>
+      <h2>Grown on the page, rasterized in a worker</h2>
+      <p>The bake has two parts. Growing the primitives draws from the seeded random stream, so it runs on the page, where the seed is. Rasterizing, flooding, packing and the glow volume are deterministic and heavy, so the primitives are posted to a module worker and the packed arrays come back as transferred buffers, with no copy. The next piece is baked while the old one lifts away, and its textures are uploaded the moment they arrive. A bake that a newer request has overtaken is thrown away, and a Complexity drag bakes only once the slider has held still for 250 ms. If a worker can't be made, or fails to load, the same function runs on the page.</p>
+      <p>Alongside the distance volume, the bake makes a 48³ RGBA8 texture. R is the <b>ember glow</b>: each cell reads the bake voxel at its centre and keeps its heat to the power 1.45 if it is within 1.5 voxels of the metal and hotter than 0.18, blurred by four separable passes of a 5-tap kernel (0.08, 0.22, 0.4, 0.22, 0.08) along x, y and z, normalized and stored with a 0.72 gamma. G holds <b>frost wisps</b>, three octaves of value noise at 1.45 per unit, and B <b>frost blotches</b>, domain-warped noise, both read by the resin's volume. A third, shared 48³ texture holds tileable noise, 12 cells to its period, with its gradient precomputed into GBA, for every surface relief in the shaders. The highest metal on the axis, found by scanning the 3 × 3 central columns of the volume downward, is where the falling stream lands.</p>
     </div>
   </section>
-
-  <!-- 6. The block -->
   <section>
     <div class="col prose">
       <div class="eyebrow">The encasing · <b>glass.js, volume.js, main.js</b></div>
       <h2>Eight blocks of resin, rising</h2>
-      <p>The block is an analytic distance function in the shader, one of eight shapes, each with filleted edges. Its height is a level from 0 to 1 anchored at the plinth: the shape is cut to <code>2 · halfHeight · level</code> with the fillet shrunk to fit, so the resin rises around the cast as a block whose top is always a clean bevelled face. The chamfer is the panel's (0.052 by default), capped at 0.42 of the narrower half-width.</p>
+      <p>The block (the <b>Encasing</b> menu) is an analytic distance function in the shader, one of eight shapes, each with filleted edges. Its height is a level from 0 to 1 anchored at the plinth: the shape is cut to <code>2 · halfHeight · level</code> with the fillet shrunk to fit, so the resin rises around the cast as a block whose top is always a clean bevelled face. Every shape takes its fillet from the panel's Chamfer (0.052 by default), shrunk while the level is low.</p>
     </div>
     <div class="table-wrap"><table>
-      <thead><tr><th>encasing</th><th class="num">half-size x · y · z</th><th class="num">fillet</th><th class="num">plinth</th><th>notes</th></tr></thead>
+      <thead><tr><th>encasing</th><th class="num">half-size x · y · z</th><th class="num">plinth</th><th>notes</th></tr></thead>
       <tbody>
-        <tr><td>cube</td><td class="num">0.96 · 0.96 · 0.96</td><td class="num">0.052</td><td class="num">2.65 × 2.65</td><td class="wrap">rounded box</td></tr>
-        <tr><td>cylinder</td><td class="num">0.86 · 1.04 · 0.86</td><td class="num">0.064</td><td class="num">2.65 × 2.65</td><td class="wrap">rounded cylinder</td></tr>
-        <tr><td>column</td><td class="num">0.50 · 1.48 · 0.50</td><td class="num">0.042</td><td class="num">1.85 × 1.85</td><td class="wrap">tall box with strata bands (0.65) in the resin</td></tr>
-        <tr><td>hex</td><td class="num">0.94 · 1.02 · 0.94</td><td class="num">0.048</td><td class="num">2.65 × 2.65</td><td class="wrap">hexagonal prism turned 30° so three facets face the camera</td></tr>
-        <tr><td>slab</td><td class="num">1.24 · 0.96 · 0.42</td><td class="num">0.042</td><td class="num">3.10 × 1.65</td><td class="wrap">wide and thin</td></tr>
-        <tr><td>dome</td><td class="num">0.88 · 1.12 · 0.88</td><td class="num">0.048</td><td class="num">2.65 × 2.65</td><td class="wrap">a bell jar: a cylinder crowned by a hemisphere</td></tr>
-        <tr><td>monolith</td><td class="num">1.04 · 1.06 · 1.04</td><td class="num">0.048</td><td class="num">2.65 × 2.65</td><td class="wrap">a square frustum narrowing to 60% at the top, strata 0.25</td></tr>
-        <tr><td>paperweight</td><td class="num">1.12 · 0.86 · 1.12</td><td class="num">0.055</td><td class="num">2.65 × 2.65</td><td class="wrap">a sphere of radius 1.12 with its bottom cut flat</td></tr>
+        <tr><td>cube</td><td class="num">0.96 · 0.96 · 0.96</td><td class="num">2.65 × 2.65</td><td class="wrap">rounded box</td></tr>
+        <tr><td>cylinder</td><td class="num">0.86 · 1.04 · 0.86</td><td class="num">2.65 × 2.65</td><td class="wrap">rounded cylinder</td></tr>
+        <tr><td>column</td><td class="num">0.50 · 1.48 · 0.50</td><td class="num">1.85 × 1.85</td><td class="wrap">tall box with strata bands (0.65) in the resin</td></tr>
+        <tr><td>hex</td><td class="num">0.94 · 1.02 · 0.94</td><td class="num">2.65 × 2.65</td><td class="wrap">hexagonal prism, 0.94 to its corners and 0.81 to its flats</td></tr>
+        <tr><td>slab</td><td class="num">1.24 · 0.96 · 0.42</td><td class="num">3.10 × 1.65</td><td class="wrap">wide and thin</td></tr>
+        <tr><td>dome</td><td class="num">0.88 · 1.12 · 0.88</td><td class="num">2.65 × 2.65</td><td class="wrap">a bell jar: a cylinder crowned by a hemisphere</td></tr>
+        <tr><td>monolith</td><td class="num">1.04 · 1.06 · 1.04</td><td class="num">2.65 × 2.65</td><td class="wrap">a square frustum narrowing to 60% at the top, strata 0.25</td></tr>
+        <tr><td>paperweight</td><td class="num">1.12 · 0.86 · 1.12</td><td class="num">2.65 × 2.65</td><td class="wrap">a sphere of radius 1.12 with its bottom cut flat</td></tr>
       </tbody>
     </table></div>
-    <div class="col prose">
-      <p>The plinth's top eases to each shape's size (by <code>1 − e<sup>−5 dt</sup></code> a frame) while it stands empty, and the camera's target height follows the block's half-height. The block spins about its vertical axis at the Spin rate, 0.1 rad/s by default; everything that reads the block, the glass pass, the plinth and the cast's shadow, takes the same angle.</p>
+    <div class="pair">
+      <div class="prose">
+        <p>The plinth's top eases to each shape's size (by <code>1 − e<sup>−5 dt</sup></code> a frame) while it stands empty, and the camera's target height follows the block's half-height. The block spins about its vertical axis at the Spin rate, 0.1 rad/s by default; everything that reads the block, the glass pass, the plinth and the cast's shadow, takes the same angle.</p>
+      </div>
+    <div class="media" data-swap>
+      <div class="seg seg-wide" role="group" aria-label="Encasing">
+        <button type="button" aria-pressed="true" data-cap="Cube: the default, 0.96 in every half-size.">cube</button>
+        <button type="button" aria-pressed="false" data-cap="Cylinder: its curved wall reads as one long bevel, a vertical catchlight band.">cylinder</button>
+        <button type="button" aria-pressed="false" data-cap="Column: tall and narrow, so the burrow grows tall and narrow too.">column</button>
+        <button type="button" aria-pressed="false" data-cap="Hex: a hexagonal prism.">hex</button>
+        <button type="button" aria-pressed="false" data-cap="Slab: wide and thin front to back, on a long, narrow plinth.">slab</button>
+        <button type="button" aria-pressed="false" data-cap="Dome: a cylinder capped by a hemisphere; the nest narrows to its crown.">dome</button>
+        <button type="button" aria-pressed="false" data-cap="Monolith: tapering toward the top.">monolith</button>
+        <button type="button" aria-pressed="false" data-cap="Paperweight: a sphere cut flat at its base, which bends the cast most.">paperweight</button>
+      </div>
+      <div class="stack">
+        <img class="on" src="explainer/02_cube.jpg" width="720" height="720" loading="lazy" alt="A frosted cube holding an aluminum cast.">
+        <img src="explainer/02_cylinder.jpg" width="720" height="720" loading="lazy" alt="A frosted cylinder holding the cast.">
+        <img src="explainer/02_column.jpg" width="720" height="720" loading="lazy" alt="A tall frosted column holding a tall narrow cast.">
+        <img src="explainer/02_hex.jpg" width="720" height="720" loading="lazy" alt="A frosted hexagonal prism holding the cast.">
+        <img src="explainer/02_slab.jpg" width="720" height="720" loading="lazy" alt="A wide flat frosted slab holding a flattened cast.">
+        <img src="explainer/02_dome.jpg" width="720" height="720" loading="lazy" alt="A frosted dome holding the cast.">
+        <img src="explainer/02_monolith.jpg" width="720" height="720" loading="lazy" alt="A tapering frosted monolith holding the cast.">
+        <img src="explainer/02_paperweight.jpg" width="720" height="720" loading="lazy" alt="A frosted sphere cut flat underneath, holding a magnified cast.">
+      </div>
+      <p class="fig-cap" data-cap aria-live="polite"></p>
+      <p class="credit">Renders: day 27 at capture quality, one seed, the piece set at rest and held still (no spin), from the home camera. Dendritic, aluminum.</p>
+    </div>
     </div>
   </section>
-
-  <!-- 7. Through the block -->
   <section>
     <div class="col prose">
       <div class="eyebrow">Through the block · <b>glass.js</b></div>
       <h2>One ray, refracted, then bounced once</h2>
       <p>The block and cast are drawn by a full-screen pass that runs as the photographic pipeline's composite, over its lit frame of the plinth and room and before its bloom. Each pixel builds its camera ray, nudged by this frame's sub-pixel jitter, and moves it into the block's spinning, lifting frame. Rays that miss the block's bounding box keep the frame as it is.</p>
       <p>A ray first sphere-traces the block's distance function, up to 64 steps to within 0.0008, stopping at the scene's depth. Where the resin is lower than the cast, it also traces the metal in the open air above it, up to 48 steps and three bisections. Where it meets the resin, it refracts into it with the panel's index (1.5 by default; 1 while the resin is still a film), and runs the <b>crossing</b>:</p>
-      <p><b>Phase A</b> sphere-traces the cast's distance volume, at most 48 steps of 0.9 × the distance (never under 0.007), each also kept within the room left to the resin's surface. A hit is bisected four times so the surface carries no step rings; a ray that leaves the block finds its exit by interpolating the last two glass distances. In the box-shaped blocks the glass is only tested over the last stretch before the box exit, less the fillet. <b>Phase B</b> then integrates the resin's own volume along the stretch it crossed, in 6 jittered steps: a frost density of <code>0.10 + (0.22 + 0.34 · wisp) · frost</code> (plus strata bands), a faint grey veil of 0.045 that in a dark room is barely lit, and the ember glow scattered by it, orange and brighter where the glow volume is hot.</p>
-      <p>If the crossing reaches metal, that is what the pixel sees. If it leaves the block instead, the far face splits it with Schlick's Fresnel: what leaves samples what lies beyond, the lit frame reprojected 1.4 units on (or the plinth top, where the ray heads down onto it), and what the face mirrors runs a <b>second crossing</b> back across the block. That bounce has 36 steps and 3 volume steps and ignores the metal: it carries only the glow and what is beyond its own exit, so its copies of the inside stay soft instead of repeating every edge of the cast. A frosted face scatters most of what it would mirror, so the bounce is kept at <code>mix(0.2, 0.04, frost)</code>. Light along the first crossing is absorbed by <code>e<sup>−(0.26, 0.24, 0.22)·path</sup></code>, a slight warm tint.</p>
+      <p><b>Phase A</b> sphere-traces the cast's distance volume, at most 48 steps of 0.9 × the distance (never under 0.007), each also no longer than the distance left to the resin's surface. A hit is bisected four times so the surface carries no step rings; a ray that leaves the block finds its exit by interpolating the last two glass distances. In the cube, column and slab, the exit is first found from the block's bounding box, so the block's own distance is only evaluated over the last stretch before it, about two fillets wide. <b>Phase B</b> then integrates the resin's own volume along the stretch it crossed, in 6 jittered steps: a frost density of <code>0.10 + (0.22 + 0.34 · wisp) · frost</code> (plus strata bands), a faint grey veil of 0.045 that in a dark room is barely lit, and the ember glow scattered by it, orange and brighter where the glow volume is hot.</p>
+      <p>If the crossing reaches metal, that is what the pixel sees. If it leaves the block instead, the far face splits it with Schlick's Fresnel: what leaves samples what lies beyond, the lit frame, read where a point 1.4 units farther along the exit ray lands on screen (or the plinth top, where the ray heads down onto it), and what the face mirrors, never less than 4% at index 1.5, runs a <b>second crossing</b> back across the block.</p>
+      <p>That bounce has 36 steps and 3 volume steps and ignores the metal: it carries only the glow and what is beyond its own exit, so its copies of the inside stay soft instead of repeating every edge of the cast. A frosted face scatters most of what it would mirror, so the bounce is kept at <code>mix(0.2, 0.04, frost)</code>. What leaves the far face and what the bounce brings back are absorbed by <code>e<sup>−(0.26, 0.24, 0.22)·path</sup></code>, a slight warm tint; metal seen directly is dimmed only by the frost along the way.</p>
     </div>
     <div class="fig">
       <div class="fig-head"><h3>A ray through the cube</h3>
@@ -329,23 +456,62 @@ d       = mix(d, smin(blobs, pool, 0.020) × 0.65, 1 − smoothstep(0.95, 0.998,
       </div>
       <canvas id="refractFig" aria-label="A cross-section of the cube block with its fillets. A ray enters the left face, refracts, crosses the block, and at the far face splits into a part that leaves and a part reflected back across the block, which then leaves through another face. An optional metal blob stops the first crossing; the reflected crossing passes through it."></canvas>
       <div class="readout" id="rfR"></div>
-      <p class="fig-cap">The cube block in section (half-size 0.96, fillet 0.052). Line widths follow the weights the shader gives each part: the front face's own reflection, the light leaving the far face, and the mirrored part, which crosses again at <code>mix(0.2, 0.04, frost)</code> (frost 0.45 here). With metal in the way the first crossing stops on it and no bounce runs; the bounce never stops on metal.</p>
+      <p class="fig-cap">The cube block in section (half-size 0.96, fillet 0.052). Line widths follow the weights the shader gives each part: the front face's own reflection, the light leaving the far face, and the mirrored part, which crosses again at <code>mix(0.2, 0.04, frost)</code> (frost 0.45 here). With metal in the way the first crossing stops on it and no bounce runs; the bounce never stops on metal. The readout gives the far face's split before the frost and absorption along the way.</p>
+    </div>
+    <div class="pair">
+      <div class="prose">
+        <p><b>Refraction</b> (1.1–1.9, default 1.5) sets how far each face bends the view. Higher, the cast swims and magnifies behind every face, and near an edge it is seen through both faces at once, each bending it its own way, so it splits at the seam into two offset copies. That split is refraction alone: the bounce ignores the metal and adds only soft glow.</p>
+      </div>
+    <div class="media" data-swap>
+      <div class="seg seg-wide" role="group" aria-label="Index">
+        <button type="button" aria-pressed="false" data-cap="Index 1.0 (below the slider&#x27;s 1.1, set for this comparison): no bending, the cast seen straight through the frost.">1.0</button>
+        <button type="button" aria-pressed="true" data-cap="Index 1.5, the default.">1.5</button>
+        <button type="button" aria-pressed="false" data-cap="Index 1.9: the cast magnified and shifted at each face, and broken where two faces meet.">1.9</button>
+        <button type="button" aria-pressed="false" data-cap="Close on a vertical edge with no frost: the cast seen through both faces at once, split at the seam into two offset copies.">edge</button>
+        <button type="button" aria-pressed="false" data-cap="The same edge at index 1.0: one continuous cast, the edge only a thin line.">edge, 1.0</button>
+      </div>
+      <div class="stack">
+        <img src="explainer/05_ior_1.0.jpg" width="720" height="720" loading="lazy" alt="A frosted cube with the cast seen undistorted.">
+        <img class="on" src="explainer/05_frost_0.45.jpg" width="720" height="720" loading="lazy" alt="The default cube.">
+        <img src="explainer/05_ior_1.9.jpg" width="720" height="720" loading="lazy" alt="A frosted cube with the cast strongly magnified and offset at the edges.">
+        <img src="explainer/05_refl_corner_frost0.jpg" width="720" height="720" loading="lazy" alt="A close view of a cube edge, the cast broken and doubled along the seam.">
+        <img src="explainer/05_refl_corner_ior1.jpg" width="720" height="720" loading="lazy" alt="The same close view, the cast continuous across the edge.">
+      </div>
+      <p class="fig-cap" data-cap aria-live="polite"></p>
+      <p class="credit">Renders: day 27 at capture quality, one seed, the piece set at rest and held still (no spin), from the home camera. The edge frames are placed by hand.</p>
+    </div>
     </div>
     <div class="col prose">
-      <p>The pass writes the interior colour and, in alpha, a <b>blur amount</b> for the frost pass. It grows with how deep the ray went: the distance to the metal, or for a ray that crosses, <code>first crossing + 0.52 × the bounce + 0.14</code>, divided by the block's width, through <code>smoothstep(0.05, 0.78, ·)</code>, scaled by the frost and by the face's local frost (0.45 ± 0.15 of slow noise, up to 0.22 more toward the edges), with a floor of 0.012. A metal hit in the open air writes its negative distance instead, so the passes after it know where the beam must stop.</p>
     </div>
   </section>
-
-  <!-- 8. The metal -->
   <section>
     <div class="col prose">
       <div class="eyebrow">The metal · <b>glass.js, materials.js</b></div>
       <h2>Sand-cast, poured hot</h2>
-      <p>Wherever a ray lands on metal it is shaded once, at the end of the pass, from a normal taken by four tetrahedral taps of the pour's distance 0.75 voxels apart. Three octaves of the shared noise, at 1.8, 6.5 and 19.5 times its period per unit, bend that normal into sand-cast relief and pit the albedo and roughness. The two finer octaves fade out once their features shrink under 3 to 1.5 pixels, measured from the pixel's angular size, and roughness rises to stand in for what they would have scattered, so the relief never sparkles. With Bubbles above 0, three layers of hashed cells at 18, 34 and 58 per unit carve round gas pores, each a bowl-shaped normal with its own darkening, and each layer only where its pores are larger than a few pixels. Undersides (normals pointing down) are smoother and brighter, as the smoothest skin of a casting is the one that cooled against the mould's floor.</p>
-      <p>Light is a GGX highlight from the key, the studio environment's prefiltered reflection, a little diffuse for the less metallic finishes, two ambient-occlusion taps along the normal at 0.045 and 0.12, and a warm bounce from the glow volume just outside the surface. Heat changes the material: as the temperature rises from 0.14 to 0.55 the albedo falls to 18%, and in the molten zone (0.22 to 0.85) the roughness goes to 0.22 and the metalness to 0.25, a liquid rather than a metal. It then emits <code>ramp(temp) · temp<sup>1.7</sup> · 3.4</code>, through a ramp from deep red to orange, yellow and a pale white, kept moderate so the tone mapper keeps it orange. Every glow breathes between 80% and 100% at 1.45 rad/s.</p>
     </div>
-    <div class="table-wrap"><table>
-      <thead><tr><th>finish</th><th>colour</th><th class="num">rough</th><th class="num">metal</th><th class="num">under</th><th>extra</th></tr></thead>
+    <div class="pair">
+      <div class="prose">
+        <p>Wherever a ray lands on metal it is shaded once, at the end of the pass, from a normal taken by four tetrahedral taps of the pour's distance, offset 0.75 voxels along each axis. Three octaves of the shared noise, at 1.8, 6.5 and 19.5 times its period per unit, bend that normal into sand-cast relief and pit the albedo and roughness. The two finer octaves fade out once their features shrink under 3 to 1.5 pixels, measured from the pixel's angular size, and roughness rises to stand in for what they would have scattered, so the relief never sparkles.</p>
+        <p>With Bubbles above 0, two layers of hashed cells at 18 and 34 per unit carve round gas pores, each a bowl-shaped normal with its own darkening, in patches set by coarse noise and a little denser on upward faces, where trapped gas would rise; above 0.2 a third layer at 58 adds dark pinholes. Each layer draws only where its pores are larger than a few pixels. Undersides (normals pointing down) are smoother and brighter, as the smoothest skin of a casting is the one that cooled against the mould's floor.</p>
+      </div>
+    <div class="media" data-swap>
+      <div class="seg seg-wide" role="group" aria-label="Bubbles">
+        <button type="button" aria-pressed="false" data-cap="Close on the metal with Bubbles at 0: the sand-cast skin alone.">Bubbles 0</button>
+        <button type="button" aria-pressed="true" data-cap="Bubbles at 1: round gas pores in patches over the skin, with fine pinholes between them.">Bubbles 1</button>
+      </div>
+      <div class="stack">
+        <img src="explainer/05_bubbles_0_close.jpg" width="720" height="720" loading="lazy" alt="A close view of bronze branches through the resin, their surface grainy but unbroken.">
+        <img class="on" src="explainer/05_bubbles_1_close.jpg" width="720" height="720" loading="lazy" alt="The same view, the branches pitted with small round pores.">
+      </div>
+      <p class="fig-cap" data-cap aria-live="polite"></p>
+      <p class="credit">Renders: day 27 at capture quality, held still, the camera placed by hand.</p>
+    </div>
+    </div>
+    <div class="col prose">
+      <p>Light is a GGX (microfacet) highlight from the key, the studio environment's prefiltered reflection, a little diffuse for the less metallic finishes, two ambient-occlusion taps along the normal at 0.045 and 0.12, and a warm bounce from the glow volume just outside the surface. Heat changes the material: as the temperature rises from 0.14 to 0.55 the albedo falls to 18%, and in the molten zone (0.22 to 0.85) the roughness moves 70% of the way to 0.22 and the metalness 85% of the way to 0.25, a liquid rather than a metal. It then emits <code>ramp(temp) · temp<sup>1.7</sup> · 3.4</code>, through a ramp from deep red to red-orange, orange and a pale warm white, kept moderate so the tone mapper keeps it orange; Grain mottles the temperature into sand-cast patches. Every glow breathes: the metal's temperature swings between 90% and 100% at 1.45 rad/s of scene time.</p>
+    </div>
+    <div class="table-wrap"><table class="t-finish">
+      <thead><tr><th>finish</th><th>colour</th><th class="num">roughness</th><th class="num">metalness</th><th class="num">underside roughness</th><th>notes</th></tr></thead>
       <tbody>
         <tr><td>aluminum</td><td><span class="swatch" style="background:#e4e8ee"></span>#e4e8ee</td><td class="num">0.16</td><td class="num">0.98</td><td class="num">0.08</td><td class="wrap">the field biologists' metal</td></tr>
         <tr><td>bronze</td><td><span class="swatch" style="background:#c2925c"></span>#c2925c</td><td class="num">0.28</td><td class="num">0.94</td><td class="num">0.12</td><td class="wrap"></td></tr>
@@ -353,22 +519,44 @@ d       = mix(d, smin(blobs, pool, 0.020) × 0.65, 1 − smoothstep(0.95, 0.998,
         <tr><td>copper</td><td><span class="swatch" style="background:#d47850"></span>#d47850</td><td class="num">0.26</td><td class="num">0.95</td><td class="num">0.11</td><td class="wrap">verdigris in the occluded, unpitted recesses: turquoise, rough, barely metallic</td></tr>
         <tr><td>iron</td><td><span class="swatch" style="background:#3d424b"></span>#3d424b</td><td class="num">0.44</td><td class="num">0.88</td><td class="num">0.22</td><td class="wrap"></td></tr>
         <tr><td>bismuth</td><td><span class="swatch" style="background:#c9d0dc"></span>#c9d0dc</td><td class="num">0.20</td><td class="num">0.96</td><td class="num">0.09</td><td class="wrap">thin-film oxide: a cosine palette of the viewing angle, the noise and the height</td></tr>
-        <tr><td>blued</td><td><span class="swatch" style="background:#7c8796"></span>#7c8796</td><td class="num">0.26</td><td class="num">0.94</td><td class="num">0.12</td><td class="wrap">temper bands from the heat and the height: straw, violet, indigo, teal</td></tr>
+        <tr><td>blued</td><td><span class="swatch" style="background:#7c8796"></span>#7c8796</td><td class="num">0.26</td><td class="num">0.94</td><td class="num">0.12</td><td class="wrap">temper bands from the live heat and the height: straw, violet, indigo, teal, sweeping through as it cools</td></tr>
       </tbody>
     </table></div>
-    <div class="col prose">
-      <p>A change of finish, frost, index or any other look eases toward its new value by <code>1 − e<sup>−7.5 dt</sup></code> on the wall clock, so it glides even while the scene is paused; nothing eases while a piece is lifting away, and a new piece starts on its values.</p>
+    <div class="pair">
+      <div class="prose">
+      </div>
+    <div class="media" data-swap>
+      <div class="seg seg-wide" role="group" aria-label="Finish">
+        <button type="button" aria-pressed="true" data-cap="Aluminum: bright, neutral grey.">aluminum</button>
+        <button type="button" aria-pressed="false" data-cap="Bronze: warm brown-gold.">bronze</button>
+        <button type="button" aria-pressed="false" data-cap="Gold.">gold</button>
+        <button type="button" aria-pressed="false" data-cap="Copper: pink-red; its verdigris settles only in the deepest recesses, too fine to show at this distance.">copper</button>
+        <button type="button" aria-pressed="false" data-cap="Iron: dark and rough.">iron</button>
+        <button type="button" aria-pressed="false" data-cap="Bismuth: a thin-film oxide whose colours turn with the view.">bismuth</button>
+        <button type="button" aria-pressed="false" data-cap="Blued steel: near black, tinted violet and blue low down where the tips are still warm; while the metal cools, the temper bands sweep through.">blued</button>
+      </div>
+      <div class="stack">
+        <img class="on" src="explainer/03_aluminum.jpg" width="720" height="720" loading="lazy" alt="An aluminum cast in a frosted cube.">
+        <img src="explainer/03_bronze.jpg" width="720" height="720" loading="lazy" alt="The same cast in bronze.">
+        <img src="explainer/03_gold.jpg" width="720" height="720" loading="lazy" alt="The same cast in gold.">
+        <img src="explainer/03_copper.jpg" width="720" height="720" loading="lazy" alt="The same cast in copper.">
+        <img src="explainer/03_iron.jpg" width="720" height="720" loading="lazy" alt="The same cast in near-black iron.">
+        <img src="explainer/03_bismuth.jpg" width="720" height="720" loading="lazy" alt="The same cast in silver with blue and green iridescence.">
+        <img src="explainer/03_blued.jpg" width="720" height="720" loading="lazy" alt="The same cast in dark blued steel.">
+      </div>
+      <p class="fig-cap" data-cap aria-live="polite"></p>
+      <p class="credit">Renders: day 27 at capture quality, one seed, the piece set at rest and held still (no spin), from the home camera. The same piece; only the finish changes.</p>
+    </div>
     </div>
   </section>
-
-  <!-- 9. Frost -->
   <section>
     <div class="col prose">
       <div class="eyebrow">Frost · <b>glass.js</b></div>
       <h2>Sharp at the face, milky behind it</h2>
-      <p>Sandblasted resin blurs what is behind it by how far behind it is: a branch touching the face reads crisp, one at the back is a smear. The frost is a screen-space gather over a <b>pyramid</b> of the interior pass. The pyramid halves the image three times (1/2, 1/4, 1/8, and 1/16 on Ultra), each level with a separable 9-tap Gaussian taken in 5 bilinear reads, first across in the source's own texels, then down in the half-width image's, so every texel is filtered before it is dropped. Each tap is masked to the glass (alpha above 0.008): the room around the block and the cast in open air never bleed into it, while what lies behind the block, near or far, spreads.</p>
-      <p>The final pass picks a blur per pixel. Near the face it uses the pixel's own amount; as the amount rises from 15% to 55% of the frost it moves to the amount averaged over the 1/4 level, so the blur changes smoothly across a face instead of jumping at every silhouette behind it. The width is <code>0.050 · amount² · 0.4 · height</code> pixels (0.054 on Ultra), a level is chosen by its log<sub>2</sub>, and the levels are read with a cubic B-spline from four bilinear taps and blended between neighbours, so the low levels upsample without blocks. The deepest level is washed in, up to 32%, where the amount is high; and where the amount is under 12% of the frost the sharp image shows through the blur, fading out by 50%.</p>
-      <p>Resin sanded in one direction smears along it. The <b>streaks</b> lay the vertical onto the face and project it to the screen; along that direction the gather becomes 9 taps over <code>±3 · streak · length</code> times the blur, weighted by <code>e<sup>−2s²</sup></code>, and across it the blur narrows to half. Each tap is blurred at least as wide as the gap between taps, so the streak is continuous; level faces, where the vertical lies flat, get none.</p>
+      <p>Sandblasted resin blurs what is behind it by how far behind it is: a branch touching the face reads crisp, one at the back is a smear. The frost is a screen-space gather over a <b>pyramid</b> of the interior pass. The pyramid halves the image three times (1/2, 1/4, 1/8, and 1/16 with Glass Detail on Ultra), each level with a separable 9-tap Gaussian taken in 5 bilinear reads, first across in the source's own texels, then down in the half-width image's, so every texel is filtered before it is dropped. Each tap is masked to the glass (alpha above 0.008): the room around the block and the cast in open air never bleed into it, while what lies behind the block, near or far, spreads.</p>
+      <p>The pass writes the interior colour and, in alpha, a <b>blur amount</b> for the frost pass. It grows with how deep the ray went: the distance to the metal, or for a ray that crosses, <code>first crossing + 0.52 × the bounce + 0.14</code>, divided by the block's larger horizontal size, through <code>smoothstep(0.05, 0.78, ·)</code>, scaled by the frost and by the face's local frost (0.45 ± 0.15 of slow noise, up to 0.22 more toward the edges), with a floor of 0.012. A metal hit in the open air writes its negative distance instead, so the passes after it know where the beam must stop.</p>
+      <p>The final pass picks a blur per pixel. Near the face it uses the pixel's own amount; as the amount rises from 15% to 55% of the frost it moves to the amount averaged over the 1/4 level, so the blur changes smoothly across a face instead of jumping at every silhouette behind it. The width is <code>0.050 · amount² · 0.4 · height</code> pixels (0.054 at Ultra), a level is chosen by its log<sub>2</sub>, and the levels are read with a cubic B-spline from four bilinear taps and blended between neighbours, so the low levels upsample without blocks. The deepest level is washed in, up to 32%, where the amount is high; and where the amount is under 12% of the frost the sharp image shows through the blur, fading out by 50%.</p>
+      <p>Resin sanded in one direction smears along it. The <b>streaks</b> lay the vertical onto the face and project it to the screen; along that direction the gather becomes 9 taps over <code>±3 · streak · length</code> times the blur, weighted by <code>e<sup>−2s²</sup></code>, and across it the blur narrows by <code>mix(1, 0.5, streak)</code>, to half at full Streaks. Each tap is blurred at least as wide as the gap between taps, so the streak is continuous; level faces, where the vertical lies flat, get none.</p>
     </div>
     <div class="fig">
       <div class="fig-head"><h3>Blur by depth</h3>
@@ -381,40 +569,101 @@ d       = mix(d, smin(blobs, pool, 0.020) × 0.65, 1 − smoothstep(0.95, 0.998,
       </div>
       <canvas id="frostFig" aria-label="Top: the blur amount, the blur width in pixels at 1080p and the weight that keeps the image sharp, against how deep the ray went into the cube block. Bottom: a strip of thin bright strokes, blurred by those amounts from shallow on the left to deep on the right, with the streaks stretching the blur vertically."></canvas>
       <div class="readout" id="frR"></div>
-      <p class="fig-cap">Against the depth the ray reached in the cube (0 to its full width, 1.92). Top: the blur amount the interior pass writes, the gather's width in pixels for a 1080-pixel-tall frame (right axis), and how much of the sharp image is kept. Bottom: the same strokes at every depth, a 300 × 100 crop of a 1080p frame, blurred by those widths, stretched down the face by the streaks and mixed back toward sharp near the face.</p>
+      <p class="fig-cap">Against the depth the ray reached in the cube (0 to its full width, 1.92). Top: the blur amount the interior pass writes, the gather's width in pixels for a 1080-pixel-tall frame (right axis), and how much of the sharp image is kept. Bottom: the same strokes at every depth, a 300 × 100 crop of a 1080p frame, blurred by those widths, stretched down the face by the streaks and mixed back toward sharp near the face (without the deepest level's wash).</p>
+    </div>
+    <div class="pair">
+      <div class="prose">
+        <p>The same piece and camera with Frost at 0, at its default 0.45 and at 0.9, then with streaks: with none the resin is clear and the cast shows through it, refracted, with every edge; at 0.9 only what touches the faces stays sharp.</p>
+      </div>
+    <div class="media" data-swap>
+      <div class="seg seg-wide" role="group" aria-label="Frost">
+        <button type="button" aria-pressed="false" data-cap="Frost 0: clear resin, every branch sharp.">0</button>
+        <button type="button" aria-pressed="true" data-cap="Frost 0.45, the default: the near branches sharp, the deep ones softening into their glow.">0.45</button>
+        <button type="button" aria-pressed="false" data-cap="Frost 0.9: milky; only what touches the faces stays sharp.">0.9</button>
+        <button type="button" aria-pressed="false" data-cap="Streaks 0.8 at length 3: the blur stretched down the faces like pour marks.">streaks</button>
+      </div>
+      <div class="stack">
+        <img src="explainer/05_frost_0.jpg" width="720" height="720" loading="lazy" alt="A clear resin cube with a sharp bronze cast inside.">
+        <img class="on" src="explainer/05_frost_0.45.jpg" width="720" height="720" loading="lazy" alt="The default frosted cube.">
+        <img src="explainer/05_frost_0.9.jpg" width="720" height="720" loading="lazy" alt="A milky cube, the cast blurred except near the faces.">
+        <img src="explainer/05_marks_0.8_len3.jpg" width="720" height="720" loading="lazy" alt="A frosted cube whose blur is smeared vertically.">
+      </div>
+      <p class="fig-cap" data-cap aria-live="polite"></p>
+      <p class="credit">Renders: day 27 at capture quality, one seed, the piece set at rest and held still (no spin), from the home camera.</p>
+    </div>
     </div>
   </section>
-
-  <!-- 10. The surface -->
   <section>
     <div class="col prose">
       <div class="eyebrow">The surface · <b>glass.js</b></div>
       <h2>Satin, Fresnel and bevels</h2>
-      <p>Over the frosted interior, the final pass traces the block once more for its front face and shades the surface itself. Its normal carries a fine sanded grain, hashed per cell at 320 cells a unit and gone where a cell gets smaller than a pixel. Reflection follows a Schlick curve from the index (F0 = 0.04 at 1.5) with an exponent of 3.8, of the studio environment at a roughness from 0.03 to 0.46 with the frost, mixed with a crisp reflection where the face turns into a bevel. The bevels are where the normal is most diagonal: they reflect more, take a tighter key highlight (power <code>mix(220, 22, frost) × 3.2</code>) and a cool catchlight, and keep less grain, as the polished edges of a cast block do.</p>
+      <p>Over the frosted interior, the final pass traces the block once more for its front face and shades the surface itself. Its normal carries a fine sanded grain, hashed per cell at 320 cells a unit and gone where a cell gets smaller than a pixel. The face reflects the studio environment at a roughness from 0.03 to 0.46 with the frost, weighted by a Schlick curve from the index (F0 = 0.04 at 1.5, exponent 3.8), and mixed with a crisp reflection off the ungrained normal: 13–28% on flat faces (less the more frosted) and up to 80% on the bevels. The bevels are where the normal is most diagonal to the block's axes: they reflect more, take a key highlight up to 3.2 times tighter (power <code>mix(220, 22, frost)</code> on the flats) and a cool catchlight, and keep less grain, as the polished edges of a cast block do. On the curved shapes the whole wall reads as diagonal between the axes, so vertical catchlight bands turn with the block.</p>
       <p>The plinth shows in the faces' reflection: the reflected ray is intersected with the plinth's box, and the hit takes its colour from the lit frame where that point is on screen and unhidden (blended by how closely the frame's surface there matches it, so the switch never flickers), else dark slate warmed by the embers. When the resin is below its full level, its top face also reflects the exposed cast above it, traced in up to 24 steps.</p>
-      <p>The face itself is a light satin film: grey lit by the key and the environment, heavier toward the edges, at grazing angles and on the top, up to half opaque, warmed where the glow volume sits right behind the face; the bottom rim glows faintly where the embers sit close to the plinth.</p>
+    </div>
+    <div class="pair">
+      <div class="prose">
+        <p>The face itself is a light satin film: grey lit by the key and the environment, heavier toward the edges, at grazing angles and on the top, up to half opaque, warmed where the glow volume sits right behind the face; the bottom rim glows faintly where the embers sit close to the plinth.</p>
+      </div>
+    <div class="media" data-swap>
+      <div class="seg seg-wide" role="group" aria-label="Surface">
+        <button type="button" aria-pressed="true" data-cap="Chamfer 0.16: broad rounded edges that reflect more and catch the key as bright lines.">chamfer 0.16</button>
+        <button type="button" aria-pressed="false" data-cap="Close through a face: the branches touching it sharp, the ones behind and their glow softened by the frost.">close</button>
+        <button type="button" aria-pressed="false" data-cap="From above: the hub and its splayed branches seen down through the top face.">high</button>
+        <button type="button" aria-pressed="false" data-cap="From near plinth level: the bottom of the cast and its embers seen up through the front face.">low</button>
+      </div>
+      <div class="stack">
+        <img class="on" src="explainer/05_chamfer_0.16.jpg" width="720" height="720" loading="lazy" alt="A frosted cube with wide rounded edges catching bright highlights.">
+        <img src="explainer/07_close_face.jpg" width="720" height="720" loading="lazy" alt="A close view through the resin face onto bronze branches, the deeper ones blurred.">
+        <img src="explainer/07_high.jpg" width="720" height="720" loading="lazy" alt="The cube from above.">
+        <img src="explainer/07_low.jpg" width="720" height="720" loading="lazy" alt="The cube from low down.">
+      </div>
+      <p class="fig-cap" data-cap aria-live="polite"></p>
+      <p class="credit">Renders: day 27 at capture quality, held still; Chamfer 0.16 from the home camera, the others placed by hand.</p>
+    </div>
     </div>
   </section>
-
-  <!-- 11. The gallery -->
   <section>
     <div class="col prose">
-      <div class="eyebrow">The gallery · <b>main.js, materials.js</b></div>
+      <div class="eyebrow">The room · <b>main.js, materials.js</b></div>
       <h2>A plinth in a dark room</h2>
-      <p>The room is the shared photographic pipeline: a background of <code>#131417</code>, exposure 1.05, bloom 0.14, vignette 0.28, grain 0.024, and a studio key from <code>(−0.62, 0.85, 0.42)</code> at 8.5 with a cool fill of 0.12. The backdrop is a seamless cyclorama, a lathe of 64 segments: a flat floor 1.85 below the plinth top out to 6.5 from the centre, a cove of radius 4.5 and a wall at 11. The plinth is a chamfered slate box, 2.65 wide and 1.78 tall, floating 0.07 above the floor on a black toe set in by 0.09, whose top edge holds a warm strip (emissive at 30×) that pools on the floor in three falloffs and glows back up the plinth's lowest edges.</p>
-      <p>The plinth and backdrop are lit only inside the spot's cone, plus as much of the room as Room light lets in (0.12). The resin's shadow on the plinth is worked out in the plinth's own shader: a ray toward the spot is clipped to the block's box and sampled 16 times, each step adding how much of it lies inside the block, softened by the lamp's size. The shadow deepens with that length of resin, <code>0.25 · smoothstep(0, 0.06, L) + 0.6 · (1 − e<sup>−0.8 L</sup>)</code>, so it is smooth and steady rather than speckled. A contact shadow hugs the block's footprint, fading as the block lifts, and the embers spill onto the plinth top from two reads of the glow volume, low and mid-height, as sharp pools under a bare cast and a soft wash through resin.</p>
+      <p>The room is drawn by the shared photographic pipeline: a background of <code>#131417</code>, exposure 1.05, bloom 0.14, vignette 0.28, grain 0.024, and a studio key from <code>(−0.62, 0.85, 0.42)</code> at 8.5 with a cool fill of 0.12. The backdrop is a seamless cyclorama, a lathe of 64 segments: a flat floor 1.85 below the plinth top out to 6.5 from the centre, a cove of radius 4.5 and a wall at 11. The plinth is a chamfered slate box 1.78 tall, sized to the piece (see the table above), floating 0.07 above the floor on a black toe set in by 0.09. A warm strip tucked under the plinth (Base light, emissive at 30×) pools on the floor in three falloffs and glows back up the plinth's lowest edges.</p>
+      <p>The plinth and backdrop are lit only inside the spot's cone, full within 7.3° and gone at 15.8° (a little wider than the visible beam), plus as much of the room as Room light lets in (0.12): the cone masks every light term, key, environment and bounce, while the warm strip and the embers glow regardless. The resin's shadow on the plinth is worked out in the plinth's own shader: a ray toward the spot is clipped to the block's box and sampled 16 times, each step adding how much of it lies inside the block, softened by the lamp's size. The shadow deepens with that length of resin, <code>0.25 · smoothstep(0, 0.06, L) + 0.6 · (1 − e<sup>−0.8 L</sup>)</code>, so it is smooth and steady rather than speckled. A contact shadow hugs the block's footprint, fading as the block lifts, and the embers spill onto the plinth top from two reads of the glow volume, low and mid-height, as sharp pools under a bare cast and a soft wash through resin.</p>
       <p>The metal casts its shadow through the pipeline's shadow map. An invisible box around the block exists only in the shadow pass, where its shader marches the cast's distance volume away from the key (64 steps up to 4.5 units) and is opaque wherever it meets metal, only what the front has reached during a pour. The pipeline's PCSS then softens it, with a light size of 0.018 and a filter disc of at least 7 texels.</p>
     </div>
   </section>
-
-  <!-- 12. The spot -->
   <section>
     <div class="col prose">
       <div class="eyebrow">The spot · <b>glass.js, materials.js</b></div>
       <h2>A beam of lit dust</h2>
-      <p>The spot hangs 6.8 units up the key direction from a point at 65% of the block's half-height, and points back down it. Its beam is lit haze along the view ray. The ray is clipped to a sphere of radius 6.2 around the cone, and to the first thing it meets (the glass's front, the metal in the open air, or the frame's depth), then sampled 20 times with a per-pixel jitter. Each sample takes the cone's soft edge (<code>smoothstep(0.966, 0.99, cos)</code>, full inside 8.1°, gone at 15°), a falloff that rises out of the dark near the lamp and then thins slowly, slow-drifting noise for haze, and the spot's visibility: zero behind the plinth, dimmed to 70–30% by the resin with the level, and shadowed by the cast through 8 steps of its distance. The sum is weighted by a Henyey-Greenstein phase with <code>g = 0.45</code>, relative to isotropic, so looking into the lamp the beam is 4.8× what an even scatter would give, 0.6× across it and 0.26× looking away. Inside the glass's silhouette it counts at 65%.</p>
-      <p><b>Dust motes</b> live on a grid of 0.16-unit cells, one in 22 cells holding one. The ray walks the cells within ±2.6 of where it passes closest to the beam's axis, at most 64, with a 3D DDA. A mote sits jittered in its cell, wanders on its own and drifts with the air; its size is 0.5 to 2.6 pixels with a cubed hash, so most are faint specks and a few are flakes. It blurs into a disc of <code>|distance − focus| × 0.018</code>, holding the same light, with the focus at the piece; and 60% of the flakes tumble, glinting with a sixth power of two beating sines.</p>
-      <p>Where the beam lands on the plinth, floor or backdrop, the surface brightens inside a slightly wider cone, as much as the room light lets in, shadowed by the glass and the cast along the key so it lines up with the key's own shadow.</p>
+      <p>The spot hangs 6.8 units up the key direction from a point at 65% of the block's half-height, and points back down it. Its beam is lit haze along the view ray. The ray is clipped to a sphere of radius 6.2 around the cone, and to the first thing it meets (the glass's front, the metal in the open air, or the frame's depth), then sampled 20 times with a per-pixel jitter. Each sample takes the cone's soft edge (<code>smoothstep(0.966, 0.99, cos)</code>, full inside 8.1°, gone at 15°), a falloff that rises out of the dark near the lamp and then thins slowly, slow-drifting noise for haze, and the spot's visibility: zero behind the plinth, dimmed where the light crosses the resin (to 70% as it starts to rise, 30% at full level), and shadowed by the cast through 8 steps of its distance. The sum is weighted by a Henyey-Greenstein phase (the standard lobe for forward scattering) with <code>g = 0.45</code>, relative to isotropic, so looking into the lamp the beam is 4.8× what an even scatter would give, 0.6× across it and 0.26× looking away. Inside the glass's silhouette it counts at 65%.</p>
+      <p>Where the beam lands on the plinth, floor or backdrop it adds a few percent inside its cone, shadowed by the glass and the cast along the key so it lines up with the key's own shadow.</p>
+    </div>
+    <div class="pair">
+      <div class="prose">
+        <p><b>Dust motes</b> live on a grid of 0.16-unit cells, one in 22 cells holding one. The ray walks the cells within ±2.6 of where it passes closest to the beam's axis, at most 64, with a 3D DDA. A mote sits jittered in its cell, wanders on its own and drifts with the air; its size is 0.5 to 2.6 pixels with a cubed hash, so most are faint specks and a few are flakes. It blurs into a disc of <code>|distance − focus| × 0.018</code>, holding the same light, with the focus at the piece; and 60% of the motes, of any size, tumble, glinting up to 7 times their steady light with a sixth power of two beating sines. The air carries the whole grid slowly, about 0.02 units a second, rising a little as it slides sideways, so each mote keeps its identity as it drifts; each is shadowed like the haze around it.</p>
+      </div>
+    <div class="media" data-swap>
+      <div class="seg seg-wide" role="group" aria-label="Spotlight">
+        <button type="button" aria-pressed="false" data-cap="Spotlight 0: no beam and no dust; the block glows by its own embers in the dark.">0</button>
+        <button type="button" aria-pressed="true" data-cap="Spotlight 0.25, the default: a faint beam of lit dust.">0.25</button>
+        <button type="button" aria-pressed="false" data-cap="Spotlight 1: a dense, bright beam, its motes brighter.">1</button>
+        <button type="button" aria-pressed="false" data-cap="From lower and farther back: the cone from the top-left corner down onto the block.">low</button>
+        <button type="button" aria-pressed="false" data-cap="Across the beam at Spotlight 0.7: sharp specks in focus, soft discs before and behind it.">motes</button>
+        <button type="button" aria-pressed="false" data-cap="Room light 0.6: the backdrop outside the cone lifts from black to a dim grey.">room 0.6</button>
+        <button type="button" aria-pressed="false" data-cap="From high, excavated: the embers&#x27; pools on the slate under the bare cast, its faint shadow among them, and the warm strip glowing round the plinth&#x27;s foot.">shadow</button>
+      </div>
+      <div class="stack">
+        <img src="explainer/06_beam_spot0.jpg" width="720" height="720" loading="lazy" alt="The cube glowing in a black room with no visible beam.">
+        <img class="on" src="explainer/06_beam_spot0.25.jpg" width="720" height="720" loading="lazy" alt="A faint diagonal beam falling onto the cube.">
+        <img src="explainer/06_beam_spot1.jpg" width="720" height="720" loading="lazy" alt="A bright diagonal beam with many specks.">
+        <img src="explainer/06_beam_low_wide.jpg" width="720" height="720" loading="lazy" alt="A long beam from top left down to the cube on its plinth.">
+        <img src="explainer/06_dust_motes.jpg" width="720" height="720" loading="lazy" alt="A close view of the beam with sharp specks and soft out-of-focus discs.">
+        <img src="explainer/06_room_0.6.jpg" width="720" height="720" loading="lazy" alt="The same view, the black backdrop lifted to dark grey.">
+        <img src="explainer/06_shadow_excavated.jpg" width="720" height="720" loading="lazy" alt="A high view of a bare cast over the plinth, its shadow and orange glow on the slate.">
+      </div>
+      <p class="fig-cap" data-cap aria-live="polite"></p>
+      <p class="credit">Renders: day 27 at capture quality, held still, the camera placed by hand.</p>
+    </div>
     </div>
     <div class="fig">
       <div class="fig-head"><h3>The beam in section</h3>
@@ -425,11 +674,9 @@ d       = mix(d, smin(blobs, pool, 0.020) × 0.65, 1 − smoothstep(0.95, 0.998,
       </div>
       <canvas id="spotFig" aria-label="A vertical section through the spot's axis: the lamp at upper left, its cone landing on the block and plinth, the plinth's shadow below its top edge, the bounding sphere, and a view ray from the camera at right with its 20 jittered samples and the dust cells it walks. An inset shows the Henyey-Greenstein phase lobe."></canvas>
       <div class="readout" id="spR"></div>
-      <p class="fig-cap">A 2D section through the beam's axis with the cube block at full resin: the cone's light per point (edge, falloff and visibility, without the haze), the bounding sphere (dashed), and one view ray: its 20 samples sized by what each adds, and the cells it walks around its closest approach to the axis, with the motes they hold drawn at their blur. In 3D, a mote counts when the ray passes within its disc. Inset: the phase lobe, the circle being isotropic, and the ray's angle to the lamp.</p>
+      <p class="fig-cap">A 2D section through the beam's axis with the cube block at full resin: the cone's light per point (edge, falloff and visibility, without the haze), the bounding sphere (dashed), and one view ray: its 20 samples sized by what each adds, and the cells it walks around its closest approach to the axis, with the motes they hold drawn at their blur. In 3D, a mote counts when the ray passes within its disc. Inset: the phase lobe, the circle being isotropic, and the ray's angle to the lamp. The section treats the block as full resin without the cast, and its motes keep still.</p>
     </div>
   </section>
-
-  <!-- 13. Temporal -->
   <section>
     <div class="col prose">
       <div class="eyebrow">Antialiasing · <b>glass.js</b></div>
@@ -439,94 +686,96 @@ d       = mix(d, smin(blobs, pool, 0.020) × 0.65, 1 − smoothstep(0.95, 0.998,
     <div class="formula">hist  = clamp(history(reprojected), mean − 1.25σ, mean + 1.25σ)   <span class="c">// 3×3 neighbourhood of this frame</span>
 out   = mix(current, hist, 0.92)</div>
     <div class="col prose">
-      <p>The variance clip keeps the history within this frame's neighbourhood, so a highlight that comes and goes with the jitter holds steady without ghosting. While the resin level or the pour changes, last frame shows a different shape, so the history is not used at all. Off the glass the frame passes through unblended.</p>
+      <p>The variance clip keeps the history within this frame's neighbourhood, so a highlight that comes and goes with the jitter holds steady without ghosting. While the resin level or the pour changes, last frame shows a different shape, so the history is not used at all. Only pixels on the glass's front face are resolved: a bare cast, before the resin rises or with it excavated, and the room pass through as they are, left to the pipeline's own temporal upscaling on high-density screens.</p>
     </div>
   </section>
 
-  <!-- 14. Windows -->
-  <section>
-    <div class="col prose">
-      <div class="eyebrow">Compiling · <b>glass.js, materials.js</b></div>
-      <h2>One call site per heavy function</h2>
-      <p>On Windows, Chrome runs WebGL through ANGLE, which translates each shader to HLSL for Direct3D's FXC compiler. FXC inlines every function at every place it is called and unrolls loops whose bounds it can see, so a function called from three places is compiled three times, and a big shader can take many seconds. The day's shaders are written so each heavy function appears once. The way into the block and the bounce back across it are two iterations of one loop around <code>crossing()</code>; the metal hits from the open air and the crossings are stored in two slots and shaded by one loop at the end; the four tetrahedral taps of every normal are a loop over one call of the distance; the AO taps and the bisections are loops too. Every loop bound adds <code>uLoop</code>, a uniform that is always 0, which the compiler can't see through, so the loops stay loops. All four passes compile in parallel behind the loading pill.</p>
-    </div>
-  </section>
-
-  <!-- 15. The cycle -->
   <section>
     <div class="col prose">
       <div class="eyebrow">The cycle · <b>main.js</b></div>
       <h2>Empty, pour, cool, rest, lift</h2>
-      <p>Each piece is a small state machine. <b>Empty</b>: the plinth stands bare for 0.8 s while it eases to the new piece's size. <b>Pour</b>: the pour rises at 0.24 a second, and a molten stream, an open cylinder 0.022 to 0.03 wide and emissive at (26, 10, 2.4), falls into the crown of the cast, wobbling and thinning to nothing between pour 0.85 and 0.97. <b>Cool</b>: after 0.8 s the resin rises over 5.5 s on a smoothstep, its level chased at <code>1 − e<sup>−2 dt</sup></code>. <b>Rest</b>: the finished piece waits, and auto change counts its 14 s only now. <b>Lift</b>: the piece rises 9 units in 1.8 s on a cubic and is held out of view until the next bake has arrived; then the new volume goes in and the cycle starts over. C replays the current cast through the same lift; scrubbing the Pour slider jumps straight to rest with the resin up.</p>
-      <p>Left alone for 6 s, the camera starts to orbit, fading in over 3 s. During the pour and the lift it circles wide, 5.2 ± 2.0 units out, rising and dipping; once the metal starts cooling it draws in over 2.5 s to <code>3.2 + the block's half-height</code> (± 0.25), lower and a little faster round (0.20 instead of 0.12 rad/s), to show the cast through each face. Its target drifts back to the plinth's axis, pans are kept within 1.5 of it, and the distance within 2 to 8.5, inside the cyclorama.</p>
+      <p>Each piece is a small state machine. <b>Empty</b>: the plinth stands bare for 0.8 s while it eases to the new piece's size. <b>Pour</b>: the pour rises at 0.24 a second, and a molten stream, an open cylinder of radius 0.022 at the top to 0.03 at the bottom, emissive at (26, 10, 2.4), falls onto the crown of the cast (the highest metal on the axis), wobbling and thinning to nothing between pour 0.85 and 0.97. <b>Cool</b>: after 0.8 s the resin rises over 5.5 s on a smoothstep, its level chased at <code>1 − e<sup>−2 dt</sup></code>. <b>Rest</b>: the finished piece waits, and only now does Auto change start counting its 14 s. <b>Lift</b>: the piece rises 9 units in 1.8 s on a cubic and is held out of view until the next bake has arrived; then the new volume goes in and the cycle starts over. C replays the current cast through the same lift; scrubbing the Pour slider shows the cast at that moment of the pour, with the resin up (the cycle skips to rest).</p>
     </div>
     <div class="fig">
       <div class="fig-head"><h3>One piece, start to finish</h3>
         <div class="controls">
           <label>time <input id="cyT" type="range" min="0" max="40" step="0.05" value="9"><output id="cyTo"></output></label>
           <button id="cyP" class="ghost">play</button>
-          <label>change every <input id="cyA" type="range" min="5" max="30" step="1" value="14"><output id="cyAo"></output></label>
+          <label>change every <input id="cyA" type="range" min="5" max="60" step="1" value="14"><output id="cyAo"></output></label>
           <label>bake <input id="cyB" type="range" min="0.2" max="4" step="0.1" value="1"><output id="cyBo"></output></label>
         </div>
       </div>
       <canvas id="cycleFig" aria-label="A forty-second timeline of the cycle, simulated with the day's constants at 60 frames a second: the phases; the pour, the stream and the resin level; the cooling heat and the two sound beds; the idle orbit's closeness and distance; and the lift height, with a cursor at the chosen time."></canvas>
       <div class="readout" id="cyR"></div>
-      <p class="fig-cap">The cycle simulated with the day's code and constants at 60 fps, the camera left alone. The lift waits at the top for the bake if it takes longer than 1.8 s; the sizzle marks the moment the stream starts.</p>
+      <p class="fig-cap">The cycle simulated with the day's code and constants at 60 fps, with the idle orbit already running (on the page it waits 6 s, then fades in over 3). The lift waits at the top for the bake if it takes longer than 1.8 s; the sizzle marks the moment the stream starts.</p>
+    </div>
+    <div class="pair">
+      <div class="prose">
+        <p>Left alone for 6 s, the camera starts to orbit, fading in over 3 s. While the plinth is empty, during the pour and during the lift it circles wide, 5.2 ± 2.0 units out, rising and dipping; once the metal starts cooling it settles in over about 5 s to <code>3.2 + the block's half-height</code> (± 0.25), lower and a little faster round (0.20 instead of 0.12 rad/s), to show the cast through each face. Its target drifts back to the plinth's axis, pans are kept within 1.5 of it, and the distance within 2 to 8.5, inside the cyclorama.</p>
+      </div>
+    <div class="media" data-swap>
+      <div class="seg seg-wide" role="group" aria-label="The cycle">
+        <button type="button" aria-pressed="true" data-cap="The old piece at rest, before the change.">before</button>
+        <button type="button" aria-pressed="false" data-cap="Lifting away, 0.85 s in, the embers&#x27; pools still fading on the plinth.">lift</button>
+        <button type="button" aria-pressed="false" data-cap="The plinth stands empty for 0.8 s before the pour.">empty</button>
+        <button type="button" aria-pressed="false" data-cap="A second into the pour: the front runs down the ribs from the crown.">pour</button>
+        <button type="button" aria-pressed="false" data-cap="Pour 0.98: the stream thins to nothing, the whole cast molten.">pour ends</button>
+        <button type="button" aria-pressed="false" data-cap="Cooling: the metal is bronze again, glowing only at its feet, and the resin is a third of the way up.">resin</button>
+        <button type="button" aria-pressed="false" data-cap="The resin near the top.">resin high</button>
+        <button type="button" aria-pressed="false" data-cap="At rest, reached about 13 s after the lift began; it waits here until the next change.">rest</button>
+      </div>
+      <div class="stack">
+        <img class="on" src="explainer/04_01_rest_old_piece.jpg" width="720" height="720" loading="lazy" alt="A frosted cube on the plinth.">
+        <img src="explainer/04_02_lift.jpg" width="720" height="720" loading="lazy" alt="The cube rising out of frame over a plinth with fading orange pools.">
+        <img src="explainer/04_03_empty.jpg" width="720" height="720" loading="lazy" alt="An empty plinth under the spot.">
+        <img src="explainer/04_04b_pour_early.jpg" width="720" height="720" loading="lazy" alt="A thin molten stream feeding a white-hot cage half-formed under it.">
+        <img src="explainer/04_06_pour_end.jpg" width="720" height="720" loading="lazy" alt="A cream-white glowing cage of metal with no stream.">
+        <img src="explainer/04_10_metal_resin_rising.jpg" width="720" height="720" loading="lazy" alt="A bronze cage with its lower third sunk in a rising block of resin.">
+        <img src="explainer/04_11_resin_high.jpg" width="720" height="720" loading="lazy" alt="The cage almost covered by the resin.">
+        <img src="explainer/04_12_rest.jpg" width="720" height="720" loading="lazy" alt="The finished frosted cube.">
+      </div>
+      <p class="fig-cap" data-cap aria-live="polite"></p>
+      <p class="credit">Renders: day 27 at capture quality, the page's own cycle on a fixed time step, no spin.</p>
+    </div>
     </div>
   </section>
-
-  <!-- 16. Sound -->
   <section>
     <div class="col prose">
       <div class="eyebrow">Sound · <b>sound.js</b></div>
       <h2>Gloop, sizzle, crackle</h2>
-      <p>The sound is two looping beds that follow the cast. While the stream runs, a thick gloopy bubbling plays at <code>0.75 × flow</code>, one of three takes picked per pour and started from a random point, through a lowpass that opens from 700 to 2200 Hz with the flow; a soft sizzle, pitched 0.9 to 1.05, marks the moment it starts. As the cast cools, a crackle plays at <code>0.7 × cooling<sup>1.5</sup></code>, where cooling falls from 1 to 0 over the 2.9 s after the pour ends; it is one of two takes of bread crackling as it leaves the oven. Beds rise with a 0.08 s time constant, fall with 0.4 s, and stop 2 s after going silent. Everything goes through a compressor (−16 dB, 3:1) and an 18% send to a 1.6 s generated room tail. Nothing plays before the first frame; variations draw from the unseeded random so they never shift the seeded burrow.</p>
+      <p>The sound is two looping beds that follow the cast. While the stream runs, a thick gloopy bubbling plays at <code>0.75 × flow</code>, one of three takes picked per pour and started from a random point, through a lowpass that opens from 700 to 2200 Hz with the flow; a soft sizzle at 0.45, pitched 0.9 to 1.05, marks the moment the stream starts.</p>
+      <p>As the cast cools, a crackle plays at <code>0.7 × cooling<sup>1.5</sup></code>, with <code>cooling = the pour&#39;s own heat × (1 − flow)</code>: it rises as the stream thins, so the crackle takes over from the gloop as the stream dies, and falls from 1 to 0 over the 2.9 s after the pour ends. The crackle is one of two recordings of bread crackling fresh from the oven. Beds rise with a 0.08 s time constant, fall with 0.4 s, and stop 2 s after going silent. Everything goes through a master gain of 0.8, a compressor (−16 dB, 3:1) and an 18% send to a 1.6 s room tail generated from decaying noise. Pause and M fade the beds out. Nothing plays before the first frame; variations draw from an unseeded random stream so they never shift the seeded burrow.</p>
     </div>
+    <div class="fig">
+      <div class="fig-head"><h3>The samples, played</h3></div>
+      <div class="pads" id="sndPads">
+        <button type="button" data-s="gloop">gloop</button>
+        <button type="button" data-s="sizzle">sizzle</button>
+        <button type="button" data-s="crackle">crackle</button>
+        <button type="button" data-s="cast">a whole pour</button>
+      </div>
+      <p class="readout"><span id="padR">nothing loads until you press a pad</span></p>
+      <p class="fig-cap">The day's own samples through the same chain and generated room. <em>A whole pour</em> plays both beds through the levels of one cast: the gloop at full flow until the stream thins at pour 0.85, the sizzle as it starts, the crackle as the stream dies and the metal cools.</p>    </div>
   </section>
 
-  <!-- 17. Detail -->
-  <section>
-    <div class="col prose">
-      <div class="eyebrow">Detail and quality · <b>main.js, glass.js</b></div>
-      <h2>Fast and Ultra</h2>
-      <p>The panel's Glass Detail trades the glass pass's cost for smoothness; the pipeline's quality tier sets the volume's resolution.</p>
-    </div>
-    <div class="table-wrap"><table>
-      <thead><tr><th>setting</th><th>Fast (default)</th><th>Ultra</th></tr></thead>
-      <tbody>
-        <tr><td>resin volume steps</td><td>6, bounce 3</td><td>12, bounce 6</td></tr>
-        <tr><td>frost pyramid</td><td>3 levels (to 1/8)</td><td>4 levels (to 1/16)</td></tr>
-        <tr><td>frost width</td><td>0.050</td><td>0.054</td></tr>
-        <tr><td>seed bubbles in the resin</td><td>none</td><td>0.8% of 1/18-unit cells, radius 0.0055</td></tr>
-      </tbody>
-    </table></div>
-    <div class="table-wrap"><table>
-      <thead><tr><th>pipeline tier</th><th class="num">volume</th><th class="num">voxel</th><th class="num">band</th><th class="num">memory</th></tr></thead>
-      <tbody>
-        <tr><td>low</td><td class="num">96³</td><td class="num">0.034</td><td class="num">0.275</td><td class="num">7.1 MB</td></tr>
-        <tr><td>medium (phones)</td><td class="num">128³</td><td class="num">0.026</td><td class="num">0.206</td><td class="num">16.8 MB</td></tr>
-        <tr><td>high (desktops)</td><td class="num">144³</td><td class="num">0.023</td><td class="num">0.183</td><td class="num">23.9 MB</td></tr>
-        <tr><td>capture</td><td class="num">160³</td><td class="num">0.021</td><td class="num">0.165</td><td class="num">32.8 MB</td></tr>
-      </tbody>
-    </table></div>
-  </section>
-
-  <!-- Controls -->
   <section>
     <div class="col prose">
       <div class="eyebrow">Using it</div>
       <h2>Controls</h2>
     </div>
     <ul class="keys col">
-      <li>Drag to orbit, scroll or pinch to zoom. Left alone 6 s, the camera circles the piece by itself (<b>Idle orbit</b>).</li>
+      <li>Drag to orbit, scroll or pinch to zoom. Left alone for 6 s, the camera circles the piece by itself (<b>Idle orbit</b>).</li>
       <li><b>R</b> (or the dice) casts a new piece: the old one lifts away first. <b>C</b> replays this piece's cast.</li>
-      <li><b>E</b> toggles excavate: the resin sinks away, or rises back.</li>
-      <li><b>Archetype</b>, <b>Encasing</b>, <b>Finish</b>, <b>Complexity</b> (0.2–1): what is cast. Changing the first two or the complexity starts a new piece.</li>
-      <li><b>Level</b>, <b>Chamfer</b>, <b>Frost</b>, <b>Streaks</b>, <b>Streak length</b>, <b>Refraction</b> (1.1–1.9): the resin.</li>
-      <li><b>Heat</b> (0–1.5), <b>Grain</b>, <b>Bubbles</b>, <b>Pour</b>: the metal. <b>Spotlight</b>, <b>Room light</b>, <b>Base light</b>: the gallery. <b>Glass Detail</b>, <b>Spin</b>.</li>
-      <li><b>M</b> or the speaker button toggles sound, <b>Space</b> pauses, <b>F</b> goes fullscreen, <b>Tab</b> hides the panel.</li>
-      <li>Each piece rests 14 s before a new one is cast (<b>Auto change</b>).</li>
+      <li><b>E</b> toggles excavate, setting Level to 0 or 1: the resin sinks away, or rises back.</li>
+      <li><b>Archetype</b>, <b>Encasing</b>, <b>Finish</b>, <b>Complexity</b> (<span class="nw">0.2–1</span>): what is cast. Changing the first two or the complexity starts a new piece.</li>
+      <li><b>Level</b>, <b>Chamfer</b>, <b>Frost</b>, <b>Streaks</b>, <b>Streak length</b>, <b>Refraction</b> (<span class="nw">1.1–1.9</span>): the resin.</li>
+      <li><b>Heat</b> (<span class="nw">0–1.5</span>), <b>Grain</b>, <b>Bubbles</b>, <b>Pour</b>: the metal. <b>Spotlight</b>, <b>Room light</b>, <b>Base light</b>: the gallery. <b>Spin</b> (0–1 rad/s, 0.1 by default). <b>Glass Detail</b>: Fast, or Ultra with twice the resin's volume steps, a fourth frost level and seed bubbles in the resin.</li>
+      <li><b>M</b> or the speaker button toggles sound, <b>Space</b> pauses, <b>F</b> goes fullscreen, <b>Tab</b> hides the panel, <b>P</b> saves a screenshot.</li>
+      <li>Each piece rests 14 s before a new one is cast (<b>Auto change</b>; <b>Change every</b>, <span class="nw">5–60 s</span>).</li>
     </ul>
+    <div class="col prose">
+      <p>A change of Finish, Frost, Chamfer, Refraction, Heat, Grain, Bubbles or Spotlight eases toward its new value by <code>1 − e<sup>−7.5 dt</sup></code> on the wall clock, so it glides even while the scene is paused; the oxide, verdigris and temper modes, Streaks and Room light switch at once. Nothing eases while a piece is lifting away, and a new piece starts on its values.</p>
+    </div>
   </section>
 
   <footer class="col">
@@ -542,6 +791,7 @@ out   = mix(current, hist, 0.92)</div>
     </ul>
   </footer>
 </main>
+
 <script>
 (() => {
   const css = (n) => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
@@ -590,10 +840,11 @@ out   = mix(current, hist, 0.92)</div>
   }
   const POUR_RATE = 0.24, COOL_TIME = 1.6;
   // The poured heat of a point at stream coordinate s, `clock` seconds after the pour began (burrowSdf).
-  function pourHeat(clock, s) {
+  function pourHeat(clock, s, rest = 0) {
     const arrived = (0.48 * (s + 0.04)) / 1.12 / POUR_RATE;
     const age = clock - arrived;
     if (age <= -0.05) return 0;
+    if (rest > 0) return Math.max(rest, pourHeat(clock, s));
     const since = clock - 1 / POUR_RATE - arrived * POUR_RATE * 1.5;
     return Math.max(1.1 * Math.exp(-Math.max(since, 0) / COOL_TIME), 1.3 * Math.exp(-Math.max(age, 0) / 0.5));
   }
@@ -602,6 +853,7 @@ out   = mix(current, hist, 0.92)</div>
 
   // ---- 1. Slice through the bake ----
   {
+    let slNow = null;
     const EXT = 1.65, N = 128, VOX = (2 * EXT) / N, BANDW = 8 * VOX, HX = 0.96, HY = 0.96, BEV = 0.052, HOLE = 0.088, BLEND = 0.024;
     const sdBox = (x, y) => { const qx = Math.abs(x) - (HX - BEV), qy = Math.abs(y) - (HY - BEV); return Math.hypot(Math.max(qx, 0), Math.max(qy, 0)) + Math.min(Math.max(qx, qy), 0) - BEV; };
     let seed = 27, F = null;
@@ -797,7 +1049,7 @@ out   = mix(current, hist, 0.92)</div>
       const R = 200, half = 1.06, px = (2 * half) / R;
       if (!img || img.width !== R) img = new ImageData(R, R);
       const views = narrow ? [[12, 26], [12, 26 + side + 30]] : [[16, 28], [W - 16 - side, 28]];
-      const t = +T.value, pour = Math.min(1, t * POUR_RATE), mode = M.value;
+      const t = slNow !== null ? slNow : +T.value, pour = Math.min(1, t * POUR_RATE), mode = M.value;
       const stageC = rgb(css("--stage")), resin = [32, 34, 38], outside = stageC, br = rgb(css("--bronze")).map((v) => v / 255);
       const rampA = rgb(css("--molten")), rampB = rgb(css("--bronze")), rampC = rgb(css("--cool"));
       const smp = {};
@@ -826,7 +1078,7 @@ out   = mix(current, hist, 0.92)</div>
             const dp = pourD(smp.d, smp.st, smp.pl, x, pour);
             const cov = smoothstep(px * 0.7, -px * 0.7, dp);
             if (cov > 0) {
-              const temp = clamp(Math.max(smp.h * 0.85, pourHeat(t, smp.st)) * 1, 0, 1.35);
+              const temp = clamp(Math.max(smp.h * 0.85, pourHeat(t, smp.st)), 0, 1.35);
               const rim = 0.55 + 0.45 * smoothstep(-0.035, 0, dp);
               const alb = br.map((a) => a * 0.32 * rim * mix(1, 0.18, smoothstep(0.14, 0.55, temp)));
               const glow = temp > 0.14 ? moltenRamp(temp).map((a) => a * Math.pow(temp, 1.7) * 3.4) : [0, 0, 0];
@@ -849,14 +1101,14 @@ out   = mix(current, hist, 0.92)</div>
           const [sx0, sy0] = toS(-(HOLE + 0.18), HY), [sx1, sy1] = toS(HOLE + 0.18, HY - 0.34);
           ctx.setLineDash([3, 3]); ctx.strokeStyle = css("--hot"); ctx.strokeRect(sx0, sy0, sx1 - sx0, sy1 - sy0); ctx.setLineDash([]);
         }
-        const title = v === 0 ? (mode === "dist" ? "stored R: 0.5 − d / (2 · 8 voxels)" : mode === "stream" ? "B: stream arrival (0 hot → 1 cool)" : "A: pool level (0 bottom → 1 top)") : `the pour at ${t.toFixed(1)} s · pour ${pour.toFixed(2)}`;
+        const title = v === 0 ? (mode === "dist" ? "stored R: 0.5 − d / (2 · 8 voxels)" : mode === "stream" ? "B: stream arrival (0 at the hole → 1 at the farthest tip)" : "A: pool level (0 bottom → 1 top)") : `the pour at ${t.toFixed(1)} s · pour ${pour.toFixed(2)}`;
         label(ctx, title, vx, vy - 9);
       }
       const front = mix(-0.04, 1.08, clamp01(pour / 0.48)), level = mix(-0.04, 1.08, smoothstep(0.32, 0.96, pour));
       $("slR").innerHTML = `<span>voxel <b>${VOX.toFixed(4)}</b>, band <b>${BANDW.toFixed(3)}</b></span><span>${F.caps} capsules, <b>${F.metal}</b> metal voxels, <b>${F.reached}</b> flooded from ${F.seeds} seeds</span><span>front <b>${front.toFixed(2)}</b> · pool level <b>${level.toFixed(2)}</b></span>`;
     });
     const redraw = () => fig.redraw();
-    bind("slT", "slTo", (v) => `${v.toFixed(1)} s`, redraw);
+    bind("slT", "slTo", (v) => `${v.toFixed(1)} s`, () => { slNow = null; redraw(); });
     M.addEventListener("change", redraw);
     $("slN").addEventListener("click", () => { seed = (seed * 7 + 13) % 100003; F = null; redraw(); });
     let on = false, last = 0;
@@ -864,12 +1116,12 @@ out   = mix(current, hist, 0.92)</div>
     const step = (now) => {
       if (!on) return;
       const dt = last ? Math.min(0.05, (now - last) / 1000) : 0; last = now;
-      T.value = Math.min(10, +T.value + dt); $("slTo").textContent = `${(+T.value).toFixed(1)} s`;
+      slNow = Math.min(10, (slNow !== null ? slNow : +T.value) + dt); T.value = slNow; $("slTo").textContent = `${slNow.toFixed(1)} s`;
       redraw();
-      if (+T.value >= 10) { on = false; btn.textContent = "play"; return; }
+      if (slNow >= 10) { on = false; btn.textContent = "play"; return; }
       requestAnimationFrame(step);
     };
-    btn.addEventListener("click", () => { on = !on; btn.textContent = on ? "pause" : "play"; last = 0; if (on) { if (+T.value >= 10) T.value = 0; requestAnimationFrame(step); } });
+    btn.addEventListener("click", () => { on = !on; btn.textContent = on ? "pause" : "play"; last = 0; if (on) { slNow = +T.value >= 10 ? 0 : +T.value; T.value = slNow; requestAnimationFrame(step); } });
   }
 
   // ---- 2. Heat timing ----
@@ -891,36 +1143,39 @@ out   = mix(current, hist, 0.92)</div>
       curve((t) => clamp(mix(-0.04, 1.08, clamp01(pourAt(t) / 0.48)), 0, 1.08), Yt, css("--molten"), 2);
       curve((t) => clamp(mix(-0.04, 1.08, smoothstep(0.32, 0.96, pourAt(t))), 0, 1.08), Yt, css("--bronze"), 2);
       curve((t) => (t < 1 / POUR_RATE ? 1 - clamp01((pourAt(t) - 0.85) / 0.12) : 0), Yt, css("--resin"), 1.2, [4, 3]);
-      label(ctx, "pour", X(4.3) + 4, Yt(1) + 4, css("--alu"));
-      label(ctx, "front", X(1.95) + 4, Yt(1.05) - 2, css("--molten"));
-      label(ctx, "pool level", X(3.6) + 4, Yt(0.86) + 12, css("--bronze"));
-      label(ctx, "stream", X(4.1) + 4, Yt(0.12), css("--resin"));
+      label(ctx, "pour", X(4.3) + 4, Yt(1) + 14, css("--alu"));
+      label(ctx, "front", X(1.95) + 4, Yt(1.08) + 12, css("--molten"));
+      label(ctx, "pool level", X(2.9), Yt(0.75), css("--bronze"), 11, "right");
+      label(ctx, "flow", X(4.1) + 4, Yt(0.12), css("--resin"));
       label(ctx, "the shader's inputs", pad, topY - 10);
       // ramp stops
-      for (const [v, txt] of [[0.14, "glow ends 0.14"], [0.38, "orange"], [0.62, "yellow"], [0.88, "white"]]) {
+      for (const [v, txt] of [[0.16, "glow ends 0.16"], [0.38, "red-orange"], [0.62, "orange"], [0.88, "pale white"]]) {
         ctx.strokeStyle = rgba(css("--stage-ink"), 0.16); ctx.setLineDash([2, 4]); ctx.beginPath(); ctx.moveTo(pad, Yb(v)); ctx.lineTo(W - r, Yb(v)); ctx.stroke(); ctx.setLineDash([]);
         label(ctx, txt, W - r - 2, Yb(v) - 3, css("--stage-ink"), 10, "right");
       }
       label(ctx, "heat of a point along the stream", pad, botY - 10);
       label(ctx, "1.3", pad - 6, Yb(1.3) + 4, css("--stage-ink"), 10, "right");
       label(ctx, "0", pad - 6, Yb(0) + 4, css("--stage-ink"), 10, "right");
-      for (const s of [0.1, 0.5, 0.95]) curve((t) => pourHeat(t, s), Yb, rgba(css("--stage-ink"), 0.35), 1);
-      curve((t) => { const tEnd = 1 / POUR_RATE; return t < tEnd ? (t > 0 ? 1 : 0) : Math.max(0, 1 - (t - tEnd) * 0.34); }, Yb, css("--cool"), 1.4, [5, 3]);
+      const rest = +$("htE").value * 0.85;
+      for (const s of [0.1, 0.5, 0.95]) curve((t) => pourHeat(t, s, rest), Yb, rgba(css("--stage-ink"), 0.35), 1);
+      if (rest > 0) { ctx.strokeStyle = rgba(css("--hot"), 0.5); ctx.setLineDash([2, 3]); ctx.beginPath(); ctx.moveTo(X(4.2), Yb(rest)); ctx.lineTo(W - r, Yb(rest)); ctx.stroke(); ctx.setLineDash([]); label(ctx, "ember floor", X(7.3), Yb(rest) - 5, css("--hot"), 10); }
+      curve((t) => { const tEnd = 1 / POUR_RATE; if (t <= 0) return 0; return t < tEnd ? clamp01((t * POUR_RATE - 0.85) / 0.12) : Math.max(0, 1 - (t - tEnd) * 0.34); }, Yb, css("--cool"), 1.4, [5, 3]);
       label(ctx, "cooling (crackle)", X(5.6), Yb(0.68) - 4, css("--cool"));
       const s = +S.value;
       ctx.lineWidth = 3.2; ctx.lineCap = "round";
       let prev = null;
       for (let i = 0; i <= 300; i++) {
-        const t = (i / 300) * tMax, h = pourHeat(t, s), p = [X(t), Yb(h)];
-        if (prev && h > 0) { ctx.strokeStyle = h > 0.14 ? heatCss(h) : css("--bronze"); ctx.beginPath(); ctx.moveTo(prev[0], prev[1]); ctx.lineTo(p[0], p[1]); ctx.stroke(); }
+        const t = (i / 300) * tMax, h = pourHeat(t, s, rest), p = [X(t), Yb(h)];
+        if (prev && h > 0) { ctx.strokeStyle = h > 0.16 ? heatCss(h) : css("--bronze"); ctx.beginPath(); ctx.moveTo(prev[0], prev[1]); ctx.lineTo(p[0], p[1]); ctx.stroke(); }
         prev = p;
       }
       ctx.lineCap = "butt";
-      const arrived = (0.48 * (s + 0.04)) / 1.12 / POUR_RATE, coolStart = 1 / POUR_RATE + arrived * POUR_RATE * 1.5, out = coolStart + COOL_TIME * Math.log(1.1 / 0.14);
+      const arrived = (0.48 * (s + 0.04)) / 1.12 / POUR_RATE, coolStart = 1 / POUR_RATE + arrived * POUR_RATE * 1.5, out = rest >= 0.16 ? null : coolStart + COOL_TIME * Math.log(1.1 / 0.16);
       ctx.fillStyle = css("--hot"); ctx.beginPath(); ctx.arc(X(arrived), Yb(1.3), 3.5, 0, 7); ctx.fill();
-      $("htR").innerHTML = `<span>reached at <b>${arrived.toFixed(2)} s</b></span><span>cools from <b>${coolStart.toFixed(2)} s</b></span><span>stops glowing at <b>${out.toFixed(2)} s</b></span><span>pour ends at <b>${(1 / POUR_RATE).toFixed(2)} s</b></span>`;
+      $("htR").innerHTML = `<span>reached at <b>${arrived.toFixed(2)} s</b></span><span>cools from <b>${coolStart.toFixed(2)} s</b></span><span>${out === null ? "keeps an ember at <b>" + rest.toFixed(2) + "</b>" : "stops glowing at <b>" + out.toFixed(2) + " s</b>"}</span><span>pour ends at <b>${(1 / POUR_RATE).toFixed(2)} s</b></span>`;
     });
     bind("htS", "htSo", (v) => v.toFixed(2), () => fig.redraw());
+    bind("htE", "htEo", (v) => v.toFixed(2), () => fig.redraw());
   }
 
   // ---- 3. Refraction and the bounce ----
@@ -959,7 +1214,7 @@ out   = mix(current, hist, 0.92)</div>
       const seg = (p, q, col, wd, dash) => { const [ax, ay] = S(p), [bx, by] = S(q); ctx.strokeStyle = col; ctx.lineWidth = wd; ctx.setLineDash(dash || []); ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(bx, by); ctx.stroke(); ctx.setLineDash([]); };
       const ray = (p, d, len) => [p[0] + d[0] * len, p[1] + d[1] * len];
       seg(ray(P, rd, -3), P, css("--alu"), 2);
-      label(ctx, "from the camera", ...S(ray(P, rd, -2.2)).map((v, i) => v + (i ? -8 : 0)), css("--stage-ink"));
+      const [fx, fy] = S(ray(P, rd, -2.2)); label(ctx, "from the camera", Math.max(6, fx), fy - 8, css("--stage-ink"));
       const nF = nrm(P[0], P[1]), ndv = clamp(-dot(rd, nF), 0, 1);
       const fres = f0 + (1 - f0) * Math.pow(Math.max(1 - ndv, 1e-4), 3.8);
       seg(P, ray(P, reflect(rd, nF), 1.1), rgba(css("--alu"), 0.25 + fres), 1 + 6 * fres);
@@ -973,7 +1228,7 @@ out   = mix(current, hist, 0.92)</div>
       } else {
         const m = nrm(c1.q[0], c1.q[1]), out1 = refract(d1, [-m[0], -m[1]], ior), tir = dot(out1, out1) === 0;
         leave = tir ? 0 : 1 - (f0 + (1 - f0) * Math.pow(1 - clamp01(dot(out1, m)), 5));
-        if (!tir) { seg(c1.q, ray(c1.q, out1, 1.6), rgba(css("--alu"), 0.3 + 0.7 * leave), 0.5 + 3 * leave); label(ctx, "leaves", ...S(ray(c1.q, out1, 1.7)), css("--stage-ink")); }
+        if (!tir) { seg(c1.q, ray(c1.q, out1, 1.6), rgba(css("--alu"), 0.3 + 0.7 * leave), 0.5 + 3 * leave); const [vx, vy] = S(ray(c1.q, out1, 1.7)); label(ctx, "leaves", Math.min(vx, W - 6), vy, css("--stage-ink"), 11, vx > W - 60 ? "right" : "left"); }
         if (leave < 0.96) {
           const d2 = reflect(d1, [-m[0], -m[1]]);
           const c2 = cross([c1.q[0] - m[0] * 0.005, c1.q[1] - m[1] * 0.005], d2, false);
@@ -984,9 +1239,9 @@ out   = mix(current, hist, 0.92)</div>
           if (dot(out2, out2) === 0) out2 = reflect(d2, [-m2[0], -m2[1]]);
           seg(c2.q, ray(c2.q, out2, 1.0), rgba(css("--hot"), 0.35), 1, [5, 4]);
           const [lx, ly] = S([(c1.q[0] + c2.q[0]) / 2, (c1.q[1] + c2.q[1]) / 2]);
-          label(ctx, Mi.checked ? "bounce (passes the metal)" : "bounce", lx + 6, ly - 6, css("--hot"));
+          label(ctx, Mi.checked ? "bounce (passes the metal)" : "bounce", lx + 4, ly + 16, css("--hot"));
           effBlur = Math.max(c1.t, c1.t + c2.t * 0.52 + 0.14);
-          txt = `<span>leaves the far face <b>${tir ? "0 (total internal reflection)" : (leave * 100).toFixed(1) + "%"}</b></span><span>bounce weight <b>${(wgt * 100).toFixed(1)}%</b></span><span>crossings <b>${c1.t.toFixed(2)}</b> + <b>${c2.t.toFixed(2)}</b></span>`;
+          txt = `<span>leaves the far face <b>${tir ? "0 (total internal reflection)" : (leave * 100).toFixed(1) + "%"}</b></span><span>the face mirrors back <b>${(wgt * 100).toFixed(1)}%</b></span><span>crossings <b>${c1.t.toFixed(2)}</b> + <b>${c2.t.toFixed(2)}</b></span>`;
         } else {
           effBlur = Math.max(c1.t, 0.55);
           txt = `<span>leaves <b>${(leave * 100).toFixed(1)}%</b>, no bounce</span>`;
@@ -1034,7 +1289,7 @@ out   = mix(current, hist, 0.92)</div>
     };
     const fig = setup($("frostFig"), (W) => (W < 600 ? 1.05 : 0.6), (ctx, W, H) => {
       stage(ctx, W, H);
-      const pad = 44, r = 44, plotY = 24, plotH = H * 0.42, stripY = plotY + plotH + 38, stripH = H - stripY - 24;
+      const pad = 44, r = 44, plotY = 24, plotH = H * 0.42, stripY = plotY + plotH + 54, stripH = H - stripY - 24;
       const X = (d) => pad + (d / SPAN) * (W - pad - r);
       const Y = (v) => plotY + plotH - v * plotH;
       const pxMax = 0.05 * 1080 * 0.4;
@@ -1048,14 +1303,14 @@ out   = mix(current, hist, 0.92)</div>
       label(ctx, "kept sharp", pad + 222, plotY - 8, css("--cool"));
       label(ctx, "1", pad - 6, Y(1) + 4, css("--stage-ink"), 10, "right");
       label(ctx, "0", pad - 6, Y(0) + 4, css("--stage-ink"), 10, "right");
-      label(ctx, `${pxMax.toFixed(1)} px`, W - r + 6, Y(1) + 4, css("--molten"), 10);
+      label(ctx, `${pxMax.toFixed(1)} px`, W - 4, Y(1) + 4, css("--molten"), 10, "right");
       for (const d of [0, 0.48, 0.96, 1.44, 1.92]) label(ctx, d.toFixed(2), X(d), Y(0) + 14, css("--stage-ink"), 10, "center");
       label(ctx, "depth reached in the block →", W - r, Y(0) + 28, css("--stage-ink"), 10, "right");
       // strip
       const ms = []; for (let i = 0; i < IW; i++) ms.push(model((i / (IW - 1)) * SPAN));
       const tmp = new Float32Array(IW * IH), out = new Float32Array(IW * IH);
       for (let i = 0; i < IW; i++) {
-        const s = Math.min(25, ms[i].across * 0.6), rad = Math.ceil(s * 3);
+        const s = Math.min(25, Math.max(ms[i].across * 0.6, ms[i].along * 0.275)), rad = Math.ceil(s * 3);
         for (let j = 0; j < IH; j++) {
           if (s < 0.3) { tmp[j * IW + i] = sharp[j * IW + i]; continue; }
           let a = 0, ws = 0;
@@ -1064,7 +1319,7 @@ out   = mix(current, hist, 0.92)</div>
         }
       }
       for (let i = 0; i < IW; i++) {
-        const sa = ms[i].across * 0.6, s = Math.min(30, Math.hypot(sa, ms[i].along * 0.5)), rad = Math.ceil(s * 3);
+        const sa = Math.max(ms[i].across * 0.6, ms[i].along * 0.275), s = Math.min(30, Math.hypot(sa, ms[i].along * 0.5)), rad = Math.ceil(s * 3);
         for (let j = 0; j < IH; j++) {
           let v = tmp[j * IW + i];
           if (s >= 0.3) { let a = 0, ws = 0; for (let k = -rad; k <= rad; k++) { const jj = clamp(j + k, 0, IH - 1), w = Math.exp((-k * k) / (2 * s * s)); a += tmp[jj * IW + i] * w; ws += w; } v = a / ws; }
@@ -1234,13 +1489,14 @@ out   = mix(current, hist, 0.92)</div>
       return { out, events };
     }
     const Ti = $("cyT"), Ai = $("cyA"), Bi = $("cyB");
+    let cyNow = null;
     let sim = null;
     const PH = { empty: "--stage-line", pour: "--molten", cool: "--bronze", rest: "--resin", lift: "--cool" };
     const fig = setup($("cycleFig"), (W) => (W < 600 ? 1.35 : 0.62), (ctx, W, H) => {
       stage(ctx, W, H);
       if (!sim) sim = simulate(+Ai.value, +Bi.value);
       const pad = 92, r = 14, T = 40, X = (t) => pad + (t / T) * (W - pad - r);
-      const lanes = [["phase", 18], ["pour · stream · resin", 0], ["heat · sound", 0], ["orbit", 0], ["lift", 0]];
+      const lanes = [["phase", 18], ["levels", 0], ["heat · sound", 0], ["orbit", 0], ["lift", 0]];
       const fixed = 18 + 4 * 10, each = (H - 30 - fixed - 22) / 4;
       let y = 14;
       const lane = [];
@@ -1269,18 +1525,18 @@ out   = mix(current, hist, 0.92)</div>
       curve(3, "radius", css("--alu"), 1.8, 7.5); curve(3, "close", css("--bronze"), 1.4, 1, [4, 3]);
       curve(4, "lift", css("--cool"), 1.8, 9);
       const leg = (li, items) => { let x = pad + 4; for (const [txt, col] of items) { label(ctx, txt, x, lane[li][0] + 10, css(col), 10); x += txt.length * 6.4 + 14; } };
-      leg(1, [["pour", "--alu"], ["stream", "--molten"], ["resin level", "--resin"]]);
-      leg(2, [["cooling", "--hot"], ["gloop bed", "--molten"], ["crackle bed", "--cool"]]);
+      leg(1, [["pour", "--alu"], ["flow", "--molten"], ["resin level", "--resin"]]);
+      leg(2, [["heat", "--hot"], ["gloop bed", "--molten"], ["crackle bed", "--cool"]]);
       leg(3, [["distance (0–7.5)", "--alu"], ["closeness", "--bronze"]]);
       leg(4, [["height (0–9)", "--cool"]]);
-      for (const [t, txt] of sim.events) { const x = X(t); ctx.strokeStyle = rgba(css("--stage-ink"), 0.4); ctx.setLineDash([2, 3]); ctx.beginPath(); ctx.moveTo(x, lane[1][0]); ctx.lineTo(x, lane[4][0] + lane[4][1]); ctx.stroke(); ctx.setLineDash([]); label(ctx, txt, x + 3, lane[4][0] + lane[4][1] - 4, css("--stage-ink"), 9); }
+      for (const [t, txt] of sim.events) { const x = X(t); ctx.strokeStyle = rgba(css("--stage-ink"), 0.4); ctx.setLineDash([2, 3]); ctx.beginPath(); ctx.moveTo(x, lane[1][0]); ctx.lineTo(x, lane[4][0] + lane[4][1]); ctx.stroke(); ctx.setLineDash([]); const before = txt === "auto change"; label(ctx, txt, before ? x - 3 : x + 3, lane[4][0] + lane[4][1] - 4, css("--stage-ink"), 9, before ? "right" : "left"); }
       for (let s = 0; s <= T; s += 5) label(ctx, `${s} s`, X(s), H - 8, css("--stage-ink"), 10, "center");
-      const t = +Ti.value, s = sim.out[Math.min(sim.out.length - 1, Math.round(t * 60))];
+      const t = cyNow !== null ? cyNow : +Ti.value, s = sim.out[Math.min(sim.out.length - 1, Math.round(t * 60))];
       ctx.strokeStyle = css("--hot"); ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(X(t), lane[0][0]); ctx.lineTo(X(t), lane[4][0] + lane[4][1]); ctx.stroke();
       $("cyR").innerHTML = `<span>phase <b>${s.phase}</b></span><span>pour <b>${s.pour.toFixed(2)}</b></span><span>resin <b>${s.glass.toFixed(2)}</b></span><span>camera <b>${s.radius.toFixed(2)}</b> out</span><span>lift <b>${s.lift.toFixed(2)}</b></span>`;
     });
     const redraw = () => fig.redraw();
-    bind("cyT", "cyTo", (v) => `${v.toFixed(1)} s`, redraw);
+    bind("cyT", "cyTo", (v) => `${v.toFixed(1)} s`, () => { cyNow = null; redraw(); });
     bind("cyA", "cyAo", (v) => `${v} s`, () => { sim = null; redraw(); });
     bind("cyB", "cyBo", (v) => `${v.toFixed(1)} s`, () => { sim = null; redraw(); });
     let on = false, last = 0;
@@ -1288,11 +1544,94 @@ out   = mix(current, hist, 0.92)</div>
     const step = (now) => {
       if (!on) return;
       const dt = last ? Math.min(0.05, (now - last) / 1000) : 0; last = now;
-      Ti.value = (+Ti.value + dt) % 40; $("cyTo").textContent = `${(+Ti.value).toFixed(1)} s`;
+      cyNow = ((cyNow !== null ? cyNow : +Ti.value) + dt) % 40; Ti.value = cyNow; $("cyTo").textContent = `${cyNow.toFixed(1)} s`;
       redraw(); requestAnimationFrame(step);
     };
     btn.addEventListener("click", () => { on = !on; btn.textContent = on ? "pause" : "play"; last = 0; if (on) requestAnimationFrame(step); });
   }
+
+  // ---- 7. Sound pads, routed as sound.js routes them: beds through a lowpass, all into master 0.8 → compressor (−16 dB, 3:1), with a 1.6 s generated room at 0.18 ----
+  {
+    const out = $("padR"), say = (t) => (out.textContent = t);
+    const pads = document.querySelectorAll("#sndPads button");
+    const POURS = [["pour-0", 1.3], ["pour-1", 1.0], ["pour-2", 1.2]], COOLS = [["cool-0", 1.0], ["cool-1", 0.6]];
+    let ctx = null, master = null, bufs = null, loading = false, run = 0;
+    const init = async () => {
+      if (bufs) return true;
+      if (loading) return false;
+      loading = true; pads.forEach((b) => b.classList.add("busy")); say("loading the six samples…");
+      try {
+        ctx = ctx || new AudioContext();
+        const comp = ctx.createDynamicsCompressor(); comp.threshold.value = -16; comp.ratio.value = 3; comp.connect(ctx.destination);
+        master = ctx.createGain(); master.gain.value = 0.8; master.connect(comp);
+        const N = Math.floor(1.6 * ctx.sampleRate), ir = ctx.createBuffer(2, N, ctx.sampleRate);
+        for (let c = 0; c < 2; c++) { const d = ir.getChannelData(c); for (let i = 0; i < N; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / N) ** 4; }
+        const conv = ctx.createConvolver(); conv.buffer = ir; const wet = ctx.createGain(); wet.gain.value = 0.18;
+        master.connect(conv).connect(wet).connect(comp);
+        const names = ["pour-0", "pour-1", "pour-2", "sizzle", "cool-0", "cool-1"];
+        const got = await Promise.all(names.map(async (n) => { const r = await fetch(`sounds/${n}.mp3`); if (!r.ok) throw r.status; return ctx.decodeAudioData(await r.arrayBuffer()); }));
+        bufs = Object.fromEntries(names.map((n, i) => [n, got[i]]));
+      } catch { say("couldn't load the samples, press to try again"); }
+      loading = false; pads.forEach((b) => b.classList.remove("busy"));
+      return !!bufs;
+    };
+    // A looping bed from a random take and point, its gain following level(t) with the day's rise and fall time constants.
+    const bed = (choices, lowpass, level, dur, tone) => {
+      const [name, gain] = choices[Math.floor(Math.random() * choices.length)];
+      const src = ctx.createBufferSource(), g = ctx.createGain(), f = ctx.createBiquadFilter(), o = ctx.createGain();
+      src.buffer = bufs[name]; src.loop = true; g.gain.value = gain; f.type = "lowpass"; f.frequency.value = lowpass; o.gain.value = 0;
+      src.connect(g).connect(f).connect(o).connect(master);
+      const t0 = ctx.currentTime; let cur = 0;
+      for (let t = 0; t <= dur; t += 1 / 30) {
+        const v = level(t), tau = v > cur ? 0.08 : 0.4; o.gain.setTargetAtTime(v, t0 + t, tau); cur = v + (cur - v) * Math.exp(-1 / 30 / tau);
+        if (tone) f.frequency.setTargetAtTime(tone(t), t0 + t, 0.2);
+      }
+      o.gain.setTargetAtTime(0, t0 + dur, 0.4);
+      src.start(t0, Math.random() * src.buffer.duration); src.stop(t0 + dur + 2);
+      return name;
+    };
+    const flowAt = (t) => (t * 0.24 < 1 ? 1 - clamp01((t * 0.24 - 0.85) / 0.12) : 0);
+    const coolAt = (t) => { const tEnd = 1 / 0.24, heat = t < tEnd ? 1 : Math.max(0, 1 - (t - tEnd) * 0.34); return heat * (1 - flowAt(t)); };
+    const sizzle = (when = 0) => { const s = ctx.createBufferSource(), g = ctx.createGain(); s.buffer = bufs.sizzle; s.playbackRate.value = 0.9 + Math.random() * 0.15; g.gain.value = 0.45; s.connect(g).connect(master); s.start(ctx.currentTime + when); return s.playbackRate.value; };
+    for (const b of pads) b.addEventListener("click", async () => {
+      if (!(await init())) return;
+      if (ctx.state === "suspended") await ctx.resume();
+      const kind = b.dataset.s, id = ++run;
+      if (kind === "sizzle") say(`sizzle · gain 0.45 · rate ${sizzle().toFixed(2)}`);
+      else if (kind === "gloop") say(`${bed(POURS, 2200, () => 0.75, 3)} at full flow, 3 s`);
+      else if (kind === "crackle") say(`${bed(COOLS, 6000, () => 0.7, 3)} at full cooling, 3 s`);
+      else if (kind === "cast") {
+        const p = bed(POURS, 2200, (t) => 0.75 * flowAt(t), 7.5, (t) => 700 + 1500 * flowAt(t));
+        const c = bed(COOLS, 6000, (t) => 0.7 * Math.min(coolAt(t), 1) ** 1.5, 7.5);
+        sizzle(1 / 60);
+        say(`a whole pour: ${p} with the sizzle as the stream starts, then ${c} as the stream dies and the cast cools`);
+        setTimeout(() => { if (id === run) say("the pour ends at 4.2 s; the crackle fades out by 7.1 s"); }, 4200);
+      }
+    });
+  }
+
+  /* ---------- Stacked and compared renders: no lightbox, they take their own clicks ---------- */
+  const unzoom = () => {
+    for (const img of document.querySelectorAll(".stack img, .gallery img")) {
+      img.classList.remove("zoomable"); img.removeAttribute("tabindex"); img.removeAttribute("role"); img.removeAttribute("title");
+    }
+  };
+  for (const box of document.querySelectorAll(".stack")) box.addEventListener("click", (e) => e.stopPropagation(), true);
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", unzoom); else unzoom();
+
+  /* ---------- Segmented image sets ---------- */
+  for (const box of document.querySelectorAll("[data-swap]")) {
+    const btns = [...box.querySelectorAll(".seg button")], stacks = [...box.querySelectorAll(".stack")], cap = box.querySelector("[data-cap]:not(button)");
+    const pick = (i) => {
+      btns.forEach((b, j) => b.setAttribute("aria-pressed", String(i === j)));
+      for (const st of stacks) [...st.children].forEach((im, j) => im.classList.toggle("on", i === j));
+      cap.textContent = btns[i].dataset.cap;
+    };
+    btns.forEach((b, i) => b.addEventListener("click", () => pick(i)));
+    box.pick = pick;
+    pick(Math.max(0, btns.findIndex((b) => b.getAttribute("aria-pressed") === "true")));
+  }
+
 })();
 </script>
 </body>
