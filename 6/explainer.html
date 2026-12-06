@@ -178,6 +178,8 @@ figcaption, .credit { font: 400 12px/1.4 var(--mono); color: var(--muted); margi
 .nw { white-space: nowrap; }
 .fig-cap { text-wrap: pretty; }
 code { white-space: nowrap; }
+@media (max-width: 760px) { code { white-space: normal; overflow-wrap: anywhere; } }
+@media (max-width: 540px) { .controls label { flex-wrap: wrap; min-width: 0; max-width: 100%; } .controls select { max-width: 100%; } }
 </style>
 </head>
 <body>
