@@ -66,7 +66,10 @@ function createVolumeSystem({ renderer, G = 48, hiRes = 128 } = {}) {
   const origMin = new Vector3(-1, -1, -1);
   const origMax = new Vector3(1, 1, 1);
 
-  const worker = new Worker(new URL("./volumeWorker.js", import.meta.url), { type: "module" });
+  let worker = null;
+  // The last build posted, re-sent to a fresh worker if the worker fails to load or dies.
+  let lastBuild = null;
+  let retries = 0;
   let busy = false;
   let generation = 0;
   let waiters = [];
@@ -100,7 +103,7 @@ function createVolumeSystem({ renderer, G = 48, hiRes = 128 } = {}) {
     r(result);
   }
 
-  worker.onmessage = (e) => {
+  function onWorkerMessage(e) {
     const msg = e.data;
     if (msg.type === "progress") {
       if (msg.gen === generation && onProgress) onProgress(msg.f);
@@ -120,6 +123,7 @@ function createVolumeSystem({ renderer, G = 48, hiRes = 128 } = {}) {
       notifyWaiters();
       return;
     }
+    retries = 0;
 
     if (msg.gen === generation) {
       settled = msg.changed === false;
@@ -168,13 +172,45 @@ function createVolumeSystem({ renderer, G = 48, hiRes = 128 } = {}) {
     if (msg.build) finishBuild(msg.gen === generation ? msg.build : null);
 
     notifyWaiters();
-  };
+  }
 
-  worker.onerror = (e) => {
-    console.error(`Dissolve: volume worker crashed: ${e.message}`);
-    finishBuild(null);
-    notifyWaiters();
-  };
+  // A failed load (no message) or a crash takes the transferred buffers with it: start a fresh worker with new ones
+  // and rebuild the current shape, so the page never stays stuck on a piece that can't dissolve.
+  function onWorkerError(e) {
+    console.error(`Dissolve: volume worker ${e.message ? `crashed: ${e.message}` : "failed to load"}`);
+    worker.terminate();
+    pool ??= { vol: new Uint16Array(N3 * 4), near: new Uint8Array(N3) };
+    const retry = lastBuild && lastBuild.gen === generation && retries < 3;
+    if (!retry) {
+      spawnWorker();
+      busy = false;
+      finishBuild(null);
+      notifyWaiters();
+      return;
+    }
+    retries++;
+    setTimeout(() => {
+      spawnWorker();
+      if (lastBuild.gen !== generation) {
+        busy = false;
+        finishBuild(null);
+        notifyWaiters();
+        return;
+      }
+      pendingDt = 0;
+      lastDissolve = 0;
+      settled = false;
+      state.solid = 1;
+      postWithPool(lastBuild);
+    }, 400 * retries);
+  }
+
+  function spawnWorker() {
+    worker = new Worker(new URL("./volumeWorker.js", import.meta.url), { type: "module" });
+    worker.onmessage = onWorkerMessage;
+    worker.onerror = onWorkerError;
+  }
+  spawnWorker();
 
   function postWithPool(payload) {
     const p = pool;
@@ -202,7 +238,8 @@ function createVolumeSystem({ renderer, G = 48, hiRes = 128 } = {}) {
     state.solid = 1;
     const t0 = performance.now();
     const built = new Promise((resolve) => (buildResolve = resolve));
-    postWithPool({ type: "build", name, key, G, count, hiRes });
+    lastBuild = { type: "build", name, key, G, count, hiRes, gen: myGen };
+    postWithPool(lastBuild);
     const result = await built;
     timings.build = performance.now() - t0;
     onProgress = null;
